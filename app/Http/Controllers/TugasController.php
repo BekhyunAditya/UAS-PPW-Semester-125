@@ -125,4 +125,5 @@ class TugasController extends CrudController
 
         return min($skorPrioritas + $skorDeadline, 100);
     }
+    
 }

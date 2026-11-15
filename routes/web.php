@@ -8,7 +8,8 @@ use App\Http\Controllers\KetersediaanController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\AutentikasiController;
-
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FilterTugasController;
 
 // Semua route ini sementara untuk pengujian lokal.
 // TODO: Sesuaikan endpoint setelah kontrak REST API kelompok final.
@@ -18,9 +19,8 @@ Route::prefix('uji')->group(function () {
     Route::post('/daftar', [PendaftaranController::class, 'store']);
 
 
-    // LOGIN DAN LOGOUT
+    // LOGIN & LOGOUT
     Route::post('/login', [AutentikasiController::class, 'login']);
-    Route::post('/logout', [AutentikasiController::class, 'logout']);
 
     Route::middleware('cek.login')->group(function () {
         // TUGAS
@@ -53,6 +53,15 @@ Route::prefix('uji')->group(function () {
         // JADWAL
         Route::get('/jadwal', [JadwalController::class, 'index']);
         Route::get('/jadwal/rekomendasi', [JadwalController::class, 'rekomendasi']);
+
+        // Dashboard Summary
+        Route::get('/dashboard', [DashboardController::class, 'index']);
+
+        // Filter Tugas
+        Route::get('/filter-tugas', [FilterTugasController::class, 'index']);
+        
+        //LOGOUT
+        Route::post('/logout', [AutentikasiController::class, 'logout']);
     });
 
 });
