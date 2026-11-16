@@ -1,4 +1,4 @@
-<h1>Backend KuyFokus <span style="color: #d93025;">⚠️ PERINGATAN: INI BUKAN KODE FIX, INI HANYA KODE BERISIKAN GAMBARAN UMUM SAJA</span></h1>
+# Backend KuyFokus <font color="red">⚠️ PERINGATAN: INI BUKAN KODE FIX, INI HANYA KODE BERISIKAN GAMBARAN UMUM SAJA</font>
 
 Branch ini berisi pengerjaan **Back-End** untuk proyek **KuyFokus**, aplikasi web yang membantu mahasiswa mengelola tugas akademik, ketersediaan waktu, penjadwalan otomatis, serta pencatatan sesi fokus menggunakan teknik Pomodoro.
 
