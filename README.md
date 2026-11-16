@@ -39,7 +39,6 @@ Seluruh Controller berada di `app/Http/Controllers/`.
 app/
 └── Http/
     └── Controllers/
-        ├── Controller.php
         ├── CrudController.php
         ├── TugasController.php
         ├── SesiPomodoroController.php
