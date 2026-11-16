@@ -1,139 +1,178 @@
 <?php
-/**
- * Controller untuk menyediakan ringkasan informasi dashboard pengguna.
- *
- * Menampilkan:
- * - Jumlah tugas aktif dan selesai.
- * - Jadwal terdekat yang belum berlangsung.
- * - Tugas yang deadline-nya sudah lewat atau tinggal tiga hari lagi.
- * - Ringkasan aktivitas fokus berdasarkan sesi Pomodoro yang tersimpan.
- *
- * Data masih dibaca dari Session sementara, mengikuti controller KuyFokus
- * yang saat ini belum diintegrasikan dengan Model dan Database.
- */
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\FilterTugasController as FilterTugasData;
+use App\Http\Controllers\JadwalController as JadwalData;
+use App\Http\Controllers\SesiPomodoroController as SesiPomodoroData;
+use App\Http\Controllers\TugasController as TugasData;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    /**
-     * Menampilkan ringkasan dashboard pengguna.
-     */
+    public function __construct(
+        private JadwalData $jadwalController,
+        private SesiPomodoroData $sesiPomodoroController,
+        private FilterTugasData $filterTugasController,
+        private TugasData $tugasController
+    ) {
+    }
+
     public function index(Request $request): JsonResponse
     {
-        // Ambil data sementara dari Session.
-        $daftarTugas = $request->session()->get('tugas_uji', []);
-        $daftarJadwal = $request->session()->get('jadwal_uji', []);
-
-        // Samakan key ini dengan sessionKey() di SesiPomodoroController.
-        $daftarSesiPomodoro = $request->session()->get(
-            'sesi_pomodoro_uji',
-            []
+        // Membaca jadwal terlebih dahulu karena proses ini juga memeriksa
+        // perubahan tugas/ketersediaan dan menghitung ulang blok masa depan.
+        $daftarJadwal = $this->jadwalController->ambilDataJadwal($request);
+        $semuaTugas = $this->tugasController->ambilDataTugas($request);
+        $daftarSesi = $this->sesiPomodoroController->ambilDataSesiPomodoro($request);
+        $tugasSesuaiFilter = $this->filterTugasController->filterkanDaftarTugas(
+            $request,
+            $semuaTugas
         );
 
-        // Pastikan data yang dibaca berbentuk array.
-        $daftarTugas = is_array($daftarTugas) ? $daftarTugas : [];
-        $daftarJadwal = is_array($daftarJadwal) ? $daftarJadwal : [];
-        $daftarSesiPomodoro = is_array($daftarSesiPomodoro)
-            ? $daftarSesiPomodoro
-            : [];
-
-        // Pisahkan tugas aktif dan tugas yang sudah selesai.
-        $tugasAktif = array_filter($daftarTugas, function ($tugas) {
-            return is_array($tugas)
-                && ($tugas['status'] ?? null) !== 'selesai';
-        });
-
-        $tugasSelesai = array_filter($daftarTugas, function ($tugas) {
-            return is_array($tugas)
-                && ($tugas['status'] ?? null) === 'selesai';
-        });
-
-        // Tugas berisiko adalah tugas yang deadline-nya sudah lewat
-        // atau jatuh tempo dalam tiga hari ke depan.
-        // Batas tiga hari mengikuti rentang urgensi pada TugasController.
-        $hariIni = strtotime(date('Y-m-d'));
-        $batasRisiko = strtotime('+3 days', $hariIni);
-
-        $tugasBerisiko = array_filter(
-            $tugasAktif,
-            function ($tugas) use ($batasRisiko) {
-                if (empty($tugas['deadline'])) {
-                    return false;
-                }
-
-                $deadline = strtotime($tugas['deadline']);
-
-                return $deadline !== false && $deadline <= $batasRisiko;
-            }
-        );
-
-        // Ambil jadwal yang waktu mulainya belum lewat.
-        $jadwalMendatang = array_filter(
-            $daftarJadwal,
-            function ($jadwal) {
-                if (
-                    !is_array($jadwal) ||
-                    empty($jadwal['tanggal']) ||
-                    empty($jadwal['jam_mulai'])
-                ) {
-                    return false;
-                }
-
-                $waktuMulai = strtotime(
-                    $jadwal['tanggal'] . ' ' . $jadwal['jam_mulai']
-                );
-
-                return $waktuMulai !== false && $waktuMulai >= time();
-            }
-        );
-
-        // Urutkan jadwal dari waktu mulai paling dekat.
-        usort($jadwalMendatang, function ($a, $b) {
-            $waktuA = strtotime($a['tanggal'] . ' ' . $a['jam_mulai']);
-            $waktuB = strtotime($b['tanggal'] . ' ' . $b['jam_mulai']);
-
-            return $waktuA <=> $waktuB;
-        });
-
-        $jadwalTerdekat = $jadwalMendatang[0] ?? null;
-
-        // Hitung aktivitas fokus berdasarkan sesi Pomodoro yang tercatat.
-        // Mendukung nama field durasi_menit atau durasi.
-        $totalDurasiFokus = 0;
-
-        foreach ($daftarSesiPomodoro as $sesi) {
-            if (!is_array($sesi)) {
-                continue;
-            }
-
-            $durasi = $sesi['durasi_menit'] ?? $sesi['durasi'] ?? 0;
-
-            if (is_numeric($durasi)) {
-                $totalDurasiFokus += (int) $durasi;
-            }
-        }
+        $tugasAktif = $this->pisahkanTugasAktif($semuaTugas);
+        $tugasSelesai = $this->pisahkanTugasSelesai($semuaTugas);
+        $tugasBerisiko = $this->ambilTugasBerisiko($tugasAktif);
+        $jadwalMendatang = $this->ambilJadwalMendatang($daftarJadwal);
+        $ringkasanFokus = $this->hitungRingkasanFokus($daftarSesi);
 
         return response()->json([
             'pesan' => 'Ringkasan dashboard berhasil ditampilkan',
             'data' => [
                 'ringkasan_tugas' => [
-                    'total' => count($daftarTugas),
+                    'total' => count($semuaTugas),
                     'aktif' => count($tugasAktif),
-                    'selesai' => count($tugasSelesai)
+                    'selesai' => count($tugasSelesai),
+                    'berisiko' => count($tugasBerisiko),
                 ],
-                'jadwal_terdekat' => $jadwalTerdekat,
+                'jadwal_terdekat' => $jadwalMendatang[0] ?? null,
+                'jadwal_mendatang' => array_slice($jadwalMendatang, 0, 5),
                 'tugas_berisiko_terlambat' => [
                     'jumlah' => count($tugasBerisiko),
-                    'data' => array_values($tugasBerisiko)
+                    'data' => array_slice($tugasBerisiko, 0, 5),
                 ],
-                'aktivitas_fokus' => [
-                    'jumlah_sesi_tercatat' => count($daftarSesiPomodoro),
-                    'total_durasi_menit' => $totalDurasiFokus
-                ]
-            ]
+                'aktivitas_fokus' => $ringkasanFokus,
+                'tugas_ditampilkan' => [
+                    'jumlah' => count($tugasSesuaiFilter),
+                    'data' => array_slice($tugasSesuaiFilter, 0, 5),
+                ],
+            ],
         ]);
+    }
+
+    private function pisahkanTugasAktif(array $daftarTugas): array
+    {
+        return array_values(array_filter(
+            $daftarTugas,
+            fn (array $tugas): bool => ($tugas['status'] ?? null) !== 'selesai'
+        ));
+    }
+
+    private function pisahkanTugasSelesai(array $daftarTugas): array
+    {
+        return array_values(array_filter(
+            $daftarTugas,
+            fn (array $tugas): bool => ($tugas['status'] ?? null) === 'selesai'
+        ));
+    }
+
+    private function ambilTugasBerisiko(array $tugasAktif): array
+    {
+        $sekarang = time();
+
+        $hasil = array_filter($tugasAktif, function (array $tugas) use ($sekarang): bool {
+            if (($tugas['status'] ?? null) === 'berisiko_deadline') {
+                return true;
+            }
+
+            if (empty($tugas['deadline'])) {
+                return false;
+            }
+
+            $deadline = $this->waktuDeadline($tugas['deadline']);
+            return $deadline !== null && $deadline < $sekarang;
+        });
+
+        usort($hasil, fn (array $a, array $b): int =>
+            ($this->waktuDeadline($a['deadline'] ?? null) ?? PHP_INT_MAX) <=>
+            ($this->waktuDeadline($b['deadline'] ?? null) ?? PHP_INT_MAX)
+        );
+
+        return array_values($hasil);
+    }
+
+    private function ambilJadwalMendatang(array $daftarJadwal): array
+    {
+        $sekarang = time();
+        $hasil = array_filter($daftarJadwal, function (array $jadwal) use ($sekarang): bool {
+            if (!in_array($jadwal['status'] ?? null, ['terjadwal', 'berjalan'], true)) {
+                return false;
+            }
+
+            $selesai = strtotime(
+                ($jadwal['tanggal'] ?? '') . ' ' . ($jadwal['jam_selesai'] ?? '')
+            );
+
+            return $selesai !== false && $selesai >= $sekarang;
+        });
+
+        usort($hasil, function (array $a, array $b): int {
+            $waktuA = strtotime(($a['tanggal'] ?? '') . ' ' . ($a['jam_mulai'] ?? ''));
+            $waktuB = strtotime(($b['tanggal'] ?? '') . ' ' . ($b['jam_mulai'] ?? ''));
+            return ($waktuA ?: PHP_INT_MAX) <=> ($waktuB ?: PHP_INT_MAX);
+        });
+
+        return array_values($hasil);
+    }
+
+    private function hitungRingkasanFokus(array $daftarSesi): array
+    {
+        $totalMenit = 0;
+        $jumlahSelesai = 0;
+        $menitHariIni = 0;
+        $jumlahHariIni = 0;
+        $tanggalHariIni = date('Y-m-d');
+
+        foreach ($daftarSesi as $sesi) {
+            if (($sesi['status'] ?? null) !== 'selesai') {
+                continue;
+            }
+
+            $durasi = (int) ($sesi['durasi_aktual_menit'] ?? $sesi['durasi_menit'] ?? 0);
+            if ($durasi <= 0) {
+                continue;
+            }
+
+            $totalMenit += $durasi;
+            $jumlahSelesai++;
+
+            $waktuSelesai = $sesi['selesai_pada'] ?? null;
+            if (is_string($waktuSelesai) && str_starts_with($waktuSelesai, $tanggalHariIni)) {
+                $menitHariIni += $durasi;
+                $jumlahHariIni++;
+            }
+        }
+
+        return [
+            'jumlah_sesi_selesai' => $jumlahSelesai,
+            'total_durasi_menit' => $totalMenit,
+            'jumlah_sesi_hari_ini' => $jumlahHariIni,
+            'durasi_hari_ini_menit' => $menitHariIni,
+        ];
+    }
+
+    private function waktuDeadline(mixed $deadline): ?int
+    {
+        if (!is_string($deadline) || trim($deadline) === '') {
+            return null;
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $deadline)) {
+            $deadline .= ' 23:59:59';
+        }
+
+        $timestamp = strtotime($deadline);
+        return $timestamp === false ? null : $timestamp;
     }
 }

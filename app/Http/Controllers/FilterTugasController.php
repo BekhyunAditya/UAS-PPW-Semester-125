@@ -1,92 +1,91 @@
 <?php
-/**
- * Controller untuk menyaring daftar tugas pengguna.
- *
- * Penyaringan yang disediakan:
- * - Status tugas.
- * - Kategori atau mata kuliah.
- * - Jenis pengerjaan (Sprint atau Flexible).
- *
- * Data tugas masih dibaca dari Session sementara. Controller ini tidak
- * membuat, memperbarui, atau menghapus data tugas.
- */
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\TugasController as TugasData;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class FilterTugasController extends Controller
 {
-    /**
-     * Menampilkan daftar tugas setelah filter diterapkan.
-     *
-     * Filter dibaca dari query string:
-     * ?status=belum_selesai&kategori=Matematika&jenis_pekerjaan=sprint
-     */
+    public function __construct(
+        private TugasData $tugasController
+    ) {
+    }
+
     public function index(Request $request): JsonResponse
     {
-        $daftarTugas = $request->session()->get('tugas_uji', []);
-        $daftarTugas = is_array($daftarTugas) ? $daftarTugas : [];
-
-        // Kategori dapat dikirim dengan nama parameter kategori atau mata_kuliah.
-        $status = $this->normalisasiFilter($request->query('status'));
-        $kategori = $this->normalisasiFilter(
-            $request->query('kategori', $request->query('mata_kuliah'))
-        );
-        $jenisPekerjaan = $this->normalisasiFilter(
-            $request->query('jenis_pekerjaan')
-        );
-
-        $hasilFilter = array_filter(
-            $daftarTugas,
-            function ($tugas) use ($status, $kategori, $jenisPekerjaan) {
-                if (!is_array($tugas)) {
-                    return false;
-                }
-
-                // Filter berdasarkan status tugas.
-                if (!$this->sesuaiFilter($status, $tugas['status'] ?? null)) {
-                    return false;
-                }
-
-                // Data tugas dapat menggunakan field kategori atau mata_kuliah.
-                $kategoriTugas = $tugas['kategori']
-                    ?? $tugas['mata_kuliah']
-                    ?? null;
-
-                if (!$this->sesuaiFilter($kategori, $kategoriTugas)) {
-                    return false;
-                }
-
-                // Filter berdasarkan jenis pengerjaan.
-                if (!$this->sesuaiFilter(
-                    $jenisPekerjaan,
-                    $tugas['jenis_pekerjaan'] ?? null
-                )) {
-                    return false;
-                }
-
-                return true;
-            }
-        );
-
-        $hasilFilter = array_values($hasilFilter);
+        $daftarTugas = $this->tugasController->ambilDataTugas($request);
+        $hasil = $this->filterkanDaftarTugas($request, $daftarTugas);
 
         return response()->json([
             'pesan' => 'Daftar tugas berhasil difilter',
-            'filter' => [
-                'status' => $status,
-                'kategori' => $kategori,
-                'jenis_pekerjaan' => $jenisPekerjaan
-            ],
-            'jumlah_hasil' => count($hasilFilter),
-            'data' => $hasilFilter
+            'filter' => $this->ambilParameterFilter($request),
+            'jumlah_hasil' => count($hasil),
+            'data' => $hasil,
         ]);
     }
 
-    /**
-     * Mengubah nilai filter menjadi string yang dapat dibandingkan.
+    /*
+     * Method ini juga dipakai DashboardController agar sumber data tugas tetap satu.
      */
+    public function filterkanDaftarTugas(Request $request, array $daftarTugas): array
+    {
+        $filter = $this->ambilParameterFilter($request);
+
+        $hasil = array_filter($daftarTugas, function (array $tugas) use ($filter): bool {
+            if (!$this->sesuaiFilterTepat($filter['status'], $tugas['status'] ?? null)) {
+                return false;
+            }
+
+            $kategoriTugas = $tugas['mata_kuliah'] ?? $tugas['kategori'] ?? null;
+            if (!$this->sesuaiFilterSebagian($filter['kategori'], $kategoriTugas)) {
+                return false;
+            }
+
+            if (!$this->sesuaiFilterTepat(
+                $filter['jenis_pekerjaan'],
+                $tugas['jenis_pekerjaan'] ?? null
+            )) {
+                return false;
+            }
+
+            if (!$this->sesuaiFilterTepat($filter['prioritas'], $tugas['prioritas'] ?? null)) {
+                return false;
+            }
+
+            return true;
+        });
+
+        return array_values($hasil);
+    }
+
+    private function ambilParameterFilter(Request $request): array
+    {
+        $filter = $request->validate([
+            'status' => [
+                'sometimes',
+                'nullable',
+                'in:belum_terjadwalkan,terjadwal,berisiko_deadline,selesai',
+            ],
+            'kategori' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'mata_kuliah' => ['sometimes', 'nullable', 'string', 'max:100'],
+            'jenis_pekerjaan' => ['sometimes', 'nullable', 'in:sprint,Sprint,flexible,Flexible'],
+            'prioritas' => ['sometimes', 'nullable', 'in:tinggi,sedang,rendah'],
+        ]);
+
+        return [
+            'status' => $this->normalisasiFilter($filter['status'] ?? null),
+            'kategori' => $this->normalisasiFilter(
+                $filter['kategori'] ?? $filter['mata_kuliah'] ?? null
+            ),
+            'jenis_pekerjaan' => $this->normalisasiFilter(
+                $filter['jenis_pekerjaan'] ?? null
+            ),
+            'prioritas' => $this->normalisasiFilter($filter['prioritas'] ?? null),
+        ];
+    }
+
     private function normalisasiFilter(mixed $nilai): ?string
     {
         if (!is_scalar($nilai)) {
@@ -94,24 +93,33 @@ class FilterTugasController extends Controller
         }
 
         $nilai = trim((string) $nilai);
-
         return $nilai === '' ? null : $nilai;
     }
 
-    /**
-     * Membandingkan nilai filter dengan nilai pada data tugas.
-     * Filter yang tidak diisi berarti tidak membatasi hasil.
-     */
-    private function sesuaiFilter(?string $filter, mixed $nilai): bool
+    private function sesuaiFilterTepat(?string $filter, mixed $nilai): bool
     {
         if ($filter === null) {
             return true;
         }
-
         if (!is_scalar($nilai)) {
             return false;
         }
 
         return strcasecmp($filter, trim((string) $nilai)) === 0;
+    }
+
+    private function sesuaiFilterSebagian(?string $filter, mixed $nilai): bool
+    {
+        if ($filter === null) {
+            return true;
+        }
+        if (!is_scalar($nilai)) {
+            return false;
+        }
+
+        return str_contains(
+            mb_strtolower(trim((string) $nilai)),
+            mb_strtolower($filter)
+        );
     }
 }

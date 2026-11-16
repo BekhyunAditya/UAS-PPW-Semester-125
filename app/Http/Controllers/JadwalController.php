@@ -1,201 +1,625 @@
 <?php
-/**
- * Controller untuk mengelola dan menghasilkan rekomendasi jadwal.
- *
- * Tidak mewarisi CrudController karena tanggung jawab utamanya
- * bukan melakukan CRUD terhadap satu jenis data.
- *
- * Controller ini menggabungkan informasi dari:
- *
- * - Daftar tugas yang belum selesai.
- * - Skor urgensi berdasarkan prioritas dan deadline.
- * - Ketersediaan waktu pengguna.
- * - Jenis pengerjaan Sprint atau Flexible.
- * - Rekomendasi durasi pengerjaan.
- *
- * Hasil pengolahan digunakan untuk menentukan urutan dan
- * penempatan tugas pada waktu yang tersedia.
- *
- * Algoritma saat ini masih berupa rancangan awal dan dapat
- * disesuaikan setelah kebutuhan penjadwalan kelompok disepakati.
- */
+
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\KetersediaanController as KetersediaanData;
+use App\Http\Controllers\TugasController as TugasData;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class JadwalController extends Controller
 {
-    public function index(Request $request)
+    public function __construct(
+        private KetersediaanData $ketersediaanController,
+        private TugasData $tugasController
+    ) {
+    }
+
+    public function index(Request $request): JsonResponse
     {
-        $jadwal = $request->session()->get('jadwal_uji', []);
+        $jadwal = $this->ambilDataJadwal($request);
 
         return response()->json([
             'pesan' => 'Menampilkan jadwal pengguna',
-            'data' => $jadwal
+            'jumlah' => count($jadwal),
+            'data' => $jadwal,
         ]);
     }
 
-    public function rekomendasi(Request $request)
+    public function rekomendasi(Request $request): JsonResponse
     {
-        $daftarTugas = $request->session()->get('tugas_uji', []);
-        $ketersediaan = $request->session()->get('ketersediaan_uji', []);
-
-        $daftarTugas = array_filter($daftarTugas, function ($tugas) {
-            return $tugas['status'] !== 'selesai';
-        });
-
-        if (empty($daftarTugas)) {
-            return response()->json([
-                'pesan' => 'Belum ada tugas yang perlu dijadwalkan',
-                'data' => []
-            ]);
-        }
-
-        if (empty($ketersediaan)) {
-            return response()->json([
-                'pesan' => 'Belum ada ketersediaan waktu pengguna',
-                'data' => []
-            ]);
-        }
-
-        usort($daftarTugas, function ($a, $b) {
-            return $this->hitungSkorUrgensi($b) <=> $this->hitungSkorUrgensi($a);
-        });
-
-        usort($ketersediaan, function ($a, $b) {
-            $tanggal = strcmp($a['tanggal'], $b['tanggal']);
-
-            if ($tanggal !== 0) {
-                return $tanggal;
-            }
-
-            return strcmp($a['jam_mulai'], $b['jam_mulai']);
-        });
-
-        $jadwal = [];
-        $belumTerjadwal = [];
-
-        foreach ($daftarTugas as $tugas) {
-            $durasi = $this->tentukanDurasi($tugas);
-            $berhasilDijadwalkan = false;
-
-            foreach ($ketersediaan as $index => $slot) {
-                if (!$slot['tersedia']) {
-                    continue;
-                }
-
-                $waktuMulai = strtotime(
-                    $slot['tanggal'] . ' ' . $slot['jam_mulai']
-                );
-
-                $waktuSelesaiSlot = strtotime(
-                    $slot['tanggal'] . ' ' . $slot['jam_selesai']
-                );
-
-                $deadline = strtotime(
-                    $tugas['deadline'] . ' 23:59:59'
-                );
-
-                // Jangan menjadwalkan pada waktu yang sudah lewat.
-                $waktuSekarang = (int) (ceil(time() / 60) * 60);
-
-                if ($waktuMulai < $waktuSekarang) {
-                    $waktuMulai = $waktuSekarang;
-                }
-
-                $waktuSelesai = $waktuMulai + ($durasi * 60);
-
-                if (
-                    $waktuMulai > $deadline ||
-                    $waktuSelesai > $waktuSelesaiSlot
-                ) {
-                    continue;
-                }
-
-                $jadwal[] = [
-                    'tugas_id' => $tugas['id'],
-                    'judul' => $tugas['judul'],
-                    'jenis_pekerjaan' => $tugas['jenis_pekerjaan'],
-                    'tanggal' => $slot['tanggal'],
-                    'jam_mulai' => date('H:i', $waktuMulai),
-                    'jam_selesai' => date('H:i', $waktuSelesai),
-                    'durasi_menit' => $durasi,
-                    'skor_urgensi' => $this->hitungSkorUrgensi($tugas)
-                ];
-
-                // Geser awal waktu slot agar tugas berikutnya
-                // tidak menggunakan waktu yang sama.
-                $ketersediaan[$index]['jam_mulai'] = date(
-                    'H:i',
-                    $waktuSelesai
-                );
-
-                if ($waktuSelesai >= $waktuSelesaiSlot) {
-                    $ketersediaan[$index]['tersedia'] = false;
-                }
-
-                $berhasilDijadwalkan = true;
-
-                break;
-            }
-
-            if (!$berhasilDijadwalkan) {
-                $belumTerjadwal[] = [
-                    'tugas_id' => $tugas['id'],
-                    'judul' => $tugas['judul'],
-                    'alasan' => 'Belum ditemukan slot yang sesuai.'
-                ];
-            }
-        }
-
-        $request->session()->put('jadwal_uji', $jadwal);
+        $hasil = $this->hitungUlangJadwal($request);
 
         return response()->json([
-            'pesan' => 'Rekomendasi jadwal berhasil dibuat',
-            'data' => $jadwal,
-            'belum_terjadwal' => $belumTerjadwal
+            'pesan' => $hasil['pesan'],
+            'jumlah_blok_dibuat' => $hasil['jumlah_blok_dibuat'],
+            'data' => $hasil['data'],
+            'belum_terjadwalkan' => $hasil['belum_terjadwalkan'],
         ]);
     }
 
-    private function tentukanDurasi(array $tugas): int
+    /*
+     * Menyediakan data jadwal bagi Dashboard dan SesiPomodoro.
+     * Jika tugas atau ketersediaan berubah, jadwal masa depan dihitung ulang
+     * pada request berikutnya. Tidak membutuhkan proses background.
+     */
+    public function ambilDataJadwal(Request $request): array
     {
-        // TODO: Durasi Sprint dan Flexible masih asumsi awal.
-        // Sesuaikan setelah mekanisme Pomodoro disepakati tim.
-
-        $durasi = $tugas['jenis_pekerjaan'] === 'sprint'
-            ? 25
-            : 50;
-
-        return min($durasi, (int) $tugas['estimasi_menit']);
-    }
-
-    private function hitungSkorUrgensi(array $tugas): int
-    {
-        $prioritas = (int) $tugas['prioritas'];
-
-        $deadline = strtotime($tugas['deadline']);
-        $hariIni = strtotime(date('Y-m-d'));
-
-        $selisihHari = (int) floor(
-            ($deadline - $hariIni) / 86400
+        // Sinkronkan status blok terlebih dahulu. Perubahan input atau
+        // blok yang baru terlewat akan memicu perhitungan ulang satu kali.
+        $this->sinkronkanStatusJadwal($request);
+        $signatureSekarang = $this->buatSignatureInputJadwal($request);
+        $signatureTersimpan = $request->session()->get('jadwal_signature_uji');
+        $adaBlokBaruTerlewat = (bool) $request->session()->get(
+            'jadwal_perlu_dihitung_ulang_uji',
+            false
         );
 
-        $skorPrioritas = $prioritas * 8;
-
-        if ($selisihHari < 0) {
-            $skorDeadline = 60;
-        } elseif ($selisihHari === 0) {
-            $skorDeadline = 55;
-        } elseif ($selisihHari <= 1) {
-            $skorDeadline = 45;
-        } elseif ($selisihHari <= 3) {
-            $skorDeadline = 35;
-        } elseif ($selisihHari <= 7) {
-            $skorDeadline = 20;
-        } else {
-            $skorDeadline = 10;
+        if ($signatureSekarang !== $signatureTersimpan || $adaBlokBaruTerlewat) {
+            $this->hitungUlangJadwal($request);
         }
 
-        return min($skorPrioritas + $skorDeadline, 100);
+        return $this->sinkronkanStatusJadwal($request);
+    }
+
+    public function ambilBlokUntukTugas(
+        Request $request,
+        int|string $idTugas,
+        int|string|null $idJadwal = null,
+        bool $harusSedangBerjalan = false
+    ): ?array {
+        foreach ($this->ambilDataJadwal($request) as $blok) {
+            if ((string) ($blok['tugas_id'] ?? '') !== (string) $idTugas) {
+                continue;
+            }
+            if ($idJadwal !== null && (string) ($blok['id'] ?? '') !== (string) $idJadwal) {
+                continue;
+            }
+
+            $statusYangDiizinkan = $harusSedangBerjalan
+                ? ['berjalan']
+                : ['terjadwal', 'berjalan'];
+
+            if (!in_array($blok['status'] ?? null, $statusYangDiizinkan, true)) {
+                continue;
+            }
+
+            return $blok;
+        }
+
+        return null;
+    }
+
+    /*
+     * Memperbarui blok kalender setelah sesi fokus selesai.
+     * Flexible memakai satu blok untuk satu sesi fokus, sedangkan Sprint
+     * mempertahankan satu blok utuh sampai seluruh estimasinya terpenuhi.
+     */
+    public function perbaruiBlokSetelahSesiFokus(
+        Request $request,
+        int|string $idJadwal,
+        string $jenisPekerjaan,
+        int $sisaEstimasi
+    ): void {
+        $daftarJadwal = $request->session()->get('jadwal_uji', []);
+        $daftarJadwal = is_array($daftarJadwal) ? $daftarJadwal : [];
+
+        foreach ($daftarJadwal as $index => $blok) {
+            if ((string) ($blok['id'] ?? '') !== (string) $idJadwal) {
+                continue;
+            }
+
+            $jenisPekerjaan = strtolower($jenisPekerjaan);
+            $blokPerluDiselesaikan = $jenisPekerjaan === 'flexible' || $sisaEstimasi <= 0;
+
+            if ($blokPerluDiselesaikan) {
+                $waktuMulai = strtotime(
+                    ($blok['tanggal'] ?? '') . ' ' . ($blok['jam_mulai'] ?? '')
+                );
+                $waktuSelesai = strtotime(
+                    ($blok['tanggal'] ?? '') . ' ' . ($blok['jam_selesai'] ?? '')
+                );
+                $waktuSekarang = time();
+
+                // Jika sesi selesai lebih cepat, sisa waktu blok dapat dipakai ulang.
+                if (
+                    $waktuMulai !== false &&
+                    $waktuSelesai !== false &&
+                    $waktuSekarang > $waktuMulai &&
+                    $waktuSekarang < $waktuSelesai
+                ) {
+                    $blok['jam_selesai'] = date('H:i', $waktuSekarang);
+                    $blok['durasi_blok_menit'] = max(
+                        1,
+                        (int) floor(($waktuSekarang - $waktuMulai) / 60)
+                    );
+                }
+
+                $blok['status'] = 'selesai';
+                $blok['selesai_pada'] = now()->toDateTimeString();
+            } else {
+                // Sprint tetap memakai satu blok utuh selama slotnya belum berakhir.
+                $waktuSelesai = strtotime(
+                    ($blok['tanggal'] ?? '') . ' ' . ($blok['jam_selesai'] ?? '')
+                );
+
+                if ($waktuSelesai !== false && $waktuSelesai > time()) {
+                    $blok['status'] = 'berjalan';
+                } else {
+                    $blok['status'] = 'terlewat';
+                    $request->session()->put('jadwal_perlu_dihitung_ulang_uji', true);
+                }
+            }
+
+            $blok['diperbarui_pada'] = now()->toDateTimeString();
+            $daftarJadwal[$index] = $blok;
+            break;
+        }
+
+        $request->session()->put('jadwal_uji', array_values($daftarJadwal));
+    }
+
+    private function hitungUlangJadwal(Request $request): array
+    {
+        $jadwalLama = $this->sinkronkanStatusJadwal($request);
+        $jadwalTetap = array_values(array_filter(
+            $jadwalLama,
+            fn (array $blok): bool => in_array(
+                $blok['status'] ?? null,
+                ['berjalan', 'selesai', 'terlewat'],
+                true
+            )
+        ));
+
+        $daftarTugas = $this->tugasController->hitungUlangPenilaian($request);
+
+        // Sprint yang sedang berlangsung sudah memiliki satu blok kalender
+        // untuk seluruh estimasi tersisa. Jangan menjadwalkan sisa tugas itu
+        // sekali lagi saat progres salah satu sesi Pomodoro diperbarui.
+        $idTugasSprintBerjalan = [];
+        foreach ($jadwalTetap as $blokTetap) {
+            if (
+                ($blokTetap['status'] ?? null) === 'berjalan' &&
+                strtolower((string) ($blokTetap['jenis_pekerjaan'] ?? '')) === 'sprint' &&
+                isset($blokTetap['tugas_id'])
+            ) {
+                $idTugasSprintBerjalan[(string) $blokTetap['tugas_id']] = true;
+                $this->tugasController->perbaruiStatusPenjadwalan(
+                    $request,
+                    $blokTetap['tugas_id'],
+                    'terjadwal'
+                );
+            }
+        }
+
+        $tugasAktif = array_values(array_filter(
+            $daftarTugas,
+            fn (array $tugas): bool =>
+                ($tugas['status'] ?? null) !== 'selesai' &&
+                (int) ($tugas['sisa_estimasi_menit'] ?? 0) > 0 &&
+                !isset($idTugasSprintBerjalan[(string) ($tugas['id'] ?? '')])
+        ));
+
+        if ($tugasAktif === []) {
+            $request->session()->put('jadwal_uji', $jadwalTetap);
+            $this->simpanSignatureJadwal($request);
+            $request->session()->forget('jadwal_perlu_dihitung_ulang_uji');
+
+            return [
+                'pesan' => 'Belum ada tugas aktif yang perlu dijadwalkan',
+                'jumlah_blok_dibuat' => 0,
+                'data' => $jadwalTetap,
+                'belum_terjadwalkan' => [],
+            ];
+        }
+
+        if (!$this->ketersediaanController->adaKetersediaan($request)) {
+            $belumTerjadwalkan = array_map(
+                fn (array $tugas): array => $this->buatAlasanBelumTerjadwal(
+                    $tugas,
+                    'Ketersediaan waktu belum diatur.'
+                ),
+                $tugasAktif
+            );
+
+            $request->session()->put('jadwal_uji', $jadwalTetap);
+            $this->simpanSignatureJadwal($request);
+            $request->session()->forget('jadwal_perlu_dihitung_ulang_uji');
+
+            return [
+                'pesan' => 'Pengguna belum mengatur ketersediaan waktu',
+                'jumlah_blok_dibuat' => 0,
+                'data' => $jadwalTetap,
+                'belum_terjadwalkan' => $belumTerjadwalkan,
+            ];
+        }
+
+        $slotPerTanggal = $this->siapkanSlotPerTanggal(
+            $request,
+            $tugasAktif,
+            $jadwalTetap
+        );
+
+        $blokBaru = [];
+        $belumTerjadwalkan = [];
+        $idBerikutnya = $this->idBerikutnya($jadwalLama);
+
+        foreach ($tugasAktif as $tugas) {
+            $idTugas = $tugas['id'] ?? null;
+            $sisaEstimasi = (int) ($tugas['sisa_estimasi_menit'] ?? 0);
+            $deadline = $this->waktuDeadline($tugas['deadline'] ?? null);
+            $jenisPekerjaan = strtolower((string) ($tugas['jenis_pekerjaan'] ?? 'flexible'));
+
+            if ($idTugas === null || $deadline === null || $sisaEstimasi <= 0) {
+                $belumTerjadwalkan[] = $this->buatAlasanBelumTerjadwal(
+                    $tugas,
+                    'Data tugas belum lengkap untuk proses penjadwalan.'
+                );
+                continue;
+            }
+
+            if ($jenisPekerjaan === 'sprint') {
+                $hasil = $this->jadwalkanSprint(
+                    $tugas,
+                    $slotPerTanggal,
+                    $deadline,
+                    $idBerikutnya
+                );
+                $alokasiFokus = $hasil['durasi_fokus'];
+
+                if ($hasil['blok'] !== null) {
+                    $blokBaru[] = $hasil['blok'];
+                    $idBerikutnya++;
+                }
+            } else {
+                $hasil = $this->jadwalkanFlexible(
+                    $tugas,
+                    $slotPerTanggal,
+                    $deadline,
+                    $idBerikutnya
+                );
+                $alokasiFokus = $hasil['durasi_fokus'];
+
+                foreach ($hasil['blok'] as $blok) {
+                    $blokBaru[] = $blok;
+                    $idBerikutnya++;
+                }
+            }
+
+            if ($alokasiFokus >= $sisaEstimasi) {
+                $statusTugas = 'terjadwal';
+            } elseif (
+                $deadline < time() ||
+                $alokasiFokus > 0 ||
+                ($tugas['rasio_beban_persen'] ?? 0) >= 100
+            ) {
+                $statusTugas = 'berisiko_deadline';
+            } else {
+                $statusTugas = 'belum_terjadwalkan';
+            }
+
+            $this->tugasController->perbaruiStatusPenjadwalan(
+                $request,
+                $idTugas,
+                $statusTugas
+            );
+
+            if ($alokasiFokus < $sisaEstimasi) {
+                $belumTerjadwalkan[] = $this->buatAlasanBelumTerjadwal(
+                    $tugas,
+                    $alokasiFokus > 0
+                        ? 'Sebagian estimasi dapat dijadwalkan, tetapi seluruh kebutuhan fokus belum tertampung.'
+                        : 'Tidak ditemukan slot yang cukup sebelum deadline.'
+                );
+            }
+        }
+
+        $hasilAkhir = array_merge($jadwalTetap, $blokBaru);
+        usort($hasilAkhir, fn (array $a, array $b): int =>
+            [$a['tanggal'] ?? '', $a['jam_mulai'] ?? ''] <=>
+            [$b['tanggal'] ?? '', $b['jam_mulai'] ?? '']
+        );
+
+        $request->session()->put('jadwal_uji', $hasilAkhir);
+        $this->simpanSignatureJadwal($request);
+        $request->session()->forget('jadwal_perlu_dihitung_ulang_uji');
+
+        return [
+            'pesan' => 'Rekomendasi jadwal berhasil dihitung ulang',
+            'jumlah_blok_dibuat' => count($blokBaru),
+            'data' => $hasilAkhir,
+            'belum_terjadwalkan' => $belumTerjadwalkan,
+        ];
+    }
+
+    private function siapkanSlotPerTanggal(
+        Request $request,
+        array $daftarTugas,
+        array $jadwalTetap
+    ): array {
+        $timestampDeadlineTerjauh = 0;
+
+        foreach ($daftarTugas as $tugas) {
+            $deadline = $this->waktuDeadline($tugas['deadline'] ?? null);
+            if ($deadline !== null) {
+                $timestampDeadlineTerjauh = max($timestampDeadlineTerjauh, $deadline);
+            }
+        }
+
+        $slotPerTanggal = [];
+        if ($timestampDeadlineTerjauh === 0) {
+            return $slotPerTanggal;
+        }
+
+        $tanggalMulai = new \DateTimeImmutable(date('Y-m-d'));
+        $tanggalAkhir = new \DateTimeImmutable(date('Y-m-d', $timestampDeadlineTerjauh));
+
+        for ($tanggal = $tanggalMulai; $tanggal <= $tanggalAkhir; $tanggal = $tanggal->modify('+1 day')) {
+            $tanggalString = $tanggal->format('Y-m-d');
+            $slot = $this->ketersediaanController->ambilSlotHarian(
+                $request,
+                $tanggalString,
+                $jadwalTetap
+            );
+
+            if ($slot !== []) {
+                $slotPerTanggal[$tanggalString] = $slot;
+            }
+        }
+
+        return $slotPerTanggal;
+    }
+
+    private function jadwalkanSprint(
+        array $tugas,
+        array &$slotPerTanggal,
+        int $deadline,
+        int $idJadwal
+    ): array {
+        $sisaEstimasi = (int) $tugas['sisa_estimasi_menit'];
+        $durasiBlok = $this->hitungDurasiBlokSprint($sisaEstimasi);
+
+        foreach ($slotPerTanggal as $tanggal => &$daftarSlot) {
+            foreach ($daftarSlot as $index => $slot) {
+                $awal = strtotime($tanggal . ' ' . $slot['jam_mulai']);
+                $akhirSlot = strtotime($tanggal . ' ' . $slot['jam_selesai']);
+                if ($awal === false || $akhirSlot === false) {
+                    continue;
+                }
+
+                $akhir = $awal + ($durasiBlok * 60);
+                if ($akhir > $akhirSlot || $akhir > $deadline) {
+                    continue;
+                }
+
+                $blok = $this->buatBlokJadwal(
+                    $tugas,
+                    $idJadwal,
+                    $tanggal,
+                    $awal,
+                    $akhir,
+                    $sisaEstimasi,
+                    $durasiBlok
+                );
+
+                if ($akhir < $akhirSlot) {
+                    $daftarSlot[$index]['jam_mulai'] = date('H:i', $akhir);
+                    $daftarSlot[$index]['durasi_menit'] = (int) floor(
+                        ($akhirSlot - $akhir) / 60
+                    );
+                } else {
+                    unset($daftarSlot[$index]);
+                }
+                $daftarSlot = array_values($daftarSlot);
+
+                return ['blok' => $blok, 'durasi_fokus' => $sisaEstimasi];
+            }
+        }
+        unset($daftarSlot);
+
+        return ['blok' => null, 'durasi_fokus' => 0];
+    }
+
+    private function jadwalkanFlexible(
+        array $tugas,
+        array &$slotPerTanggal,
+        int $deadline,
+        int $idJadwalAwal
+    ): array {
+        $sisa = (int) $tugas['sisa_estimasi_menit'];
+        $durasiTerjadwal = 0;
+        $blok = [];
+        $idJadwal = $idJadwalAwal;
+
+        foreach ($slotPerTanggal as $tanggal => &$daftarSlot) {
+            foreach ($daftarSlot as $index => &$slot) {
+                if ($sisa <= 0) {
+                    break 2;
+                }
+
+                $awal = strtotime($tanggal . ' ' . $slot['jam_mulai']);
+                $akhirSlot = strtotime($tanggal . ' ' . $slot['jam_selesai']);
+                if ($awal === false || $akhirSlot === false || $awal >= $deadline) {
+                    continue;
+                }
+
+                while ($sisa > 0) {
+                    $menitTersedia = (int) floor(($akhirSlot - $awal) / 60);
+                    $durasiFokus = min(25, $sisa);
+                    if ($menitTersedia < $durasiFokus) {
+                        break;
+                    }
+
+                    $akhir = $awal + ($durasiFokus * 60);
+                    if ($akhir > $deadline) {
+                        break;
+                    }
+
+                    $blok[] = $this->buatBlokJadwal(
+                        $tugas,
+                        $idJadwal,
+                        $tanggal,
+                        $awal,
+                        $akhir,
+                        $durasiFokus,
+                        $durasiFokus
+                    );
+                    $idJadwal++;
+                    $sisa -= $durasiFokus;
+                    $durasiTerjadwal += $durasiFokus;
+                    $awal = $akhir;
+
+                    if ($sisa > 0) {
+                        $awal += 5 * 60;
+                    }
+                }
+
+                if ($awal >= $akhirSlot) {
+                    unset($daftarSlot[$index]);
+                } else {
+                    $slot['jam_mulai'] = date('H:i', $awal);
+                    $slot['durasi_menit'] = (int) floor(($akhirSlot - $awal) / 60);
+                }
+            }
+            unset($slot);
+            $daftarSlot = array_values($daftarSlot);
+        }
+        unset($daftarSlot);
+
+        return ['blok' => $blok, 'durasi_fokus' => $durasiTerjadwal];
+    }
+
+    private function buatBlokJadwal(
+        array $tugas,
+        int $id,
+        string $tanggal,
+        int $waktuMulai,
+        int $waktuSelesai,
+        int $durasiFokus,
+        int $durasiBlok
+    ): array {
+        return [
+            'id' => $id,
+            'tugas_id' => $tugas['id'],
+            'judul' => $tugas['judul'],
+            'tanggal' => $tanggal,
+            'jam_mulai' => date('H:i', $waktuMulai),
+            'jam_selesai' => date('H:i', $waktuSelesai),
+            'durasi_fokus_menit' => $durasiFokus,
+            'durasi_blok_menit' => $durasiBlok,
+            'jenis_pekerjaan' => strtolower((string) ($tugas['jenis_pekerjaan'] ?? 'flexible')),
+            'prioritas' => $tugas['prioritas'] ?? 'rendah',
+            'status' => 'terjadwal',
+            'dibuat_pada' => now()->toDateTimeString(),
+        ];
+    }
+
+    private function hitungDurasiBlokSprint(int $durasiFokus): int
+    {
+        if ($durasiFokus <= 0) {
+            return 0;
+        }
+
+        $jumlahSesi = (int) ceil($durasiFokus / 25);
+        $jumlahJeda = max(0, $jumlahSesi - 1);
+
+        return $durasiFokus + ($jumlahJeda * 5);
+    }
+
+    private function sinkronkanStatusJadwal(Request $request): array
+    {
+        $jadwal = $request->session()->get('jadwal_uji', []);
+        $jadwal = is_array($jadwal) ? array_values(array_filter($jadwal, 'is_array')) : [];
+        $sekarang = time();
+        $berubah = false;
+
+        foreach ($jadwal as &$blok) {
+            if (!in_array($blok['status'] ?? null, ['terjadwal', 'berjalan'], true)) {
+                continue;
+            }
+
+            $mulai = strtotime(($blok['tanggal'] ?? '') . ' ' . ($blok['jam_mulai'] ?? ''));
+            $selesai = strtotime(($blok['tanggal'] ?? '') . ' ' . ($blok['jam_selesai'] ?? ''));
+            if ($mulai === false || $selesai === false) {
+                continue;
+            }
+
+            $tugas = isset($blok['tugas_id'])
+                ? $this->tugasController->ambilTugasById($request, $blok['tugas_id'])
+                : null;
+
+            if (($tugas['status'] ?? null) === 'selesai') {
+                $blok['status'] = 'selesai';
+                $berubah = true;
+            } elseif ($selesai <= $sekarang) {
+                $blok['status'] = 'terlewat';
+                $berubah = true;
+                $request->session()->put('jadwal_perlu_dihitung_ulang_uji', true);
+            } elseif ($mulai <= $sekarang && $sekarang < $selesai) {
+                if (($blok['status'] ?? null) !== 'berjalan') {
+                    $blok['status'] = 'berjalan';
+                    $berubah = true;
+                }
+            }
+        }
+        unset($blok);
+
+        if ($berubah) {
+            $request->session()->put('jadwal_uji', $jadwal);
+        }
+
+        return $jadwal;
+    }
+
+    private function buatSignatureInputJadwal(Request $request): string
+    {
+        $tugas = $request->session()->get('tugas_uji', []);
+        $ketersediaan = $request->session()->get('ketersediaan_uji', []);
+
+        return hash('sha256', serialize([
+            is_array($tugas) ? $tugas : [],
+            is_array($ketersediaan) ? $ketersediaan : [],
+        ]));
+    }
+
+    private function simpanSignatureJadwal(Request $request): void
+    {
+        $request->session()->put(
+            'jadwal_signature_uji',
+            $this->buatSignatureInputJadwal($request)
+        );
+    }
+
+    private function waktuDeadline(mixed $deadline): ?int
+    {
+        if (!is_string($deadline) || trim($deadline) === '') {
+            return null;
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $deadline)) {
+            $deadline .= ' 23:59:59';
+        }
+
+        $timestamp = strtotime($deadline);
+        return $timestamp === false ? null : $timestamp;
+    }
+
+    private function idBerikutnya(array $jadwal): int
+    {
+        $idTerbesar = 0;
+        foreach ($jadwal as $blok) {
+            $idTerbesar = max($idTerbesar, (int) ($blok['id'] ?? 0));
+        }
+
+        return $idTerbesar + 1;
+    }
+
+    private function buatAlasanBelumTerjadwal(array $tugas, string $alasan): array
+    {
+        return [
+            'tugas_id' => $tugas['id'] ?? null,
+            'judul' => $tugas['judul'] ?? null,
+            'alasan' => $alasan,
+        ];
     }
 }

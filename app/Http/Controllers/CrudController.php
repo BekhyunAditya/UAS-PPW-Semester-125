@@ -1,200 +1,136 @@
 <?php
+
 /**
  * Parent Controller khusus operasi CRUD.
  *
  * Menyediakan alur umum untuk menampilkan, menambahkan, melihat,
  * memperbarui, dan menghapus data berdasarkan ID.
- *
- * Controller turunan wajib menentukan konfigurasi dan aturan input
- * sesuai jenis data yang dikelolanya.
- *
- * Menyediakan beberapa method tambahan yang dapat di-override
- * oleh Controller turunan apabila membutuhkan proses khusus.
- *
- * Saat ini penyimpanan masih menggunakan Session sementara.
- * Nantinya perlu disesuaikan dengan Model dan Database yang
- * disepakati oleh anggota tim.
+ * Controller turunan menentukan aturan input dan proses khusus.
+ * Penyimpanan saat ini masih menggunakan Session sementara.
  */
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 abstract class CrudController extends Controller
 {
-    // Setiap child wajib menentukan tempat penyimpanan sementara.
     abstract protected function sessionKey(): string;
 
-    // Setiap child wajib menentukan nama data yang dikelola.
     abstract protected function resourceName(): string;
 
-    // Setiap child wajib menentukan aturan input saat membuat data.
     abstract protected function storeRules(): array;
 
-    // Setiap child wajib menentukan aturan input saat memperbarui data.
     abstract protected function updateRules(): array;
 
-
-    // Mengambil seluruh data.
     final public function index(Request $request): JsonResponse
     {
         $data = $request->session()->get($this->sessionKey(), []);
-
+        $data = is_array($data) ? $data : [];
         $data = $this->prepareList($data);
-
         $data = array_map(
-            fn($item) => $this->prepareResponseData($item),
+            fn ($item) => $this->prepareResponseData($item),
             $data
         );
 
         return response()->json([
             'pesan' => 'Menampilkan daftar ' . $this->resourceName(),
-            'data' => $data
+            'data' => $data,
         ]);
     }
 
-
-    // Menambahkan data baru.
     final public function store(Request $request): JsonResponse
     {
         $data = $request->validate($this->storeRules());
-
-        $daftarData = $request->session()->get(
-            $this->sessionKey(),
-            []
-        );
-
-        $idBaru = $this->nextId($daftarData);
+        $daftarData = $request->session()->get($this->sessionKey(), []);
+        $daftarData = is_array($daftarData) ? $daftarData : [];
 
         $data = $this->prepareStoreData($data, $request);
-
-        $dataBaru = array_merge([
-            'id' => $idBaru
-        ], $data);
-
+        $dataBaru = array_merge(['id' => $this->nextId($daftarData)], $data);
         $daftarData[] = $dataBaru;
 
-        $request->session()->put(
-            $this->sessionKey(),
-            $daftarData
-        );
+        $request->session()->put($this->sessionKey(), array_values($daftarData));
 
         return response()->json([
             'pesan' => $this->resourceName() . ' berhasil ditambahkan',
-            'data' => $this->prepareResponseData($dataBaru)
+            'data' => $this->prepareResponseData($dataBaru),
         ], 201);
     }
 
-
-    // Mengambil satu data berdasarkan ID.
-    final public function show(
-        Request $request,
-        string $id
-    ): JsonResponse {
-        $daftarData = $request->session()->get(
-            $this->sessionKey(),
-            []
-        );
-
+    final public function show(Request $request, string $id): JsonResponse
+    {
+        $daftarData = $request->session()->get($this->sessionKey(), []);
+        $daftarData = is_array($daftarData) ? $daftarData : [];
         $index = $this->findIndexById($daftarData, $id);
 
         if ($index === null) {
             return response()->json([
-                'pesan' => $this->resourceName() . ' tidak ditemukan'
+                'pesan' => $this->resourceName() . ' tidak ditemukan',
             ], 404);
         }
 
         return response()->json([
             'pesan' => $this->resourceName() . ' ditemukan',
-            'data' => $this->prepareResponseData($daftarData[$index])
+            'data' => $this->prepareResponseData($daftarData[$index]),
         ]);
     }
 
-
-    // Memperbarui data berdasarkan ID.
-    final public function update(
-        Request $request,
-        string $id
-    ): JsonResponse {
-        $daftarData = $request->session()->get(
-            $this->sessionKey(),
-            []
-        );
-
+    final public function update(Request $request, string $id): JsonResponse
+    {
+        $daftarData = $request->session()->get($this->sessionKey(), []);
+        $daftarData = is_array($daftarData) ? $daftarData : [];
         $index = $this->findIndexById($daftarData, $id);
 
         if ($index === null) {
             return response()->json([
-                'pesan' => $this->resourceName() . ' tidak ditemukan'
+                'pesan' => $this->resourceName() . ' tidak ditemukan',
             ], 404);
         }
 
         $data = $request->validate($this->updateRules());
-
         $daftarData[$index] = $this->prepareUpdateData(
             $daftarData[$index],
             $data,
             $request
         );
 
-        $request->session()->put(
-            $this->sessionKey(),
-            $daftarData
-        );
+        $request->session()->put($this->sessionKey(), array_values($daftarData));
 
         return response()->json([
             'pesan' => $this->resourceName() . ' berhasil diperbarui',
-            'data' => $this->prepareResponseData($daftarData[$index])
+            'data' => $this->prepareResponseData($daftarData[$index]),
         ]);
     }
 
-
-    // Menghapus data berdasarkan ID.
-    final public function destroy(
-        Request $request,
-        string $id
-    ): JsonResponse {
-        $daftarData = $request->session()->get(
-            $this->sessionKey(),
-            []
-        );
-
+    final public function destroy(Request $request, string $id): JsonResponse
+    {
+        $daftarData = $request->session()->get($this->sessionKey(), []);
+        $daftarData = is_array($daftarData) ? $daftarData : [];
         $index = $this->findIndexById($daftarData, $id);
 
         if ($index === null) {
             return response()->json([
-                'pesan' => $this->resourceName() . ' tidak ditemukan'
+                'pesan' => $this->resourceName() . ' tidak ditemukan',
             ], 404);
         }
 
         $dataDihapus = $daftarData[$index];
+        $this->beforeDestroy($dataDihapus, $request);
 
         unset($daftarData[$index]);
-
-        $request->session()->put(
-            $this->sessionKey(),
-            array_values($daftarData)
-        );
+        $request->session()->put($this->sessionKey(), array_values($daftarData));
 
         return response()->json([
             'pesan' => $this->resourceName() . ' berhasil dihapus',
-            'data' => $dataDihapus
+            'data' => $dataDihapus,
         ]);
     }
 
-
-    // Mengatur data tambahan sebelum disimpan.
-    // Child boleh mengubah perilaku ini.
-    protected function prepareStoreData(
-        array $data,
-        Request $request
-    ): array {
+    protected function prepareStoreData(array $data, Request $request): array
+    {
         return $data;
     }
 
-
-    // Mengatur data ketika diperbarui.
-    // Secara default, data lama digabung dengan perubahan baru.
     protected function prepareUpdateData(
         array $dataLama,
         array $dataBaru,
@@ -203,41 +139,35 @@ abstract class CrudController extends Controller
         return array_merge($dataLama, $dataBaru);
     }
 
+    /** Hook sebelum data dihapus; child dapat menjaga konsistensi data terkait. */
+    protected function beforeDestroy(array $data, Request $request): void
+    {
+    }
 
-    // Mengatur data yang dikembalikan dalam response.
     protected function prepareResponseData(array $data): array
     {
         return $data;
     }
 
-
-    // Mengatur urutan daftar data.
     protected function prepareList(array $data): array
     {
         return array_values($data);
     }
 
-
-    // Membuat ID berikutnya berdasarkan data yang tersedia.
     private function nextId(array $daftarData): int
     {
         $idTerbesar = 0;
-
         foreach ($daftarData as $data) {
-            $idTerbesar = max($idTerbesar, (int) $data['id']);
+            $idTerbesar = max($idTerbesar, (int) ($data['id'] ?? 0));
         }
 
         return $idTerbesar + 1;
     }
 
-
-    // Mencari posisi data berdasarkan ID.
-    private function findIndexById(
-        array $daftarData,
-        string $id
-    ): int|string|null {
+    private function findIndexById(array $daftarData, string $id): int|string|null
+    {
         foreach ($daftarData as $index => $data) {
-            if ((string) $data['id'] === $id) {
+            if ((string) ($data['id'] ?? '') === $id) {
                 return $index;
             }
         }
