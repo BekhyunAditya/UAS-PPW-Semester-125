@@ -19,7 +19,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-class AutentikasiController extends Controller
+class AutentikasiController
 {
     public function login(Request $request)
     {

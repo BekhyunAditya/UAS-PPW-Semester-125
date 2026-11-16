@@ -9,7 +9,7 @@ use App\Http\Controllers\TugasController as TugasData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class DashboardController extends Controller
+class DashboardController
 {
     public function __construct(
         private JadwalData $jadwalController,

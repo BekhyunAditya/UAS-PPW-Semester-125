@@ -7,7 +7,7 @@ use App\Http\Controllers\TugasController as TugasData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class JadwalController extends Controller
+class JadwalController
 {
     public function __construct(
         private KetersediaanData $ketersediaanController,

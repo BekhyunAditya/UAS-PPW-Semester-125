@@ -6,7 +6,7 @@ use App\Http\Controllers\TugasController as TugasData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class FilterTugasController extends Controller
+class FilterTugasController
 {
     public function __construct(
         private TugasData $tugasController
