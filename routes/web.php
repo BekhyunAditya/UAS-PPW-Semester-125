@@ -11,57 +11,52 @@ use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FilterTugasController;
 
-// Semua route ini sementara untuk pengujian lokal.
-// TODO: Sesuaikan endpoint setelah kontrak REST API kelompok final.
+// Seluruh route ini masih digunakan untuk pengujian lokal.
+// Endpoint dan HTTP method final mengikuti kesepakatan kontrak REST API kelompok.
 Route::prefix('uji')->group(function () {
 
-     // PENDAFTARAN
+    // PENDAFTARAN DAN LOGIN: dapat diakses tanpa Session login.
     Route::post('/daftar', [PendaftaranController::class, 'store']);
-
-
-    // LOGIN & LOGOUT
     Route::post('/login', [AutentikasiController::class, 'login']);
 
+    // Fitur yang membutuhkan Session login.
     Route::middleware('cek.login')->group(function () {
+
+        // LOGOUT
+        Route::post('/logout', [AutentikasiController::class, 'logout']);
+
         // TUGAS
         Route::get('/tugas', [TugasController::class, 'index']);
         Route::post('/tugas', [TugasController::class, 'store']);
         Route::get('/tugas/{id}', [TugasController::class, 'show']);
-        Route::put('/tugas/{id}', [TugasController::class, 'update']);
         Route::patch('/tugas/{id}', [TugasController::class, 'update']);
         Route::delete('/tugas/{id}', [TugasController::class, 'destroy']);
-
 
         // SESI POMODORO
         Route::get('/pomodoro', [SesiPomodoroController::class, 'index']);
         Route::post('/pomodoro', [SesiPomodoroController::class, 'store']);
         Route::get('/pomodoro/{id}', [SesiPomodoroController::class, 'show']);
-        Route::put('/pomodoro/{id}', [SesiPomodoroController::class, 'update']);
         Route::patch('/pomodoro/{id}', [SesiPomodoroController::class, 'update']);
         Route::delete('/pomodoro/{id}', [SesiPomodoroController::class, 'destroy']);
-
 
         // KETERSEDIAAN WAKTU
         Route::get('/ketersediaan', [KetersediaanController::class, 'index']);
         Route::post('/ketersediaan', [KetersediaanController::class, 'store']);
         Route::get('/ketersediaan/{id}', [KetersediaanController::class, 'show']);
-        Route::put('/ketersediaan/{id}', [KetersediaanController::class, 'update']);
         Route::patch('/ketersediaan/{id}', [KetersediaanController::class, 'update']);
         Route::delete('/ketersediaan/{id}', [KetersediaanController::class, 'destroy']);
 
-
         // JADWAL
         Route::get('/jadwal', [JadwalController::class, 'index']);
-        Route::get('/jadwal/rekomendasi', [JadwalController::class, 'rekomendasi']);
 
-        // Dashboard Summary
+        // Rekomendasi menghitung ulang dan menyimpan perubahan jadwal ke Session,
+        // sehingga menggunakan POST untuk route pengujian ini.
+        Route::post('/jadwal/rekomendasi', [JadwalController::class, 'rekomendasi']);
+
+        // DASHBOARD SUMMARY
         Route::get('/dashboard', [DashboardController::class, 'index']);
 
-        // Filter Tugas
+        // FILTER TUGAS
         Route::get('/filter-tugas', [FilterTugasController::class, 'index']);
-        
-        //LOGOUT
-        Route::post('/logout', [AutentikasiController::class, 'logout']);
     });
-
 });
