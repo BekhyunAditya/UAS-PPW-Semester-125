@@ -1,20 +1,5 @@
 <?php
-/**
- * Controller untuk menangani proses pendaftaran akun pengguna.
- *
- * Bertanggung jawab untuk:
- *
- * - Menerima data pendaftaran pengguna.
- * - Memeriksa kelengkapan dan format data yang dikirim.
- * - Memeriksa apakah email sudah digunakan.
- * - Mengubah password menjadi hash menggunakan Hash::make().
- * - Menyimpan data pengguna.
- * - Mengembalikan informasi hasil pendaftaran tanpa
- *   mengirimkan password atau hash password ke response.
- *
- * Penyimpanan akun saat ini masih menggunakan Session sementara.
- * Nantinya akan diintegrasikan dengan User Model dan Database.
- */
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -24,22 +9,17 @@ class PendaftaranController
 {
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'nama' => ['required', 'string', 'max:100'],
+        $data = $request->validate(
+            [ 'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255'],
-            'password' => ['required', 'string', 'min:8', 'confirmed']
-        ]);
+            'password' => ['required','string','min:8','confirmed','regex:/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$/'] ], 
+            ['password.regex' => 'Password harus memiliki minimal 8 karakter, huruf besar, huruf kecil, angka, dan simbol.']);
 
         $daftarPengguna = $request->session()->get('pengguna_uji', []);
 
         foreach ($daftarPengguna as $pengguna) {
-            if (
-                strtolower($pengguna['email']) ===
-                strtolower($data['email'])
-            ) {
-                return response()->json([
-                    'pesan' => 'Email sudah terdaftar'
-                ], 409);
+            if (strtolower($pengguna['email']) === strtolower($data['email'])) {
+                return back()->withInput()->with('error', 'Email sudah terdaftar.');
             }
         }
 
@@ -49,27 +29,16 @@ class PendaftaranController
             $idBaru = max($idBaru, $pengguna['id'] + 1);
         }
 
-        $penggunaBaru = [
-            'id' => $idBaru,
+        $penggunaBaru = 
+           ['id' => $idBaru,
             'nama' => $data['nama'],
             'email' => $data['email'],
-            'password' => Hash::make($data['password'])
-        ];
+            'password' => Hash::make($data['password'])];
 
         $daftarPengguna[] = $penggunaBaru;
 
-        $request->session()->put(
-            'pengguna_uji',
-            $daftarPengguna
-        );
+        $request->session()->put('pengguna_uji', $daftarPengguna);
 
-        return response()->json([
-            'pesan' => 'Pendaftaran berhasil',
-            'data' => [
-                'id' => $penggunaBaru['id'],
-                'nama' => $penggunaBaru['nama'],
-                'email' => $penggunaBaru['email']
-            ]
-        ], 201);
+        return redirect()->route('login')->with('success', 'Pendaftaran berhasil. Silakan login.');
     }
 }

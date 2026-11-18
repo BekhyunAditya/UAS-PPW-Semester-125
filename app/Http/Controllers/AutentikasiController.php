@@ -1,19 +1,5 @@
 <?php
-/**
- * Controller untuk menangani proses autentikasi pengguna.
- *
- * Bertanggung jawab untuk:
- *
- * - Menerima email dan password dari pengguna.
- * - Mencari data akun berdasarkan email.
- * - Memeriksa kecocokan password menggunakan Hash::check().
- * - Membuat status login pengguna setelah autentikasi berhasil.
- * - Mengakhiri status login ketika pengguna melakukan logout.
- *
- * Controller ini menggunakan data akun sementara dari Session.
- * Nantinya mekanisme autentikasi perlu disesuaikan dengan
- * User Model serta metode autentikasi yang disepakati kelompok.
- */
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
@@ -23,57 +9,40 @@ class AutentikasiController
 {
     public function login(Request $request)
     {
-        $data = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string']
-        ]);
+        $data = $request->validate([ 'email' => ['required', 'email'], 'password' => ['required', 'string']]);
 
-        $daftarPengguna = $request->session()->get('pengguna_uji', []);
+        $daftarPengguna = $request->session()->get( 'pengguna_uji', [] );
 
         $penggunaDitemukan = null;
 
         foreach ($daftarPengguna as $pengguna) {
-            if (
-                strtolower($pengguna['email']) ===
-                strtolower($data['email'])
-                &&
-                Hash::check($data['password'], $pengguna['password'])
-            ) {
+            if ( strtolower($pengguna['email']) === strtolower($data['email']) && Hash::check($data['password'], $pengguna['password'])) {
                 $penggunaDitemukan = $pengguna;
                 break;
             }
         }
 
         if ($penggunaDitemukan === null) {
-            return response()->json([
-                'pesan' => 'Email atau password tidak sesuai'
-            ], 401);
+            return back()->withInput()->with('error', 'Email atau password tidak sesuai.');
         }
 
         $request->session()->regenerate();
 
-        $dataLogin = [
-            'id' => $penggunaDitemukan['id'],
-            'nama' => $penggunaDitemukan['nama'],
-            'email' => $penggunaDitemukan['email']
-        ];
+        $dataLogin = ['id' => $penggunaDitemukan['id'], 'nama' => $penggunaDitemukan['nama'], 'email' => $penggunaDitemukan['email']];
 
         $request->session()->put('pengguna_login', $dataLogin);
 
-        return response()->json([
-            'pesan' => 'Login berhasil',
-            'data' => $dataLogin
-        ]);
+        return redirect()->route('dashboard')->with('success', 'Login berhasil.');
     }
 
     public function logout(Request $request)
     {
         $request->session()->forget('pengguna_login');
 
-        $request->session()->regenerate();
+        $request->session()->invalidate();
 
-        return response()->json([
-            'pesan' => 'Logout berhasil'
-        ]);
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('success', 'Logout berhasil.');
     }
 }
