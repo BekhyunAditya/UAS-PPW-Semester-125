@@ -4,328 +4,336 @@ Branch ini berisi pengerjaan **Back-End** untuk proyek **KuyFokus**, aplikasi we
 
 ## Status Pengerjaan
 
-> **STATUS: IMPLEMENTASI LOGIKA BACK-END DENGAN SESSION SEMENTARA — BELUM TERINTEGRASI FINAL**
+> **STATUS: IMPLEMENTASI REGISTER, LOGIN, LOGOUT, DAN MIDDLEWARE DENGAN SESSION SEMENTARA — BELUM TERINTEGRASI FINAL**
 
-Controller pada branch ini sudah dikembangkan dengan validasi, pengolahan state, aturan bisnis, dan interaksi antar-Controller. Penyimpanan data masih menggunakan Laravel Session untuk pengujian alur Backend secara mandiri.
+Pada tahap ini, branch Backend sedang difokuskan pada **alur autentikasi dasar** menggunakan Laravel Session sebagai penyimpanan sementara.
 
-Implementasi ini belum menjadi Backend final karena beberapa integrasi masih menunggu tahap koordinasi dan kesepakatan tim:
+Fitur yang sudah dikerjakan:
 
-- **Frontend (FE):** Penyesuaian field, alur penggunaan, dan kebutuhan data yang akan ditampilkan.
-- **REST API:** Kesepakatan endpoint final, HTTP method, parameter, format request/response JSON, dan status code.
-- **Model/Database:** Pembuatan serta penyelarasan Model, relasi Eloquent, dan struktur penyimpanan data.
+- Pendaftaran akun melalui `PendaftaranController`.
+- Login melalui `AutentikasiController`.
+- Logout melalui `AutentikasiController`.
+- Penyimpanan data akun sementara menggunakan Laravel Session.
+- Penyimpanan identitas pengguna yang sedang login menggunakan Session.
+- Middleware custom `CekLogin` untuk memeriksa apakah pengguna sudah login.
+- Perlindungan route yang membutuhkan autentikasi menggunakan middleware `cek.login`.
+- Pengaturan route register, login, logout, dan halaman yang membutuhkan login di `routes/web.php`.
+- Validasi input register dan login menggunakan fitur validasi Laravel.
+- Password disimpan dalam bentuk hash menggunakan `Hash::make()`.
+- Password saat login diverifikasi menggunakan `Hash::check()`.
+- Session ID diregenerasi setelah login berhasil.
 
-Migration yang telah dibagikan anggota tim lain masih merupakan rancangan sementara. File migration tersebut **bukan bagian dari branch BE ini dan belum dianggap sebagai struktur Database final**. Belum ada Model final yang digunakan oleh Controller pada branch ini.
+Implementasi ini **belum menggunakan Model/Eloquent atau Database sebagai penyimpanan akun final**. Session masih digunakan untuk menguji alur autentikasi secara mandiri sebelum integrasi dengan struktur data final.
 
-Dengan demikian, nama field, status internal, struktur Session, dan beberapa alur proses masih dapat disesuaikan setelah kebutuhan antartim disepakati.
+### Komponen yang terlibat
 
-## Fitur dan Tanggung Jawab Controller
+| File | Tanggung Jawab |
+|---|---|
+| `app/Http/Controllers/PendaftaranController.php` | Menangani proses pendaftaran akun dan penyimpanan data akun sementara ke Session. |
+| `app/Http/Controllers/AutentikasiController.php` | Menangani login, verifikasi password, penyimpanan identitas pengguna yang login, dan logout. |
+| `app/Http/Middleware/CekLogin.php` | Memeriksa apakah terdapat identitas pengguna yang sedang login pada Session. |
+| `routes/web.php` | Mengatur route register, login, logout, serta route yang dilindungi middleware `cek.login`. |
+| `bootstrap/app.php` | Mendaftarkan alias middleware `cek.login` agar dapat digunakan oleh route. |
 
-| Fitur | Controller | Tanggung Jawab Saat Ini |
-|---|---|---|
-| Pengelolaan Tugas | `TugasController` | CRUD tugas, validasi input, pengelolaan estimasi tersisa, perhitungan prioritas/rasio beban, dan status penjadwalan. |
-| Ketersediaan Waktu | `KetersediaanController` | Mengelola pola ketersediaan mingguan dan pengecualian tanggal, memvalidasi rentang waktu, mencegah bentrokan slot, serta menghitung slot kosong. |
-| Penjadwalan Otomatis | `JadwalController` | Mengurutkan tugas, memeriksa ketersediaan, mencegah bentrokan jadwal, menyusun Sprint/Flexible, dan menghitung ulang blok jadwal yang terdampak. |
-| Sesi Pomodoro | `SesiPomodoroController` | Memulai, menyelesaikan, dan membatalkan sesi; memeriksa tugas serta blok jadwal; membatasi satu sesi berjalan; dan memperbarui estimasi tugas. |
-| Dashboard Summary | `DashboardController` | Menggabungkan ringkasan tugas, jadwal mendatang, tugas berisiko, aktivitas fokus, dan daftar tugas yang sudah difilter. |
-| Filter Tugas | `FilterTugasController` | Menyaring tugas berdasarkan status, kategori/mata kuliah, jenis pengerjaan, dan prioritas. |
-| Pendaftaran | `PendaftaranController` | Menangani pendaftaran akun dan pengolahan password. |
-| Autentikasi | `AutentikasiController` | Menangani login, logout, dan Session autentikasi sementara. |
+## Pendaftaran
 
-## Struktur Controller
+Pendaftaran menggunakan `PendaftaranController`.
 
-Seluruh Controller berada di `app/Http/Controllers/`.
+Data pendaftaran yang diproses saat ini meliputi:
+
+- Nama pengguna.
+- Email.
+- Password.
+- Konfirmasi password.
+
+Password tidak disimpan dalam bentuk plaintext. Password diproses menggunakan:
+
+```php
+Hash::make($request->password)
+```
+
+Sebelum akun dibuat, email diperiksa untuk memastikan belum digunakan oleh akun lain yang tersimpan pada Session.
+
+Validasi password saat ini mensyaratkan minimal 8 karakter dan konfirmasi password harus sesuai.
+
+Data akun sementara disimpan pada Session dengan key:
+
+```text
+pengguna_uji
+```
+
+Struktur ini masih digunakan untuk kebutuhan pengujian dan **belum dianggap sebagai struktur Database final**.
+
+## Login
+
+Login ditangani oleh `AutentikasiController`.
+
+Alur login saat ini:
+
+1. User mengirim email dan password melalui form login.
+2. Controller melakukan validasi input.
+3. Controller mencari akun berdasarkan email pada Session `pengguna_uji`.
+4. Password yang diberikan diperiksa menggunakan `Hash::check()`.
+5. Jika berhasil, Session ID diregenerasi.
+6. Identitas pengguna yang berhasil login disimpan pada Session `pengguna_login`.
+7. User dapat mengakses route yang dilindungi middleware `cek.login`.
+
+Data identitas login yang disimpan pada Session digunakan untuk mengetahui pengguna yang sedang aktif.
+
+Session login menggunakan struktur:
+
+```text
+pengguna_login
+```
+
+Dengan data identitas pengguna yang diperlukan oleh aplikasi.
+
+Password tidak disimpan kembali ke `pengguna_login`.
+
+## Logout
+
+Logout ditangani oleh `AutentikasiController`.
+
+Proses logout hanya menghapus identitas pengguna yang sedang login:
+
+```php
+$request->session()->forget('pengguna_login');
+```
+
+Kemudian Session ID diregenerasi.
+
+Data akun pada:
+
+```text
+pengguna_uji
+```
+
+tidak ikut dihapus karena data tersebut masih digunakan sebagai penyimpanan sementara akun untuk kebutuhan pengujian.
+
+Dengan demikian, logout dari satu akun tidak menghapus daftar akun yang dapat digunakan untuk login kembali.
+
+## Middleware `CekLogin`
+
+Middleware custom berada di:
+
+```text
+app/Http/Middleware/CekLogin.php
+```
+
+Tugas middleware adalah memeriksa apakah pengguna memiliki data login yang valid pada Session `pengguna_login`.
+
+Alur pemeriksaannya:
+
+1. Memastikan request memiliki Session.
+2. Mengambil data `pengguna_login`.
+3. Mengambil ID pengguna dari data tersebut.
+4. Memastikan ID tersedia dan valid.
+5. Jika tidak valid, akses route ditolak.
+6. Jika valid, request diteruskan ke route berikutnya.
+
+Middleware ini digunakan untuk membatasi akses ke route yang membutuhkan login.
+
+Alias middleware:
+
+```text
+cek.login
+```
+
+digunakan pada route sehingga tidak perlu menuliskan class `CekLogin` secara langsung pada setiap route.
+
+## Pendaftaran Middleware
+
+Alias `cek.login` didaftarkan pada:
+
+```text
+bootstrap/app.php
+```
+
+Contoh pendaftarannya:
+
+```php
+->withMiddleware(function (Middleware $middleware): void {
+    $middleware->alias([
+        'cek.login' => \App\Http\Middleware\CekLogin::class,
+    ]);
+})
+```
+
+Setelah alias didaftarkan, `web.php` dapat menggunakan:
+
+```php
+Route::middleware('cek.login')
+```
+
+**Catatan:** Pada progress autentikasi ini, `bootstrap/app.php` hanya dicatat sebagai tempat pendaftaran alias middleware. Perubahan file tersebut tidak menjadi bagian dari perubahan utama Controller dan `web.php` pada progress ini.
+
+## Route Autentikasi
+
+Route autentikasi berada di:
+
+```text
+routes/web.php
+```
+
+Route yang berkaitan dengan autentikasi saat ini meliputi:
+
+| HTTP Method | Endpoint | Fungsi | Middleware |
+|---|---|---|---|
+| GET | `/login` | Menampilkan halaman login | Tidak |
+| POST | `/login` | Memproses login | Tidak |
+| GET | `/register` | Menampilkan halaman register | Tidak |
+| POST | `/register` | Memproses pendaftaran | Tidak |
+| POST | `/logout` | Memproses logout | `cek.login` |
+| GET | `/dashboard` | Menampilkan halaman yang membutuhkan login | `cek.login` |
+
+Route register dan login tidak menggunakan middleware `cek.login` karena pengguna belum memiliki Session login pada tahap tersebut.
+
+Route logout dan halaman yang membutuhkan akun login berada di dalam middleware `cek.login`.
+
+Secara sederhana, alurnya:
+
+```text
+Register
+    ↓
+PendaftaranController
+    ↓
+Session: pengguna_uji
+    ↓
+Akun tersedia untuk login
+
+Login
+    ↓
+AutentikasiController
+    ↓
+Cek email + Hash::check()
+    ↓
+Session: pengguna_login
+    ↓
+CekLogin
+    ↓
+Akses halaman yang dilindungi
+
+Logout
+    ↓
+AutentikasiController
+    ↓
+forget('pengguna_login')
+    ↓
+Session login dihapus
+```
+
+## Session yang Digunakan
+
+Pada tahap pengujian autentikasi saat ini terdapat dua data Session utama:
+
+| Session Key | Fungsi |
+|---|---|
+| `pengguna_uji` | Menyimpan daftar akun sementara yang telah didaftarkan. |
+| `pengguna_login` | Menyimpan identitas pengguna yang sedang login. |
+
+Keduanya memiliki fungsi berbeda.
+
+`pengguna_uji` digunakan sebagai sumber data akun untuk proses login, sedangkan `pengguna_login` digunakan untuk menandai identitas pengguna yang sedang aktif.
+
+Logout hanya menghapus `pengguna_login`, bukan `pengguna_uji`.
+
+## Validasi dan Password
+
+Validasi menggunakan fitur bawaan Laravel melalui:
+
+```php
+$request->validate(...)
+```
+
+Password diproses menggunakan Laravel Hash:
+
+```php
+Hash::make(...)
+```
+
+Saat login, password diverifikasi menggunakan:
+
+```php
+Hash::check(...)
+```
+
+`Hash::make()` digunakan saat membuat akun, sedangkan `Hash::check()` digunakan ketika mencocokkan password login dengan password yang sudah di-hash.
+
+Password tidak perlu diproses menggunakan `htmlspecialchars()`. Perlindungan XSS dilakukan pada saat data ditampilkan kembali ke HTML, misalnya menggunakan output escaping bawaan Blade:
+
+```blade
+{{ $pengguna['nama'] }}
+```
+
+Bukan dengan mengubah password atau seluruh input menjadi hasil `htmlspecialchars()` saat penyimpanan.
+
+## Perlindungan CSRF
+
+Route autentikasi menggunakan `routes/web.php`, sehingga request POST menggunakan middleware `web` Laravel dan perlindungan CSRF bawaan.
+
+Form register dan login perlu menggunakan token CSRF Laravel:
+
+```blade
+@csrf
+```
+
+Hal yang sama berlaku untuk form logout apabila logout dilakukan melalui POST.
+
+## Kondisi Integrasi Saat Ini
+
+Implementasi autentikasi saat ini masih merupakan **implementasi sementara untuk pengujian alur Backend**.
+
+Yang sudah tersedia:
+
+- Register.
+- Login.
+- Logout.
+- Session akun sementara.
+- Session identitas login.
+- Password hashing.
+- Password verification.
+- Session regeneration setelah login.
+- Middleware `CekLogin`.
+- Alias middleware `cek.login`.
+- Route yang dilindungi middleware.
+- Validasi input.
+- Perlindungan CSRF melalui route `web`.
+
+Yang belum menjadi implementasi final:
+
+1. Penggunaan Model/Eloquent untuk data akun.
+2. Penggunaan Database sebagai penyimpanan akun permanen.
+3. Penyesuaian struktur data akun dengan Model/Database final.
+4. Penyesuaian autentikasi dengan kebutuhan Frontend final.
+5. Penentuan mekanisme autentikasi final sesuai arsitektur kelompok.
+6. Pengujian integrasi autentikasi dengan keseluruhan aplikasi.
+
+**Catatan untuk anggota tim:** implementasi pada branch ini saat ini ditujukan untuk menunjukkan dan menguji **alur register → login → akses route → logout** menggunakan Session. Struktur Session dan penyimpanan akun masih sementara sehingga jangan dianggap sebagai struktur data final untuk Model/Database.
+
+## File yang Diubah pada Progress Ini
 
 ```text
 app/
-└── Http/
-    └── Controllers/
-        ├── CrudController.php
-        ├── TugasController.php
-        ├── SesiPomodoroController.php
-        ├── KetersediaanController.php
-        ├── JadwalController.php
-        ├── PendaftaranController.php
-        ├── AutentikasiController.php
-        ├── DashboardController.php
-        └── FilterTugasController.php
+├── Http/
+│   ├── Controllers/
+│   │   ├── PendaftaranController.php
+│   │   └── AutentikasiController.php
+│   │
+│   └── Middleware/
+│       └── CekLogin.php
+│
+└── ...
+
+routes/
+└── web.php
 ```
 
-### Pola CRUD
+Pendaftaran alias middleware `cek.login` dilakukan di:
 
-`CrudController` menjadi parent Controller yang menyediakan alur umum `index`, `store`, `show`, `update`, dan `destroy`. Controller yang mewarisinya:
-
-- `TugasController`
-- `SesiPomodoroController`
-- `KetersediaanController`
-
-Child Controller menentukan `sessionKey()`, `resourceName()`, `storeRules()`, dan `updateRules()`, serta dapat menyesuaikan hook seperti `prepareStoreData()`, `prepareUpdateData()`, `prepareResponseData()`, `prepareList()`, dan `beforeDestroy()`.
-
-`beforeDestroy()` digunakan oleh `SesiPomodoroController` untuk mengembalikan estimasi tugas ketika riwayat sesi yang sudah selesai dihapus.
-
-`JadwalController`, `DashboardController`, dan `FilterTugasController` tidak mewarisi `CrudController` karena tanggung jawab utamanya bukan operasi CRUD standar.
-
-## Interaksi Antar-Controller
-
-Beberapa Controller menggunakan constructor dependency injection dan alias `use` agar dapat memakai proses pengolahan data dari Controller lain.
-
-| Controller | Menggunakan | Tujuan |
-|---|---|---|
-| `DashboardController` | `JadwalController`, `SesiPomodoroController`, `FilterTugasController`, `TugasController` | Menggabungkan sumber data untuk ringkasan Dashboard. |
-| `JadwalController` | `KetersediaanController`, `TugasController` | Mengambil slot tersedia dan daftar tugas untuk penjadwalan. |
-| `SesiPomodoroController` | `TugasController`, `JadwalController` | Memastikan tugas dan blok jadwal valid serta memperbarui progres setelah sesi selesai. |
-| `FilterTugasController` | `TugasController` | Mengambil daftar tugas dari satu sumber sebelum menerapkan filter. |
-| `TugasController` | `KetersediaanController` | Menghitung kapasitas waktu tersedia sebelum deadline untuk penilaian tugas. |
-
-Method internal yang digunakan untuk berbagi data mengembalikan array. Controller tidak memanggil action `index()` Controller lain lalu membongkar `JsonResponse`-nya.
-
-Pola dependency injection antar-Controller ini digunakan pada tahap pengerjaan sekarang. Struktur dapat dievaluasi kembali apabila nantinya logika bisnis bersama dipindahkan ke Service.
-
-## Aturan Bisnis yang Sudah Diimplementasikan
-
-### 1. Pengelolaan Tugas
-
-- Pengguna memasukkan judul, mata kuliah, deskripsi, deadline, estimasi durasi fokus, jenis pengerjaan, dan catatan.
-- Prioritas tidak diminta sebagai input. Sistem menghitung prioritas berdasarkan deadline dan rasio beban terhadap waktu yang tersedia.
-- Estimasi awal disimpan sebagai `sisa_estimasi_menit` ketika tugas dibuat.
-- Sesi fokus yang selesai mengurangi estimasi tersisa.
-- Penyelesaian sesi Pomodoro **tidak otomatis** mengubah tugas menjadi selesai. Pengguna tetap menentukan status akhir tugas.
-- Tugas yang sudah selesai dapat dibuka kembali secara eksplisit melalui status `belum_terjadwalkan`.
-
-Status internal tugas yang digunakan:
-
-- `belum_terjadwalkan`
-- `terjadwal`
-- `berisiko_deadline`
-- `selesai`
-
-Prioritas dihitung oleh sistem sebagai `tinggi`, `sedang`, atau `rendah` berdasarkan deadline dan rasio beban. Nilai ambang yang digunakan masih dapat dievaluasi.
-
-### 2. Ketersediaan Waktu
-
-Ketersediaan sementara dibagi menjadi dua jenis:
-
-- **Mingguan:** menggunakan `hari`, `jam_mulai`, dan `jam_selesai`.
-- **Pengecualian:** menggunakan `tanggal` tertentu. Pengecualian menggantikan pola mingguan pada tanggal tersebut.
-
-Pengecualian dapat menyatakan tanggal tidak tersedia atau menyediakan rentang waktu khusus. Sistem memvalidasi jam mulai/selesai dan menolak slot pada hari atau tanggal yang sama apabila saling bertabrakan.
-
-### 3. Penjadwalan Otomatis
-
-- Sistem menggunakan tugas yang belum selesai dan menghitung kebutuhan berdasarkan estimasi tersisa.
-- Tugas diurutkan berdasarkan prioritas, deadline, dan rasio beban.
-- **Sprint:** seluruh estimasi fokus harus ditempatkan dalam satu blok kalender yang cukup, termasuk jeda Pomodoro. Sisa Sprint tidak dibuat menjadi blok duplikat ketika satu sesi fokus selesai.
-- **Flexible:** pekerjaan dapat dibagi menjadi beberapa blok fokus, maksimal 25 menit per sesi, dengan jeda 5 menit di antara sesi pada slot yang sama. Blok Flexible terkait ditandai selesai setelah sesi fokusnya selesai.
-- Sistem hanya menggunakan slot yang tersedia dan menghindari bentrokan dengan jadwal yang sudah terpakai.
-- Jika tidak ada slot yang sesuai sebelum deadline, sistem tidak membuat jadwal palsu dan mencatat alasan tugas belum terjadwalkan.
-- Blok yang sedang berjalan atau sudah selesai dipertahankan saat penjadwalan ulang. Blok yang terlewat ditandai `terlewat` dan dapat memicu perhitungan ulang pada request berikutnya.
-- Perhitungan ulang dipicu ketika data tugas/ketersediaan berubah atau ketika jadwal diperiksa kembali. Tidak ada proses background yang berjalan terus-menerus.
-
-Status blok jadwal yang digunakan:
-
-- `terjadwal`
-- `berjalan`
-- `selesai`
-- `terlewat`
-
-### 4. Sesi Pomodoro dan Progres
-
-- Sesi harus terkait dengan tugas dan blok jadwal yang valid.
-- Sesi hanya dapat dimulai ketika blok jadwal tugas sedang berlangsung.
-- Satu Session pengguna hanya dapat memiliki satu sesi Pomodoro berstatus `berjalan` pada satu waktu.
-- Durasi rencana dibatasi maksimal 25 menit.
-- Sesi dapat diselesaikan atau dibatalkan.
-- Ketika sesi selesai, durasi aktual mengurangi estimasi tugas dan memperbarui blok jadwal terkait.
-- Ketika sesi selesai dihapus, hook `beforeDestroy()` mengembalikan estimasi yang sebelumnya dikurangi.
-
-Status sesi yang digunakan:
-
-- `berjalan`
-- `selesai`
-- `dibatalkan`
-
-### 5. Dashboard Summary
-
-Dashboard menggabungkan data dari tugas, jadwal, sesi Pomodoro, serta hasil filter. Informasi yang disediakan meliputi:
-
-- Total tugas, tugas aktif, tugas selesai, dan tugas berisiko.
-- Jadwal terdekat dan daftar jadwal mendatang.
-- Daftar tugas yang berisiko terlambat.
-- Jumlah sesi fokus selesai dan total durasi fokus, termasuk ringkasan hari ini.
-- Daftar tugas yang mengikuti parameter filter.
-
-Saat Dashboard mengambil data jadwal, proses pemeriksaan perubahan dan perhitungan ulang jadwal dapat ikut berjalan.
-
-### 6. Filter Tugas
-
-Filter menerima parameter query:
-
-- `status`
-- `kategori` atau `mata_kuliah`
-- `jenis_pekerjaan`
-- `prioritas`
-
-Pencocokan status, jenis pengerjaan, dan prioritas dilakukan secara tepat tanpa membedakan kapitalisasi. Kategori/mata kuliah mendukung pencarian sebagian teks. Nilai filter dinormalisasi terlebih dahulu dengan menghapus spasi di awal dan akhir.
-
-## Penyimpanan Sementara
-
-Seluruh data fitur masih disimpan menggunakan Laravel Session, bukan Model/Eloquent atau Query Builder.
-
-| Data | Session key |
-|---|---|
-| Tugas | `tugas_uji` |
-| Ketersediaan | `ketersediaan_uji` |
-| Sesi Pomodoro | `pomodoro_uji` |
-| Blok jadwal | `jadwal_uji` |
-| Signature input jadwal | `jadwal_signature_uji` |
-| Penanda perlu hitung ulang jadwal | `jadwal_perlu_dihitung_ulang_uji` |
-
-Penyimpanan Session saat ini cocok untuk menguji alur pada satu browser Session, tetapi belum menjadi pengganti penyimpanan permanen dan isolasi data berbasis akun melalui Database.
-
-## Validasi Input
-
-Validasi menggunakan fitur bawaan Laravel melalui `$request->validate()`.
-
-Pada Controller yang mewarisi `CrudController`, aturan validasi umum dijalankan oleh parent melalui:
-
-- `storeRules()` untuk pembuatan data.
-- `updateRules()` untuk pembaruan data.
-
-Aturan khusus tetap ditentukan oleh child Controller. Controller non-CRUD, seperti `FilterTugasController`, menjalankan validasi sesuai kebutuhan masing-masing.
-
-## Autentikasi, Middleware, dan CSRF
-
-Autentikasi saat ini masih menggunakan Session sementara dengan middleware custom `CekLogin`.
-
-Alias middleware `cek.login` didaftarkan di `bootstrap/app.php`. Route pendaftaran dan login tidak memerlukan login. Route logout, tugas, Pomodoro, ketersediaan, jadwal, Dashboard, dan Filter Tugas dilindungi `cek.login`.
-
-Seluruh route pengujian berada di `routes/web.php`, sehingga menggunakan grup middleware `web` Laravel, termasuk perlindungan CSRF bawaan. Konfigurasi token dan mekanisme autentikasi final masih perlu diselaraskan dengan arsitektur aplikasi ketika integrasi dilakukan.
-
-## Route Pengujian Sementara
-
-Route pengujian berada di `routes/web.php` dan menggunakan prefix `/uji`.
-
-| HTTP Method | Endpoint | Fitur |
-|---|---|---|
-| POST | `/uji/daftar` | Pendaftaran |
-| POST | `/uji/login` | Login |
-| POST | `/uji/logout` | Logout |
-| GET | `/uji/tugas` | Menampilkan daftar tugas |
-| POST | `/uji/tugas` | Membuat tugas |
-| GET | `/uji/tugas/{id}` | Menampilkan detail tugas |
-| PUT/PATCH | `/uji/tugas/{id}` | Memperbarui tugas |
-| DELETE | `/uji/tugas/{id}` | Menghapus tugas |
-| GET | `/uji/pomodoro` | Menampilkan daftar sesi Pomodoro |
-| POST | `/uji/pomodoro` | Memulai sesi Pomodoro |
-| GET | `/uji/pomodoro/{id}` | Menampilkan detail sesi Pomodoro |
-| PUT/PATCH | `/uji/pomodoro/{id}` | Memperbarui status sesi Pomodoro |
-| DELETE | `/uji/pomodoro/{id}` | Menghapus sesi Pomodoro |
-| GET | `/uji/ketersediaan` | Menampilkan ketersediaan |
-| POST | `/uji/ketersediaan` | Menambahkan ketersediaan |
-| GET | `/uji/ketersediaan/{id}` | Menampilkan detail ketersediaan |
-| PUT/PATCH | `/uji/ketersediaan/{id}` | Memperbarui ketersediaan |
-| DELETE | `/uji/ketersediaan/{id}` | Menghapus ketersediaan |
-| GET | `/uji/jadwal` | Menampilkan/memeriksa jadwal dan menghitung ulang jika diperlukan |
-| GET | `/uji/jadwal/rekomendasi` | Memaksa perhitungan ulang jadwal |
-| GET | `/uji/dashboard` | Menampilkan Dashboard Summary |
-| GET | `/uji/filter-tugas` | Menyaring daftar tugas |
-
-**Catatan:** Semua route selain pendaftaran dan login berada dalam grup middleware `cek.login`.
-
-`GET /uji/jadwal/rekomendasi` saat ini mengubah data Session karena memaksa perhitungan ulang. Endpoint ini hanya untuk pengujian lokal; metode HTTP final perlu ditentukan kembali ketika kontrak REST API disepakati.
-
-## Contoh Pengujian Input
-
-### Membuat tugas
-
-`POST /uji/tugas`
-
-```json
-{
-    "judul": "Menyelesaikan laporan",
-    "mata_kuliah": "Pemrograman Web",
-    "deskripsi": "Menyelesaikan bagian implementasi",
-    "deadline": "2026-11-23",
-    "estimasi_menit": 75,
-    "jenis_pekerjaan": "Flexible",
-    "catatan": "Periksa kembali hasil pengujian"
-}
+```text
+bootstrap/app.php
 ```
 
-Prioritas dan status awal tidak dikirim sebagai input. Keduanya dikelola oleh logika Backend.
+File tersebut dicatat sebagai bagian dari konfigurasi middleware, sedangkan fokus perubahan pada progress ini berada pada Controller autentikasi, middleware `CekLogin`, dan route `web.php`.
 
-### Menambahkan ketersediaan mingguan
-
-`POST /uji/ketersediaan`
-
-```json
-{
-    "jenis": "mingguan",
-    "hari": "Monday",
-    "jam_mulai": "09:00",
-    "jam_selesai": "12:00"
-}
-```
-
-### Menambahkan pengecualian tanggal
-
-`POST /uji/ketersediaan`
-
-```json
-{
-    "jenis": "pengecualian",
-    "tanggal": "2026-11-20",
-    "tersedia": false,
-    "alasan": "Ada kegiatan kampus"
-}
-```
-
-### Memulai sesi Pomodoro
-
-`POST /uji/pomodoro`
-
-```json
-{
-    "tugas_id": 1,
-    "jadwal_id": 1,
-    "durasi_menit": 25
-}
-```
-
-### Menyelesaikan sesi Pomodoro
-
-`PATCH /uji/pomodoro/1`
-
-```json
-{
-    "status": "selesai",
-    "durasi_aktual_menit": 25
-}
-```
-
-Untuk membatalkan sesi, gunakan nilai `dibatalkan` pada field `status`.
-
-### Memfilter tugas
-
-`GET /uji/filter-tugas?status=terjadwal&kategori=Pemrograman%20Web&jenis_pekerjaan=flexible&prioritas=tinggi`
-
-## Hal yang Belum Diintegrasikan
-
-Pengerjaan berikut masih menunggu implementasi dan/atau kesepakatan lanjutan:
-
-1. Integrasi Model dan Eloquent untuk menggantikan Session sementara.
-2. Penyelarasan field serta aturan bisnis dengan Model dan struktur Database yang telah disepakati tim.
-3. Kesepakatan kontrak REST API, termasuk endpoint, HTTP method, parameter, format JSON, dan status code.
-4. Penyesuaian request/response dengan kebutuhan Frontend.
-5. Peninjauan autentikasi, otorisasi, dan isolasi data berdasarkan akun pengguna.
-6. Pengujian integrasi menyeluruh menggunakan Laravel dan Postman.
-7. Penyesuaian ulang algoritma penjadwalan berdasarkan skenario uji dan evaluasi kelompok.
-
-## Catatan untuk Anggota Tim
-
-Branch ini berfokus pada pekerjaan **Back-End/Controller**. Controller telah memiliki alur proses dan aturan bisnis yang lebih terstruktur, tetapi penyimpanan masih berbasis Session sementara.
-
-Anggota tim dapat meninjau tanggung jawab Controller, aturan bisnis, validasi, serta route pengujian sebagai dasar integrasi. Namun, nama field, status internal, struktur Session, endpoint, dan format response yang tersedia **belum menjadi ketentuan final**.
-
-Migration yang dibagikan anggota lain masih berupa rancangan sementara dan tidak disertakan sebagai bagian dari branch BE ini. Penyesuaian dengan migration dan Model dilakukan setelah struktur data serta relasinya disepakati.
-
-**Tujuan branch ini adalah menyediakan implementasi logika Backend KuyFokus yang dapat diuji secara mandiri dan siap diselaraskan dengan Model/Database, REST API, serta Frontend pada tahap integrasi berikutnya.**
+**Tujuan progress ini adalah menyediakan alur autentikasi dasar KuyFokus yang dapat diuji secara mandiri menggunakan Session sebelum nantinya diselaraskan dengan Model, Database, Frontend, dan kebutuhan integrasi aplikasi.**
