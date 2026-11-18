@@ -15,6 +15,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
             
             $table->date('exception_date');
+            $table->boolean('is_available')->default(true);
             $table->time('start_time');
             $table->time('end_time');
 
