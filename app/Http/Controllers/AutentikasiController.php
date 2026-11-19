@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Http\Services\AutentikasiService;
+use App\Services\AutentikasiService;
 
 class AutentikasiController
 {

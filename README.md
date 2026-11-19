@@ -1,539 +1,366 @@
 # Backend KuyFokus
 
-Branch ini berisi pengerjaan **Back-End** untuk proyek **KuyFokus**, aplikasi web yang membantu mahasiswa mengelola tugas akademik, ketersediaan waktu, penjadwalan otomatis, serta pencatatan sesi fokus menggunakan teknik Pomodoro.
+Repository ini berisi pengerjaan **Backend** untuk proyek **KuyFokus**, yaitu aplikasi yang membantu mahasiswa mengelola tugas akademik, ketersediaan waktu, penjadwalan otomatis, dan sesi fokus menggunakan teknik Pomodoro.
 
-## Status Pengerjaan
+Backend dibangun menggunakan Laravel dengan pemisahan tanggung jawab antara Controller, Service, Model, dan Route. Pemisahan ini bertujuan agar logika bisnis tidak tersebar di berbagai Controller dan dapat digunakan oleh lebih dari satu jalur komunikasi, yaitu Web dan REST API.
 
-> **STATUS: IMPLEMENTASI REGISTER, LOGIN, LOGOUT, DAN MIDDLEWARE MENGGUNAKAN MODEL/ELOQUENT DAN SESSION LOGIN**
 
-Pada tahap ini, pengerjaan Backend mencakup implementasi alur autentikasi dasar menggunakan Laravel. Penyimpanan data akun dilakukan melalui Model `User` yang berinteraksi dengan Database menggunakan Eloquent.
+## 1. Arsitektur Backend
 
-Sementara itu, Laravel Session tetap digunakan untuk menyimpan identitas pengguna yang sedang login. Dengan demikian, data akun dan status login memiliki fungsi penyimpanan yang berbeda.
+Backend KuyFokus menggunakan pemisahan tanggung jawab antara Route, Controller, Service, Model, dan Database.
 
-Fitur yang sudah dikerjakan:
+### 1.1 Alur Web
 
-- Pendaftaran akun melalui `PendaftaranController`.
-- Login melalui `AutentikasiController`.
-- Logout melalui `AutentikasiController`.
-- Pemisahan logika bisnis autentikasi ke dalam `PendaftaranService` dan `AutentikasiService`.
-- Penyimpanan data akun menggunakan Model `User` dan Eloquent.
-- Pemeriksaan email sebelum akun didaftarkan untuk mencegah penggunaan email yang sudah terdaftar.
-- Penyimpanan password dalam bentuk hash menggunakan fitur cast `hashed` pada Model `User`.
-- Verifikasi password saat login menggunakan `Hash::check()`.
-- Penyimpanan identitas pengguna yang sedang login menggunakan Laravel Session.
-- Regenerasi Session ID setelah login berhasil.
-- Middleware custom `CekLogin` untuk memeriksa identitas pengguna yang sedang login.
-- Perlindungan route yang membutuhkan autentikasi menggunakan middleware `cek.login`.
-- Pengaturan route register, login, logout, dan halaman yang membutuhkan login di `routes/web.php`.
-- Validasi input register dan login menggunakan fitur validasi Laravel.
-
-Implementasi ini sudah menggunakan Model/Eloquent untuk penyimpanan akun. Namun, pengerjaan autentikasi tetap merupakan bagian dari keseluruhan Backend yang masih dikembangkan dan diselaraskan dengan kebutuhan aplikasi.
-
-### Komponen yang Terlibat
-
-| File | Tanggung Jawab |
-|---|---|
-| `app/Http/Controllers/PendaftaranController.php` | Menerima request pendaftaran, melakukan validasi input, memanggil Service, dan menentukan respons setelah pendaftaran diproses. |
-| `app/Http/Controllers/AutentikasiController.php` | Menerima request login dan logout, melakukan validasi input, memanggil Service, serta menentukan respons berdasarkan hasil autentikasi. |
-| `app/Http/Services/PendaftaranService.php` | Menangani logika pendaftaran, pemeriksaan email, dan pembuatan data akun menggunakan Model `User`. |
-| `app/Http/Services/AutentikasiService.php` | Menangani pemeriksaan akun, verifikasi password, pengelolaan Session login, dan proses logout. |
-| `app/Models/User.php` | Menjadi representasi data pengguna dan penghubung aplikasi dengan tabel pengguna melalui Eloquent. |
-| `app/Http/Middleware/CekLogin.php` | Memeriksa apakah pengguna memiliki identitas login yang valid pada Session. |
-| `routes/web.php` | Mengatur route register, login, logout, dan route yang dilindungi middleware `cek.login`. |
-| `bootstrap/app.php` | Mendaftarkan alias middleware `cek.login` agar dapat digunakan pada route. |
-
-## Pemisahan Tanggung Jawab Controller dan Service
-
-Pada implementasi ini, Controller dan Service memiliki tanggung jawab yang berbeda.
-
-**Controller** menangani request dari pengguna, melakukan validasi input, memanggil Service, dan menentukan respons seperti redirect atau pesan kesalahan.
-
-**Service** menangani logika bisnis yang berkaitan dengan proses autentikasi serta interaksi dengan Model.
-
-Pemisahan ini membuat Controller tidak perlu menangani seluruh proses bisnis secara langsung.
-
-Alur umumnya:
+Route Web digunakan untuk menangani interaksi pengguna melalui halaman aplikasi.
 
 ```text
-Request
-   ↓
-Controller
-   ↓
+Pengguna
+   |
+   v
+resources/views/
+   |
+   v
+routes/web.php
+   |
+   v
+Web Controller
+   |
+   v
 Service
-   ↓
+   |
+   v
 Model (Eloquent)
-   ↓
+   |
+   v
 Database
 ```
 
-Untuk proses yang memerlukan Session login, Service juga berinteraksi dengan Laravel Session.
+Controller menerima request, melakukan validasi yang diperlukan, memanggil Service, lalu menentukan respons seperti menampilkan halaman, redirect, atau mengembalikan pesan kesalahan.
 
-## Pendaftaran
+Service menjalankan logika bisnis dan berinteraksi dengan Model untuk mengelola data.
 
-Pendaftaran ditangani oleh `PendaftaranController`, sedangkan logika proses pendaftarannya berada pada `PendaftaranService`.
+### 1.2 Perbedaan Web dan REST API
 
-Data pendaftaran yang diproses meliputi:
+| Aspek | Web | REST API |
+|---|---|---|
+| Route | `routes/web.php` | `routes/api.php` |
+| Controller | `app/Http/Controllers/` | `app/Http/Controllers/Api/` |
+| Tujuan | Menangani interaksi melalui halaman aplikasi | Menyediakan akses fitur dan data melalui endpoint |
+| Bentuk respons | View, redirect, atau respons sesuai kebutuhan Web | JSON |
+| Logika bisnis | Menggunakan Service | Dapat menggunakan Service yang sama |
 
-- Nama pengguna.
-- Email.
-- Password.
-- Konfirmasi password.
+Web dan REST API merupakan dua jalur komunikasi yang berbeda. Keduanya tidak harus memiliki implementasi Controller yang sama, tetapi aturan bisnis yang digunakan tetap perlu konsisten.
 
-### Alur Pendaftaran
+**Jangan menambahkan endpoint REST API ke `routes/web.php` hanya karena endpoint tersebut tercantum dalam kontrak API.** Pengelolaan endpoint REST API merupakan tanggung jawab bagian REST API.
+
+## 2. Controller dan Service
+
+### 2.1 Controller
+
+Controller bertugas sebagai penghubung antara request dan proses bisnis yang tersedia di Service.
+
+Tanggung jawab Controller meliputi:
+
+- Menerima request dari route.
+- Melakukan validasi input sesuai kebutuhan.
+- Mengambil informasi pengguna yang sedang login apabila diperlukan.
+- Memanggil Service untuk menjalankan proses bisnis.
+- Menentukan respons yang diberikan kepada client.
+
+Controller tidak seharusnya menampung seluruh logika bisnis apabila proses tersebut sudah menjadi tanggung jawab Service.
+
+### 2.2 Service
+
+Service berisi logika bisnis yang digunakan oleh fitur KuyFokus.
+
+Pemisahan ini membuat proses bisnis tidak harus ditulis ulang di setiap Controller. Web Controller maupun API Controller dapat menggunakan Service yang sama sesuai kebutuhan fitur.
+
+Berikut gambaran Service yang tersedia pada pengerjaan Backend:
+
+| Service | Tanggung Jawab |
+|---|---|
+| `PendaftaranService` | Menangani proses pendaftaran akun dan pembuatan data pengguna. |
+| `AutentikasiService` | Menangani verifikasi akun, password, Session login, dan logout. |
+| `TugasService` | Menangani proses pengelolaan tugas, perubahan sisa estimasi, dan proses bisnis yang berkaitan dengan tugas. |
+| `PenilaianTugasService` | Menghitung penilaian tugas, termasuk rasio beban, prioritas, dan risiko tugas. |
+| `FilterTugasService` | Menangani penyaringan, pencarian, dan pengurutan tugas. |
+| `KetersediaanService` | Menangani ketersediaan waktu mingguan, pengecualian tanggal, dan perhitungan waktu luang. |
+| `PenjadwalanService` | Menangani penyusunan ulang jadwal dan pengelolaan blok jadwal berdasarkan aturan KuyFokus. |
+| `SesiPomodoroService` | Menangani proses sesi fokus, penyelesaian sesi, pembatalan, dan perubahan sisa waktu tugas. |
+| `DashboardService` | Menyiapkan data ringkasan tugas, jadwal, dan informasi yang diperlukan Dashboard. |
+
+Tabel tersebut menjelaskan fungsi utama setiap Service. Untuk mengetahui nama method, parameter, tipe data, dan nilai yang dikembalikan, periksa implementasi masing-masing file di `app/Services/`.
+
+### 2.3 Controller.php sebagai Parent Class
+
+`app/Http/Controllers/Controller.php` merupakan parent class untuk Web Controller.
+
+File ini menyediakan fungsi umum yang dapat digunakan oleh Controller turunannya, seperti:
+
+- `idPenggunaSaatIni()`: mengambil ID pengguna yang sedang login.
+- `penggunaSaatIni()`: mengambil informasi pengguna yang sedang login.
+- `responsTidakTerautentikasi()`: menyediakan respons ketika pengguna belum terautentikasi.
+- `responsTidakDitemukan()`: menyediakan respons ketika data tidak ditemukan.
+
+Controller yang mewarisi `Controller` dapat memanggil fungsi tersebut menggunakan `$this->namaFungsi()` tanpa membuat ulang implementasinya.
+
+Pendaftaran dan autentikasi merupakan pengecualian karena Controller tersebut tidak harus menggunakan fungsi umum yang disediakan parent class.
+
+Fungsi yang bersifat khusus untuk suatu fitur tetap ditempatkan pada Controller atau Service yang bersangkutan. Parent class tidak digunakan untuk memaksakan seluruh proses bisnis masuk ke satu tempat.
+
+## 3. Autentikasi Pengguna
+
+Autentikasi digunakan untuk mengelola akun dan identitas pengguna yang sedang mengakses aplikasi.
+
+Implementasi autentikasi menggunakan Model `User` dan Eloquent untuk penyimpanan akun, sedangkan Laravel Session digunakan untuk mempertahankan identitas pengguna yang telah berhasil login.
+
+### 3.1 Pendaftaran
+
+Pendaftaran ditangani oleh:
+
+- `PendaftaranController.php`
+- `PendaftaranService.php`
+- Model `User.php`
+
+Alur pendaftaran:
 
 1. Pengguna mengirimkan data melalui form register.
-2. `PendaftaranController` menerima request dan melakukan validasi input.
-3. Controller memanggil `PendaftaranService` dengan membawa data yang sudah divalidasi.
-4. Service memeriksa apakah email sudah digunakan oleh akun lain.
-5. Jika email sudah terdaftar, Service mengembalikan hasil bahwa pendaftaran tidak dapat dilakukan.
-6. Jika email belum terdaftar, Service membuat akun baru menggunakan Model `User`.
-7. Eloquent menyimpan data akun ke Database.
-8. Pengguna diarahkan ke halaman login setelah pendaftaran berhasil.
+2. `PendaftaranController` melakukan validasi input.
+3. Controller memanggil `PendaftaranService`.
+4. Service memeriksa email melalui Model `User`.
+5. Jika email belum digunakan, Service membuat akun baru.
+6. Eloquent menyimpan data akun ke Database.
+7. Pengguna diarahkan ke halaman login setelah pendaftaran berhasil.
 
-### Penyimpanan Data Akun
+Data pendaftaran meliputi nama, email, password, dan konfirmasi password.
 
-Pendaftaran menggunakan Model:
+Atribut nama dari form dipetakan ke atribut `name` pada Model `User`.
 
-```text
-app/Models/User.php
-```
+### 3.2 Login
 
-Model `User` memiliki pengaturan atribut yang dapat diisi melalui:
+Login ditangani oleh:
 
-```php
-#[Fillable(['name', 'email', 'password'])]
-```
+- `AutentikasiController.php`
+- `AutentikasiService.php`
+- Model `User.php`
 
-Nama yang diterima dari form menggunakan atribut `nama`, kemudian dipetakan ke atribut `name` pada Model ketika akun dibuat.
+Alur login:
 
-Contoh data yang diberikan kepada Model:
-
-```php
-User::create([
-    'name' => $data['nama'],
-    'email' => $data['email'],
-    'password' => $data['password']
-]);
-```
-
-Data tersebut disimpan melalui Eloquent ke tabel pengguna pada Database.
-
-### Password Hashing
-
-Model `User` memiliki pengaturan cast berikut:
-
-```php
-'password' => 'hashed',
-```
-
-Pengaturan tersebut membuat Laravel melakukan hashing terhadap password ketika atribut password disimpan melalui Model.
-
-Dengan demikian, proses pendaftaran tidak perlu memanggil `Hash::make()` secara manual pada `PendaftaranService`.
-
-Password tidak disimpan dalam bentuk plaintext.
-
-### Pemeriksaan Email
-
-Sebelum membuat akun, `PendaftaranService` memeriksa apakah email sudah digunakan.
-
-Pemeriksaan dilakukan menggunakan Model `User`, sehingga sumber data yang digunakan adalah Database, bukan daftar akun pada Session seperti implementasi pengujian sebelumnya.
-
-## Login
-
-Login ditangani oleh `AutentikasiController`, sedangkan logika autentikasinya berada pada `AutentikasiService`.
-
-Data login yang diproses meliputi:
-
-- Email.
-- Password.
-
-### Alur Login
-
-1. Pengguna mengirimkan email dan password melalui form login.
-2. `AutentikasiController` menerima request dan melakukan validasi input.
+1. Pengguna mengirimkan email dan password.
+2. Controller melakukan validasi input.
 3. Controller memanggil `AutentikasiService`.
-4. Service mencari akun berdasarkan email menggunakan Model `User`.
-5. Jika akun ditemukan, password yang diberikan diperiksa menggunakan `Hash::check()`.
-6. Jika akun tidak ditemukan atau password tidak sesuai, Service mengembalikan hasil login gagal.
-7. Jika autentikasi berhasil, Session ID diregenerasi.
-8. Identitas pengguna disimpan pada Session dengan key `pengguna_login`.
-9. Pengguna diarahkan ke halaman Dashboard.
+4. Service mencari akun berdasarkan email.
+5. Service memeriksa password menggunakan `Hash::check()`.
+6. Jika autentikasi berhasil, Session ID diregenerasi.
+7. Identitas pengguna disimpan ke Session dengan key `pengguna_login`.
+8. Pengguna diarahkan ke Dashboard.
 
-### Verifikasi Password
+Informasi identitas yang disimpan pada Session meliputi ID, nama, dan email pengguna. Password tidak dimasukkan ke dalam Session.
 
-Password saat login diperiksa menggunakan:
+### 3.3 Logout
 
-```php
-Hash::check($data['password'], $penggunaDitemukan->password)
-```
+Logout dilakukan melalui `AutentikasiController` dan `AutentikasiService`.
 
-`Hash::check()` membandingkan password yang dimasukkan pengguna dengan password yang sudah tersimpan dalam bentuk hash di Database.
+Proses logout meliputi penghapusan Session `pengguna_login`, invalidasi Session, dan regenerasi token CSRF.
 
-Password tidak perlu di-hash kembali ketika pengguna melakukan login.
+Logout hanya mengakhiri Session login. Data akun yang tersimpan di Database tidak ikut dihapus.
 
-### Penyimpanan Identitas Login
+## 4. Pengelolaan Tugas
 
-Setelah autentikasi berhasil, identitas pengguna disimpan menggunakan Session:
+Pengelolaan tugas ditangani oleh `TugasController` dan `TugasService`.
+
+Fitur ini menjadi salah satu bagian utama KuyFokus karena data tugas digunakan dalam proses penilaian dan penjadwalan.
+
+### 4.1 Operasi Tugas
+
+Pengelolaan tugas mencakup:
+
+- Menampilkan daftar tugas.
+- Menampilkan detail tugas.
+- Menambahkan tugas.
+- Memperbarui tugas.
+- Menghapus tugas.
+- Menandai tugas sebagai selesai.
+
+Akses dan pengelolaan data tugas perlu memperhatikan kepemilikan pengguna yang sedang login.
+
+### 4.2 Sisa Estimasi
+
+Ketika tugas baru dibuat, `remaining_minutes` diinisialisasi berdasarkan `estimated_minutes`.
+
+Perubahan estimasi dan penyelesaian sesi fokus perlu memperhatikan sisa waktu yang masih dimiliki tugas.
+
+Pengelolaan ini dilakukan melalui Service agar perubahan data tidak hanya memperbarui atribut tugas, tetapi juga mempertimbangkan proses bisnis yang berkaitan.
+
+### 4.3 Penilaian Tugas
+
+`PenilaianTugasService` menangani penilaian tugas berdasarkan aturan yang digunakan KuyFokus.
+
+Penilaian mencakup:
+
+- Perhitungan rasio beban tugas terhadap waktu luang.
+- Penentuan prioritas tugas.
+- Penilaian risiko keterlambatan.
+
+Prioritas tidak seharusnya ditentukan secara bebas oleh Frontend atau dikirim sebagai nilai yang dipercaya begitu saja. Backend bertanggung jawab menjalankan mekanisme penilaian sesuai aturan aplikasi.
+
+### 4.4 Filter Tugas
+
+`FilterTugasService` menangani kebutuhan penyaringan daftar tugas, seperti:
+
+- Status tugas.
+- Mata kuliah.
+- Jenis pengerjaan.
+- Prioritas.
+- Pencarian.
+- Deadline.
+- Pengurutan data.
+
+Filter yang tersedia pada Web maupun API perlu mengikuti aturan penyaringan yang disepakati.
+
+## 5. Panduan Integrasi untuk Frontend
+
+Bagian Frontend perlu memahami jalur komunikasi yang digunakan agar request dapat diproses oleh Backend dengan benar.
+
+### 5.1 Integrasi Web
+
+Untuk halaman yang menggunakan Laravel Blade, interaksi dilakukan melalui route di `routes/web.php`.
+
+Perhatikan hal berikut:
+
+1. Gunakan URL dan HTTP method sesuai route yang sudah didefinisikan.
+2. Nama input pada form harus sesuai dengan aturan validasi Controller.
+3. Form yang mengirim request POST, PATCH, PUT, atau DELETE melalui mekanisme Web harus mengikuti mekanisme CSRF Laravel.
+4. Gunakan `@csrf` pada form yang memerlukan token CSRF.
+5. Tampilkan kembali pesan validasi sesuai respons Laravel.
+6. Gunakan output escaping Blade ketika menampilkan data dari pengguna.
+
+Nama route dan atribut input harus disesuaikan dengan implementasi terbaru di `routes/web.php` dan Controller terkait.
+
+### 5.2 Validasi
+
+Validasi input dilakukan di Backend menggunakan fitur validasi Laravel.
+
+Frontend boleh memberikan validasi awal untuk membantu pengguna, tetapi validasi Frontend tidak menggantikan validasi Backend.
+
+Apabila input tidak memenuhi aturan, Backend mengembalikan hasil validasi sesuai jalur komunikasi yang digunakan.
+
+## 6. Panduan Integrasi untuk REST API Developer
+
+Dokumentasi endpoint berada pada:
 
 ```text
-pengguna_login
+docs/api-contract.md
 ```
 
-Data yang disimpan meliputi:
+File tersebut menjadi acuan komunikasi antara client dan REST API.
 
-```php
-$dataLogin = [
-    'id' => $penggunaDitemukan->id,
-    'nama' => $penggunaDitemukan->name,
-    'email' => $penggunaDitemukan->email
-];
-```
+### 6.1 Isi Kontrak API
 
-Session tersebut digunakan untuk mengetahui identitas pengguna yang sedang aktif.
+Kontrak API digunakan untuk mendefinisikan:
 
-Password tidak disimpan kembali ke dalam Session login.
+- HTTP method.
+- URL endpoint.
+- Parameter path dan query.
+- Request body.
+- Format response JSON.
+- Status code.
+- Validasi.
+- Autentikasi dan otorisasi.
+- Format respons kesalahan.
+- Perilaku endpoint.
 
-**Perbedaan penyimpanan data akun dan Session login:**
+(Sama seperti kontrak yang dibuat di branch feat/api tapi ada tambahan untuk penggunaan Services)
 
-| Penyimpanan | Fungsi |
+### 6.2 Penggunaan Service oleh API
+
+Service yang tersedia di `app/Services/` merupakan bagian dari implementasi logika bisnis BE.
+
+API Controller dapat memanggil Service yang relevan tanpa harus membuat ulang logika bisnis.
+
+Contoh pembagian:
+
+| Kebutuhan API | Service yang dapat digunakan |
 |---|---|
-| Database melalui Model `User` | Menyimpan data akun pengguna secara permanen. |
-| Session `pengguna_login` | Menyimpan identitas pengguna yang sedang login. |
+| Pengelolaan tugas | `TugasService` |
+| Penilaian tugas | `PenilaianTugasService`, melalui proses yang sesuai |
+| Filter tugas | `FilterTugasService` |
 
-Dengan demikian, data akun tidak bergantung pada Session dan tetap tersedia ketika pengguna melakukan logout.
+Tidak semua API Controller harus memanggil seluruh Service. Pemilihan Service harus mengikuti kebutuhan masing-masing endpoint.
 
-## Logout
+**Hal yang perlu diperhatikan:**
 
-Logout ditangani oleh `AutentikasiController`, sedangkan proses pengelolaan Session dilakukan melalui `AutentikasiService`.
+- REST API Developer tidak bertanggung jawab membuat ulang `app/Services/`.
+- API Controller tidak seharusnya menyalin logika bisnis yang sudah ditangani Service.
+- API Controller tetap bertanggung jawab atas request, validasi sesuai kontrak, autentikasi/otorisasi API, dan response JSON.
+- Apabila Service belum menyediakan proses yang diperlukan suatu endpoint, komunikasikan kebutuhan tersebut kepada BE.
+- BE bertanggung jawab menyesuaikan implementasi Service apabila perubahan memang diperlukan.
 
-Alur logout:
+Nama method dan parameter aktual harus dilihat langsung pada file Service. README ini menjelaskan fungsi dan tanggung jawabnya, bukan menggantikan dokumentasi kode.
 
-1. Pengguna mengirimkan request logout.
-2. Controller memanggil proses logout pada Service.
-3. Service menghapus identitas login menggunakan:
+### 6.3 Autentikasi API
 
-```php
-$request->session()->forget('pengguna_login');
-```
+Mekanisme autentikasi REST API harus mengikuti konfigurasi dan kesepakatan yang ditentukan pada kontrak API.
 
-4. Session di-invalidasi menggunakan:
+Jangan menyamakan Session `pengguna_login` milik Web dengan mekanisme autentikasi REST API tanpa memastikan keduanya memang terintegrasi.
 
-```php
-$request->session()->invalidate();
-```
+## 7. Struktur File Utama
 
-5. Token CSRF diregenerasi menggunakan:
-
-```php
-$request->session()->regenerateToken();
-```
-
-6. Pengguna diarahkan kembali ke halaman login.
-
-Invalidasi Session mengakhiri Session pengguna yang sedang aktif. Namun, data akun yang sebelumnya tersimpan melalui Model `User` di Database tidak ikut dihapus.
-
-Dengan demikian, pengguna tetap dapat login kembali menggunakan akun yang sudah didaftarkan.
-
-## Middleware `CekLogin`
-
-Middleware custom berada di:
-
-```text
-app/Http/Middleware/CekLogin.php
-```
-
-Tugas middleware adalah memeriksa apakah pengguna memiliki identitas login yang valid pada Session `pengguna_login`.
-
-### Alur Pemeriksaan
-
-1. Memastikan request memiliki Session.
-2. Mengambil data `pengguna_login` dari Session.
-3. Mengambil ID pengguna dari data tersebut.
-4. Memastikan ID tersedia dan memiliki nilai yang valid.
-5. Jika identitas login tidak valid, data `pengguna_login` dihapus dan pengguna diarahkan ke halaman login.
-6. Jika identitas login valid, request diteruskan ke route berikutnya.
-
-Middleware ini digunakan untuk membatasi akses ke halaman yang membutuhkan autentikasi.
-
-Alias middleware:
-
-```text
-cek.login
-```
-
-digunakan pada route sehingga tidak perlu menuliskan class `CekLogin` secara langsung pada setiap route.
-
-## Pendaftaran Middleware
-
-Alias `cek.login` didaftarkan pada:
-
-```text
-bootstrap/app.php
-```
-
-Contoh pendaftarannya:
-
-```php
-->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'cek.login' => \App\Http\Middleware\CekLogin::class,
-    ]);
-})
-```
-
-Setelah alias didaftarkan, `web.php` dapat menggunakan:
-
-```php
-Route::middleware('cek.login')
-```
-
-**Catatan:** `bootstrap/app.php` digunakan untuk mendaftarkan alias middleware agar dapat dikenali oleh Laravel.
-
-## Route Autentikasi
-
-Route autentikasi berada di:
-
-```text
-routes/web.php
-```
-
-Route yang berkaitan dengan autentikasi meliputi:
-
-| HTTP Method | Endpoint | Fungsi | Middleware |
-|---|---|---|---|
-| GET | `/login` | Menampilkan halaman login | Tidak |
-| POST | `/login` | Memproses login | Tidak |
-| GET | `/register` | Menampilkan halaman register | Tidak |
-| POST | `/register` | Memproses pendaftaran | Tidak |
-| POST | `/logout` | Memproses logout | `cek.login` |
-| GET | `/dashboard` | Menampilkan halaman Dashboard | `cek.login` |
-
-Route register dan login tidak menggunakan middleware `cek.login` karena pengguna belum perlu memiliki Session login untuk mengakses kedua halaman tersebut.
-
-Route logout dan halaman yang membutuhkan akun login dilindungi menggunakan middleware `cek.login`.
-
-### Alur Autentikasi
-
-```text
-REGISTER
-    ↓
-PendaftaranController
-    ↓
-PendaftaranService
-    ↓
-Model User
-    ↓
-Database
-    ↓
-Akun berhasil dibuat
-
-LOGIN
-    ↓
-AutentikasiController
-    ↓
-AutentikasiService
-    ↓
-Model User
-    ↓
-Database
-    ↓
-Hash::check()
-    ↓
-Session ID diregenerasi
-    ↓
-Session: pengguna_login
-    ↓
-Dashboard
-
-AKSES HALAMAN TERLINDUNGI
-    ↓
-Middleware CekLogin
-    ↓
-Memeriksa Session pengguna_login
-    ↓
-Identitas valid?
-    ├── Ya → Request diteruskan
-    └── Tidak → Redirect ke halaman login
-
-LOGOUT
-    ↓
-AutentikasiController
-    ↓
-AutentikasiService
-    ↓
-Session login dihapus
-    ↓
-Session di-invalidasi
-    ↓
-Token CSRF diregenerasi
-    ↓
-Kembali ke halaman login
-```
-
-## View Autentikasi
-
-Halaman register dan login menggunakan Blade sebagai template tampilan.
-
-Controller bertugas mengembalikan View ketika pengguna mengakses halaman autentikasi.
-
-Contoh:
-
-```php
-return view('auth.register');
-```
-
-Pemanggilan tersebut mengarah ke:
-
-```text
-resources/views/auth/register.blade.php
-```
-
-Sedangkan halaman login menggunakan:
-
-```text
-resources/views/auth/login.blade.php
-```
-
-Form register dan login mengirimkan data ke route yang sudah ditentukan pada `routes/web.php`.
-
-Untuk setiap form yang mengirimkan request POST, token CSRF Laravel perlu disertakan menggunakan:
-
-```blade
-@csrf
-```
-
-Ketika menampilkan kembali data dari aplikasi ke HTML, gunakan output escaping bawaan Blade:
-
-```blade
-{{ $pengguna['nama'] }}
-```
-
-Password tidak perlu diproses menggunakan `htmlspecialchars()` sebelum disimpan. Perlindungan terhadap output HTML dilakukan ketika data ditampilkan kembali.
-
-## Validasi dan Password
-
-Validasi input menggunakan fitur bawaan Laravel melalui:
-
-```php
-$request->validate(...)
-```
-
-### Validasi Register
-
-Data yang divalidasi meliputi nama, email, password, dan konfirmasi password.
-
-Aturan password yang digunakan saat ini meliputi:
-
-- Minimal 8 karakter.
-- Memiliki huruf besar.
-- Memiliki huruf kecil.
-- Memiliki angka.
-- Memiliki simbol.
-- Konfirmasi password harus sesuai dengan password.
-
-Contoh aturan validasi password:
-
-```php
-'password' => [
-    'required',
-    'string',
-    'min:8',
-    'confirmed',
-    'regex:/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$/'
-]
-```
-
-### Validasi Login
-
-Login memvalidasi email dan password agar data yang diterima sesuai dengan format yang dibutuhkan sebelum proses autentikasi dilakukan.
-
-### Pengelolaan Password
-
-Terdapat dua proses yang berbeda:
-
-| Proses | Mekanisme |
-|---|---|
-| Penyimpanan password | Cast `hashed` pada Model `User`. |
-| Verifikasi password | `Hash::check()` pada `AutentikasiService`. |
-
-Password tidak disimpan dalam bentuk plaintext dan tidak dimasukkan ke dalam Session login.
-
-## Perlindungan CSRF
-
-Route autentikasi menggunakan `routes/web.php`, sehingga request POST menggunakan middleware `web` Laravel dan perlindungan CSRF bawaan.
-
-Form register dan login perlu menggunakan token CSRF Laravel:
-
-```blade
-@csrf
-```
-
-Hal yang sama berlaku untuk form logout apabila logout dilakukan melalui POST.
-
-## Kondisi Integrasi Saat Ini
-
-Implementasi autentikasi saat ini sudah menggunakan Model/Eloquent untuk penyimpanan akun dan Session untuk mempertahankan identitas pengguna yang sedang login.
-
-Komponen yang telah tersedia dalam pengerjaan autentikasi:
-
-- Register.
-- Login.
-- Logout.
-- `PendaftaranController`.
-- `AutentikasiController`.
-- `PendaftaranService`.
-- `AutentikasiService`.
-- Model `User`.
-- Penyimpanan akun melalui Database.
-- Verifikasi password menggunakan `Hash::check()`.
-- Password hashing melalui cast `hashed`.
-- Session identitas login.
-- Session regeneration setelah login berhasil.
-- Middleware `CekLogin`.
-- Alias middleware `cek.login`.
-- Route yang dilindungi middleware.
-- Validasi input.
-- Perlindungan CSRF melalui route `web`.
-
-Hal yang masih perlu diperhatikan dalam proses integrasi keseluruhan aplikasi:
-
-1. Penyesuaian atribut Model `User` apabila terdapat perubahan kesepakatan struktur Database.
-2. Penyesuaian halaman register dan login dengan kebutuhan Frontend.
-3. Pengujian keseluruhan alur register, login, akses halaman terlindungi, dan logout.
-4. Pengujian integrasi autentikasi dengan halaman dan fitur lain yang membutuhkan identitas pengguna.
-
-**Catatan untuk anggota tim:** data akun disimpan melalui Model `User` ke Database, sedangkan Session `pengguna_login` hanya digunakan untuk menyimpan identitas pengguna yang sedang login. Kedua penyimpanan tersebut memiliki fungsi berbeda dan tidak boleh dianggap sebagai satu sumber penyimpanan yang sama.
-
-## Struktur File Autentikasi
+Berikut gambaran lokasi komponen Backend yang berkaitan dengan pengerjaan KuyFokus.
 
 ```text
 app/
 ├── Http/
-│   ├── Controllers/
-│   │   ├── PendaftaranController.php
-│   │   └── AutentikasiController.php
-│   │
-│   ├── Services/
-│   │   ├── PendaftaranService.php
-│   │   └── AutentikasiService.php
-│   │
-│   └── Middleware/
-│       └── CekLogin.php
+│   └── Controllers/
+│       ├── Controller.php
+│       ├── PendaftaranController.php
+│       ├── AutentikasiController.php
+│       ├── TugasController.php
+│       └── FilterTugasController.php
 │
-└── Models/
-    └── User.php
+├── Services/
+│   ├── PendaftaranService.php
+│   ├── AutentikasiService.php
+│   ├── TugasService.php
+│   ├── PenilaianTugasService.php
+│   └── FilterTugasService.php
 
-resources/
-└── views/
-    └── auth/
-        ├── login.blade.php
-        └── register.blade.php
-
-routes/
+routes/ 
 └── web.php
 
-bootstrap/
-└── app.php
+docs/
+└── api-contract.md
 ```
 
-**Tujuan progress ini adalah menyediakan alur autentikasi KuyFokus yang terstruktur dengan memisahkan tanggung jawab Controller dan Service, menggunakan Model `User` untuk penyimpanan akun melalui Database, serta menggunakan Laravel Session untuk mengelola identitas pengguna yang sedang login.**
+Struktur tersebut menunjukkan lokasi komponen utama. File lain seperti Model, Middleware, konfigurasi aplikasi, dan View tetap mengikuti struktur Laravel yang digunakan pada proyek.
+
+## 8. Status dan Catatan Integrasi
+
+Pengerjaan Backend mencakup beberapa bagian yang saling berkaitan:
+
+- Implementasi pendaftaran akun, login, dan logout.
+- Penggunaan Model `User` dan Eloquent untuk penyimpanan akun.
+- Pengelolaan identitas login melalui Laravel Session.
+- Pemisahan Controller dan Service.
+- Penggunaan parent class `Controller` untuk fungsi umum.
+- Pengelolaan tugas dan sisa estimasi.
+- Penilaian prioritas dan risiko tugas.
+- Filter tugas.
+- Pengelolaan ketersediaan.
+- Penyusunan jadwal.
+- Pengelolaan sesi fokus/Pomodoro.
+- Penyediaan data Dashboard.
+
+Pengerjaan dan integrasi seluruh bagian tetap perlu diselaraskan dengan struktur Model, Database, Frontend, dan REST API yang disepakati oleh tim.
+
+Hal yang perlu diperiksa selama integrasi:
+
+1. Perubahan struktur Model atau Database yang memengaruhi Service.
+2. Kesesuaian nama input Frontend dengan validasi Backend.
+3. Kesesuaian route Web dengan form dan navigasi Frontend.
+4. Kesesuaian endpoint REST API dengan `docs/api-contract.md`.
+5. Penggunaan Service oleh REST API agar tidak terjadi duplikasi logika bisnis.
+6. Kepemilikan data berdasarkan pengguna yang sedang login.
+7. Pengujian alur fitur dari request sampai perubahan data di Database.
+
+**Tujuan struktur Backend ini adalah menjaga agar logika bisnis KuyFokus memiliki satu implementasi yang terpusat, sementara Web dan REST API dapat menyediakan jalur komunikasi yang berbeda untuk mengakses fitur yang sama.**
