@@ -23,7 +23,7 @@ return new class extends Migration
             $table->datetime('started_at');
             $table->datetime('ended_at');
 
-            $table->unsignedInteger('duration_minutes') -> default(25);
+            $table->enum('method',['Micro','Klasik','Akademik','JamEfektif','DeskTime','DeepWork'])->default('Klasik');
             $table->enum('session_status',['Selesai','Batal'])->default('Selesai');
             $table->timestamps();
 

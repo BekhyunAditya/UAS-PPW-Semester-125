@@ -10,7 +10,7 @@ class FocusSession extends Model
     protected $fillable = [
         'started_at',
         'ended_at',
-        'duration_minutes',
+        'method',
     ];   
 
     protected function casts(): array
@@ -18,7 +18,6 @@ class FocusSession extends Model
         return [
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
-            'duration_minutes' => 'integer',
         ];
     }
 
