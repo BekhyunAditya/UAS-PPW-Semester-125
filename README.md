@@ -648,7 +648,6 @@ Hubungan method:
 | daftarTugasTerfilter() | terapkanFilter(), terapkanPengurutan(), Model Task | Mengambil tugas berdasarkan pengguna dan menerapkan filter serta pengurutan melalui query Eloquent. |
 | terapkanFilter() | ambilNilai(), normalisasiStatus(), normalisasiJenisPekerjaan(), normalisasiPrioritas() | Menambahkan kondisi penyaringan pada query. |
 | terapkanPengurutan() | ambilNilai() | Menentukan kolom dan arah pengurutan yang diizinkan. |
-| filterArray() | ambilNilai() dan method normalisasi | Helper opsional untuk memfilter data yang sudah berbentuk array. Method ini bukan jalur yang digunakan Dashboard saat ini. |
 
 Filter dapat menggunakan status, mata kuliah, jenis pekerjaan, prioritas, kata kunci, dan rentang deadline.
 
