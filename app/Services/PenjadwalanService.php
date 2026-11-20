@@ -170,7 +170,7 @@ class PenjadwalanService
         $sekarang = new DateTimeImmutable();
         $berubah = false;
 
-        $idSesiBerjalan = FocusSession::query()->where('user_id', $userId)->whereNull('ended_at')->whereNotNull('schedule_block_id')->pluck('schedule_block_id')
+        $idSesiBerjalan = FocusSession::query()->where('user_id', $userId)->where('session_status', 'SedangBerlangsung')->whereNotNull('schedule_block_id')->pluck('schedule_block_id')
                             ->map(fn ($id): string => (string) $id)
                             ->all();
 

@@ -280,7 +280,7 @@ class TugasService
     }
 
     private function pastikanTugasTidakSedangBerjalan( int $userId, int|string $taskId ): void {
-        $adaSesiBerjalan = FocusSession::query()->where('user_id', $userId)->where('task_id', $taskId)->whereNull('ended_at')->exists();
+        $adaSesiBerjalan = FocusSession::query()->where('user_id', $userId)->where('task_id', $taskId)->where('session_status', 'SedangBerlangsung')->exists();
 
         $adaBlokBerjalan = ScheduleBlock::query()->where('user_id', $userId)->where('task_id', $taskId)->whereIn('block_status', ['Terjadwal', 'Berjalan'])->where('start_time', '<=', now())->where('end_time', '>', now())->exists();
 

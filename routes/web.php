@@ -22,7 +22,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    // LOGOUT
     Route::post('/logout', [AutentikasiController::class, 'logout'])->name('logout');
+
+    // DASHBOARD
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // TASK MANAGEMENT
     Route::get('/tasks/filter', [FilterTugasController::class, 'index'])->name('tasks.filter');
@@ -38,4 +42,37 @@ Route::middleware('auth')->group(function () {
     Route::patch('/tasks/{id}/complete', [TugasController::class, 'tandaiSelesai'])->whereNumber('id')->name('tasks.complete');
 
     Route::delete('/tasks/{id}', [TugasController::class, 'destroy'])->whereNumber('id')->name('tasks.destroy');
+
+    // AVAILABILITY MANAGEMENT
+    Route::get('/availability', [KetersediaanController::class, 'index'])->name('availability.index');
+
+    Route::post('/availability/weekly', [KetersediaanController::class, 'storeMingguan'])->name('availability.weekly.store');
+
+    Route::patch('/availability/weekly/{id}', [KetersediaanController::class, 'updateMingguan'])->whereNumber('id')->name('availability.weekly.update');
+
+    Route::delete('/availability/weekly/{id}', [KetersediaanController::class, 'destroyMingguan'])->whereNumber('id')->name('availability.weekly.destroy');
+
+    Route::post('/availability/exceptions', [KetersediaanController::class, 'storePengecualian'])->name('availability.exceptions.store');
+
+    Route::patch('/availability/exceptions/{id}', [KetersediaanController::class, 'updatePengecualian'])->whereNumber('id')->name('availability.exceptions.update');
+
+    Route::delete('/availability/exceptions/{id}', [KetersediaanController::class, 'destroyPengecualian'])->whereNumber('id')->name('availability.exceptions.destroy');
+
+    // SCHEDULE PLANNER
+    Route::get('/schedule', [JadwalController::class, 'index'])->name('schedule.index');
+
+    Route::post('/schedule/rebuild', [JadwalController::class, 'rekomendasi'])->name('schedule.rebuild');
+
+    // FOCUS / POMODORO
+    Route::get('/focus-sessions/recommendations', [SesiPomodoroController::class, 'rekomendasi'])->name('focus-sessions.recommendations');
+
+    Route::get('/focus-sessions', [SesiPomodoroController::class, 'index'])->name('focus-sessions.index');
+
+    Route::post('/focus-sessions', [SesiPomodoroController::class, 'store'])->name('focus-sessions.store');
+
+    Route::patch('/focus-sessions/{id}/complete', [SesiPomodoroController::class, 'selesaikan'])->whereNumber('id')->name('focus-sessions.complete');
+
+    Route::patch('/focus-sessions/{id}/cancel', [SesiPomodoroController::class, 'batalkan'])->whereNumber('id')->name('focus-sessions.cancel');
+
+    Route::delete('/focus-sessions/{id}', [SesiPomodoroController::class, 'destroy'])->whereNumber('id')->name('focus-sessions.destroy');
 });

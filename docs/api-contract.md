@@ -237,15 +237,39 @@ Ketentuan:
 
 ## 6. Detail Endpoint Focus Sessions
 
-### 6.1 POST /api/focus-sessions
+### 6.1 GET /api/focus-sessions/recommendations
 
-Memulai sesi fokus yang terhubung dengan tugas dan blok jadwal.
+Mengambil rekomendasi metode Pomodoro untuk tugas aktif pengguna. Jika `task_ids` tidak dikirim, Backend mengembalikan rekomendasi untuk seluruh tugas aktif. Pengguna juga dapat mengirim satu atau beberapa ID tugas.
+
+Contoh query:
+
+`GET /api/focus-sessions/recommendations?task_ids[]=1&task_ids[]=2`
+
+Setiap tugas mendapatkan beberapa pilihan metode yang diurutkan berdasarkan kesesuaian dengan prioritas, deadline, rasio beban, sisa estimasi, jenis pekerjaan, dan informasi tugas.
+
+| Metode | Waktu Fokus | Istirahat | Istirahat Panjang |
+|---|---:|---:|---:|
+| Micro | 10–15 menit | 2–5 menit | 15 menit |
+| Klasik | 25 menit | 5 menit | 15–30 menit |
+| Akademik | 45 menit | 15 menit | 30 menit |
+| JamEfektif | 50 menit | 10 menit | 20–30 menit |
+| DeskTime | 52 menit | 17 menit | 30 menit |
+| DeepWork | 90 menit | 20–30 menit | 45–60 menit |
+
+Istirahat panjang diberikan setiap 4 siklus. Backend mengirimkan durasi fokus dan istirahat default beserta rentangnya agar Frontend dapat menampilkan konfigurasi timer.
+
+Untuk tugas Flexible, rekomendasi dibatasi pada metode dengan waktu fokus maksimal 25 menit karena blok jadwal Flexible dibuat maksimal 25 menit.
+
+### 6.2 POST /api/focus-sessions
+
+Memulai sesi fokus yang terhubung dengan tugas dan blok jadwal. Pengguna harus memilih salah satu metode dari rekomendasi sistem.
 
 **Request JSON:**
 
 {
     "task_id": 1,
-    "schedule_block_id": 1
+    "schedule_block_id": 1,
+    "method": "Klasik"
 }
 
 **Response berhasil:**
@@ -259,29 +283,45 @@ Memulai sesi fokus yang terhubung dengan tugas dan blok jadwal.
         "schedule_block_id": 1,
         "started_at": "2026-11-19 09:00:00",
         "ended_at": null,
-        "method": "Pomodoro",
-        "status": "Berjalan"
+        "method": "Klasik",
+        "session_status": "SedangBerlangsung"
     }
 }
 
 Ketentuan:
 - `started_at` ditentukan Backend ketika sesi dimulai.
+- `method` hanya menerima `Micro`, `Klasik`, `Akademik`, `JamEfektif`, `DeskTime`, atau `DeepWork`.
+- Metode yang dipilih disimpan pada kolom `method` dan tidak berubah ketika sesi dibatalkan.
 - Sesi harus terhubung dengan blok jadwal yang sedang berjalan.
-- Satu pengguna hanya boleh memiliki satu sesi fokus aktif pada satu waktu.
+- Sisa waktu pada blok harus cukup untuk durasi fokus metode yang dipilih.
+- Untuk tugas Flexible, metode yang dipilih tidak boleh melebihi 25 menit.
+- Satu pengguna hanya boleh memiliki satu sesi fokus dengan `session_status` `SedangBerlangsung` pada satu waktu.
 
-### 6.2 PATCH /api/focus-sessions/{id}/complete
+### 6.3 PATCH /api/focus-sessions/{id}/complete
 
 Mengakhiri sesi fokus sebagai selesai.
 
-Backend mengisi `ended_at` berdasarkan waktu penyelesaian dan menghitung durasi dari selisih `started_at` dengan `ended_at`.
+Backend mengisi `ended_at` berdasarkan waktu penyelesaian dan mengubah `session_status` menjadi `Selesai`. Durasi sesi dibatasi oleh durasi fokus dari metode yang dipilih dan akhir blok jadwal.
 
-Durasi aktual mengurangi `remaining_minutes` tugas. Pengurangan tersebut tidak otomatis mengubah status tugas menjadi Selesai.
+Durasi aktual yang tercatat mengurangi `remaining_minutes` tugas. Pengurangan tersebut tidak otomatis mengubah status tugas menjadi Selesai.
 
-### 6.3 PATCH /api/focus-sessions/{id}/cancel
+### 6.4 PATCH /api/focus-sessions/{id}/cancel
 
-Membatalkan sesi fokus aktif. Sesi yang dibatalkan tidak dihitung sebagai total menit fokus dan tidak mengurangi estimasi tugas.
+Membatalkan sesi fokus yang sedang berlangsung. Backend mengisi `ended_at` dan mengubah `session_status` menjadi `Batal`.
 
-**Catatan Model:** Model `FocusSession` menyediakan atribut `started_at`, `ended_at`, dan `method`. Durasi serta status sesi merupakan data turunan yang dihitung Backend, bukan kolom tambahan pada Model.
+Sesi yang dibatalkan tidak dihitung sebagai total menit fokus dan tidak mengurangi estimasi tugas. Nilai `method` tetap menyimpan metode Pomodoro yang dipilih pengguna.
+
+### 6.5 DELETE /api/focus-sessions/{id}
+
+Menghapus riwayat sesi fokus. Sesi yang masih berlangsung harus dibatalkan terlebih dahulu. Jika sesi berstatus `Selesai` dihapus, kontribusi durasinya dikembalikan ke `remaining_minutes`. Sesi berstatus `Batal` tidak mengubah sisa estimasi tugas.
+
+**Status sesi fokus:**
+
+| Nilai | Keterangan |
+|---|---|
+| `Selesai` | Timer telah diselesaikan |
+| `SedangBerlangsung` | Timer sedang berjalan |
+| `Batal` | Timer dibatalkan pengguna |
 
 ## 7. HTTP Status Code
 
@@ -322,11 +362,7 @@ Logika bisnis bersama disediakan melalui Service berikut:
 | Service | Tanggung Jawab |
 |---|---|
 | `TugasService` | CRUD tugas, inisialisasi dan perubahan remaining minutes, serta tandai selesai manual |
-| `FilterTugasService` | Query filter dan pengurutan tugas |
-| `KetersediaanService` | CRUD pola mingguan, pengecualian tanggal, serta perhitungan slot luang |
 | `PenilaianTugasService` | Rasio beban dan klasifikasi prioritas otomatis |
-| `PenjadwalanService` | Penyusunan ulang blok Sprint/Flexible dan penguncian blok berjalan/selesai |
-| `SesiPomodoroService` | Pencatatan sesi fokus serta pembaruan remaining minutes |
-| `DashboardService` | Ringkasan tugas, jadwal, risiko deadline, dan total menit fokus |
+| `FilterTugasService` | Query filter dan pengurutan tugas |
 
 API Controller menggunakan Service tersebut sebagai sumber logika bisnis agar tidak membuat ulang proses yang sama. API Controller, route API, autentikasi API, dan format response akhir tetap menjadi bagian integrasi REST API Developer.
