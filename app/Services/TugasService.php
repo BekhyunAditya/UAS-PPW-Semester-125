@@ -215,9 +215,7 @@ class TugasService
         return $tugas->refresh();
     }
 
-    public function kurangiSisaEstimasi( int $userId, int|string $id, int $durasiMenit,
-        bool $susunUlangJadwal = true
-    ): Task {
+    public function kurangiSisaEstimasi( int $userId, int|string $id, int $durasiMenit, bool $susunUlangJadwal = true ): Task {
         $tugas = $this->cariTugas($userId, $id);
 
         if ($tugas === null) {
@@ -232,10 +230,7 @@ class TugasService
             throw ValidationException::withMessages([ 'duration_minutes' => 'Durasi fokus harus lebih dari 0 menit.', ]);
         }
 
-        $tugas->remaining_minutes = max(
-            0,
-            (int) $tugas->remaining_minutes - $durasiMenit
-        );
+        $tugas->remaining_minutes = max( 0, (int) $tugas->remaining_minutes - $durasiMenit );
 
         // Sisa estimasi yang mencapai 0 tidak otomatis menandai tugas selesai.
         // Pengguna tetap harus menandai penyelesaian tugas secara manual.
@@ -274,9 +269,7 @@ class TugasService
     public function perbaruiStatusPenjadwalan( int $userId, int|string $id, string $status ): ?Task {
         $tugas = $this->cariTugas($userId, $id);
 
-        if (
-            $tugas === null || $this->normalisasiStatus($tugas->status) === self::STATUS_SELESAI
-        ) {
+        if ( $tugas === null || $this->normalisasiStatus($tugas->status) === self::STATUS_SELESAI ) {
             return $tugas;
         }
 
