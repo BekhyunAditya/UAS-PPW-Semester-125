@@ -11,6 +11,7 @@ class FocusSession extends Model
         'started_at',
         'ended_at',
         'method',
+        'session_status',
     ];   
 
     protected function casts(): array
