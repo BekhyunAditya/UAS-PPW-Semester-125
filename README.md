@@ -1408,16 +1408,10 @@ Jika ada perubahan konfigurasi, bersihkan cache konfigurasi:
 php artisan optimize:clear
 ```
 
-Periksa migration yang tersedia:
+Periksa migration yang tersedia (pastikan migration dan model yang tersedia harus yang sudah dibikin oleh fathi):
 
 ```bash
 php artisan migrate:status
-```
-
-Jalankan migration hanya setelah migration yang digunakan sudah disepakati tim dan koneksi Database dipastikan mengarah ke Database pengujian:
-
-```bash
-php artisan migrate
 ```
 
 **Jangan menjalankan `php artisan migrate:fresh` pada Database bersama atau Database yang berisi data penting.** Perintah tersebut menghapus tabel sebelum membuatnya kembali.
@@ -1488,7 +1482,7 @@ Jika menguji melalui browser, periksa halaman, Network, Console, dan respons req
 
 ### 12.1 Aturan Pelaksanaan
 
-- Jalankan pengujian pada branch dan commit yang telah ditentukan oleh tim.
+- Jalankan pengujian pada branch dan commit yang telah ditentukan oleh tim (yakni branch lu sendiri).
 - Gunakan Database pengujian, bukan Database produksi.
 - Catat akun, data uji, parameter, dan waktu pengujian.
 - Jalankan skenario sesuai langkah yang ditentukan.
@@ -1496,6 +1490,7 @@ Jika menguji melalui browser, periksa halaman, Network, Console, dan respons req
 - Jangan mengubah data atau konfigurasi di tengah pengujian tanpa mencatat perubahan tersebut.
 - Jika skenario tidak dapat dijalankan karena prasyarat tidak tersedia, tandai sebagai **Blocked**, bukan **Pass**.
 - Setelah perbaikan kode tersedia, jalankan ulang skenario yang gagal dan skenario regresi yang berkaitan.
+- Pastikan tiap kode yang sudah pasti benar yakni tidak ada error maupun bug maka push ke feat/dev
 
 ### 12.2 Status Hasil Pengujian
 
