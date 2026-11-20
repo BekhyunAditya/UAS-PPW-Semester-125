@@ -35,11 +35,8 @@ class PenilaianTugasService
             $tugas->setAttribute($tugas->getKeyName(), (int) $data['task_id']);
         }
 
-        $tugas->estimated_minutes = (int) (
-            $data['estimated_minutes'] ?? $data['estimasi_menit'] ?? 0
-        );
-        $tugas->remaining_minutes = (int) ( $data['remaining_minutes'] ?? $data['sisa_estimasi_menit'] ?? $tugas->estimated_minutes
-        );
+        $tugas->estimated_minutes = (int) ( $data['estimated_minutes'] ?? $data['estimasi_menit'] ?? 0 );
+        $tugas->remaining_minutes = (int) ( $data['remaining_minutes'] ?? $data['sisa_estimasi_menit'] ?? $tugas->estimated_minutes );
         $tugas->status = $data['status'] ?? 'Belum Terjadwal';
 
         return $this->nilaiTugas($tugas, $userId);
