@@ -121,15 +121,19 @@ Penjelasan setiap bagian:
 - Panah putus-putus pada diagram class menunjukkan hubungan pewarisan (*inheritance*).
 - Diagram menunjukkan hubungan dan alur utama, bukan berarti seluruh method dalam satu class dijalankan pada setiap request.
 
-#### 1.3.2 Peta Hubungan Seluruh Class dan Route Web
+#### 1.3.2 Peta Hubungan Seluruh Class, Form Request, dan Route Web
 
-Diagram berikut menunjukkan hubungan utama antarclass Backend KuyFokus, mulai dari request Frontend, Route, Controller, Service, hingga Model. Diagram juga menunjukkan Controller fitur yang mewarisi Parent Controller.
+Diagram berikut menunjukkan hubungan utama antarclass Backend KuyFokus, mulai dari request Frontend, Route, Controller, Form Request, Service, hingga Model. Diagram juga menunjukkan Controller fitur yang mewarisi Parent Controller serta dependency Form Request yang digunakan untuk validasi.
 
 ~~~mermaid
 flowchart TB
     FE["Frontend"]
     ROUTE["routes/web.php"]
     FE --> ROUTE
+
+    subgraph FORM_REQUESTS["FORM REQUEST"]
+        FILTER_REQUEST["FilterTugasRequest"]
+    end
 
     subgraph CONTROLLERS["CONTROLLER"]
         BASE["Controller"]
@@ -161,6 +165,9 @@ flowchart TB
     ROUTE --> SCHEDULE_C
     ROUTE --> POMODORO_C
     ROUTE --> DASH_C
+
+    FILTER_C -->|"parameter index()"| FILTER_REQUEST
+    DASH_C -->|"parameter index()"| FILTER_REQUEST
 
     subgraph SERVICES["SERVICE"]
         AUTH_S["AutentikasiService"]
@@ -227,6 +234,8 @@ flowchart TB
 
 - Garis biasa menunjukkan hubungan pemanggilan atau penggunaan dependency.
 - Garis putus-putus dari Controller fitur menuju Controller menunjukkan pewarisan dari Parent Controller.
+- Panah dari FilterTugasController dan DashboardController menuju FilterTugasRequest menunjukkan bahwa method `index()` kedua Controller menerima Form Request tersebut sebagai parameter.
+- Laravel menyelesaikan `FilterTugasRequest` dan menjalankan `authorize()`, `rules()`, serta `withValidator()` sebelum isi method Controller dijalankan. Kedua Controller kemudian mengambil data yang lolos validasi melalui `$request->validated()`.
 - FilterTugasService menjalankan query langsung melalui Model Task. FilterTugasService tidak memanggil TugasService atau TugasController.
 - DashboardService menggunakan FilterTugasService untuk mengambil tugas sesuai parameter filter, PenjadwalanService untuk sinkronisasi jadwal, dan SesiPomodoroService untuk statistik fokus.
 
@@ -277,6 +286,15 @@ Route selain login dan register berada dalam grup middleware `auth` pada `routes
 | `KetersediaanController` | `KetersediaanService`, `PenjadwalanService` | Mengelola ketersediaan dan memicu penyesuaian jadwal ketika diperlukan |
 | `JadwalController` | `PenjadwalanService` | Mengambil, menyusun, dan memperbarui jadwal |
 | `SesiPomodoroController` | `SesiPomodoroService` | Mengelola sesi fokus dan perubahan progresnya |
+
+**Pemetaan Controller ke Form Request**
+
+| Controller dan method | Form Request | Kegunaan |
+|---|---|---|
+| `FilterTugasController::index()` | `FilterTugasRequest` | Memvalidasi parameter filter sebelum Controller mengambil data tugas melalui `FilterTugasService`. |
+| `DashboardController::index()` | `FilterTugasRequest` | Memvalidasi parameter filter Dashboard sebelum parameter diteruskan ke `DashboardService`. |
+
+`FilterTugasRequest` bukan route atau Service. Class ini merupakan dependency parameter method Controller. Laravel menjalankan `authorize()`, `rules()`, dan `withValidator()` dalam proses validasi Form Request sebelum isi method Controller dijalankan. Setelah itu, Controller menggunakan `$request->validated()` untuk mengambil input yang lolos validasi.
 
 **Catatan untuk Filter Tugas:** `FilterTugasController` menggunakan `FilterTugasService` untuk menjalankan filter melalui query Eloquent pada Model `Task`, dengan pembatasan `user_id` pengguna yang sedang login. Controller ini tidak bergantung pada `TugasController`.
 
@@ -621,24 +639,26 @@ FilterTugasController menggunakan FilterTugasRequest untuk validasi parameter, k
 
 ~~~mermaid
 flowchart TD
-    A["Request GET /tasks/filter"]
-    B["FilterTugasController.index()"]
-    C["FilterTugasRequest"]
-    D["validated()"]
-    E["FilterTugasService.daftarTugasTerfilter()"]
-    F["terapkanFilter()"]
-    G["ambilNilai() dan normalisasi parameter"]
-    H["terapkanPengurutan()"]
-    I["Query Model Task"]
-    J["Database"]
-    K["JSON Response"]
+    A["HTTP GET /tasks/filter"]
+    B["routes/web.php"]
+    C["Laravel menyelesaikan FilterTugasRequest"]
+    D["authorize(), rules(), withValidator()"]
+    E["FilterTugasController.index()"]
+    F["$request->validated()"]
+    G["FilterTugasService.daftarTugasTerfilter()"]
+    H["terapkanFilter()"]
+    I["ambilNilai() dan normalisasi parameter"]
+    J["terapkanPengurutan()"]
+    K["Query Model Task"]
+    L["Database"]
+    M["JSON Response"]
 
-    A --> B --> C --> D --> E
-    E --> F --> G
-    E --> H
-    F --> I
-    H --> I
-    I --> J --> K
+    A --> B --> C --> D --> E --> F --> G
+    G --> H --> I
+    G --> J
+    H --> K
+    J --> K
+    K --> L --> M
 ~~~
 
 Hubungan method:
@@ -648,6 +668,7 @@ Hubungan method:
 | daftarTugasTerfilter() | terapkanFilter(), terapkanPengurutan(), Model Task | Mengambil tugas berdasarkan pengguna dan menerapkan filter serta pengurutan melalui query Eloquent. |
 | terapkanFilter() | ambilNilai(), normalisasiStatus(), normalisasiJenisPekerjaan(), normalisasiPrioritas() | Menambahkan kondisi penyaringan pada query. |
 | terapkanPengurutan() | ambilNilai() | Menentukan kolom dan arah pengurutan yang diizinkan. |
+| filterArray() | ambilNilai() dan method normalisasi | Helper opsional untuk memfilter data yang sudah berbentuk array. Method ini bukan jalur yang digunakan Dashboard saat ini. |
 
 Filter dapat menggunakan status, mata kuliah, jenis pekerjaan, prioritas, kata kunci, dan rentang deadline.
 
@@ -659,34 +680,38 @@ DashboardService menggabungkan data tugas, jadwal, dan statistik sesi fokus. Dat
 
 ~~~mermaid
 flowchart TD
-    A["DashboardController.index()"]
-    B["FilterTugasRequest.validated()"]
-    C["DashboardService.ringkasan(userId, filter)"]
-    D["PenjadwalanService.daftarJadwal()"]
-    E["FilterTugasService.daftarTugasTerfilter()"]
-    F["Query Model Task"]
-    G["normalisasiDeadline() dan formatTugas()"]
-    H["Query ScheduleBlock sesuai ID tugas hasil filter"]
-    I["SesiPomodoroService.totalMenitFokus()"]
-    J["SesiPomodoroService.totalMenitFokusHariIni()"]
-    K["SesiPomodoroService.jumlahSesiFokusHariIni()"]
-    L["Gabungkan ringkasan Dashboard"]
-    M["View dashboard"]
+    A["HTTP GET /dashboard"]
+    B["routes/web.php"]
+    C["Laravel menyelesaikan FilterTugasRequest"]
+    D["authorize(), rules(), withValidator()"]
+    E["DashboardController.index()"]
+    F["$request->validated()"]
+    G["DashboardService.ringkasan(userId, filter)"]
+    H["PenjadwalanService.daftarJadwal()"]
+    I["FilterTugasService.daftarTugasTerfilter()"]
+    J["Query Model Task"]
+    K["normalisasiDeadline() dan formatTugas()"]
+    L["Query ScheduleBlock sesuai ID tugas hasil filter"]
+    M["SesiPomodoroService.totalMenitFokus()"]
+    N["SesiPomodoroService.totalMenitFokusHariIni()"]
+    O["SesiPomodoroService.jumlahSesiFokusHariIni()"]
+    P["Gabungkan ringkasan Dashboard"]
+    Q["View dashboard"]
 
-    A --> B --> C
-    C --> D
-    C --> E --> F --> G
-    C --> H
-    C --> I
-    C --> J
-    C --> K
-    D --> L
+    A --> B --> C --> D --> E --> F --> G
+    G --> H
+    G --> I --> J --> K
     G --> L
-    H --> L
-    I --> L
-    J --> L
-    K --> L
-    L --> M
+    G --> M
+    G --> N
+    G --> O
+    H --> P
+    K --> P
+    L --> P
+    M --> P
+    N --> P
+    O --> P
+    P --> Q
 ~~~
 
 | Method | Fungsi |
