@@ -1,40 +1,36 @@
 <?php
 
-namespace App\Services;
+namespace App\Http\Services;
 
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 
 class AutentikasiService
 {
-    public function login(Request $request, array $data)
-    {
-        $penggunaDitemukan = User::where('email', $data['email'])->first();
+    private const DURASI_REMEMBER_ME = 30 * 24 * 60;
 
-        if ($penggunaDitemukan === null || !Hash::check($data['password'], $penggunaDitemukan->password)) {
+    public function login(Request $request, array $data): bool
+    {
+        $guard = Auth::guard('web');
+
+        $guard->setRememberDuration(self::DURASI_REMEMBER_ME);
+
+        $loginBerhasil = $guard->attempt( [ 'email' => $data['email'], 'password' => $data['password'], ], true );
+
+        if (!$loginBerhasil) {
             return false;
         }
 
         $request->session()->regenerate();
 
-        $dataLogin = [
-            'id' => $penggunaDitemukan->id,
-            'nama' => $penggunaDitemukan->name,
-            'email' => $penggunaDitemukan->email
-        ];
-
-        $request->session()->put('pengguna_login', $dataLogin);
-
         return true;
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request): void
     {
-        $request->session()->forget('pengguna_login');
+        Auth::guard('web')->logout();
 
         $request->session()->invalidate();
-
         $request->session()->regenerateToken();
     }
 }

@@ -11,21 +11,18 @@ class Controller
     protected function penggunaSaatIni(Request $request): ?array
     {
         $penggunaTerautentikasi = $request->user();
-
-        if ($penggunaTerautentikasi !== null) {
-            return 
-              [ 'id' => $penggunaTerautentikasi->getAuthIdentifier(),
-                'nama' => $penggunaTerautentikasi->name,
-                'email' => $penggunaTerautentikasi->email, ];
+        if ($penggunaTerautentikasi === null) {
+            return null;
         }
+
+        return 
+            [ 'id' => $penggunaTerautentikasi->getAuthIdentifier(),
+            'nama' => $penggunaTerautentikasi->name,
+            'email' => $penggunaTerautentikasi->email, ];
 
         if (!$request->hasSession()) {
             return null;
         }
-
-        $penggunaLogin = $request->session()->get('pengguna_login');
-
-        return is_array($penggunaLogin) ? $penggunaLogin : null;
     }
 
     // Mengambil ID pengguna yang sedang login.
@@ -33,18 +30,7 @@ class Controller
     {
         $penggunaTerautentikasi = $request->user();
 
-        if ($penggunaTerautentikasi !== null) {
-            return (int) $penggunaTerautentikasi->getAuthIdentifier();
-        }
-
-        if (!$request->hasSession()) {
-            return null;
-        }
-
-        $penggunaLogin = $request->session()->get('pengguna_login');
-        $idPengguna = is_array($penggunaLogin) ? ($penggunaLogin['id'] ?? null) : null;
-
-        return is_scalar($idPengguna) && is_numeric($idPengguna) ? (int) $idPengguna : null;
+         return $penggunaTerautentikasi !== null ? (int) $pengguna->getAuthIdentifier() : null;
     }
 
     protected function responsTidakTerautentikasi(): JsonResponse
@@ -56,9 +42,7 @@ class Controller
         ], 401);
     }
 
-    protected function responsTidakDitemukan(
-        string $pesan = 'Data tidak ditemukan.'
-    ): JsonResponse {
+    protected function responsTidakDitemukan( string $pesan = 'Data tidak ditemukan.' ): JsonResponse {
         return response()->json([
             'success' => false,
             'message' => $pesan,

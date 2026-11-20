@@ -15,7 +15,7 @@ Route::get('/register', function () { return view('auth.register'); })->name('re
 
 Route::post('/register', [PendaftaranController::class, 'store'])->name('register.store');
 
-Route::middleware('cek.login')->group(function () {
+Route::middleware('auth')->group(function () {
     Route::post('/logout', [AutentikasiController::class, 'logout'])->name('logout');
 
     // TASK MANAGEMENT
