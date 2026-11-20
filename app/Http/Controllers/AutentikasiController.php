@@ -16,15 +16,15 @@ class AutentikasiController
 
     public function login(Request $request)
     {
-        $data = $request->validate([ 'email' => ['required', 'email'], 'password' => ['required', 'string']]);
+        $data = $request->validate([ 'email' => ['required', 'email'], 'password' => ['required', 'string'], 'remember' => ['sometimes', 'boolean'],]);
 
         $loginBerhasil = $this->autentikasiService->login($request, $data);
 
         if (!$loginBerhasil) {
-            return back()->withInput()->with('error', 'Email atau password tidak sesuai.');
+            return back()->withInput($request->only('email', 'remember'))->with('error', 'Email atau password tidak sesuai.');
         }
 
-        return redirect()->route('dashboard')->with('success', 'Login berhasil.');
+        return redirect()->intended(route('dashboard'))->with('success', 'Login berhasil.');
     }
 
     public function logout(Request $request)

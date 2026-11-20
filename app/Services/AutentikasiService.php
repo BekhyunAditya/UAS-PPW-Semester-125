@@ -13,9 +13,14 @@ class AutentikasiService
     {
         $guard = Auth::guard('web');
 
-        $guard->setRememberDuration(self::DURASI_REMEMBER_ME);
 
-        $loginBerhasil = $guard->attempt( [ 'email' => $data['email'], 'password' => $data['password'], ], true );
+        $remember = (bool) ($data['remember'] ?? false); //pastikan remember sama dengan di form FE
+
+        if($remember) {
+            $guard->setRememberDuration(self::DURASI_REMEMBER_ME);
+        }
+
+        $loginBerhasil = $guard->attempt( [ 'email' => $data['email'], 'password' => $data['password'], ], $remember );
 
         if (!$loginBerhasil) {
             return false;

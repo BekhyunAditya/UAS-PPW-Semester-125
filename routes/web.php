@@ -7,13 +7,19 @@ use App\Http\Controllers\FilterTugasController;
 use App\Http\Controllers\PendaftaranController;
 use App\Http\Controllers\TugasController;
 
-Route::get('/login', function () { return view('auth.login'); })->name('login');
+// HALAMAN AWAL
+Route::get('/', function () { return view('welcome'); })->middleware('guest')->name('home');
 
-Route::post('/login', [AutentikasiController::class, 'login'])->name('login.store');
+// LOGIN DAN REGISTER
+Route::middleware('guest')->group(function () {
+    Route::get('/login', function () { return view('auth.login'); })->name('login');
 
-Route::get('/register', function () { return view('auth.register'); })->name('register');
+    Route::post('/login', [AutentikasiController::class, 'login'])->name('login.store');
 
-Route::post('/register', [PendaftaranController::class, 'store'])->name('register.store');
+    Route::get('/register', function () { return view('auth.register'); })->name('register');
+
+    Route::post('/register', [PendaftaranController::class, 'store'])->name('register.store');
+});
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AutentikasiController::class, 'logout'])->name('logout');
