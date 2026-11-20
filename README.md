@@ -233,9 +233,15 @@ Controller bertugas menjadi penghubung antara request dan proses bisnis. Setiap 
 
 Method tersebut digunakan oleh Controller turunan untuk menghindari penulisan logika umum yang berulang.
 
-#### 1.3.4 Hubungan Antar-Service
+#### 1.3.4 Peta Hubungan dan Pemanggilan Method Antar-Class
 
-Bagian ini menjelaskan hubungan yang paling penting untuk memahami logika bisnis KuyFokus. Beberapa Service tidak bekerja sendiri karena membutuhkan hasil perhitungan atau proses dari Service lainnya.
+Bagian ini memperlihatkan hubungan pemanggilan method di dalam Backend KuyFokus. Setiap diagram menunjukkan urutan proses dari method awal, method yang dipanggil, hingga hasil prosesnya.
+
+Dengan memahami diagram ini, anggota dapat mengetahui bahwa satu proses tidak selalu dikerjakan oleh satu class. Beberapa method dari Controller dan Service dapat saling bekerja sama untuk menyelesaikan satu fitur.
+
+**A. Peta Hubungan Utama Antar-Service**
+
+Diagram berikut menunjukkan hubungan pemanggilan method antar-Service. Nama method yang terdapat pada garis menunjukkan fungsi yang digunakan untuk menghubungkan kedua Service.
 
 ```mermaid
 flowchart TD
@@ -243,173 +249,626 @@ flowchart TD
     ASSESS["PenilaianTugasService"]
     AVAIL["KetersediaanService"]
     PLANNER["PenjadwalanService"]
-    POMODORO["SesiPomodoroService"]
+    POMO["SesiPomodoroService"]
     DASH["DashboardService"]
+    FILTER["FilterTugasService"]
 
-    TASK -->|"nilaiDataTugas(), nilaiDenganKapasitas()"| ASSESS
+    TASK -->|"nilaiDataTugas()<br/>nilaiDenganKapasitas()"| ASSESS
     TASK -->|"susunUlang()"| PLANNER
 
     ASSESS -->|"hitungTotalMenitLuangSampaiDeadline()"| AVAIL
 
+    PLANNER -->|"perbaruiPrioritas()<br/>nilaiTugas()"| ASSESS
     PLANNER -->|"ambilSlotHarian()"| AVAIL
-    PLANNER -->|"nilaiTugas(), perbaruiPrioritas()"| ASSESS
 
-    POMODORO -->|"cariTugas(), kurangiSisaEstimasi(), tambahkanKembaliSisaEstimasi()"| TASK
-    POMODORO -->|"nilaiTugas()"| ASSESS
-    POMODORO -->|"ambilBlokUntukTugas(), susunUlang()"| PLANNER
+    POMO -->|"cariTugas()<br/>kurangiSisaEstimasi()<br/>tambahkanKembaliSisaEstimasi()"| TASK
+    POMO -->|"nilaiTugas()"| ASSESS
+    POMO -->|"ambilBlokUntukTugas()<br/>susunUlang()"| PLANNER
 
     DASH -->|"daftarJadwal()"| PLANNER
-    DASH -->|"totalMenitFokus(), totalMenitFokusHariIni(), jumlahSesiFokusHariIni()"| POMODORO
+    DASH -->|"totalMenitFokus()<br/>totalMenitFokusHariIni()<br/>jumlahSesiFokusHariIni()"| POMO
+
+    FILTER -->|"Query dan pengolahan filter"| TASK
 ```
 
-Ringkasan dependency setiap Service:
+Penjelasan hubungan:
 
-| Service | Bergantung pada | Kegunaan Hubungan |
+| Pemanggil | Method yang Dipanggil | Tujuan |
 |---|---|---|
-| `AutentikasiService` | Laravel `Auth` dan `Request` | Menangani autentikasi dan session pengguna. |
-| `PendaftaranService` | `User` | Memeriksa email dan membuat akun pengguna. |
-| `TugasService` | `PenilaianTugasService`, `PenjadwalanService` | Menghitung penilaian tugas dan menyusun ulang jadwal setelah perubahan tugas. |
-| `FilterTugasService` | `Task` | Mengambil, menyaring, dan mengurutkan data tugas. |
-| `KetersediaanService` | `AvailabilityWeekly`, `AvailabilityException`, `ScheduleBlock` | Mengelola waktu luang dan menghitung slot waktu yang tersedia. |
-| `PenilaianTugasService` | `KetersediaanService`, `Task` | Menghitung rasio beban, prioritas, dan skor urgensi tugas. |
-| `PenjadwalanService` | `KetersediaanService`, `PenilaianTugasService`, `Task`, `ScheduleBlock`, `FocusSession` | Menyusun jadwal berdasarkan tugas, prioritas, ketersediaan, dan blok yang sudah digunakan. |
-| `SesiPomodoroService` | `TugasService`, `PenjadwalanService`, `PenilaianTugasService`, `Task`, `ScheduleBlock`, `FocusSession` | Mengelola rekomendasi metode, sesi fokus, perubahan estimasi, dan riwayat sesi. |
-| `DashboardService` | `PenjadwalanService`, `SesiPomodoroService`, `Task`, `ScheduleBlock` | Menggabungkan statistik tugas, jadwal, dan aktivitas fokus. |
+| `TugasService` | `PenilaianTugasService.nilaiDataTugas()` | Menghitung penilaian awal saat tugas dibuat. |
+| `TugasService` | `PenilaianTugasService.nilaiDenganKapasitas()` | Menghitung penilaian berdasarkan data dan kapasitas waktu yang tersedia. |
+| `TugasService` | `PenjadwalanService.susunUlang()` | Menyusun ulang jadwal setelah perubahan tugas. |
+| `PenilaianTugasService` | `KetersediaanService.hitungTotalMenitLuangSampaiDeadline()` | Mendapatkan total waktu luang untuk menghitung rasio beban tugas. |
+| `PenjadwalanService` | `PenilaianTugasService.perbaruiPrioritas()` | Memperbarui prioritas tugas sebelum proses penjadwalan. |
+| `PenjadwalanService` | `PenilaianTugasService.nilaiTugas()` | Mengambil hasil penilaian tugas untuk proses penyusunan jadwal. |
+| `PenjadwalanService` | `KetersediaanService.ambilSlotHarian()` | Mendapatkan slot waktu luang untuk menempatkan tugas. |
+| `SesiPomodoroService` | `TugasService.cariTugas()` | Mengambil tugas yang akan dikerjakan. |
+| `SesiPomodoroService` | `TugasService.kurangiSisaEstimasi()` | Mengurangi sisa estimasi setelah sesi fokus selesai. |
+| `SesiPomodoroService` | `TugasService.tambahkanKembaliSisaEstimasi()` | Mengembalikan estimasi ketika sesi selesai dihapus. |
+| `SesiPomodoroService` | `PenjadwalanService.ambilBlokUntukTugas()` | Mengambil blok jadwal yang digunakan untuk memulai sesi. |
+| `SesiPomodoroService` | `PenjadwalanService.susunUlang()` | Memperbarui jadwal setelah sesi selesai, dibatalkan, atau dihapus. |
+| `DashboardService` | Method statistik `SesiPomodoroService` | Mengambil informasi aktivitas fokus untuk ditampilkan pada dashboard. |
+| `DashboardService` | `PenjadwalanService.daftarJadwal()` | Memperbarui sinkronisasi jadwal dan mengambil informasi jadwal. |
+
+`FilterTugasService` mengolah data tugas menggunakan Model `Task`. Service ini tidak memiliki dependency langsung dengan Service lainnya.
+
+---
+
+**B. Alur Pembuatan dan Perubahan Tugas**
+
+Proses pengelolaan tugas melibatkan tiga Service utama, yaitu `TugasService`, `PenilaianTugasService`, dan `PenjadwalanService`.
+
+```mermaid
+flowchart TD
+    A["TugasController.store()"]
+    B["TugasService.buatTugas()"]
+    C["PenilaianTugasService.nilaiDataTugas()"]
+    D["PenilaianTugasService.nilaiTugas()"]
+    E["KetersediaanService.hitungTotalMenitLuangSampaiDeadline()"]
+    F["PenilaianTugasService.nilaiDenganKapasitas()"]
+    G["hitungRasioBeban()"]
+    H["klasifikasiPrioritas()"]
+    I["hitungSkorUrgensi()"]
+    J["Task disimpan"]
+    K["TugasService.normalisasiJenisPekerjaan()"]
+    L["PenjadwalanService.susunUlang()"]
+    M["TugasController mengembalikan response"]
+
+    A --> B
+    B --> C --> D --> E --> F
+    F --> G
+    F --> H
+    F --> I
+    G --> J
+    H --> J
+    I --> J
+    B --> K
+    K --> J
+    J --> L --> M
+```
+
+Urutan proses:
+
+1. `TugasController.store()` menerima dan memvalidasi data tugas.
+2. `TugasService.buatTugas()` membentuk data tugas baru.
+3. `PenilaianTugasService.nilaiDataTugas()` meminta perhitungan penilaian awal.
+4. `nilaiTugas()` mengambil total menit luang melalui `KetersediaanService`.
+5. `nilaiDenganKapasitas()` menghitung rasio beban, prioritas, status penilaian, dan skor urgensi.
+6. `TugasService` menyimpan tugas dengan `remaining_minutes` yang diinisialisasi sama dengan `estimated_minutes`.
+7. `PenjadwalanService.susunUlang()` membuat jadwal berdasarkan tugas dan waktu luang pengguna.
+
+**Hubungan saat memperbarui tugas:**
+
+```mermaid
+flowchart TD
+    A["TugasController.update()"]
+    B["TugasService.perbaruiTugas()"]
+    C["cariTugas()"]
+    D{"Mengubah deadline,<br/>estimasi, atau work_type?"}
+    E["pastikanTugasTidakSedangBerjalan()"]
+    F["normalisasiStatus()"]
+    G["Perbarui data Task"]
+    H["Hitung penilaian jika diperlukan"]
+    I["PenjadwalanService.susunUlang()"]
+    J["Response data tugas"]
+
+    A --> B --> C --> D
+    D -->|"Ya"| E --> F
+    D -->|"Tidak"| F
+    F --> G --> H --> I --> J
+```
+
+Apabila pengguna mengirim status `Selesai`, proses diarahkan ke `TugasService.tandaiSelesai()`. Prioritas tidak dapat diubah langsung melalui request karena dihitung otomatis oleh Backend.
+
+Method pengelolaan tugas lainnya:
+
+| Method | Hubungan Pemanggilan |
+|---|---|
+| `tandaiSelesai()` | `pastikanTugasTidakSedangBerjalan()` → mengubah status menjadi selesai → `PenjadwalanService.susunUlang()`. |
+| `hapusTugas()` | `cariTugas()` → `pastikanTugasTidakSedangBerjalan()` → menghapus relasi `focusSessions()` dan `scheduleBlocks()` → `PenjadwalanService.susunUlang()`. |
+| `kurangiSisaEstimasi()` | `cariTugas()` → `normalisasiStatus()` → memperbarui `remaining_minutes` → penyusunan ulang jadwal jika diperlukan. |
+| `tambahkanKembaliSisaEstimasi()` | `cariTugas()` → `normalisasiStatus()` → menambahkan kembali `remaining_minutes` → penyusunan ulang jadwal jika diperlukan. |
+
+---
+
+**C. Alur Perhitungan Penilaian dan Ketersediaan**
+
+Kedua Service ini saling terhubung. `PenilaianTugasService` membutuhkan informasi kapasitas waktu dari `KetersediaanService`.
+
+```mermaid
+flowchart TD
+    A["PenilaianTugasService.nilaiTugas()"]
+    B["KetersediaanService.hitungTotalMenitLuangSampaiDeadline()"]
+    C["KetersediaanService.ambilSlotHarian()"]
+    D{"Ada pengecualian<br/>pada tanggal tersebut?"}
+    E["Gunakan AvailabilityException"]
+    F["Gunakan AvailabilityWeekly"]
+    G["kurangiBlokTerpakai()"]
+    H["Slot waktu luang harian"]
+    I["Total menit luang sampai deadline"]
+    J["PenilaianTugasService.nilaiDenganKapasitas()"]
+    K["hitungRasioBeban()"]
+    L["klasifikasiPrioritas()"]
+    M["hitungSkorUrgensi()"]
+    N["Hasil penilaian tugas"]
+
+    A --> B --> C --> D
+    D -->|"Ya"| E
+    D -->|"Tidak"| F
+    E --> G
+    F --> G
+    G --> H --> I --> J
+    J --> K
+    J --> L
+    J --> M
+    K --> N
+    L --> N
+    M --> N
+```
+
+Penjelasan method yang terlibat:
+
+| Method | Fungsi |
+|---|---|
+| `KetersediaanService.hitungTotalMenitLuangSampaiDeadline()` | Menghitung total kapasitas waktu luang dari hari ini sampai deadline. Method ini memanggil `ambilSlotHarian()` untuk setiap tanggal dalam rentang tersebut. |
+| `KetersediaanService.ambilSlotHarian()` | Mengambil sumber waktu luang berdasarkan pengecualian tanggal atau pola mingguan. |
+| `KetersediaanService.kurangiBlokTerpakai()` | Mengurangi slot waktu luang dengan blok jadwal yang sudah digunakan. |
+| `KetersediaanService.normalisasiJam()` | Memvalidasi format jam ketika menyimpan atau memperbarui ketersediaan. |
+| `PenilaianTugasService.nilaiDenganKapasitas()` | Menggabungkan data tugas dan kapasitas waktu untuk menghasilkan penilaian. |
+| `PenilaianTugasService.hitungRasioBeban()` | Menghitung persentase rasio beban tugas. |
+| `PenilaianTugasService.klasifikasiPrioritas()` | Menentukan prioritas berdasarkan rasio beban dan waktu tersisa sampai deadline. |
+| `PenilaianTugasService.hitungSkorUrgensi()` | Menghasilkan skor urgensi berdasarkan prioritas, rasio beban, dan deadline. |
+
+Hasil penilaian digunakan kembali oleh `TugasService`, `PenjadwalanService`, dan `SesiPomodoroService`.
+
+---
+
+**D. Alur Penyusunan Jadwal**
+
+`PenjadwalanService` merupakan pusat pengaturan blok jadwal. Service ini menghubungkan hasil penilaian tugas dengan slot waktu luang dari `KetersediaanService`.
+
+```mermaid
+flowchart TD
+    A["PenjadwalanService.susunUlang()"]
+    B["sinkronkanStatusBlok()"]
+    C["Ambil blok yang terkunci"]
+    D["Ambil tugas aktif"]
+    E["PenilaianTugasService.perbaruiPrioritas()"]
+    F["Urutkan tugas berdasarkan prioritas"]
+    G["PenilaianTugasService.nilaiTugas()"]
+    H["KetersediaanService.ambilSlotHarian()"]
+    I{"Jenis Pekerjaan?"}
+    J["jadwalkanSprint()"]
+    K["hitungDurasiBlokSprint()"]
+    L["jadwalkanFlexible()"]
+    M["buatBlok()"]
+    N["Perbarui status tugas"]
+    O["formatBlok()"]
+    P["Hasil penyusunan jadwal"]
+
+    A --> B --> C --> D --> E --> F
+    F --> G --> H --> I
+    I -->|"Sprint"| J --> K --> M
+    I -->|"Flexible"| L --> M
+    M --> N --> O --> P
+```
+
+Penjelasan method:
+
+| Method | Memanggil Method | Fungsi |
+|---|---|---|
+| `daftarJadwal()` | `sinkronkanStatusBlok()`, `susunUlang()` jika diperlukan, `formatBlok()` | Mengambil daftar blok jadwal setelah memastikan statusnya sesuai waktu. |
+| `susunUlang()` | `sinkronkanStatusBlok()`, `PenilaianTugasService.perbaruiPrioritas()`, `PenilaianTugasService.nilaiTugas()`, `KetersediaanService.ambilSlotHarian()`, `jadwalkanSprint()`, `jadwalkanFlexible()`, `formatBlok()` | Menjalankan proses penyusunan ulang seluruh jadwal pengguna. |
+| `jadwalkanSprint()` | `hitungDurasiBlokSprint()`, `buatBlok()` | Mencari satu slot utuh untuk tugas Sprint. |
+| `jadwalkanFlexible()` | `buatBlok()` | Membagi tugas Flexible menjadi beberapa blok fokus maksimal 25 menit. |
+| `ambilBlokUntukTugas()` | `sinkronkanStatusBlok()`, `susunUlang()` jika diperlukan | Mengambil blok yang sesuai dengan tugas dan kebutuhan sesi fokus. |
+| `sinkronkanStatusBlok()` | Query `FocusSession` dan `ScheduleBlock` | Menyesuaikan status blok yang terjadwal atau sedang berjalan. |
+| `buatBlok()` | Model `ScheduleBlock` | Menyimpan blok jadwal baru ke database. |
+
+Blok yang sedang berjalan dan sudah selesai dipertahankan saat proses penyusunan ulang. Blok lain dapat dihitung kembali berdasarkan kondisi terbaru.
+
+---
+
+**E. Alur Rekomendasi dan Pengelolaan Sesi Pomodoro**
+
+`SesiPomodoroService` menghubungkan penilaian tugas, blok jadwal, dan aktivitas fokus pengguna.
+
+**1. Meminta rekomendasi metode**
+
+```mermaid
+flowchart TD
+    A["SesiPomodoroController.rekomendasi()"]
+    B["SesiPomodoroService.rekomendasiMetode()"]
+    C["PenilaianTugasService.nilaiTugas()"]
+    D["susunRekomendasiMetode()"]
+    E["detailMetodePomodoro()"]
+    F["alasanRekomendasi()"]
+    G["Urutkan berdasarkan score"]
+    H["Ambil maksimal 3 metode"]
+    I["Response rekomendasi"]
+
+    A --> B --> C --> D
+    D --> E
+    D --> F
+    E --> G
+    F --> G
+    G --> H --> I
+```
+
+`rekomendasiMetode()` dapat menerima `task_ids` untuk menentukan tugas yang ingin dinilai. Jika ID tidak dikirim, BE mengambil seluruh tugas aktif yang masih memiliki sisa estimasi.
+
+Setiap tugas mendapatkan objek `task` dan daftar `recommended_methods`.
+
+**2. Memulai sesi fokus**
+
+```mermaid
+flowchart TD
+    A["SesiPomodoroController.store()"]
+    B["SesiPomodoroService.mulaiSesi()"]
+    C["sesiBerjalan()"]
+    D{"Ada sesi aktif?"}
+    E["TugasService.cariTugas()"]
+    F["PenilaianTugasService.nilaiTugas()"]
+    G["susunRekomendasiMetode()"]
+    H["PenjadwalanService.ambilBlokUntukTugas()"]
+    I{"Tugas, metode, dan blok valid?"}
+    J["Simpan FocusSession"]
+    K["formatSesi()"]
+    L["Response sesi"]
+
+    A --> B --> C --> D
+    D -->|"Ya"| X["Tolak memulai sesi baru"]
+    D -->|"Tidak"| E --> F --> G --> H --> I
+    I -->|"Tidak"| X
+    I -->|"Ya"| J --> K --> L
+```
+
+Sebelum sesi dibuat, BE memeriksa:
+- Tidak ada sesi lain yang sedang berjalan.
+- Tugas masih aktif dan memiliki sisa estimasi.
+- Metode yang dipilih termasuk metode rekomendasi.
+- Blok jadwal sedang berjalan dan masih memiliki waktu yang cukup.
+- Metode yang digunakan sesuai batas durasi jenis pekerjaan.
+
+**3. Menyelesaikan sesi fokus**
+
+```mermaid
+flowchart TD
+    A["SesiPomodoroController.selesaikan()"]
+    B["SesiPomodoroService.selesaikanSesi()"]
+    C["Hitung durasi aktual sesi"]
+    D["Perbarui FocusSession menjadi Selesai"]
+    E["TugasService.kurangiSisaEstimasi()"]
+    F["TugasService.cariTugas()"]
+    G["Perbarui blok jadwal"]
+    H["PenjadwalanService.susunUlang()"]
+    I["formatSesi()"]
+    J["formatTugas()"]
+    K["Response hasil sesi"]
+
+    A --> B --> C --> D --> E --> F
+    F --> G --> H
+    H --> I
+    H --> J
+    I --> K
+    J --> K
+```
+
+Durasi sesi yang digunakan untuk mengurangi estimasi dihitung oleh Backend. FE tidak perlu mengirimkan `duration_minutes` sebagai nilai penyelesaian.
+
+**4. Membatalkan dan menghapus sesi**
+
+| Method Utama | Urutan Pemanggilan | Hasil |
+|---|---|---|
+| `batalkanSesi()` | Memeriksa sesi → memperbarui `session_status` menjadi `Batal` → memperbarui blok jadwal → `PenjadwalanService.susunUlang()` | Sesi tidak dihitung sebagai durasi fokus dan tidak mengurangi estimasi tugas. |
+| `hapusSesi()` | Mengambil sesi → memeriksa status → jika selesai memanggil `TugasService.tambahkanKembaliSisaEstimasi()` → menghapus sesi → `PenjadwalanService.susunUlang()` | Riwayat sesi dihapus. Jika sesi sebelumnya selesai, kontribusi durasinya dikembalikan ke estimasi tugas. |
+
+**5. Pengambilan statistik fokus**
+
+Method statistik tidak bergantung pada method pengelolaan sesi lainnya. Ketiganya melakukan query berdasarkan data `FocusSession`.
+
+| Method | Fungsi |
+|---|---|
+| `totalMenitFokus()` | Menghitung total durasi seluruh sesi yang berstatus `Selesai`. |
+| `totalMenitFokusHariIni()` | Menghitung total durasi sesi selesai berdasarkan waktu penyelesaian hari ini. |
+| `jumlahSesiFokusHariIni()` | Menghitung jumlah sesi selesai yang berakhir pada hari ini. |
+
+---
+
+**F. Alur Filter dan Pengurutan Tugas**
+
+`FilterTugasController` menerima parameter filter dan meneruskannya kepada `FilterTugasService`.
+
+```mermaid
+flowchart TD
+    A["FilterTugasController.index()"]
+    B["ambilParameterFilter()"]
+    C["nilaiFilter()"]
+    D["FilterTugasService.daftarTugasTerfilter()"]
+    E["terapkanFilter()"]
+    F["ambilNilai()"]
+    G["normalisasiStatus()"]
+    H["normalisasiJenisPekerjaan()"]
+    I["normalisasiPrioritas()"]
+    J["terapkanPengurutan()"]
+    K["Hasil daftar tugas"]
+
+    A --> B --> C --> D --> E
+    E --> F
+    F --> G
+    F --> H
+    F --> I
+    E --> J
+    J --> F
+    J --> K
+```
+
+Hubungan method:
+
+| Method | Memanggil Method | Fungsi |
+|---|---|---|
+| `daftarTugasTerfilter()` | `terapkanFilter()`, `terapkanPengurutan()` | Mengambil tugas berdasarkan pengguna dan menerapkan filter serta pengurutan. |
+| `terapkanFilter()` | `ambilNilai()`, `normalisasiStatus()`, `normalisasiJenisPekerjaan()`, `normalisasiPrioritas()` | Mengolah seluruh parameter filter. |
+| `terapkanPengurutan()` | `ambilNilai()` | Menentukan kolom dan arah pengurutan. |
+| `filterArray()` | `ambilNilai()`, method normalisasi | Memproses filter terhadap data tugas yang sudah berbentuk array. |
+
+Filter dapat dilakukan melalui status, mata kuliah, jenis pekerjaan, prioritas, kata kunci, dan rentang deadline.
+
+---
+
+**G. Alur Pengambilan Data Dashboard**
+
+`DashboardService` tidak menghitung semua informasi sendiri. Service ini mengambil hasil dari Service lain dan menggabungkannya menjadi data dashboard.
+
+```mermaid
+flowchart TD
+    A["DashboardController.index()"]
+    B["DashboardService.ringkasan()"]
+    C["PenjadwalanService.daftarJadwal()"]
+    D["sinkronkanStatusBlok()"]
+    E["Query Task"]
+    F["normalisasiDeadline()"]
+    G["formatTugas()"]
+    H["Query ScheduleBlock"]
+    I["Penjadwalan terdekat"]
+    J["SesiPomodoroService.totalMenitFokus()"]
+    K["SesiPomodoroService.totalMenitFokusHariIni()"]
+    L["SesiPomodoroService.jumlahSesiFokusHariIni()"]
+    M["Gabungkan ringkasan dashboard"]
+    N["View dashboard"]
+
+    A --> B
+    B --> C --> D
+    B --> E --> F --> G
+    B --> H --> I
+    B --> J
+    B --> K
+    B --> L
+    D --> M
+    G --> M
+    I --> M
+    J --> M
+    K --> M
+    L --> M
+    M --> N
+```
+
+Method yang digunakan:
+
+| Method | Memanggil Method | Fungsi |
+|---|---|---|
+| `DashboardService.ringkasan()` | `PenjadwalanService.daftarJadwal()` | Menyinkronkan dan mengambil informasi jadwal. |
+| `DashboardService.ringkasan()` | `SesiPomodoroService.totalMenitFokus()` | Mengambil total durasi fokus. |
+| `DashboardService.ringkasan()` | `SesiPomodoroService.totalMenitFokusHariIni()` | Mengambil durasi fokus hari ini. |
+| `DashboardService.ringkasan()` | `SesiPomodoroService.jumlahSesiFokusHariIni()` | Mengambil jumlah sesi selesai hari ini. |
+| `normalisasiDeadline()` | Digunakan oleh `ringkasan()` dan `formatTugas()` | Memastikan tanggal deadline dapat diproses dan ditampilkan dengan format yang sesuai. |
+| `formatTugas()` | `normalisasiDeadline()` | Membentuk data tugas menjadi array untuk dashboard. |
+
+---
+
+**H. Alur Autentikasi dan Pendaftaran**
+
+Kedua proses ini lebih sederhana karena tidak membutuhkan hubungan dengan Service penjadwalan atau Pomodoro.
+
+```mermaid
+flowchart TD
+    A["AutentikasiController.login()"]
+    B["Request validation"]
+    C["AutentikasiService.login()"]
+    D["Auth.guard('web').attempt()"]
+    E{"Login berhasil?"}
+    F["Regenerasi session"]
+    G["Redirect dashboard"]
+
+    A --> B --> C --> D --> E
+    E -->|"Ya"| F --> G
+    E -->|"Tidak"| H["Kembali ke halaman login"]
+
+    I["PendaftaranController.store()"]
+    J["Request validation"]
+    K["PendaftaranService.daftar()"]
+    L["Periksa email pada User"]
+    M["User.create()"]
+    N["Redirect login"]
+
+    I --> J --> K --> L --> M --> N
+```
+
+| Class dan Method | Hubungan |
+|---|---|
+| `AutentikasiController.login()` | Memanggil `AutentikasiService.login()`. |
+| `AutentikasiService.login()` | Memanggil `Auth::guard('web')->attempt()`. |
+| `AutentikasiController.logout()` | Memanggil `AutentikasiService.logout()`. |
+| `PendaftaranController.store()` | Memanggil `PendaftaranService.daftar()`. |
+| `PendaftaranService.daftar()` | Memeriksa email melalui Model `User`, kemudian menggunakan `User.create()` apabila email belum terdaftar. |
+
+---
+
+**I. Ringkasan Method yang Menjadi Penghubung Antar-Fitur**
+
+Tabel ini menunjukkan method yang paling sering menjadi penghubung dalam proses Backend. Ketika salah satu method ini mengalami perubahan, perhatikan juga class lain yang menggunakannya.
+
+| Method Penghubung | Class Pemilik | Digunakan Oleh | Pengaruh Perubahan |
+|---|---|---|---|
+| `nilaiTugas()` | `PenilaianTugasService` | `TugasService`, `PenjadwalanService`, `SesiPomodoroService` | Dapat memengaruhi prioritas, penyusunan jadwal, dan rekomendasi Pomodoro. |
+| `hitungTotalMenitLuangSampaiDeadline()` | `KetersediaanService` | `PenilaianTugasService` | Memengaruhi rasio beban dan penentuan prioritas. |
+| `ambilSlotHarian()` | `KetersediaanService` | `PenjadwalanService`, `hitungTotalMenitLuangSampaiDeadline()` | Memengaruhi kapasitas waktu dan penempatan jadwal. |
+| `susunUlang()` | `PenjadwalanService` | `TugasService`, `KetersediaanController`, `JadwalController`, `SesiPomodoroService` | Memengaruhi jadwal setelah perubahan tugas, ketersediaan, atau sesi fokus. |
+| `cariTugas()` | `TugasService` | `SesiPomodoroService`, `TugasController` | Memengaruhi pengambilan data tugas berdasarkan pengguna. |
+| `kurangiSisaEstimasi()` | `TugasService` | `SesiPomodoroService` | Memengaruhi sisa estimasi setelah sesi fokus selesai. |
+| `tambahkanKembaliSisaEstimasi()` | `TugasService` | `SesiPomodoroService` | Memengaruhi pengembalian estimasi setelah sesi selesai dihapus. |
+| `ambilBlokUntukTugas()` | `PenjadwalanService` | `SesiPomodoroService`, `JadwalController` | Memengaruhi pemilihan blok jadwal untuk aktivitas fokus. |
+| `totalMenitFokus()` | `SesiPomodoroService` | `DashboardService` | Memengaruhi statistik durasi fokus pada dashboard. |
+
+**Cara menggunakan peta ini:**
+
+1. Mulai dari diagram utama untuk mengetahui Service yang saling berhubungan.
+2. Pilih diagram alur fitur yang sedang dikerjakan untuk mengikuti urutan pemanggilan method.
+3. Gunakan tabel ringkasan method penghubung untuk mengetahui file lain yang mungkin terdampak.
+4. Periksa implementasi method pada file aslinya sebelum melakukan perubahan agar alur proses yang sudah ada tetap terjaga.
+
+Dengan peta pemanggilan method ini, anggota dapat memahami hubungan antarclass sekaligus menelusuri proses dari satu fungsi ke fungsi lainnya tanpa harus membaca seluruh file Backend secara berurutan.
 
 #### 1.3.5 Fungsi dan Method Penting Setiap Service
 
-Untuk memahami pemanggilan fungsi, perhatikan tabel berikut. Nama method yang disebutkan di dalam kolom hubungan merupakan method yang dipanggil oleh method tersebut.
+Bagian ini berisi ringkasan fungsi setiap Service beserta method yang tersedia di dalamnya. Gunakan tabel ini sebagai referensi ketika ingin mengetahui tugas suatu method. Untuk melihat urutan pemanggilan antar-method, gunakan diagram pada subbab **1.3.4 Peta Hubungan dan Pemanggilan Method Antar-Class**.
 
 **A. TugasService.php**
 
-Bertanggung jawab atas seluruh proses pengelolaan tugas.
+Bertanggung jawab mengelola data dan siklus hidup tugas, termasuk perubahan estimasi serta status tugas.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `daftarTugas()` | Mengambil daftar tugas berdasarkan ID pengguna. |
-| `cariTugas()` | Mengambil tugas berdasarkan ID tugas dan ID pengguna. |
-| `buatTugas()` | Membuat tugas, memanggil `PenilaianTugasService.nilaiDataTugas()`, melakukan normalisasi jenis pekerjaan, dan memanggil `PenjadwalanService.susunUlang()`. |
-| `perbaruiTugas()` | Memperbarui informasi tugas. Menggunakan `cariTugas()`, `normalisasiStatus()`, `normalisasiJenisPekerjaan()`, dan pemeriksaan tugas yang sedang berjalan. |
-| `tandaiSelesai()` | Menandai tugas selesai secara manual, memeriksa sesi/blok yang sedang berjalan, kemudian memanggil `PenjadwalanService.susunUlang()`. |
-| `hapusTugas()` | Menghapus tugas dan data turunannya setelah memastikan tidak ada proses yang masih berjalan. Setelah itu menyusun ulang jadwal. |
-| `hitungPenilaian()` | Meneruskan proses perhitungan ke `PenilaianTugasService.nilaiDenganKapasitas()`. |
+| `daftarTugas()` | Mengambil seluruh tugas milik pengguna berdasarkan ID pengguna. |
+| `cariTugas()` | Mengambil satu tugas berdasarkan ID tugas dan ID pemiliknya. |
+| `buatTugas()` | Membuat tugas baru, menetapkan sisa estimasi awal, menghitung penilaian, dan meminta penyusunan jadwal. |
+| `perbaruiTugas()` | Memperbarui informasi tugas dan menghitung ulang penilaian jika diperlukan. |
+| `tandaiSelesai()` | Menandai tugas selesai secara manual dan mengubah sisa estimasinya menjadi 0. |
+| `hapusTugas()` | Menghapus tugas beserta data sesi fokus dan blok jadwal yang berkaitan. |
+| `hitungPenilaian()` | Menghitung penilaian tugas berdasarkan data dan kapasitas waktu yang diberikan. |
 | `perbaruiPenilaian()` | Memperbarui prioritas dan status tugas berdasarkan hasil penilaian. |
-| `kurangiSisaEstimasi()` | Mengurangi `remaining_minutes` berdasarkan durasi fokus yang selesai. Dapat memanggil `PenjadwalanService.susunUlang()`. |
+| `kurangiSisaEstimasi()` | Mengurangi `remaining_minutes` berdasarkan durasi sesi fokus yang selesai. |
 | `tambahkanKembaliSisaEstimasi()` | Mengembalikan sisa estimasi ketika sesi fokus yang sudah selesai dihapus. |
 | `perbaruiStatusPenjadwalan()` | Memperbarui status penjadwalan tugas. |
-| `pastikanTugasTidakSedangBerjalan()` | Memeriksa data `FocusSession` dan `ScheduleBlock` agar tugas yang sedang digunakan tidak diubah melalui tindakan yang dilarang. |
-| `normalisasiStatus()` | Menyeragamkan format status tugas. |
-| `normalisasiJenisPekerjaan()` | Menyeragamkan jenis pekerjaan `Sprint` atau `Flexible`. |
+| `pastikanTugasTidakSedangBerjalan()` | Memeriksa apakah tugas masih memiliki sesi fokus atau blok jadwal yang sedang berjalan sebelum tindakan tertentu dilakukan. |
+| `normalisasiStatus()` | Menyeragamkan nilai status tugas agar sesuai dengan format yang digunakan Backend. |
+| `normalisasiJenisPekerjaan()` | Memvalidasi dan menyeragamkan jenis pekerjaan menjadi `Sprint` atau `Flexible`. |
 
 **B. PenilaianTugasService.php**
 
-Bertanggung jawab menghitung penilaian setiap tugas berdasarkan waktu yang tersedia, deadline, dan sisa estimasi.
+Bertanggung jawab menghitung rasio beban, prioritas, status risiko, dan skor urgensi tugas.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `nilaiTugas()` | Mengambil kapasitas waktu dari `KetersediaanService.hitungTotalMenitLuangSampaiDeadline()`, kemudian meneruskannya ke `nilaiDenganKapasitas()`. |
-| `nilaiDataTugas()` | Membentuk data tugas sementara dan memanggil `nilaiTugas()`. |
-| `nilaiDenganKapasitas()` | Menggabungkan hasil `hitungRasioBeban()`, `klasifikasiPrioritas()`, dan `hitungSkorUrgensi()`. |
+| `nilaiTugas()` | Menghitung penilaian berdasarkan data tugas dan total waktu luang sampai deadline. |
+| `nilaiDataTugas()` | Membentuk data tugas dari array menjadi objek `Task` sementara, kemudian menjalankan penilaian. |
+| `nilaiDenganKapasitas()` | Menghasilkan data penilaian berdasarkan informasi tugas dan total menit yang tersedia. |
 | `hitungRasioBeban()` | Menghitung persentase perbandingan sisa estimasi dengan total waktu luang. |
-| `klasifikasiPrioritas()` | Menentukan prioritas `Tinggi`, `Sedang`, atau `Rendah` berdasarkan rasio beban dan deadline. |
-| `perbaruiPrioritas()` | Menghitung ulang penilaian melalui `nilaiTugas()` dan menyimpan hasilnya ke Model `Task`. |
-| `hitungSkorUrgensi()` | Menghitung skor urgensi tugas. |
-| `waktuDeadline()` | Menormalisasi tanggal dan waktu deadline. |
+| `klasifikasiPrioritas()` | Menentukan prioritas tugas menjadi `Tinggi`, `Sedang`, atau `Rendah`. |
+| `perbaruiPrioritas()` | Menghitung ulang dan menyimpan prioritas serta status risiko tugas ke database. |
+| `hitungSkorUrgensi()` | Menghitung skor urgensi berdasarkan prioritas, rasio beban, dan deadline. |
+| `waktuDeadline()` | Mengubah deadline menjadi objek `DateTimeImmutable` dan menyesuaikan deadline yang tidak memiliki jam. |
 
 **C. KetersediaanService.php**
 
-Bertanggung jawab mengelola waktu luang pengguna sebagai dasar penyusunan jadwal dan perhitungan kapasitas tugas.
+Bertanggung jawab mengelola waktu luang pengguna berdasarkan pola mingguan, pengecualian tanggal, dan blok jadwal yang sudah digunakan.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `daftarMingguan()` | Mengambil data pola ketersediaan mingguan dari `AvailabilityWeekly`. |
-| `daftarPengecualian()` | Mengambil data pengecualian tanggal dari `AvailabilityException`. |
-| `simpanMingguan()` | Menyimpan atau memperbarui pola mingguan, memvalidasi waktu dengan `normalisasiJam()`, serta memeriksa bentrok. |
-| `hapusMingguan()` | Menghapus pola ketersediaan mingguan. |
-| `simpanPengecualian()` | Menyimpan atau memperbarui pengecualian tanggal, termasuk status tersedia atau tidak tersedia. |
-| `hapusPengecualian()` | Menghapus pengecualian tanggal. |
-| `ambilSlotHarian()` | Menghasilkan slot waktu luang harian dengan mempertimbangkan ketersediaan dan blok jadwal yang terpakai. Menggunakan `kurangiBlokTerpakai()`. |
-| `hitungTotalMenitLuangSampaiDeadline()` | Menghitung total waktu luang hingga deadline dengan memanfaatkan `ambilSlotHarian()`. |
-| `kurangiBlokTerpakai()` | Mengurangi slot waktu kosong berdasarkan blok jadwal yang sudah digunakan. |
-| `tanggalWaktu()` | Membantu mengolah tanggal dan waktu menjadi objek tanggal. |
-| `normalisasiJam()` | Memvalidasi dan menyeragamkan format jam. |
+| `daftarMingguan()` | Mengambil daftar ketersediaan mingguan pengguna. |
+| `daftarPengecualian()` | Mengambil daftar pengecualian ketersediaan pada tanggal tertentu. |
+| `simpanMingguan()` | Menambahkan atau memperbarui pola ketersediaan mingguan. |
+| `hapusMingguan()` | Menghapus pola ketersediaan mingguan berdasarkan ID. |
+| `simpanPengecualian()` | Menambahkan atau memperbarui pengecualian ketersediaan pada tanggal tertentu. |
+| `hapusPengecualian()` | Menghapus pengecualian ketersediaan berdasarkan ID. |
+| `ambilSlotHarian()` | Menghasilkan daftar slot waktu luang pada tanggal tertentu setelah mempertimbangkan pengecualian dan blok jadwal yang sudah digunakan. |
+| `hitungTotalMenitLuangSampaiDeadline()` | Menghitung total menit waktu luang pengguna dari tanggal saat ini sampai deadline tugas. |
+| `kurangiBlokTerpakai()` | Mengurangi slot waktu luang berdasarkan waktu yang sudah digunakan oleh blok jadwal. |
+| `tanggalWaktu()` | Mengubah nilai tanggal dan waktu dari data blok menjadi objek tanggal untuk proses perhitungan. |
+| `normalisasiJam()` | Memvalidasi dan menyeragamkan format jam menjadi `HH:MM:SS`. |
+
+**Catatan:** Pengecualian tanggal memiliki prioritas di atas pola mingguan. Jika suatu tanggal memiliki pengecualian, Backend menggunakan aturan pengecualian tersebut. Jika pengguna dinyatakan tidak tersedia, slot waktu luang untuk tanggal itu menjadi kosong.
 
 **D. PenjadwalanService.php**
 
-Bertanggung jawab membuat, membaca, dan menyinkronkan blok jadwal pengguna.
+Bertanggung jawab menyusun, mengambil, dan memperbarui blok jadwal berdasarkan tugas, prioritas, serta waktu luang pengguna.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `daftarJadwal()` | Mengambil daftar jadwal. Memanggil `sinkronkanStatusBlok()` dan dapat memanggil `susunUlang()` jika status blok berubah. |
-| `susunUlang()` | Proses utama penyusunan jadwal. Menggunakan `sinkronkanStatusBlok()`, `PenilaianTugasService.perbaruiPrioritas()`, `PenilaianTugasService.nilaiTugas()`, dan `KetersediaanService.ambilSlotHarian()`. |
-| `sinkronkanStatusBlok()` | Memperbarui status blok sesuai waktu saat ini dan sesi fokus aktif. |
-| `tandaiBlokTerlewat()` | Menandai blok jadwal sebagai `Terlewat`. |
-| `ambilBlokUntukTugas()` | Mengambil blok jadwal untuk tugas tertentu dan dapat menyinkronkan status jadwal terlebih dahulu. |
-| `tandaiBlokSelesai()` | Menandai blok jadwal sebagai `Selesai`. |
-| `jadwalkanSprint()` | Mencari satu slot utuh untuk tugas Sprint dan menggunakan `buatBlok()`. |
-| `jadwalkanFlexible()` | Membagi tugas Flexible menjadi beberapa blok fokus maksimal 25 menit dan menggunakan `buatBlok()`. |
-| `buatBlok()` | Membuat dan menyimpan data ke Model `ScheduleBlock`. |
-| `hitungDurasiBlokSprint()` | Menghitung kebutuhan durasi blok Sprint. |
-| `durasiBlokMenit()` | Menghitung durasi suatu blok dalam menit. |
-| `formatBlok()` | Mengubah data blok jadwal menjadi array untuk response. |
+| `daftarJadwal()` | Mengambil seluruh blok jadwal pengguna dan memastikan status blok sesuai dengan waktu saat ini. |
+| `susunUlang()` | Menyusun ulang jadwal berdasarkan tugas aktif, prioritas, sisa estimasi, deadline, dan ketersediaan waktu. |
+| `sinkronkanStatusBlok()` | Menyesuaikan status blok menjadi `Berjalan` atau `Terlewat` berdasarkan waktu dan sesi fokus aktif. |
+| `tandaiBlokTerlewat()` | Mengubah status blok jadwal menjadi `Terlewat`. |
+| `ambilBlokUntukTugas()` | Mengambil blok jadwal yang terhubung dengan tugas tertentu, termasuk pemeriksaan status blok. |
+| `tandaiBlokSelesai()` | Mengubah status blok jadwal menjadi `Selesai`. |
+| `jadwalkanSprint()` | Menempatkan pekerjaan Sprint pada satu slot waktu yang cukup untuk seluruh kebutuhan durasinya. |
+| `jadwalkanFlexible()` | Membagi pekerjaan Flexible menjadi beberapa blok fokus dengan durasi maksimal 25 menit. |
+| `buatBlok()` | Membuat dan menyimpan blok jadwal baru ke database. |
+| `hitungDurasiBlokSprint()` | Menghitung total durasi blok Sprint, termasuk jeda Pomodoro yang disediakan di dalam blok. |
+| `durasiBlokMenit()` | Menghitung durasi sebuah blok jadwal dalam satuan menit. |
+| `formatBlok()` | Mengubah data blok jadwal menjadi array yang digunakan oleh Controller dan proses lainnya. |
 
 **E. SesiPomodoroService.php**
 
-Bertanggung jawab atas rekomendasi metode Pomodoro, pengelolaan sesi fokus, dan perhitungan aktivitas fokus pengguna.
+Bertanggung jawab mengelola rekomendasi metode Pomodoro, sesi fokus, serta statistik aktivitas fokus pengguna.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `daftarMetodePomodoro()` | Mengambil daftar metode Pomodoro yang tersedia. |
-| `detailMetodePomodoro()` | Mengambil detail durasi fokus dan istirahat suatu metode. |
-| `rekomendasiMetode()` | Mengambil tugas yang dipilih, memanggil `PenilaianTugasService.nilaiTugas()`, kemudian menjalankan `susunRekomendasiMetode()`. |
-| `susunRekomendasiMetode()` | Menghitung skor metode berdasarkan prioritas, deadline, rasio beban, sisa estimasi, jenis pekerjaan, dan informasi tugas. Menggunakan `detailMetodePomodoro()` dan `alasanRekomendasi()`. |
-| `alasanRekomendasi()` | Membentuk penjelasan alasan suatu metode direkomendasikan. |
-| `daftarSesi()` | Mengambil riwayat sesi dan membentuk data melalui `formatSesi()`. |
-| `sesiBerjalan()` | Mengambil sesi yang masih berstatus `SedangBerlangsung`. |
-| `dataSesiBerjalan()` | Mengambil sesi aktif melalui `sesiBerjalan()` dan membentuk datanya dengan `formatSesi()`. |
-| `mulaiSesi()` | Memeriksa sesi aktif, mengambil tugas melalui `TugasService.cariTugas()`, memeriksa penilaian, serta mengambil blok dengan `PenjadwalanService.ambilBlokUntukTugas()`. Setelah valid, membuat `FocusSession`. |
-| `selesaikanSesi()` | Menyelesaikan sesi, menghitung durasi aktual, memanggil `TugasService.kurangiSisaEstimasi()`, memperbarui blok, lalu memanggil `PenjadwalanService.susunUlang()`. |
-| `batalkanSesi()` | Mengubah status sesi menjadi `Batal`, memperbarui blok, dan menyusun ulang jadwal. |
-| `hapusSesi()` | Menghapus riwayat sesi. Jika sesi sudah selesai, memanggil `TugasService.tambahkanKembaliSisaEstimasi()`, kemudian menyusun ulang jadwal. |
-| `totalMenitFokus()` | Menghitung total durasi seluruh sesi yang selesai. |
-| `jumlahSesiFokusHariIni()` | Menghitung jumlah sesi selesai pada hari ini. |
-| `totalMenitFokusHariIni()` | Menghitung total durasi sesi selesai pada hari ini. |
-| `dataSesi()` | Membentuk data sesi menggunakan `formatSesi()`. |
-| `formatSesi()` | Membentuk informasi sesi dan detail metode Pomodoro. |
-| `formatTugas()` | Membentuk ringkasan tugas setelah proses sesi fokus. |
+| `daftarMetodePomodoro()` | Mengambil daftar nama metode Pomodoro yang tersedia. |
+| `detailMetodePomodoro()` | Mengambil informasi durasi fokus dan istirahat dari metode yang dipilih. |
+| `rekomendasiMetode()` | Menghasilkan rekomendasi metode Pomodoro untuk satu atau beberapa tugas berdasarkan penilaian masing-masing tugas. |
+| `susunRekomendasiMetode()` | Menghitung skor setiap metode berdasarkan kondisi tugas, mengurutkannya, dan mengambil maksimal tiga rekomendasi. |
+| `alasanRekomendasi()` | Menghasilkan alasan mengapa suatu metode Pomodoro direkomendasikan. |
+| `daftarSesi()` | Mengambil riwayat sesi fokus milik pengguna. |
+| `sesiBerjalan()` | Mengambil sesi yang sedang berlangsung. |
+| `dataSesiBerjalan()` | Mengubah informasi sesi aktif menjadi array yang dapat digunakan Controller. |
+| `mulaiSesi()` | Memeriksa tugas, metode, dan blok jadwal sebelum membuat sesi fokus baru. |
+| `selesaikanSesi()` | Menyelesaikan sesi, menghitung durasi aktual, mengurangi sisa estimasi tugas, dan memperbarui jadwal. |
+| `batalkanSesi()` | Membatalkan sesi yang sedang berjalan tanpa mengurangi sisa estimasi tugas. |
+| `hapusSesi()` | Menghapus riwayat sesi. Jika sesi sebelumnya selesai, durasinya dikembalikan ke sisa estimasi tugas. |
+| `totalMenitFokus()` | Menghitung total durasi seluruh sesi yang sudah selesai. |
+| `jumlahSesiFokusHariIni()` | Menghitung jumlah sesi yang selesai pada hari ini. |
+| `totalMenitFokusHariIni()` | Menghitung total durasi sesi yang selesai pada hari ini. |
+| `dataSesi()` | Mengambil dan membentuk informasi sesi menjadi array. |
+| `formatSesi()` | Membentuk informasi sesi, termasuk detail metode Pomodoro yang digunakan. |
+| `formatTugas()` | Membentuk ringkasan tugas setelah sesi fokus selesai. |
 
 **F. FilterTugasService.php**
 
-Bertanggung jawab mengolah filter dan pengurutan daftar tugas.
+Bertanggung jawab memproses penyaringan dan pengurutan daftar tugas.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `daftarTugasTerfilter()` | Mengambil tugas dari database, kemudian memanggil `terapkanFilter()` dan `terapkanPengurutan()`. |
-| `terapkanFilter()` | Menerapkan filter status, mata kuliah, jenis pekerjaan, prioritas, pencarian, dan rentang deadline. |
-| `terapkanPengurutan()` | Mengurutkan hasil berdasarkan kolom dan arah yang diminta. |
-| `filterArray()` | Memfilter data tugas yang sudah berbentuk array, bukan query database. |
-| `normalisasiStatus()` | Menyeragamkan nilai status sebelum digunakan dalam filter. |
-| `normalisasiJenisPekerjaan()` | Menyeragamkan nilai jenis pekerjaan. |
-| `normalisasiPrioritas()` | Menyeragamkan nilai prioritas. |
-| `ambilNilai()` | Mengambil nilai parameter filter, termasuk ketika FE menggunakan nama alternatif. |
+| `daftarTugasTerfilter()` | Mengambil tugas milik pengguna, kemudian menerapkan filter dan pengurutan. |
+| `terapkanFilter()` | Menyaring tugas berdasarkan status, mata kuliah, jenis pekerjaan, prioritas, kata kunci, dan rentang deadline. |
+| `terapkanPengurutan()` | Mengurutkan tugas berdasarkan kolom dan arah pengurutan yang dipilih. |
+| `filterArray()` | Menerapkan filter pada daftar tugas yang sudah berbentuk array. |
+| `normalisasiStatus()` | Menyeragamkan nilai status sebelum digunakan dalam proses filter. |
+| `normalisasiJenisPekerjaan()` | Menyeragamkan nilai jenis pekerjaan menjadi `Sprint` atau `Flexible`. |
+| `normalisasiPrioritas()` | Menyeragamkan nilai prioritas menjadi `Tinggi`, `Sedang`, atau `Rendah`. |
+| `ambilNilai()` | Mengambil nilai filter dari nama parameter yang tersedia, termasuk nama alternatifnya. |
 
 **G. DashboardService.php**
 
-Bertanggung jawab mengumpulkan data dari beberapa fitur untuk ditampilkan pada dashboard.
+Bertanggung jawab mengumpulkan dan mengolah data tugas, jadwal, serta aktivitas fokus untuk ditampilkan pada dashboard.
 
-| Method | Fungsi dan Hubungan |
+| Method | Fungsi |
 |---|---|
-| `ringkasan()` | Mengambil data tugas, menyinkronkan jadwal melalui `PenjadwalanService.daftarJadwal()`, dan mengambil statistik fokus dari `SesiPomodoroService`. |
-| `normalisasiDeadline()` | Menormalisasi tanggal deadline. |
-| `formatTugas()` | Membentuk informasi tugas menjadi array yang siap dikirim ke view dashboard. |
+| `ringkasan()` | Menggabungkan jumlah tugas, daftar tugas berdasarkan kondisi, jadwal terdekat, dan statistik fokus pengguna. |
+| `normalisasiDeadline()` | Menyeragamkan tanggal deadline agar dapat digunakan dalam perhitungan dan tampilan. |
+| `formatTugas()` | Membentuk data tugas menjadi array yang digunakan oleh halaman dashboard. |
 
 **H. AutentikasiService.php dan PendaftaranService.php**
 
+Bertanggung jawab menangani autentikasi dan pembuatan akun pengguna.
+
 | Class dan Method | Fungsi |
 |---|---|
-| `AutentikasiService.login()` | Menggunakan Laravel `Auth::guard('web')` untuk memverifikasi pengguna dan membuat autentikasi melalui session. |
-| `AutentikasiService.logout()` | Mengakhiri autentikasi, menginvalidasi session, dan meregenerasi CSRF token. |
-| `PendaftaranService.daftar()` | Memeriksa email pada Model `User`. Jika belum terdaftar, membuat akun baru. |
+| `AutentikasiService.login()` | Memverifikasi email dan password menggunakan Laravel `Auth::guard('web')->attempt()`, kemudian meregenerasi session setelah login berhasil. |
+| `AutentikasiService.logout()` | Mengakhiri autentikasi pengguna, menginvalidasi session, dan meregenerasi CSRF token. |
+| `PendaftaranService.daftar()` | Memeriksa email pengguna dan membuat akun baru melalui Model `User` jika email belum terdaftar. |
+
+---
 
 #### 1.3.6 Hubungan Antar-Model dan Database
 
@@ -437,139 +896,42 @@ erDiagram
 | `ScheduleBlock` | `user()`, `task()`, `focusSessions()` | Menghubungkan blok jadwal dengan pemilik, tugas, dan sesi fokus. |
 | `FocusSession` | `user()`, `task()`, `scheduleBlock()` | Menghubungkan sesi fokus dengan pemilik, tugas, dan blok jadwal. |
 
-#### 1.3.7 Alur Proses Utama KuyFokus
+#### 1.3.7 Panduan Cepat Menentukan File yang Harus Dibuka
 
-Bagian ini merupakan panduan singkat untuk mengetahui urutan pemanggilan fungsi ketika fitur utama dijalankan.
+Gunakan panduan ini ketika ingin memahami, memperbaiki, atau mengembangkan suatu fitur. Mulailah dari Controller atau Service utama yang menangani fitur tersebut, kemudian periksa file lain yang berkaitan dengan prosesnya.
 
-**A. Proses Membuat Tugas dan Menyusun Jadwal**
+| Fitur atau Perubahan | Mulai dari File | File Lain yang Berkaitan |
+|---|---|---|
+| **Login dan Logout** | `AutentikasiController.php` | `AutentikasiService.php`, `User.php`, `web.php` |
+| **Pendaftaran Akun** | `PendaftaranController.php` | `PendaftaranService.php`, `User.php`, `web.php` |
+| **Menampilkan dan Mengelola Tugas** | `TugasController.php` | `TugasService.php`, `Task.php`, `web.php` |
+| **Menambah atau Memperbarui Tugas** | `TugasController.php`, `TugasService.php` | `PenilaianTugasService.php`, `PenjadwalanService.php`, `Task.php` |
+| **Menandai atau Menghapus Tugas** | `TugasController.php`, `TugasService.php` | `PenjadwalanService.php`, `Task.php`, `ScheduleBlock.php`, `FocusSession.php` |
+| **Mengubah Prioritas dan Rasio Beban** | `PenilaianTugasService.php` | `KetersediaanService.php`, `Task.php` |
+| **Filter dan Pengurutan Tugas** | `FilterTugasController.php` | `FilterTugasService.php`, `Task.php` |
+| **Ketersediaan Mingguan** | `KetersediaanController.php`, `KetersediaanService.php` | `AvailabilityWeekly.php`, `ScheduleBlock.php`, `PenjadwalanService.php` |
+| **Pengecualian Ketersediaan Tanggal** | `KetersediaanController.php`, `KetersediaanService.php` | `AvailabilityException.php`, `AvailabilityWeekly.php`, `ScheduleBlock.php`, `PenjadwalanService.php` |
+| **Menghitung Slot Waktu Luang** | `KetersediaanService.php` | `AvailabilityWeekly.php`, `AvailabilityException.php`, `ScheduleBlock.php` |
+| **Menyusun Ulang Jadwal** | `PenjadwalanService.php` | `KetersediaanService.php`, `PenilaianTugasService.php`, `Task.php`, `ScheduleBlock.php`, `FocusSession.php` |
+| **Mengubah Tampilan atau Pengambilan Jadwal** | `JadwalController.php`, `PenjadwalanService.php` | `ScheduleBlock.php`, `Task.php` |
+| **Rekomendasi Metode Pomodoro** | `SesiPomodoroController.php`, `SesiPomodoroService.php` | `PenilaianTugasService.php`, `Task.php` |
+| **Memulai Sesi Pomodoro** | `SesiPomodoroController.php`, `SesiPomodoroService.php` | `TugasService.php`, `PenjadwalanService.php`, `Task.php`, `ScheduleBlock.php`, `FocusSession.php` |
+| **Menyelesaikan Sesi Pomodoro** | `SesiPomodoroService.php` | `TugasService.php`, `PenjadwalanService.php`, `Task.php`, `ScheduleBlock.php`, `FocusSession.php` |
+| **Membatalkan atau Menghapus Sesi** | `SesiPomodoroController.php`, `SesiPomodoroService.php` | `TugasService.php`, `PenjadwalanService.php`, `Task.php`, `ScheduleBlock.php`, `FocusSession.php` |
+| **Statistik Durasi Fokus** | `SesiPomodoroService.php` | `FocusSession.php`, `DashboardService.php` |
+| **Informasi Dashboard** | `DashboardController.php`, `DashboardService.php` | `PenjadwalanService.php`, `SesiPomodoroService.php`, `Task.php`, `ScheduleBlock.php` |
+| **Mengubah URL atau HTTP Method** | `web.php` | Controller yang menjadi tujuan route tersebut. |
+| **Mengubah Helper Umum Controller** | `Controller.php` | Controller yang menggunakan helper tersebut. |
+| **Mengubah Relasi Antar-Model** | Model yang bersangkutan | Model terkait lainnya dan migration yang mendefinisikan foreign key. |
 
-```mermaid
-flowchart TD
-    A["TugasController.store()"]
-    B["TugasService.buatTugas()"]
-    C["PenilaianTugasService.nilaiDataTugas()"]
-    D["KetersediaanService.hitungTotalMenitLuangSampaiDeadline()"]
-    E["PenilaianTugasService.nilaiDenganKapasitas()"]
-    F["Task disimpan ke Database"]
-    G["PenjadwalanService.susunUlang()"]
-    H["PenilaianTugasService.nilaiTugas()"]
-    I["KetersediaanService.ambilSlotHarian()"]
-    J{"Jenis Pekerjaan"}
-    K["jadwalkanSprint()"]
-    L["jadwalkanFlexible()"]
-    M["buatBlok()"]
-    N["Response tugas"]
+**Cara menggunakan tabel:**
 
-    A --> B --> C --> D --> E --> F --> G
-    G --> H --> I --> J
-    J -->|"Sprint"| K
-    J -->|"Flexible"| L
-    K --> M
-    L --> M
-    M --> N
-```
+1. Tentukan fitur yang ingin diubah.
+2. Buka file pada kolom **Mulai dari File** terlebih dahulu.
+3. Periksa file pada kolom **File Lain yang Berkaitan** apabila perubahan memengaruhi proses atau data yang digunakan file tersebut.
+4. Periksa kembali diagram pemanggilan method pada subbab 1.3.4 untuk mengetahui urutan proses yang terlibat.
 
-Urutan proses:
-1. FE mengirim data tugas.
-2. `TugasController.store()` memvalidasi request.
-3. `TugasService.buatTugas()` membuat tugas dan meminta penilaian awal.
-4. `PenilaianTugasService` menghitung prioritas berdasarkan waktu luang dan deadline.
-5. Tugas disimpan ke database.
-6. `PenjadwalanService.susunUlang()` membentuk jadwal berdasarkan ketersediaan pengguna.
-7. Sprint ditempatkan dalam satu blok utuh, sedangkan Flexible dibagi menjadi beberapa blok maksimal 25 menit.
-
-**B. Proses Rekomendasi dan Sesi Pomodoro**
-
-```mermaid
-flowchart TD
-    A["SesiPomodoroController.rekomendasi()"]
-    B["SesiPomodoroService.rekomendasiMetode()"]
-    C["PenilaianTugasService.nilaiTugas()"]
-    D["susunRekomendasiMetode()"]
-    E["FE memilih metode"]
-    F["SesiPomodoroController.store()"]
-    G["SesiPomodoroService.mulaiSesi()"]
-    H["TugasService.cariTugas()"]
-    I["PenjadwalanService.ambilBlokUntukTugas()"]
-    J["FocusSession dibuat"]
-    K["SesiPomodoroController.selesaikan()"]
-    L["SesiPomodoroService.selesaikanSesi()"]
-    M["TugasService.kurangiSisaEstimasi()"]
-    N["PenjadwalanService.susunUlang()"]
-    O["Response sesi dan tugas"]
-
-    A --> B --> C --> D --> E --> F --> G
-    G --> H
-    G --> I
-    H --> J
-    I --> J
-    J --> K --> L --> M --> N --> O
-```
-
-Urutan proses:
-1. FE meminta rekomendasi metode untuk satu atau beberapa tugas.
-2. BE menilai tugas dan menghasilkan maksimal tiga metode rekomendasi untuk setiap tugas.
-3. FE menampilkan pilihan metode kepada pengguna.
-4. Pengguna memilih metode dan blok jadwal yang sedang berjalan.
-5. BE memeriksa tugas, metode, dan blok jadwal sebelum membuat sesi.
-6. Ketika sesi selesai, BE menghitung durasi aktual.
-7. Sisa estimasi tugas dikurangi berdasarkan durasi fokus.
-8. Jadwal disusun ulang berdasarkan kondisi terbaru.
-
-Apabila sesi dibatalkan, sisa estimasi tugas tidak dikurangi. Apabila sesi selesai kemudian dihapus, kontribusi durasinya dikembalikan ke sisa estimasi.
-
-**C. Proses Pengelolaan Ketersediaan**
-
-```mermaid
-flowchart TD
-    A["KetersediaanController"]
-    B{"Jenis Ketersediaan"}
-    C["KetersediaanService.simpanMingguan()"]
-    D["KetersediaanService.simpanPengecualian()"]
-    E["Data ketersediaan disimpan"]
-    F["PenjadwalanService.susunUlang()"]
-    G["KetersediaanService.ambilSlotHarian()"]
-    H["ScheduleBlock diperbarui"]
-    I["Response"]
-
-    A --> B
-    B -->|"Mingguan"| C
-    B -->|"Pengecualian Tanggal"| D
-    C --> E
-    D --> E
-    E --> F --> G --> H --> I
-```
-
-Perubahan waktu luang pengguna akan memicu penyusunan ulang jadwal agar blok yang dibuat mengikuti ketersediaan terbaru.
-
-**D. Proses Menampilkan Dashboard**
-
-```mermaid
-flowchart TD
-    A["DashboardController.index()"]
-    B["DashboardService.ringkasan()"]
-    C["Task: Mengambil dan mengelompokkan tugas"]
-    D["PenjadwalanService.daftarJadwal()"]
-    E["ScheduleBlock: Mengambil jadwal mendatang"]
-    F["SesiPomodoroService.totalMenitFokus()"]
-    G["SesiPomodoroService.totalMenitFokusHariIni()"]
-    H["SesiPomodoroService.jumlahSesiFokusHariIni()"]
-    I["Data dikirim ke view dashboard"]
-
-    A --> B
-    B --> C
-    B --> D --> E
-    B --> F
-    B --> G
-    B --> H
-    C --> I
-    E --> I
-    F --> I
-    G --> I
-    H --> I
-```
-
-Dashboard menggabungkan data tugas, jadwal, dan aktivitas fokus sehingga pengguna dapat melihat ringkasan aktivitasnya dalam satu halaman.
+**Catatan:** Tidak semua file pada kolom terakhir harus selalu diubah. File tersebut hanya menunjukkan bagian yang memiliki hubungan dengan fitur terkait. Lakukan perubahan hanya apabila kebutuhan fitur memang mengharuskannya.
 
 #### 1.3.8 Panduan Cepat Menentukan File yang Harus Dibuka
 
