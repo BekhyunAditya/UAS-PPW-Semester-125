@@ -521,6 +521,27 @@ Frontend boleh memberikan validasi awal untuk membantu pengguna, tetapi validasi
 
 Apabila input tidak memenuhi aturan, Backend mengembalikan hasil validasi sesuai jalur komunikasi yang digunakan.
 
+### 9.3 File Backend dan Variabel yang Perlu Disesuaikan dengan Frontend
+
+| File Backend | Nama Variabel | Penjelasan |
+|---|---|---|
+| `routes/web.php` | URL endpoint, HTTP method, route parameter | Menentukan alamat request dan jenis request (`GET`, `POST`, `PUT`, `DELETE`). URL dan method yang digunakan FE harus sesuai dengan route yang didaftarkan di BE. |
+| `AutentikasiController.php` | `email`, `password`, `remember` | Data untuk login. `email` dan `password` digunakan untuk memverifikasi akun, sedangkan `remember` menentukan apakah pengguna ingin mempertahankan sesi login melalui fitur Ingat Saya. |
+| `PendaftaranController.php` | `name`, `email`, `password`, `password_confirmation` | Data untuk membuat akun baru. `password_confirmation` harus berisi konfirmasi password yang sama dengan `password`. |
+| `TugasController.php` | `task_id`, `title`, `description`, `course_id`, `work_type`, `deadline`, `estimated_minutes`, `remaining_minutes`, `status`, `priority` | `task_id` merupakan identitas tugas. `title` adalah nama tugas, `description` adalah deskripsi, `course_id` menunjukkan mata kuliah, `work_type` menentukan jenis pengerjaan (`Sprint` atau `Flexible`), `deadline` adalah batas pengumpulan, dan `estimated_minutes` adalah estimasi waktu pengerjaan. `remaining_minutes` menunjukkan estimasi waktu yang masih tersisa, sedangkan `status` dan `priority` menunjukkan kondisi serta tingkat prioritas tugas. Perlu diperhatikan bahwa `remaining_minutes` dan `priority` dikelola oleh BE, sehingga FE umumnya membaca nilainya dari response, bukan mengirimkannya saat membuat tugas. |
+| `FilterTugasController.php` | `status`, `course_id`, `work_type` | Digunakan sebagai parameter filter tugas. `status` menyaring berdasarkan kondisi tugas, `course_id` berdasarkan mata kuliah, dan `work_type` berdasarkan jenis pengerjaan. |
+| `KetersediaanController.php` | `day_of_week` | Menunjukkan hari ketersediaan pengguna menggunakan angka 1–7, yaitu Senin sampai Minggu. Untuk field waktu dan tanggal, FE harus mengikuti nama field yang digunakan pada validasi request di Controller, termasuk untuk pengaturan ketersediaan mingguan dan pengecualian tanggal tertentu. |
+| `JadwalController.php` | `task_id`, `start_time`, `end_time`, `block_status` | `task_id` menunjukkan tugas yang dijadwalkan. `start_time` dan `end_time` menunjukkan waktu mulai dan selesai blok jadwal. `block_status` menunjukkan kondisi blok jadwal, misalnya terjadwal atau sedang berjalan. |
+| `SesiPomodoroController.php` | `task_ids`, `task_id`, `schedule_block_id`, `method`, `duration_minutes`, `session_status` | `task_ids` merupakan daftar ID tugas yang dipilih untuk mendapatkan rekomendasi metode Pomodoro. `task_id` menunjukkan tugas yang dikerjakan dalam sesi, sedangkan `schedule_block_id` menghubungkan sesi dengan blok jadwal. `method` menentukan metode Pomodoro yang dipilih, `duration_minutes` menunjukkan durasi fokus dalam menit, dan `session_status` menunjukkan kondisi sesi, seperti `Selesai`, `SedangBerlangsung`, atau `Batal`. |
+| `DashboardController.php` | Key response dashboard | FE perlu menyesuaikan nama properti yang dibaca dengan key JSON yang dikirim Controller. Data yang ditampilkan mencakup jumlah tugas aktif dan selesai, jadwal terdekat, tugas yang berisiko melewati deadline, serta total durasi fokus. |
+
+**Catatan integrasi:**
+1. Nama variabel pada request FE harus sama dengan nama field yang divalidasi oleh Controller BE.
+2. Nama properti yang dibaca FE harus sama dengan key pada response JSON BE.
+3. Nilai pilihan seperti `work_type` dan `method` harus menggunakan format yang diterima BE. Jangan mengganti penulisan nilainya secara sepihak.
+4. Tidak semua variabel harus dikirim FE. Beberapa variabel, seperti `remaining_minutes`, `priority`, dan `session_status`, dapat dikelola oleh BE dan dikirimkan kembali sebagai response.
+5. File Service dan Model tidak perlu disamakan namanya dengan variabel FE karena keduanya menangani proses internal BE. Penyesuaian komunikasi FE dan BE terutama dilakukan melalui Route, Controller, request, dan response.
+
 ## 10. Panduan Integrasi untuk REST API Developer
 
 Dokumentasi endpoint berada pada:
