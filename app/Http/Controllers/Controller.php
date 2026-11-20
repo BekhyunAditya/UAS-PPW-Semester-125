@@ -28,9 +28,9 @@ class Controller
     // Mengambil ID pengguna yang sedang login.
     protected function idPenggunaSaatIni(Request $request): ?int
     {
-        $penggunaTerautentikasi = $request->user();
+        $penggunaTerautentikasi = $this->penggunaSaatIni($request);
 
-         return $penggunaTerautentikasi !== null ? (int) $pengguna->getAuthIdentifier() : null;
+         return $penggunaTerautentikasi !== null ? (int) $pengguna['id'] : null;
     }
 
     protected function responsTidakTerautentikasi(): JsonResponse
