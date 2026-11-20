@@ -1273,7 +1273,7 @@ Jika tidak ada parameter filter, Dashboard menampilkan seluruh data tugas milik 
 
 ## 9. Struktur File Utama
 
-Berikut lokasi file utama Backend. Direktori Service mengikuti struktur `app/Services/`.
+Berikut lokasi file utama Backend (+ folder dari database yaitu Models/ yang dimana harus di pull dari fetch/database bukan dari branch ini). Direktori Service mengikuti struktur `app/Services/`.
 
 ```text
 app/
