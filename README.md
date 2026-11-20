@@ -362,5 +362,6 @@ Hal yang perlu diperiksa selama integrasi:
 5. Penggunaan Service oleh REST API agar tidak terjadi duplikasi logika bisnis.
 6. Kepemilikan data berdasarkan pengguna yang sedang login.
 7. Pengujian alur fitur dari request sampai perubahan data di Database.
+8. (NOTE: PASTIKAN .env ADA SESSION_EXPIRE_ON_CLOSE=true)
 
 **Tujuan struktur Backend ini adalah menjaga agar logika bisnis KuyFokus memiliki satu implementasi yang terpusat, sementara Web dan REST API dapat menyediakan jalur komunikasi yang berbeda untuk mengakses fitur yang sama.**
