@@ -9,7 +9,7 @@ use DateTimeInterface;
 
 class DashboardService
 {
-    public function __construct( private PenjadwalanService $penjadwalanService, private SesiPomodoroService $sesiPomodoroService ) {}
+    public function __construct( private PenjadwalanService $penjadwalanService, private SesiPomodoroService $sesiPomodoroService, private FilterTugasService $filterTugasService ) {}
 
     public function ringkasan(int $userId): array
     {
@@ -18,7 +18,7 @@ class DashboardService
         // Sinkronkan status blok sebelum membaca jadwal terdekat.
         $this->penjadwalanService->daftarJadwal($userId);
 
-        $semuaTugas = Task::query()->where('user_id', $userId)->get();
+        $semuaTugas = $this->filterTugasService->daftarTugasTerfilter( $userId, $filter );
 
         $tugasAktif = $semuaTugas->filter(fn (Task $tugas): bool => $tugas->status !== 'Selesai')->values();
 
@@ -74,6 +74,7 @@ class DashboardService
             'totalMenitFokus' => $totalMenitFokus,
             'menitFokusHariIni' => $menitFokusHariIni,
             'jumlahSesiFokusHariIni' => $jumlahSesiFokusHariIni,
+            'filterTugas' => $filter,
         ];
     }
 

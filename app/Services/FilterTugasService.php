@@ -67,7 +67,8 @@ class FilterTugasService
         $arah = strtolower($this->ambilNilai($filter, ['sort_direction']) ?? 'asc');
         $arah = in_array($arah, ['asc', 'desc'], true) ? $arah : 'asc';
 
-        $kolomYangDiizinkan = [
+        $kolomYangDiizinkan = 
+        [
             'deadline' => 'deadline',
             'title' => 'title',
             'course_name' => 'course_name',
@@ -83,79 +84,6 @@ class FilterTugasService
         $kolomDatabase = $kolomYangDiizinkan[$kolom] ?? 'deadline';
 
         return $query->orderBy($kolomDatabase, $arah);
-    }
-
-    public function filterArray(array $daftarTugas, array $filter): array
-    {
-        $status = $this->ambilNilai($filter, ['status']);
-        $mataKuliah = $this->ambilNilai( $filter, ['course_name', 'mata_kuliah', 'kategori'] );
-        $jenis = $this->ambilNilai($filter, ['work_type', 'jenis_pekerjaan']);
-        $prioritas = $this->ambilNilai($filter, ['priority', 'prioritas']);
-        $kataKunci = $this->ambilNilai($filter, ['search', 'q']);
-        $deadlineMulai = $this->ambilNilai($filter, ['deadline_from']);
-        $deadlineAkhir = $this->ambilNilai($filter, ['deadline_to']);
-
-        $hasil = array_filter($daftarTugas, function (array $tugas) use (
-            $status,
-            $mataKuliah,
-            $jenis,
-            $prioritas,
-            $kataKunci,
-            $deadlineMulai,
-            $deadlineAkhir
-        ): bool {
-            if ($status !== null) {
-                $statusTugas = $tugas['status_api'] ?? $tugas['status'] ?? null;
-                if ( $statusTugas === null || $this->normalisasiStatus((string) $statusTugas) !== $this->normalisasiStatus($status) ) {
-                    return false;
-                }
-            }
-
-            if ($mataKuliah !== null) {
-                $nilai = (string) ($tugas['mata_kuliah'] ?? $tugas['course_name'] ?? '');
-                if (!str_contains(mb_strtolower($nilai), mb_strtolower($mataKuliah))) {
-                    return false;
-                }
-            }
-
-            if ($jenis !== null) {
-                $nilai = $tugas['jenis_pekerjaan'] ?? $tugas['work_type'] ?? '';
-                if ( $this->normalisasiJenisPekerjaan((string) $nilai) !== $this->normalisasiJenisPekerjaan($jenis) ) {
-                    return false;
-                }
-            }
-
-            if ($prioritas !== null) {
-                $nilai = $tugas['prioritas'] ?? $tugas['priority'] ?? '';
-                if ( $this->normalisasiPrioritas((string) $nilai) !== $this->normalisasiPrioritas($prioritas) ) {
-                    return false;
-                }
-            }
-
-            if ($kataKunci !== null) {
-                $teks = mb_strtolower( (string) ($tugas['judul'] ?? $tugas['title'] ?? '') . ' ' . (string) ($tugas['mata_kuliah'] ?? $tugas['course_name'] ?? '') 
-                . ' ' . (string) ($tugas['catatan'] ?? $tugas['notes'] ?? '') );
-
-                if (!str_contains($teks, mb_strtolower($kataKunci))) {
-                    return false;
-                }
-            }
-
-            $deadline = $tugas['deadline'] ?? null;
-            $tanggalDeadline = is_string($deadline) ? substr($deadline, 0, 10) : null;
-
-            if ($deadlineMulai !== null && ($tanggalDeadline === null || $tanggalDeadline < $deadlineMulai)) {
-                return false;
-            }
-
-            if ($deadlineAkhir !== null && ($tanggalDeadline === null || $tanggalDeadline > $deadlineAkhir)) {
-                return false;
-            }
-
-            return true;
-        });
-
-        return array_values($hasil);
     }
 
     public function normalisasiStatus(string $status): string
