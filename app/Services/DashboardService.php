@@ -11,7 +11,7 @@ class DashboardService
 {
     public function __construct( private PenjadwalanService $penjadwalanService, private SesiPomodoroService $sesiPomodoroService, private FilterTugasService $filterTugasService ) {}
 
-    public function ringkasan(int $userId): array
+    public function ringkasan(int $userId, array $filter = []): array
     {
         $sekarang = new DateTimeImmutable();
 

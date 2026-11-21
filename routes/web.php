@@ -5,6 +5,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AutentikasiController;
 use App\Http\Controllers\FilterTugasController;
 use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\JadwalController;
+use App\Http\Controllers\KetersediaanController;
+use App\Http\Controllers\SesiPomodoroController;
 use App\Http\Controllers\TugasController;
 
 // HALAMAN AWAL

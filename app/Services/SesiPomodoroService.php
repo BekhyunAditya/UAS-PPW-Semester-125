@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Services;
+namespace App\Services;
 
 use App\Models\FocusSession;
 use App\Models\Task;
@@ -31,7 +31,7 @@ class SesiPomodoroService
         [
             'focus_minutes' => 25,
             'focus_range' => ['min' => 25, 'max' => 25],
-            'short_brea[k_minutes' => 5,
+            'short_break_minutes' => 5,
             'short_break_range' => ['min' => 5, 'max' => 5],
             'long_break_minutes' => 20,
             'long_break_range' => ['min' => 15, 'max' => 30],

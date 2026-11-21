@@ -30,7 +30,7 @@ class Controller
     {
         $penggunaTerautentikasi = $this->penggunaSaatIni($request);
 
-         return $penggunaTerautentikasi !== null ? (int) $pengguna['id'] : null;
+         return $penggunaTerautentikasi !== null ? (int) $penggunaTerautentikasi['id'] : null;
     }
 
     protected function responsTidakTerautentikasi(): JsonResponse
