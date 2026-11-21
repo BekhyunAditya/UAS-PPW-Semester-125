@@ -1681,106 +1681,135 @@ Setelah menjalankan skenario, periksa hal-hal berikut:
 - Tidak ada token, password, atau cookie Session yang ikut disimpan pada bukti laporan.
 ---
 
-## 14. Panduan Integrasi untuk Frontend
+## 14. Pemetaan Integrasi Frontend dan Backend
 
-Bagian Frontend perlu memahami jalur komunikasi yang digunakan agar request dapat diproses Backend dengan benar.
+Bagian ini menjadi acuan integrasi antara Frontend dan Backend KuyFokus. Setiap fitur dipetakan berdasarkan file yang digunakan, route yang dipanggil, Controller yang menangani request, serta nama parameter dan field data yang dipertukarkan.
 
-### 14.1 Integrasi Halaman Web
+### 14.1 Pemetaan File dan Route
 
-Untuk halaman yang menggunakan Laravel Blade, interaksi dilakukan melalui route di `routes/web.php`.
+| Fitur | File Frontend | Route Backend | File Backend |
+|---|---|---|---|
+| Login | Menyesuaikan file FE | `POST /login` | `AutentikasiController.php` |
+| Register | Menyesuaikan file FE | `POST /register` | `PendaftaranController.php` |
+| Logout | Menyesuaikan file FE | `POST /logout` | `AutentikasiController.php` |
+| Dashboard | Menyesuaikan file FE | `GET /dashboard` | `DashboardController.php`, `DashboardService.php` |
+| Filter tugas | Menyesuaikan file FE | `GET /tasks/filter` | `FilterTugasController.php`, `FilterTugasRequest.php`, `FilterTugasService.php` |
+| Daftar tugas | Menyesuaikan file FE | `GET /tasks` | `TugasController.php`, `TugasService.php` |
+| Tambah tugas | Menyesuaikan file FE | `POST /tasks` | `TugasController.php`, `TugasService.php` |
+| Detail tugas | Menyesuaikan file FE | `GET /tasks/{id}` | `TugasController.php`, `TugasService.php` |
+| Ubah tugas | Menyesuaikan file FE | `PATCH /tasks/{id}` | `TugasController.php`, `TugasService.php` |
+| Selesaikan tugas | Menyesuaikan file FE | `PATCH /tasks/{id}/complete` | `TugasController.php`, `TugasService.php` |
+| Hapus tugas | Menyesuaikan file FE | `DELETE /tasks/{id}` | `TugasController.php`, `TugasService.php` |
+| Ketersediaan mingguan | Menyesuaikan file FE | `GET /availability`, `POST /availability/weekly`, `PATCH /availability/weekly/{id}`, `DELETE /availability/weekly/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Pengecualian ketersediaan | Menyesuaikan file FE | `POST /availability/exceptions`, `PATCH /availability/exceptions/{id}`, `DELETE /availability/exceptions/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Jadwal | Menyesuaikan file FE | `GET /schedule`, `POST /schedule/rebuild` | `JadwalController.php`, `PenjadwalanService.php` |
+| Rekomendasi Pomodoro | Menyesuaikan file FE | `GET /focus-sessions/recommendations` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
+| Riwayat sesi fokus | Menyesuaikan file FE | `GET /focus-sessions` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
+| Mulai sesi fokus | Menyesuaikan file FE | `POST /focus-sessions` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
+| Selesaikan sesi fokus | Menyesuaikan file FE | `PATCH /focus-sessions/{id}/complete` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
+| Batalkan sesi fokus | Menyesuaikan file FE | `PATCH /focus-sessions/{id}/cancel` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
+| Hapus riwayat sesi | Menyesuaikan file FE | `DELETE /focus-sessions/{id}` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
 
-Perhatikan hal berikut:
+Seluruh route tersebut terdaftar pada `web.php`. Route selain halaman awal, login, dan register menggunakan middleware `auth`.
 
-1. Gunakan URL dan HTTP method sesuai route yang sudah didefinisikan.
-2. Nama input pada form harus sesuai dengan aturan validasi Controller atau Form Request.
-3. Form yang mengirim request POST, PATCH, PUT, atau DELETE melalui mekanisme Web harus mengikuti mekanisme CSRF Laravel.
-4. Gunakan `@csrf` pada form yang memerlukan token CSRF.
-5. Gunakan `@method('PATCH')` atau `@method('DELETE')` apabila form HTML perlu melakukan method spoofing.
-6. Tampilkan kembali pesan validasi sesuai respons Laravel.
-7. Gunakan output escaping Blade ketika menampilkan data dari pengguna.
+### 14.2 Pemetaan Nama Parameter Request
 
-### 14.2 Menggunakan Filter pada Dashboard
+Nama field yang dikirim Frontend harus sesuai dengan nama parameter yang dibaca dan divalidasi Backend.
 
-Dashboard dapat menerima parameter filter melalui query string. Contoh form GET:
+| Fitur | Nama Parameter | Keterangan |
+|---|---|---|
+| Login | `email`, `password`, `remember` | Data autentikasi pengguna |
+| Register | `nama`, `email`, `password`, `password_confirmation` | Data pendaftaran pengguna |
+| Tambah/Ubah Tugas | `title`, `course_name`, `deadline`, `estimated_minutes`, `work_type`, `notes` | Informasi tugas |
+| Filter Tugas | `status`, `course_name`, `work_type`, `priority`, `search`, `deadline_from`, `deadline_to`, `sort_by`, `sort_direction` | Parameter filter dan pengurutan |
+| Ketersediaan Mingguan | `day_of_week`, `start_time`, `end_time` | Hari dan rentang waktu luang |
+| Pengecualian Ketersediaan | `exception_date`, `is_available`, `start_time`, `end_time`, `reason` | Ketersediaan pada tanggal tertentu |
+| Rekomendasi Pomodoro | `task_ids[]` | ID tugas yang ingin dimintakan rekomendasi |
+| Mulai Sesi Pomodoro | `task_id`, `schedule_block_id`, `method` | Tugas, blok jadwal, dan metode Pomodoro |
 
-```blade
-<form method="GET" action="{{ route('dashboard') }}">
-    <select name="status">
-        <option value="">Semua status</option>
-        <option value="Terjadwal">Terjadwal</option>
-        <option value="Berisiko">Berisiko</option>
-        <option value="Selesai">Selesai</option>
-    </select>
+Untuk integrasi, gunakan nama field utama yang tercantum pada tabel. Backend juga menerima beberapa nama alternatif untuk kompatibilitas:
 
-    <input type="text" name="course_name" placeholder="Mata kuliah">
-    <input type="text" name="search" placeholder="Cari tugas">
+| Nama Field Utama | Nama Alternatif yang Diterima |
+|---|---|
+| `title` | `judul` |
+| `course_name` | `mata_kuliah` |
+| `estimated_minutes` | `estimasi_menit` |
+| `work_type` | `jenis_pekerjaan` |
+| `notes` | `catatan` |
+| `task_id` | `tugas_id` |
+| `schedule_block_id` | `jadwal_id` |
 
-    <button type="submit">Terapkan Filter</button>
-</form>
-```
+Nama alternatif tersebut ditangani melalui normalisasi input pada Controller terkait.
 
-Parameter yang dikirim harus mengikuti daftar pada bagian 4.4. Karena menggunakan method GET, filter dapat disimpan sebagai query string dan tidak mengubah data.
+### 14.3 Pemetaan Field Response
 
-### 14.3 Menggunakan Endpoint Filter Tugas
+Frontend perlu membaca nama field sesuai struktur response yang dikembalikan Backend.
 
-Frontend yang memerlukan data JSON dapat menggunakan:
+**Data tugas**
 
-```text
-GET /tasks/filter
-```
+| Field Response | Keterangan |
+|---|---|
+| `id` | ID tugas |
+| `title` | Judul tugas |
+| `course_name` | Nama mata kuliah |
+| `deadline` | Batas waktu tugas |
+| `estimated_minutes` | Estimasi waktu pengerjaan |
+| `remaining_minutes` | Sisa estimasi pengerjaan |
+| `work_type` | Jenis pekerjaan |
+| `priority` | Prioritas hasil perhitungan Backend |
+| `notes` | Catatan tugas |
+| `status` | Status penjadwalan tugas |
+| `load_ratio_percent` | Persentase rasio beban tugas |
+| `created_at` | Waktu pembuatan data |
+| `updated_at` | Waktu terakhir data diperbarui |
 
-Contoh parameter:
+**Respons filter tugas**
 
-```text
-GET /tasks/filter?status=Terjadwal&course_name=Pemrograman&sort_by=deadline&sort_direction=asc
-```
+| Field Response | Keterangan |
+|---|---|
+| `success` | Status keberhasilan request |
+| `message` | Pesan hasil proses |
+| `filter` | Parameter filter yang digunakan |
+| `jumlah_hasil` | Jumlah tugas yang ditemukan |
+| `data` | Daftar tugas hasil filter |
 
-Bentuk respons sukses:
+**Respons lainnya**
 
-```json
-{
-    "success": true,
-    "message": "Daftar tugas berhasil difilter",
-    "filter": {
-        "status": "Terjadwal",
-        "course_name": "Pemrograman",
-        "sort_by": "deadline",
-        "sort_direction": "asc"
-    },
-    "jumlah_hasil": 1,
-    "data": [
-        {
-            "id": 1,
-            "title": "Menyelesaikan laporan",
-            "course_name": "Pemrograman Web",
-            "deadline": "2026-11-23 23:59:59",
-            "estimated_minutes": 120,
-            "remaining_minutes": 90,
-            "work_type": "Flexible",
-            "priority": "Tinggi",
-            "notes": "Periksa hasil pengujian",
-            "status": "Terjadwal"
-        }
-    ]
-}
-```
+| Fitur | Field Response Utama |
+|---|---|
+| Ketersediaan | `data.weekly`, `data.exceptions` |
+| Penyimpanan ketersediaan | `data`, `schedule` |
+| Pengambilan jadwal | `data` |
+| Penyusunan ulang jadwal | `message`, `blocks_created`, `tasks`, `data` |
+| Riwayat sesi fokus | `data`, `active_session` |
+| Rekomendasi Pomodoro | `data` |
+| Proses sesi fokus | `data` |
 
-Contoh tersebut menunjukkan bentuk field respons. Nilai data aktual berasal dari Database dan bukan nilai tetap.
+### 14.4 Ketentuan Kesesuaian Data
 
-### 14.4 Validasi dan Penanganan Respons
+1. Nama file, nama variabel, nama parameter request, dan field response pada Frontend harus mengacu pada implementasi yang tercantum di bagian ini.
+2. Jangan mengirim `user_id` sebagai penentu kepemilikan data. Backend mengambil identitas pengguna melalui Session login.
+3. `priority` dan `status` penjadwalan dihitung atau dikelola Backend, bukan ditentukan secara bebas oleh Frontend.
+4. Untuk penandaan tugas selesai, gunakan route `PATCH /tasks/{id}/complete`.
+5. Untuk menyelesaikan atau membatalkan sesi fokus, gunakan route khusus yang sudah disediakan.
+6. Jika terdapat perubahan nama field, parameter, route, atau nama file pada salah satu bagian, dokumentasi pemetaan ini harus diperbarui agar kedua bagian tetap sesuai.
 
-Validasi input dilakukan di Backend. Frontend boleh memberikan validasi awal untuk membantu pengguna, tetapi validasi Frontend tidak menggantikan validasi Backend.
+### 14.5 Referensi File Backend
 
-Apabila input tidak memenuhi aturan, Backend mengembalikan hasil validasi sesuai jalur komunikasi yang digunakan. Frontend harus dapat menampilkan pesan tersebut tanpa mengasumsikan semua kegagalan merupakan error server.
+| Nama File | Kegunaan |
+|---|---|
+| `web.php` | Daftar route Web yang digunakan Frontend |
+| `AutentikasiController.php` | Login dan logout |
+| `PendaftaranController.php` | Pendaftaran pengguna |
+| `DashboardController.php` | Menyiapkan data Dashboard |
+| `FilterTugasController.php` | Endpoint filter tugas |
+| `FilterTugasRequest.php` | Validasi parameter filter |
+| `TugasController.php` | CRUD dan penyelesaian tugas |
+| `KetersediaanController.php` | Pengelolaan ketersediaan |
+| `JadwalController.php` | Pengambilan dan penyusunan ulang jadwal |
+| `SesiPomodoroController.php` | Pengelolaan sesi fokus |
+| `api-contract.md` | Kontrak integrasi REST API |
 
-### 14.5 Perlindungan Data
-
-- Jangan menampilkan password, token, atau data autentikasi ke halaman.
-- Gunakan output escaping Blade untuk data yang ditampilkan.
-- Jangan mengirim `user_id` sebagai sumber otoritatif kepemilikan tugas. Backend mengambil identitas pengguna dari Session login.
-- Jangan mengandalkan filter di Frontend untuk membatasi akses data. Pembatasan kepemilikan tetap dilakukan Backend.
-
----
 
 ## 15. Panduan Integrasi untuk REST API Developer
 
