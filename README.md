@@ -1683,16 +1683,18 @@ Setelah menjalankan skenario, periksa hal-hal berikut:
 
 ## 14. Pemetaan Integrasi Frontend dan Backend
 
-Bagian ini menjadi acuan integrasi antara Frontend dan Backend KuyFokus. Setiap fitur dipetakan berdasarkan file yang digunakan, route yang dipanggil, Controller yang menangani request, serta nama parameter dan field data yang dipertukarkan.
+Bagian ini menjadi acuan integrasi antara Frontend dan Backend KuyFokus. Pemetaan mencakup fitur, file yang terlibat, route yang digunakan, parameter request, struktur response, serta ketentuan pertukaran data agar kedua bagian menggunakan kontrak yang konsisten.
 
 ### 14.1 Pemetaan File dan Route
 
+Tabel berikut menunjukkan hubungan fitur Frontend dengan route dan file Backend yang menangani setiap proses.
+
 | Fitur | File Frontend | Route Backend | File Backend |
 |---|---|---|---|
-| Login | Menyesuaikan file FE | `POST /login` | `AutentikasiController.php` |
-| Register | Menyesuaikan file FE | `POST /register` | `PendaftaranController.php` |
-| Logout | Menyesuaikan file FE | `POST /logout` | `AutentikasiController.php` |
-| Dashboard | Menyesuaikan file FE | `GET /dashboard` | `DashboardController.php`, `DashboardService.php` |
+| Login | Menyesuaikan file FE | `POST /login` | `AutentikasiController.php`, `AutentikasiService.php` |
+| Register | Menyesuaikan file FE | `POST /register` | `PendaftaranController.php`, `PendaftaranService.php` |
+| Logout | Menyesuaikan file FE | `POST /logout` | `AutentikasiController.php`, `AutentikasiService.php` |
+| Dashboard | Menyesuaikan file FE | `GET /dashboard` | `DashboardController.php`, `DashboardService.php`, `FilterTugasRequest.php` |
 | Filter tugas | Menyesuaikan file FE | `GET /tasks/filter` | `FilterTugasController.php`, `FilterTugasRequest.php`, `FilterTugasService.php` |
 | Daftar tugas | Menyesuaikan file FE | `GET /tasks` | `TugasController.php`, `TugasService.php` |
 | Tambah tugas | Menyesuaikan file FE | `POST /tasks` | `TugasController.php`, `TugasService.php` |
@@ -1700,9 +1702,15 @@ Bagian ini menjadi acuan integrasi antara Frontend dan Backend KuyFokus. Setiap 
 | Ubah tugas | Menyesuaikan file FE | `PATCH /tasks/{id}` | `TugasController.php`, `TugasService.php` |
 | Selesaikan tugas | Menyesuaikan file FE | `PATCH /tasks/{id}/complete` | `TugasController.php`, `TugasService.php` |
 | Hapus tugas | Menyesuaikan file FE | `DELETE /tasks/{id}` | `TugasController.php`, `TugasService.php` |
-| Ketersediaan mingguan | Menyesuaikan file FE | `GET /availability`, `POST /availability/weekly`, `PATCH /availability/weekly/{id}`, `DELETE /availability/weekly/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
-| Pengecualian ketersediaan | Menyesuaikan file FE | `POST /availability/exceptions`, `PATCH /availability/exceptions/{id}`, `DELETE /availability/exceptions/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
-| Jadwal | Menyesuaikan file FE | `GET /schedule`, `POST /schedule/rebuild` | `JadwalController.php`, `PenjadwalanService.php` |
+| Pengambilan data ketersediaan | Menyesuaikan file FE | `GET /availability` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Tambah ketersediaan mingguan | Menyesuaikan file FE | `POST /availability/weekly` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Ubah ketersediaan mingguan | Menyesuaikan file FE | `PATCH /availability/weekly/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Hapus ketersediaan mingguan | Menyesuaikan file FE | `DELETE /availability/weekly/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Tambah pengecualian ketersediaan | Menyesuaikan file FE | `POST /availability/exceptions` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Ubah pengecualian ketersediaan | Menyesuaikan file FE | `PATCH /availability/exceptions/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Hapus pengecualian ketersediaan | Menyesuaikan file FE | `DELETE /availability/exceptions/{id}` | `KetersediaanController.php`, `KetersediaanService.php` |
+| Pengambilan jadwal | Menyesuaikan file FE | `GET /schedule` | `JadwalController.php`, `PenjadwalanService.php` |
+| Penyusunan ulang jadwal | Menyesuaikan file FE | `POST /schedule/rebuild` | `JadwalController.php`, `PenjadwalanService.php` |
 | Rekomendasi Pomodoro | Menyesuaikan file FE | `GET /focus-sessions/recommendations` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
 | Riwayat sesi fokus | Menyesuaikan file FE | `GET /focus-sessions` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
 | Mulai sesi fokus | Menyesuaikan file FE | `POST /focus-sessions` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
@@ -1710,24 +1718,116 @@ Bagian ini menjadi acuan integrasi antara Frontend dan Backend KuyFokus. Setiap 
 | Batalkan sesi fokus | Menyesuaikan file FE | `PATCH /focus-sessions/{id}/cancel` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
 | Hapus riwayat sesi | Menyesuaikan file FE | `DELETE /focus-sessions/{id}` | `SesiPomodoroController.php`, `SesiPomodoroService.php` |
 
-Seluruh route tersebut terdaftar pada `web.php`. Route selain halaman awal, login, dan register menggunakan middleware `auth`.
+Seluruh route tersebut terdaftar pada `routes/web.php`.
+
+Route halaman awal, login, dan register menggunakan middleware `guest`. Route lainnya menggunakan middleware `auth`, sehingga memerlukan pengguna yang sudah login.
+
+Route login, register, dan logout menangani proses autentikasi melalui redirect. `GET /dashboard` menghasilkan halaman View, sedangkan endpoint tugas, filter, ketersediaan, jadwal, dan sesi fokus menyediakan response JSON.
 
 ### 14.2 Pemetaan Nama Parameter Request
 
-Nama field yang dikirim Frontend harus sesuai dengan nama parameter yang dibaca dan divalidasi Backend.
+Nama field yang dikirim Frontend harus mengikuti nama parameter yang diterima dan divalidasi Backend.
+
+#### A. Parameter autentikasi
 
 | Fitur | Nama Parameter | Keterangan |
 |---|---|---|
-| Login | `email`, `password`, `remember` | Data autentikasi pengguna |
-| Register | `nama`, `email`, `password`, `password_confirmation` | Data pendaftaran pengguna |
-| Tambah/Ubah Tugas | `title`, `course_name`, `deadline`, `estimated_minutes`, `work_type`, `notes` | Informasi tugas |
-| Filter Tugas | `status`, `course_name`, `work_type`, `priority`, `search`, `deadline_from`, `deadline_to`, `sort_by`, `sort_direction` | Parameter filter dan pengurutan |
-| Ketersediaan Mingguan | `day_of_week`, `start_time`, `end_time` | Hari dan rentang waktu luang |
-| Pengecualian Ketersediaan | `exception_date`, `is_available`, `start_time`, `end_time`, `reason` | Ketersediaan pada tanggal tertentu |
-| Rekomendasi Pomodoro | `task_ids[]` | ID tugas yang ingin dimintakan rekomendasi |
-| Mulai Sesi Pomodoro | `task_id`, `schedule_block_id`, `method` | Tugas, blok jadwal, dan metode Pomodoro |
+| Login | `email`, `password`, `remember` | Data autentikasi pengguna. `remember` bersifat opsional. |
+| Register | `nama`, `email`, `password`, `password_confirmation` | Data pendaftaran pengguna. `password_confirmation` digunakan untuk memastikan password yang diketik sama. |
+| Logout | Tidak ada | Proses menggunakan Session login yang sedang aktif. |
 
-Untuk integrasi, gunakan nama field utama yang tercantum pada tabel. Backend juga menerima beberapa nama alternatif untuk kompatibilitas:
+`password_confirmation` hanya digunakan untuk validasi kesesuaian password. Field tersebut tidak disimpan sebagai atribut Model atau kolom Database.
+
+#### B. Parameter pengelolaan tugas
+
+| Fitur | Nama Parameter | Keterangan |
+|---|---|---|
+| Tambah Tugas | `title`, `course_name`, `deadline`, `estimated_minutes`, `work_type`, `notes` | Data tugas baru. `notes` bersifat opsional. |
+| Ubah Tugas | `title`, `course_name`, `deadline`, `estimated_minutes`, `work_type`, `notes` | Field yang dikirim dapat berupa sebagian data tugas yang ingin diubah. Minimal satu field yang valid harus dikirim. |
+| Selesaikan Tugas | Tidak ada | ID tugas dikirim melalui path parameter `{id}`. |
+| Hapus Tugas | Tidak ada | ID tugas dikirim melalui path parameter `{id}`. |
+
+Ketentuan input tugas:
+- `title` wajib berupa teks dengan maksimal 255 karakter.
+- `course_name` wajib berupa teks dengan maksimal 100 karakter.
+- `deadline` wajib berupa tanggal yang valid.
+- `estimated_minutes` wajib berupa bilangan bulat minimal 1.
+- `work_type` hanya menerima `Sprint` atau `Flexible`.
+- `notes` dapat dikosongkan dan memiliki batas maksimal 2.000 karakter.
+- `priority` tidak boleh dikirim sebagai input karena dihitung oleh Backend.
+- `status` penjadwalan dikelola Backend. Penyelesaian tugas dilakukan melalui route khusus.
+
+#### C. Parameter filter tugas dan Dashboard
+
+| Nama Parameter | Nama Alternatif | Keterangan |
+|---|---|---|
+| `status` | - | Memfilter berdasarkan status tugas. |
+| `course_name` | `mata_kuliah`, `kategori` | Memfilter berdasarkan nama mata kuliah. |
+| `work_type` | `jenis_pekerjaan` | Memfilter berdasarkan jenis pekerjaan. |
+| `priority` | `prioritas` | Memfilter berdasarkan prioritas tugas. |
+| `search` | `q` | Pencarian berdasarkan judul, mata kuliah, dan catatan. |
+| `deadline_from` | - | Batas awal tanggal deadline. |
+| `deadline_to` | - | Batas akhir tanggal deadline. |
+| `sort_by` | - | Kolom yang digunakan untuk pengurutan. |
+| `sort_direction` | - | Arah pengurutan `asc` atau `desc`. |
+
+Parameter tersebut digunakan pada:
+- `GET /tasks/filter`
+- `GET /dashboard`
+
+Nilai `sort_by` yang diterima adalah `deadline`, `title`, `course_name`, `estimated_minutes`, `remaining_minutes`, `created_at`, `priority`, atau `prioritas`.
+
+Rentang `deadline_from` dan `deadline_to` harus valid. Tanggal akhir tidak boleh lebih awal daripada tanggal awal.
+
+#### D. Parameter ketersediaan
+
+| Fitur | Nama Parameter | Keterangan |
+|---|---|---|
+| Ketersediaan mingguan | `day_of_week`, `start_time`, `end_time` | Hari dan rentang waktu luang. |
+| Pengecualian ketersediaan | `exception_date`, `is_available`, `start_time`, `end_time`, `reason` | Pengaturan ketersediaan pada tanggal tertentu. |
+
+Ketentuan input:
+- `day_of_week` menggunakan angka 1 sampai 7.
+- `start_time` dan `end_time` menggunakan format `HH:MM`.
+- `end_time` harus lebih besar daripada `start_time`.
+- `exception_date` harus berupa tanggal yang valid.
+- `is_available` harus berupa nilai boolean.
+- `start_time` dan `end_time` diwajibkan ketika `is_available` bernilai `true`.
+- `reason` bersifat opsional.
+
+#### E. Parameter jadwal
+
+| Fitur | Nama Parameter | Keterangan |
+|---|---|---|
+| Pengambilan jadwal | Tidak ada | Backend mengambil jadwal berdasarkan pengguna yang login. |
+| Penyusunan ulang jadwal | Tidak ada | Backend menyusun ulang jadwal berdasarkan data tugas dan ketersediaan pengguna. |
+
+#### F. Parameter sesi fokus dan Pomodoro
+
+| Fitur | Nama Parameter | Keterangan |
+|---|---|---|
+| Rekomendasi Pomodoro | `task_ids[]` | Daftar ID tugas yang dimintakan rekomendasi. Bersifat opsional. |
+| Mulai sesi fokus | `task_id`, `schedule_block_id`, `method` | ID tugas, ID blok jadwal, dan metode Pomodoro. |
+| Selesaikan sesi fokus | Tidak ada | ID sesi dikirim melalui path parameter `{id}`. |
+| Batalkan sesi fokus | Tidak ada | ID sesi dikirim melalui path parameter `{id}`. |
+| Hapus sesi fokus | Tidak ada | ID sesi dikirim melalui path parameter `{id}`. |
+
+`task_ids[]` apabila dikirim harus berupa array yang berisi ID bilangan bulat dan tidak boleh duplikat.
+
+Metode Pomodoro yang tersedia:
+
+- `Micro`
+- `Klasik`
+- `Akademik`
+- `JamEfektif`
+- `DeskTime`
+- `DeepWork`
+
+Untuk memulai sesi fokus, `task_id` dan `schedule_block_id` harus mengacu pada data yang valid. Blok jadwal harus sedang berlangsung dan metode yang dipilih harus termasuk dalam rekomendasi yang tersedia untuk tugas tersebut.
+
+#### G. Nama alternatif yang diterima Backend
+
+Backend masih menerima beberapa nama field alternatif untuk kompatibilitas dengan penamaan sebelumnya.
 
 | Nama Field Utama | Nama Alternatif yang Diterima |
 |---|---|
@@ -1739,76 +1839,247 @@ Untuk integrasi, gunakan nama field utama yang tercantum pada tabel. Backend jug
 | `task_id` | `tugas_id` |
 | `schedule_block_id` | `jadwal_id` |
 
-Nama alternatif tersebut ditangani melalui normalisasi input pada Controller terkait.
+Nama alternatif untuk data tugas dan sesi fokus dinormalisasi melalui Controller terkait. Sementara itu, nama alternatif filter diproses melalui `FilterTugasRequest` dan `FilterTugasService`.
 
-### 14.3 Pemetaan Field Response
+Untuk integrasi baru, Frontend sebaiknya menggunakan nama field utama agar penamaan data tetap konsisten.
 
-Frontend perlu membaca nama field sesuai struktur response yang dikembalikan Backend.
+### 14.3 Pemetaan Struktur Response
 
-**Data tugas**
+Frontend harus membaca field sesuai struktur response dari masing-masing endpoint. Nama field, pembungkus response, dan struktur objek di dalamnya mengikuti implementasi Backend.
 
-| Field Response | Keterangan |
-|---|---|
-| `id` | ID tugas |
-| `title` | Judul tugas |
-| `course_name` | Nama mata kuliah |
-| `deadline` | Batas waktu tugas |
-| `estimated_minutes` | Estimasi waktu pengerjaan |
-| `remaining_minutes` | Sisa estimasi pengerjaan |
-| `work_type` | Jenis pekerjaan |
-| `priority` | Prioritas hasil perhitungan Backend |
-| `notes` | Catatan tugas |
-| `status` | Status penjadwalan tugas |
-| `load_ratio_percent` | Persentase rasio beban tugas |
-| `created_at` | Waktu pembuatan data |
-| `updated_at` | Waktu terakhir data diperbarui |
+#### A. Response autentikasi
 
-**Respons filter tugas**
+| Route | Bentuk Hasil | Keterangan |
+|---|---|---|
+| `POST /login` | Redirect | Berhasil login diarahkan ke Dashboard. Login gagal kembali ke halaman sebelumnya dengan pesan kesalahan. |
+| `POST /register` | Redirect | Pendaftaran berhasil diarahkan ke halaman login. Pendaftaran gagal kembali dengan pesan kesalahan atau validasi. |
+| `POST /logout` | Redirect | Session diakhiri dan pengguna diarahkan ke halaman login. |
+
+Response autentikasi menggunakan mekanisme redirect dan flash message, bukan struktur JSON `success`, `message`, dan `data`.
+
+#### B. Data tugas
+
+Response tugas dari `GET /tasks`, `GET /tasks/{id}`, `POST /tasks`, `PATCH /tasks/{id}`, dan `PATCH /tasks/{id}/complete` menggunakan struktur utama:
 
 | Field Response | Keterangan |
 |---|---|
-| `success` | Status keberhasilan request |
-| `message` | Pesan hasil proses |
-| `filter` | Parameter filter yang digunakan |
-| `jumlah_hasil` | Jumlah tugas yang ditemukan |
-| `data` | Daftar tugas hasil filter |
+| `id` | ID tugas. |
+| `title` | Judul tugas. |
+| `course_name` | Nama mata kuliah. |
+| `deadline` | Batas waktu tugas. |
+| `estimated_minutes` | Estimasi waktu pengerjaan. |
+| `remaining_minutes` | Sisa estimasi pengerjaan. |
+| `work_type` | Jenis pekerjaan. |
+| `priority` | Prioritas hasil perhitungan Backend. |
+| `notes` | Catatan tugas. |
+| `status` | Status penjadwalan tugas. |
+| `load_ratio_percent` | Persentase rasio beban tugas. |
+| `created_at` | Waktu pembuatan data. |
+| `updated_at` | Waktu terakhir data diperbarui. |
 
-**Respons lainnya**
+Response penghapusan tugas menggunakan `data: null`.
 
-| Fitur | Field Response Utama |
+Response daftar tugas memiliki pembungkus `success`, `message`, dan `data`, dengan `data` berupa array objek tugas.
+
+#### C. Response filter tugas
+
+`GET /tasks/filter` menghasilkan struktur:
+
+| Field Response | Keterangan |
 |---|---|
-| Ketersediaan | `data.weekly`, `data.exceptions` |
-| Penyimpanan ketersediaan | `data`, `schedule` |
-| Pengambilan jadwal | `data` |
-| Penyusunan ulang jadwal | `message`, `blocks_created`, `tasks`, `data` |
-| Riwayat sesi fokus | `data`, `active_session` |
-| Rekomendasi Pomodoro | `data` |
-| Proses sesi fokus | `data` |
+| `success` | Status keberhasilan request. |
+| `message` | Pesan hasil proses. |
+| `filter` | Parameter filter yang digunakan. |
+| `jumlah_hasil` | Jumlah tugas yang ditemukan. |
+| `data` | Daftar tugas hasil filter. |
+
+Setiap objek tugas pada `data` memiliki field:
+
+`id`, `title`, `course_name`, `deadline`, `estimated_minutes`, `remaining_minutes`, `work_type`, `priority`, `notes`, dan `status`.
+
+Endpoint filter tidak menyertakan `load_ratio_percent`, `created_at`, dan `updated_at` seperti response CRUD tugas.
+
+#### D. Data Dashboard
+
+`GET /dashboard` menghasilkan halaman Dashboard dengan data yang disediakan melalui View, bukan response JSON.
+
+| Variabel View | Isi Data |
+|---|---|
+| `pengguna` | Informasi pengguna yang sedang login. |
+| `filterTugas` | Parameter filter yang digunakan. |
+| `ringkasanTugas` | Jumlah total, aktif, selesai, dan berisiko. |
+| `tugasAktif` | Daftar tugas aktif. |
+| `tugasSelesai` | Daftar tugas selesai. |
+| `tugasBerisiko` | Daftar tugas berisiko. |
+| `jadwalTerdekat` | Jadwal terdekat atau `null`. |
+| `jadwalMendatang` | Daftar jadwal mendatang. |
+| `totalMenitFokus` | Total durasi fokus pengguna. |
+| `menitFokusHariIni` | Total durasi fokus hari ini. |
+| `jumlahSesiFokusHariIni` | Jumlah sesi fokus hari ini. |
+
+Objek pada daftar tugas Dashboard menggunakan field:
+
+`id`, `title`, `course_name`, `deadline`, `estimated_minutes`, `remaining_minutes`, `work_type`, `priority`, `notes`, dan `status`.
+
+Objek `ringkasanTugas` berisi `total`, `aktif`, `selesai`, dan `berisiko`.
+
+Objek jadwal pada Dashboard berisi `id`, `task_id`, `task_title`, `start_time`, `end_time`, dan `block_status`.
+
+#### E. Response ketersediaan
+
+`GET /availability` menghasilkan struktur:
+
+| Field Response | Keterangan |
+|---|---|
+| `success` | Status keberhasilan request. |
+| `message` | Pesan hasil proses. |
+| `data.weekly` | Daftar ketersediaan mingguan. |
+| `data.exceptions` | Daftar pengecualian ketersediaan. |
+
+Objek pada `data.weekly` memuat data ketersediaan mingguan, termasuk `id`, `user_id`, `day_of_week`, `start_time`, dan `end_time`.
+
+Objek pada `data.exceptions` memuat data pengecualian, termasuk `id`, `user_id`, `exception_date`, `is_available`, `start_time`, `end_time`, dan `reason`.
+
+Response penambahan dan perubahan ketersediaan memiliki field:
+
+`success`, `message`, `data`, dan `schedule`.
+
+Response penghapusan ketersediaan memiliki field:
+
+`success`, `message`, dan `schedule`.
+
+Field `schedule` berisi hasil penyusunan ulang jadwal yang dijelaskan pada bagian berikutnya.
+
+#### F. Response jadwal
+
+`GET /schedule` menghasilkan:
+
+| Field Response | Keterangan |
+|---|---|
+| `success` | Status keberhasilan request. |
+| `message` | Pesan hasil proses. |
+| `data` | Daftar blok jadwal pengguna. |
+
+Setiap objek blok jadwal berisi:
+
+`id`, `task_id`, `task_title`, `start_time`, `end_time`, dan `block_status`.
+
+`POST /schedule/rebuild` menghasilkan:
+
+| Field Response | Keterangan |
+|---|---|
+| `success` | Status keberhasilan request. |
+| `message` | Pesan hasil penyusunan ulang. |
+| `blocks_created` | Jumlah blok baru yang dibuat. |
+| `tasks` | Hasil penjadwalan untuk setiap tugas. |
+| `data` | Daftar blok jadwal setelah penyusunan ulang. |
+
+Setiap objek pada `tasks` berisi `task_id`, `status`, `scheduled_minutes`, dan `remaining_minutes`.
+
+#### G. Response rekomendasi Pomodoro
+
+`GET /focus-sessions/recommendations` menghasilkan:
+
+| Field Response | Keterangan |
+|---|---|
+| `success` | Status keberhasilan request. |
+| `message` | Pesan hasil proses. |
+| `data` | Daftar rekomendasi Pomodoro untuk tugas. |
+
+Setiap objek pada `data` memiliki:
+
+- `task`: informasi tugas yang dinilai.
+- `recommended_methods`: daftar metode Pomodoro yang direkomendasikan.
+
+Objek `task` berisi `id`, `title`, `course_name`, `deadline`, `remaining_minutes`, `work_type`, `priority`, `load_ratio_percent`, dan `available_minutes_until_deadline`.
+
+Setiap objek dalam `recommended_methods` memiliki informasi metode, durasi fokus dan istirahat, rentang durasi, jumlah siklus, deskripsi, `score`, serta `reason`.
+
+#### H. Response riwayat dan proses sesi fokus
+
+Struktur objek sesi fokus:
+
+| Field Response | Keterangan |
+|---|---|
+| `id` | ID sesi fokus. |
+| `task_id` | ID tugas terkait. |
+| `task_title` | Judul tugas terkait. |
+| `schedule_block_id` | ID blok jadwal terkait. |
+| `started_at` | Waktu mulai sesi. |
+| `ended_at` | Waktu selesai sesi atau `null` jika belum selesai. |
+| `duration_minutes` | Durasi sesi dalam menit. |
+| `method` | Metode Pomodoro yang digunakan. |
+| `session_status` | Status sesi fokus. |
+| `pomodoro` | Detail konfigurasi metode Pomodoro. |
+
+Pemetaan response setiap proses:
+
+| Route | Field Response Utama |
+|---|---|
+| `GET /focus-sessions` | `success`, `message`, `data`, `active_session` |
+| `GET /focus-sessions/recommendations` | `success`, `message`, `data` |
+| `POST /focus-sessions` | `success`, `message`, `data` |
+| `PATCH /focus-sessions/{id}/complete` | `success`, `message`, `data.session`, `data.duration_minutes`, `data.task` |
+| `PATCH /focus-sessions/{id}/cancel` | `success`, `message`, `data` |
+| `DELETE /focus-sessions/{id}` | `success`, `message`, `data` |
+
+Pada `GET /focus-sessions`, `data` berisi daftar riwayat sesi dan `active_session` berisi sesi yang sedang berlangsung atau `null`.
+
+Pada proses penyelesaian sesi, `data.session` berisi objek sesi yang telah selesai, `data.duration_minutes` berisi durasi yang dihitung Backend, dan `data.task` berisi informasi tugas setelah progres diperbarui.
+
+Response penghapusan sesi menggunakan `data: null`.
 
 ### 14.4 Ketentuan Kesesuaian Data
 
-1. Nama file, nama variabel, nama parameter request, dan field response pada Frontend harus mengacu pada implementasi yang tercantum di bagian ini.
-2. Jangan mengirim `user_id` sebagai penentu kepemilikan data. Backend mengambil identitas pengguna melalui Session login.
-3. `priority` dan `status` penjadwalan dihitung atau dikelola Backend, bukan ditentukan secara bebas oleh Frontend.
-4. Untuk penandaan tugas selesai, gunakan route `PATCH /tasks/{id}/complete`.
-5. Untuk menyelesaikan atau membatalkan sesi fokus, gunakan route khusus yang sudah disediakan.
-6. Jika terdapat perubahan nama field, parameter, route, atau nama file pada salah satu bagian, dokumentasi pemetaan ini harus diperbarui agar kedua bagian tetap sesuai.
+Ketentuan berikut harus dipertahankan selama proses integrasi:
+
+1. Nama file Frontend, nama variabel, parameter request, dan field response harus diselaraskan dengan implementasi Backend yang tercantum pada bagian ini.
+2. Frontend tidak boleh mengirim `user_id` sebagai penentu kepemilikan data. Backend mengambil identitas pengguna melalui Session login.
+3. `priority` dihitung otomatis oleh Backend dan tidak boleh dikirim sebagai input pembuatan atau perubahan tugas. `status` penjadwalan juga dikelola Backend.
+4. Untuk menandai tugas selesai, Frontend menggunakan `PATCH /tasks/{id}/complete`.
+5. Untuk menyelesaikan atau membatalkan sesi fokus, Frontend menggunakan route khusus yang telah disediakan.
+6. Perubahan data ketersediaan akan memicu penyusunan ulang jadwal melalui Backend. Frontend menggunakan hasil response `schedule` untuk memperbarui informasi jadwal.
+7. Untuk memulai sesi fokus, Frontend harus menggunakan tugas dan blok jadwal yang valid serta metode yang termasuk dalam rekomendasi Backend.
+8. Seluruh route selain route publik autentikasi memerlukan Session login sesuai middleware `auth`.
+9. Request yang mengubah data harus mengikuti perlindungan CSRF pada jalur Web Laravel.
+10. Endpoint yang menghasilkan JSON harus ditangani sebagai response JSON. Jangan menyamakan redirect autentikasi, View Dashboard, dan response JSON endpoint fitur.
+11. Jika terdapat perubahan nama field, parameter, route, struktur response, atau nama file pada salah satu bagian, dokumentasi pemetaan ini harus diperbarui agar kedua bagian tetap sesuai.
 
 ### 14.5 Referensi File Backend
 
+Daftar berikut menunjukkan file Backend yang menjadi acuan ketika melakukan integrasi dan pemeriksaan kesesuaian data.
+
 | Nama File | Kegunaan |
 |---|---|
-| `web.php` | Daftar route Web yang digunakan Frontend |
-| `AutentikasiController.php` | Login dan logout |
-| `PendaftaranController.php` | Pendaftaran pengguna |
-| `DashboardController.php` | Menyiapkan data Dashboard |
-| `FilterTugasController.php` | Endpoint filter tugas |
-| `FilterTugasRequest.php` | Validasi parameter filter |
-| `TugasController.php` | CRUD dan penyelesaian tugas |
-| `KetersediaanController.php` | Pengelolaan ketersediaan |
-| `JadwalController.php` | Pengambilan dan penyusunan ulang jadwal |
-| `SesiPomodoroController.php` | Pengelolaan sesi fokus |
-| `api-contract.md` | Kontrak integrasi REST API |
+| `web.php` | Pemetaan URL, HTTP method, middleware, dan Controller yang menangani request Web. |
+| `AutentikasiController.php` | Menangani proses login dan logout. |
+| `AutentikasiService.php` | Menjalankan autentikasi dan pengelolaan Session. |
+| `PendaftaranController.php` | Memvalidasi dan menangani pendaftaran pengguna. |
+| `PendaftaranService.php` | Memproses pembuatan akun pengguna. |
+| `DashboardController.php` | Menyiapkan data untuk halaman Dashboard. |
+| `DashboardService.php` | Menggabungkan ringkasan tugas, jadwal, dan aktivitas fokus. |
+| `FilterTugasController.php` | Menangani request filter tugas dan menghasilkan JSON. |
+| `FilterTugasRequest.php` | Memvalidasi parameter filter tugas dan Dashboard. |
+| `FilterTugasService.php` | Memproses filter dan pengurutan data tugas. |
+| `TugasController.php` | Menangani CRUD, penyelesaian, dan response data tugas. |
+| `TugasService.php` | Menjalankan operasi pengelolaan tugas dan progresnya. |
+| `PenilaianTugasService.php` | Menghitung prioritas, rasio beban, dan penilaian tugas. |
+| `KetersediaanController.php` | Menangani request pengelolaan ketersediaan. |
+| `KetersediaanService.php` | Mengelola data ketersediaan mingguan dan pengecualian tanggal. |
+| `JadwalController.php` | Menangani pengambilan dan penyusunan ulang jadwal. |
+| `PenjadwalanService.php` | Menjalankan proses penyusunan dan sinkronisasi jadwal. |
+| `SesiPomodoroController.php` | Menangani request rekomendasi dan pengelolaan sesi fokus. |
+| `SesiPomodoroService.php` | Menjalankan proses rekomendasi, pembuatan, penyelesaian, pembatalan, dan penghapusan sesi. |
+| `MetodePomodoro.php` | Menyediakan konfigurasi metode Pomodoro. |
+| `Task.php` | Merepresentasikan data tugas. |
+| `AvailabilityWeekly.php` | Merepresentasikan data ketersediaan mingguan. |
+| `AvailabilityException.php` | Merepresentasikan data pengecualian ketersediaan. |
+| `ScheduleBlock.php` | Merepresentasikan blok jadwal. |
+| `FocusSession.php` | Merepresentasikan data sesi fokus. |
+| `User.php` | Merepresentasikan akun pengguna dan relasi data pengguna. |
+| `api-contract.md` | Kontrak integrasi untuk jalur REST API yang dibahas pada bagian 15. |
+
+Nama dan lokasi file Frontend pada kolom pemetaan tetap mengikuti repository Frontend yang digunakan oleh tim. Perubahan implementasi Backend maupun kesepakatan integrasi baru harus diselaraskan dengan dokumentasi ini agar pemetaan tetap menjadi acuan bersama.
 
 
 ## 15. Panduan Integrasi untuk REST API Developer
