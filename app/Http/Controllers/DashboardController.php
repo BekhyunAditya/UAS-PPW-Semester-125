@@ -23,6 +23,6 @@ class DashboardController extends Controller
         $filter = $request->validated();
         $dataDashboard = $this->dashboardService->ringkasan((int) $userId, $filter);
 
-        return view('dashboard', array_merge( $dataDashboard, ['pengguna' => $penggunaLogin, 'filterTugas' => $filter,] ));
+        return view('dashboard', array_merge( $dataDashboard, ['pengguna' => $penggunaLogin,] ));
     }
 }
