@@ -24,7 +24,7 @@ return new class extends Migration
             $table->dateTime('start_time');
             $table->dateTime('end_time');
 
-            $table->enum('status',[
+            $table->enum('block_status',[
                 'Terjadwal',
                 'Berjalan',
                 'Selesai',
