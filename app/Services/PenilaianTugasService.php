@@ -8,10 +8,7 @@ use DateTimeInterface;
 
 class PenilaianTugasService
 {
-    public function __construct(
-        private KetersediaanService $ketersediaanService
-    ) {
-    }
+    public function __construct( private KetersediaanService $ketersediaanService ) {}
 
     public function nilaiTugas(Task $tugas, int $userId): array
     {
