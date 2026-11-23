@@ -19,8 +19,10 @@ class PendaftaranController
         $data = $request->validate(
             [ 'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255'],
+            'confirmed',
             'password' => ['required','string','min:8','confirmed','regex:/^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[\W_]).{8,}$/'] ],
-            ['password.regex' => 'Password harus memiliki minimal 8 karakter, huruf besar, huruf kecil, angka, dan simbol.']);
+            ['password.confirmed' => 'Konfirmasi password tidak sesuai dengan password.',
+             'password.regex' => 'Password harus memiliki minimal 8 karakter, huruf besar, huruf kecil, angka, dan simbol.']);
 
         $penggunaBaru = $this->pendaftaranService->daftar($data);
 
