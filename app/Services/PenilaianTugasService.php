@@ -118,9 +118,7 @@ class PenilaianTugasService
         }
 
         $hariIni = (new DateTimeImmutable('today'))->getTimestamp();
-        $hariTersisa = (int) floor(
-            ($deadline->getTimestamp() - $hariIni) / 86400
-        );
+        $hariTersisa = (int) floor( ($deadline->getTimestamp() - $hariIni) / 86400 );
 
         return (int) round( $skorPrioritas + min(100, $rasio) + max(0, 30 - max(0, $hariTersisa)) );
     }
