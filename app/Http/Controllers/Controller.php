@@ -19,10 +19,6 @@ class Controller
             [ 'id' => $penggunaTerautentikasi->getAuthIdentifier(),
             'nama' => $penggunaTerautentikasi->name,
             'email' => $penggunaTerautentikasi->email, ];
-
-        if (!$request->hasSession()) {
-            return null;
-        }
     }
 
     // Mengambil ID pengguna yang sedang login.
