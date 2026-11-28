@@ -38,7 +38,7 @@ class KetersediaanController extends Controller
 
         $data = $request->validate(
         [
-            'day_of_week' => ['required', 'integer', 'between:1,7'],
+            'day_of_week' => ['required', 'string'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ]);
@@ -65,7 +65,7 @@ class KetersediaanController extends Controller
 
         $data = $request->validate(
         [
-            'day_of_week' => ['required', 'integer', 'between:1,7'],
+            'day_of_week' => ['required', 'string'],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
         ]);

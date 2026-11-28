@@ -24,9 +24,9 @@ class KetersediaanService
 
     public function simpanMingguan(int $userId, array $data, int|string|null $id = null): AvailabilityWeekly
     {
-        $hari = filter_var($data['day_of_week'] ?? null, FILTER_VALIDATE_INT);
-        if ($hari === false || $hari < 1 || $hari > 7) {
-            throw ValidationException::withMessages([ 'day_of_week' => 'Hari harus menggunakan angka 1 sampai 7.', ]);
+        $hari = $data['day_of_week'] ?? null;
+        if (!in_array($hari, AvailabilityWeekly::getDays(), true)) {
+            throw ValidationException::withMessages([ 'day_of_week' => 'Hari Tidak Valid.', ]);
         }
 
         $jamMulai = $this->normalisasiJam($data['start_time'] ?? null, 'start_time');
