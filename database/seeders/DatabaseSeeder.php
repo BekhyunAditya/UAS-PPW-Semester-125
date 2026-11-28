@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use App\Models\Task;
-use App\Models\AvailabilityWeekly;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
@@ -31,16 +29,12 @@ class DatabaseSeeder extends Seeder
             ['day_of_week' => 'Sabtu', 'start_time' => '09:00:00', 'end_time' => '12:00:00'],
         ];
 
-
         foreach ($availabilities as $availability) {
-            AvailabilityWeekly::firstOrCreate(
-                [
-                    'user_id' => $user->id,
-                    'day_of_week' => $availability['day_of_week'],
-                    'start_time' => $availability['start_time'],
-                    'end_time' => $availability['end_time'],
-                ]
-            );
+            $user->availabilityWeeklies()->firstOrCreate([
+                'day_of_week' => $availability['day_of_week'],
+                'start_time'  => $availability['start_time'],
+                'end_time'    => $availability['end_time'],
+            ]);
         }
 
         // 3. Membuat contoh tugas
@@ -92,11 +86,8 @@ class DatabaseSeeder extends Seeder
         ];
 
         foreach ($tasks as $task) {
-            Task::firstOrCreate(
-                [
-                    'user_id' => $user->id,
-                    'title' => $task['title'],
-                ],
+            $user->tasks()->firstOrCreate(
+                ['title' => $task['title']],
                 $task
             );
         }
