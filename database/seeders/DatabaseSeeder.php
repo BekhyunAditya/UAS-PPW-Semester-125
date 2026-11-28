@@ -24,12 +24,13 @@ class DatabaseSeeder extends Seeder
 
         // 2. Membuat jadwal waktu luang mingguan
         $availabilities = [
-            ['day_of_week' => 1, 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
-            ['day_of_week' => 2, 'start_time' => '19:00:00', 'end_time' => '21:00:00'],
-            ['day_of_week' => 3, 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
-            ['day_of_week' => 5, 'start_time' => '13:00:00', 'end_time' => '16:00:00'],
-            ['day_of_week' => 6, 'start_time' => '09:00:00', 'end_time' => '12:00:00'],
+            ['day_of_week' => 'Senin', 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
+            ['day_of_week' => 'Selasa', 'start_time' => '19:00:00', 'end_time' => '21:00:00'],
+            ['day_of_week' => 'Rabu', 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
+            ['day_of_week' => 'Jumat', 'start_time' => '13:00:00', 'end_time' => '16:00:00'],
+            ['day_of_week' => 'Sabtu', 'start_time' => '09:00:00', 'end_time' => '12:00:00'],
         ];
+
 
         foreach ($availabilities as $availability) {
             AvailabilityWeekly::firstOrCreate(
