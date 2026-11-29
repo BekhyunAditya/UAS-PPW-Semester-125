@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Daftar - Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="login-wrapper">
+        <!-- Bagian Kiri -->
+        <div class="login-kiri">
+            <h1>Daftar sebagai anggota</h1>
+            <p>Lengkapi identitas untuk mulai meminjam buku.</p>
+        </div>
+
+        <!-- Bagian Kanan (Form) -->
+        <div class="login-kanan">
+            <h2>Buat akun baru</h2>
+            <p class="sub-teks">Hanya untuk pendaftaran anggota perpustakaan.</p>
+
+            <form onsubmit="handleRegister(event)">
+                <!-- Baris 1: Nama & Email -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nama lengkap</label>
+                        <input type="text" class="form-control" placeholder="Nama sesuai identitas" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" placeholder="nama@email.com" required>
+                    </div>
+                </div>
+
+                <!-- Baris 2: No Telp & Alamat -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Nomor telepon</label>
+                        <input type="text" class="form-control" placeholder="08xxxxxxxxxx" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Alamat</label>
+                        <input type="text" class="form-control" placeholder="Alamat domisili" required>
+                    </div>
+                </div>
+
+                <!-- Baris 3: Password & Confirm -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Kata sandi</label>
+                        <input type="password" id="password" class="form-control" placeholder="Buat kata sandi" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Konfirmasi kata sandi</label>
+                        <input type="password" id="confirmPassword" class="form-control" placeholder="Ulangi kata sandi" required>
+                    </div>
+                </div>
+
+                <!-- Checkbox Persetujuan -->
+                <div class="checkbox-group">
+                    <input type="checkbox" id="setuju" required>
+                    <label for="setuju">Dengan mendaftar, saya menyetujui ketentuan keanggotaan perpustakaan.</label>
+                </div>
+
+                <button type="submit" class="btn btn-hitam">Daftar akun</button>
+            </form>
+
+            <p class="teks-link">Sudah punya akun? <a href="login.html">Masuk</a></p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

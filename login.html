@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Masuk - Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-kiri">
+            <h1>Selamat datang di<br>Perpustakaan Nusantara.</h1>
+            <p>Temukan bacaan, ajukan peminjaman, dan pantau buku dalam satu tempat.</p>
+            <ol>
+                <li>Cari buku</li>
+                <li>Ajukan peminjaman</li>
+                <li>Ambil dan kembalikan di perpustakaan</li>
+            </ol>
+        </div>
+
+        <div class="login-kanan">
+            <h2>Masuk ke akun Anda</h2>
+            <p class="sub-teks">Untuk anggota, petugas, dan admin.</p>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" class="form-control" placeholder="nama@email.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Kata sandi</label>
+                    <input type="password" class="form-control" placeholder="Masukkan kata sandi" required>
+                </div>
+                <button type="submit" class="btn btn-hitam">Masuk</button>
+            </form>
+
+            <p class="teks-link">Belum punya akun? <a href="register.html">Daftar anggota &rarr;</a></p>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
