@@ -67,7 +67,7 @@ Route::middleware('auth')->group(function () {
 
     // AVAILABILITY MANAGEMENT
 
-    // Route::get('/availability/NAMA_FILE_TAMPILAN_AVAILABILITY.php', function () { return view('NAMA_VIEW_AVAILABILITY'); })->name('availability.page');
+    Route::get('/availability/page', function () { return view('availability.index'); })->name('availability.page');
     Route::get('/availability', [KetersediaanController::class, 'index'])->name('availability.index');
 
     // Route::get('/availability/weekly/NAMA_FILE_TAMPILAN_AVAILABILITY.php', function () { return view('NAMA_VIEW_AVAILABILITY'); })->name('availability.page');
