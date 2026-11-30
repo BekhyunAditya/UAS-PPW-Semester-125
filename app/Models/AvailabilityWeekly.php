@@ -27,7 +27,7 @@ class AvailabilityWeekly extends Model
 
         return array_map(
             fn ($value) => trim($value, "'"),
-            explode(',', $matches)
+            explode(',', $matches[1])
         );
     }
 

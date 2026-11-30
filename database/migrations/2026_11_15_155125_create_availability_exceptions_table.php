@@ -16,8 +16,8 @@ return new class extends Migration
             
             $table->date('exception_date');
             $table->boolean('is_available')->default(true);
-            $table->time('start_time');
-            $table->time('end_time');
+            $table->time('start_time')->nullable();
+            $table->time('end_time')->nullable();
 
             $table->string('reason')->nullable();
 
