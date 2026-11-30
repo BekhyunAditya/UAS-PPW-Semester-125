@@ -1297,7 +1297,178 @@ a {
     color: #475569;
 }
 
-/* 12. Halaman Landing Page (welcome.blade.php) */
+/* 12. Halaman Jadwal & Timer Pomodoro */
+.timer-box {
+    background-color: #0f172a;
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 28px 22px;
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+.timer-tabs {
+    display: inline-flex;
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 4px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+}
+
+.timer-tab {
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.timer-tab.active {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.timer-display {
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.timer-target {
+    font-size: 13.5px;
+    color: #94a3b8;
+    margin-bottom: 20px;
+}
+
+.timer-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn-timer-start {
+    background-color: #ffffff;
+    color: #0f172a;
+    padding: 10px 24px;
+    border-radius: 10px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.15s ease;
+}
+
+.btn-timer-start:hover {
+    transform: translateY(-2px);
+}
+
+.btn-timer-ghost {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.btn-timer-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.session-active-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: var(--primary-soft);
+    border: 1px solid #c7d2fe;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+.session-active-bar.show {
+    display: flex;
+}
+
+/* Mini Timer Pomodoro Mengambang (muncul di semua halaman saat timer aktif) */
+@keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.4; transform: scale(0.85); }
+}
+
+.pomodoro-float {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background-color: #0f172a;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pomodoro-float.show {
+    display: inline-flex;
+    animation: slideUpFade 0.3s ease;
+}
+
+.pomodoro-float:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.36);
+}
+
+.pomodoro-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: #22c55e;
+    animation: pulseDot 1.4s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.pomodoro-dot.paused {
+    background-color: #f59e0b;
+    animation: none;
+}
+
+.pomodoro-float-label {
+    font-size: 12px;
+    color: #cbd5e1;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pomodoro-float-time {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 13. Halaman Landing Page (welcome.blade.php) */
 @keyframes floatSlow {
     0%, 100% { transform: translateY(0px); }
     50%      { transform: translateY(-10px); }

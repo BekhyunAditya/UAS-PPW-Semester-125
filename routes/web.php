@@ -91,7 +91,7 @@ Route::middleware('auth')->group(function () {
 
     // SCHEDULE PLANNER
 
-    // Route::get('/schedule/NAMA_FILE_TAMPILAN_SCHEDULE.php', function () { return view('NAMA_VIEW_SCHEDULE'); })->name('schedule.page');
+    Route::get('/schedule/page', function () { return view('schedule.index'); })->name('schedule.page');
     Route::get('/schedule', [JadwalController::class, 'index'])->name('schedule.index');
 
     // Route::get('/schedule/rebuild/NAMA_FILE_TAMPILAN_SCHEDULE.php', function () { return view('NAMA_VIEW_SCHEDULE'); })->name('schedule.page');

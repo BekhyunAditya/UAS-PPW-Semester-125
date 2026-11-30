@@ -67,7 +67,7 @@
                     <span>Waktu Luang</span>
                 </a>
 
-                <a href="{{ route('schedule.index') }}"
+                <a href="{{ route('schedule.page') }}"
                    class="nav-link {{ request()->routeIs('schedule.*') ? 'active' : '' }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <rect x="3" y="4" width="18" height="18" rx="2"></rect>
@@ -76,7 +76,7 @@
                     <span>Jadwal Otomatis</span>
                 </a>
 
-                <a href="{{ route('focus-sessions.index') }}"
+                <a href="{{ route('schedule.page') }}#pomodoro"
                    class="nav-link {{ request()->routeIs('focus-sessions.*') ? 'active' : '' }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -163,7 +163,16 @@
         </div>
     </div>
 
-    <!-- JavaScript sederhana untuk sidebar responsif & notifikasi dinamis -->
+    <!-- Mini Timer Pomodoro Mengambang (tetap tampil saat pindah halaman) -->
+    <a href="{{ route('schedule.page') }}#pomodoro" class="pomodoro-float" id="pomodoroFloat" title="Buka halaman Timer Pomodoro">
+        <span class="pomodoro-dot" id="pomodoroFloatDot"></span>
+        <div>
+            <div class="pomodoro-float-label" id="pomodoroFloatLabel">Fokus</div>
+            <div class="pomodoro-float-time" id="pomodoroFloatTime">25:00</div>
+        </div>
+    </a>
+
+    <!-- JavaScript sederhana untuk sidebar responsif, notifikasi, & mini timer global -->
     <script>
         function bukaSidebar() {
             document.getElementById('sidebar').classList.add('open');
@@ -197,6 +206,53 @@
             alertBox.appendChild(tombolTutup);
             area.appendChild(alertBox);
         }
+
+        // Mini Timer Global: baca status timer dari localStorage agar tetap terlihat saat pindah halaman
+        (function jalankanMiniTimerGlobal() {
+            const judulAsli = document.title;
+            const sedangDiHalamanSchedule = window.location.pathname.includes('/schedule');
+
+            function perbaruiMiniTimer() {
+                const wadah = document.getElementById('pomodoroFloat');
+                const simpanan = localStorage.getItem('kuyfokus_pomodoro');
+
+                if (!simpanan) {
+                    wadah.classList.remove('show');
+                    document.title = judulAsli;
+                    return;
+                }
+
+                const data = JSON.parse(simpanan);
+                let sisa = data.sisaDetik || 0;
+
+                if (data.berjalan && data.selesaiPada) {
+                    sisa = Math.max(0, Math.round((data.selesaiPada - Date.now()) / 1000));
+                }
+
+                const menit = String(Math.floor(sisa / 60)).padStart(2, '0');
+                const detik = String(sisa % 60).padStart(2, '0');
+                const teksJam = `${menit}:${detik}`;
+
+                // Tampilkan waktu di tab browser saat sedang berjalan
+                document.title = data.berjalan ? `(${teksJam}) ${judulAsli}` : judulAsli;
+
+                // Di halaman /schedule sendiri tidak perlu tampilkan pill mengambang (sudah ada timer besar)
+                if (sedangDiHalamanSchedule) {
+                    wadah.classList.remove('show');
+                    return;
+                }
+
+                const labelMode = data.mode === 'istirahat' ? 'Istirahat' : 'Fokus';
+                document.getElementById('pomodoroFloatLabel').textContent =
+                    data.judul ? `${labelMode} · ${data.judul}` : labelMode;
+                document.getElementById('pomodoroFloatTime').textContent = teksJam;
+                document.getElementById('pomodoroFloatDot').classList.toggle('paused', !data.berjalan);
+                wadah.classList.add('show');
+            }
+
+            perbaruiMiniTimer();
+            setInterval(perbaruiMiniTimer, 1000);
+        })();
     </script>
 
     <!-- Tempat JS tambahan khusus halaman tertentu -->
