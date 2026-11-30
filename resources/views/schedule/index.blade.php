@@ -72,6 +72,7 @@
                 <div class="timer-target" id="infoBlokTerpilih">
                     Belum memilih blok jadwal (Timer tetap bisa dijalankan bebas)
                 </div>
+                <div id="infoSisaMenit" style="display: none; font-size: 13px; color: #a5b4fc; font-weight: 600; margin-top: -12px; margin-bottom: 18px;"></div>
 
                 <div class="timer-controls">
                     <button type="button" class="btn-timer-start" id="tombolMulai" onclick="mulaiTimer()">Start</button>
@@ -198,12 +199,35 @@
 
     // ==================== 2. TIMER POMODORO ====================
 
-    function pilihBlokUntukFokus(blok) {
+    async function pilihBlokUntukFokus(blok) {
         blokTerpilih = blok;
         document.getElementById('infoBlokTerpilih').textContent =
             'Tugas terpilih: ' + (blok.task_title || 'Tugas') + ' (' + formatRentangWaktu(blok.start_time, blok.end_time) + ')';
         pilihMode('fokus');
+        await muatSisaMenitTugas(blok.task_id);
         tampilkanNotifikasi('Blok jadwal dipilih. Klik Start untuk memulai sesi fokus.', 'success');
+    }
+
+    async function muatSisaMenitTugas(taskId) {
+        if (!taskId) return;
+        try {
+            const res = await fetch(`/tasks/${taskId}`, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return;
+            const hasil = await res.json();
+            tampilkanSisaMenit(hasil.data);
+        } catch (err) {
+            // Abaikan jika gagal ambil detail tugas
+        }
+    }
+
+    function tampilkanSisaMenit(tugas) {
+        const el = document.getElementById('infoSisaMenit');
+        if (!tugas) {
+            el.style.display = 'none';
+            return;
+        }
+        el.textContent = `Sisa estimasi tugas: ${tugas.remaining_minutes} / ${tugas.estimated_minutes} menit`;
+        el.style.display = 'block';
     }
 
     function ambilDurasiMenit() {
@@ -341,12 +365,20 @@
 
     function jalankanHitungMundur() {
         document.getElementById('tombolMulai').textContent = 'Berjalan...';
-        intervalTimer = setInterval(function () {
+        intervalTimer = setInterval(async function () {
             if (sisaDetik <= 0) {
                 clearInterval(intervalTimer);
                 intervalTimer = null;
                 document.getElementById('tombolMulai').textContent = 'Start';
                 localStorage.removeItem('kuyfokus_pomodoro');
+
+                // Saat waktu fokus habis (00:00), otomatis selesaikan sesi ke server & perbarui sisa menit
+                if (modeTimer === 'fokus' && sesiAktifId) {
+                    await selesaikanSesiBackend(true);
+                    pilihMode('istirahat');
+                    return;
+                }
+
                 tampilkanNotifikasi(
                     modeTimer === 'fokus'
                         ? 'Waktu fokus selesai! Saatnya istirahat sejenak.'
@@ -479,7 +511,7 @@
         }
     }
 
-    async function selesaikanSesiBackend() {
+    async function selesaikanSesiBackend(otomatis = false) {
         if (!sesiAktifId) return;
         jedaTimer();
 
@@ -492,13 +524,28 @@
         });
 
         const hasil = await res.json();
-        tampilkanNotifikasi(hasil.message || 'Sesi fokus selesai.', res.ok ? 'success' : 'error');
-        if (res.ok) {
-            hapusSesiAktifUI();
-            resetTimer();
-            muatJadwal();
-            muatRiwayatSesi();
+
+        if (!res.ok) {
+            tampilkanNotifikasi(hasil.message || 'Gagal menyelesaikan sesi fokus.', 'error');
+            return;
         }
+
+        // Perbarui tampilan sisa menit tugas di layar dari response backend
+        const tugasTerbaru = hasil.data?.task;
+        const durasi = hasil.data?.duration_minutes ?? 0;
+        if (tugasTerbaru) {
+            tampilkanSisaMenit(tugasTerbaru);
+        }
+
+        const pesanSukses = tugasTerbaru
+            ? `Sesi selesai (+${durasi} mnt). Sisa estimasi "${tugasTerbaru.title}": ${tugasTerbaru.remaining_minutes} menit.`
+            : (hasil.message || 'Sesi fokus selesai.');
+
+        tampilkanNotifikasi(pesanSukses, 'success');
+        hapusSesiAktifUI();
+        if (!otomatis) resetTimer();
+        muatJadwal();
+        muatRiwayatSesi();
     }
 
     async function batalkanSesiBackend() {
@@ -546,6 +593,9 @@
         document.getElementById('teksSesiAktif').textContent =
             (sesi.task_title || 'Tugas') + ' (' + sesi.method + ')';
         document.getElementById('barSesiAktif').classList.add('show');
+        if (sesi.task_id) {
+            muatSisaMenitTugas(sesi.task_id);
+        }
     }
 
     function hapusSesiAktifUI() {
