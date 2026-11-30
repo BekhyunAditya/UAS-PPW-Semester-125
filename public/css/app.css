@@ -1126,13 +1126,196 @@ a {
     font-weight: 500;
 }
 
-/* 11. Responsif untuk Tablet & HP */
+/* 11. Halaman Daftar Tugas (Filter, Form, Kartu Tugas) */
+.page-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.page-header-row p {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* Bar Filter Tugas */
+.filter-bar {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* Grid 2 Kolom untuk Form Tambah/Edit */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+}
+
+.form-grid-full {
+    grid-column: 1 / -1;
+}
+
+.form-panel {
+    margin-bottom: 22px;
+    border-left: 4px solid var(--primary);
+}
+
+.form-panel.hidden {
+    display: none;
+}
+
+.form-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+/* Daftar Kartu Tugas */
+.task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.task-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.task-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    border-color: #c7d2fe;
+}
+
+.task-card.is-done {
+    opacity: 0.78;
+    background-color: #fafcfb;
+}
+
+.task-card.is-risk {
+    border-left: 4px solid #ef4444;
+}
+
+.task-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.task-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 2px;
+}
+
+.task-course {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.task-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.task-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.task-notes {
+    font-size: 13px;
+    color: var(--text-muted);
+    background-color: var(--bg-body);
+    padding: 10px 12px;
+    border-radius: 8px;
+}
+
+.task-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.btn-sm {
+    padding: 7px 12px;
+    font-size: 12.5px;
+    border-radius: 8px;
+}
+
+.btn-success {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+    border-color: var(--success-border);
+}
+
+.btn-success:hover {
+    background-color: #d1fae5;
+}
+
+.btn-danger {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border-color: var(--error-border);
+}
+
+.btn-danger:hover {
+    background-color: #fee2e2;
+}
+
+.badge-gray {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+/* 12. Responsif untuk Tablet & HP */
 @media (max-width: 1024px) {
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .dash-grid {
+    .dash-grid,
+    .task-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .form-grid,
+    .filter-bar {
         grid-template-columns: 1fr;
     }
 }

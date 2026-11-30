@@ -43,7 +43,7 @@ Route::middleware('auth')->group(function () {
 
     // TASK MANAGEMENT
 
-    // Route::get('/tasks/filter/NAMA_FILE_TAMPILAN_TUGAS.php', function () { return view('NAMA_VIEW_TUGAS'); })->name('tasks.page');
+    Route::get('/tasks/page', function () { return view('tasks.index'); })->name('tasks.page');
     Route::get('/tasks/filter', [FilterTugasController::class, 'index'])->name('tasks.filter');
 
     // Route::get('/tasks/NAMA_FILE_TAMPILAN_TUGAS.php', function () { return view('NAMA_VIEW_TUGAS'); })->name('tasks.page');
