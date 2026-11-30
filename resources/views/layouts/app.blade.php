@@ -76,7 +76,7 @@
                     <span>Jadwal Otomatis</span>
                 </a>
 
-                <a href="{{ route('schedule.page') }}#pomodoro"
+                <a href="{{ route('focus-sessions.page') }}"
                    class="nav-link {{ request()->routeIs('focus-sessions.*') ? 'active' : '' }}">
                     <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -164,7 +164,7 @@
     </div>
 
     <!-- Mini Timer Pomodoro Mengambang (tetap tampil saat pindah halaman) -->
-    <a href="{{ route('schedule.page') }}#pomodoro" class="pomodoro-float" id="pomodoroFloat" title="Buka halaman Timer Pomodoro">
+    <a href="{{ route('focus-sessions.page') }}" class="pomodoro-float" id="pomodoroFloat" title="Buka halaman Sesi Pomodoro">
         <span class="pomodoro-dot" id="pomodoroFloatDot"></span>
         <div>
             <div class="pomodoro-float-label" id="pomodoroFloatLabel">Fokus</div>
@@ -210,7 +210,7 @@
         // Mini Timer Global: baca status timer dari localStorage agar tetap terlihat saat pindah halaman
         (function jalankanMiniTimerGlobal() {
             const judulAsli = document.title;
-            const sedangDiHalamanSchedule = window.location.pathname.includes('/schedule');
+            const sedangDiHalamanTimer = window.location.pathname.includes('/focus-sessions');
 
             function perbaruiMiniTimer() {
                 const wadah = document.getElementById('pomodoroFloat');
@@ -236,8 +236,8 @@
                 // Tampilkan waktu di tab browser saat sedang berjalan
                 document.title = data.berjalan ? `(${teksJam}) ${judulAsli}` : judulAsli;
 
-                // Di halaman /schedule sendiri tidak perlu tampilkan pill mengambang (sudah ada timer besar)
-                if (sedangDiHalamanSchedule) {
+                // Di halaman timer sendiri tidak perlu tampilkan pill mengambang (sudah ada timer besar)
+                if (sedangDiHalamanTimer) {
                     wadah.classList.remove('show');
                     return;
                 }

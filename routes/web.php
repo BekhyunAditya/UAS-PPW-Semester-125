@@ -100,7 +100,7 @@ Route::middleware('auth')->group(function () {
 
     // FOCUS / POMODORO
 
-    // Route::get('/focus-sessions/recommendations/NAMA_FILE_TAMPILAN_FOCUS_SESSIONS.php', function () { return view('NAMA_VIEW_FOCUS_SESSIONS'); })->name('focus-sessions.page');
+    Route::get('/focus-sessions/page', function () { return view('focus.index'); })->name('focus-sessions.page');
     Route::get('/focus-sessions/recommendations', [SesiPomodoroController::class, 'rekomendasi'])->name('focus-sessions.recommendations');
 
     // Route::get('/focus-sessions/NAMA_FILE_TAMPILAN_FOCUS_SESSIONS.php', function () { return view('NAMA_VIEW_FOCUS_SESSIONS'); })->name('focus-sessions.page');
