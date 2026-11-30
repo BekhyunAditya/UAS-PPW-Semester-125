@@ -1,0 +1,455 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helevetica, sans-serif;
+  background: var(--bg-gradient);
+  color: #173b6c;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 30px;
+}
+
+/*Navbar*/
+.navbar {
+	height: 90px;
+	display: flex;
+	align-items: center;
+    justify-content: space-between;
+    padding: 0 36px 0 20px;
+    border-bottom: 1.5px solid #173b6c;
+    background-color: #ffffff;
+}
+
+.logo{
+	font-family: 'Bevan', serif;
+}
+
+.logo img{
+	width: 185px;
+    height: auto;
+    object-fit: contain;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    margin-left: auto;
+    margin-right: 50px;
+}
+
+.nav-menu a {
+    text-decoration: none;
+    color: #173b6c;
+    font-size: 20px;
+    font-weight: 700;
+    position: relative;
+    padding: 12px 5px;
+}
+
+/* Garis kuning default */
+.nav-menu a::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 4px;
+    background-color: #ffc83d;
+    border-radius: 10px;
+    bottom: 0;
+    left: 0;
+}
+
+/* Hover: langsung muncul, lebih tipis */
+.nav-menu a:hover:not(.active)::after {
+    width: 100%;
+    height: 3px;
+}
+
+/* Menu aktif: tetap terlihat dan lebih tebal */
+.nav-menu a.active::after {
+    width: 100%;
+    height: 6px;
+}
+
+.nav-button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.nav-button a {
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    padding: 13px 18px;
+    border-radius: 12px;
+}
+
+
+.btn-masuk {
+    color: #173b6c;
+    border: 2px solid #173b6c;
+}
+
+.btn-masuk {
+    transition: 0.3s ease;
+}
+
+.btn-masuk:hover {
+    background-color: #173b6c;
+    color: #ffffff;
+}
+
+.btn-daftar {
+    background-color: #ffc83d;
+    color: #173b6c;
+}
+
+.btn-daftar {
+    transition: 0.3s ease;
+}
+
+.btn-daftar:hover {
+    background-color: #dcb31d;
+    color: #173b6c;
+}
+
+/*Main Content */
+.main-wrapper {
+  padding: 40px 0 60px;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 48px;
+  align-items: center;
+}
+
+/*Left*/
+.left-info {
+  padding-top: 8px;
+  margin-left: 48px;
+}
+
+.left-info h1 {
+  font-family: 'Bevan', serif;
+  font-size: 32px;
+  font-weight: 400;
+  color: #173b6c;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.left-info h2 {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #173b6c;
+  margin-bottom: 14px;
+}
+
+.yellow-line,
+.left-info > div:nth-of-type(1) {
+  width: 140px;
+  height: 4px;
+  background-color: #ffc83d;
+  border-radius: 4px;
+  margin-bottom: 18px;
+}
+
+.left-info p {
+  font-size: 14px;
+  line-height: 1.6;
+  font-weight: 600;
+  color: #173b6c;
+  margin-bottom: 28px;
+}
+
+.illustration-box img {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  display: block;
+}
+
+/*Right*/
+.form-card {
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px 10px;
+  box-shadow: 0 4px 30px rgba(23, 55, 99, 0.12);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.header-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.card-header h2 {
+  font-family: 'Bevan', cursive;
+  font-size: 28px;
+  font-weight: 400;
+  color: #173b6c;
+}
+
+/* FORM INPUT GRID */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #173b6c;
+  margin-bottom: 6px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 14px;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.input-wrapper input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px 0 44px;
+  border: 1.2px solid #7D92B0;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 13.5px;
+  color: #173b6c;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-wrapper input::placeholder {
+  color: #6B7280;
+}
+
+.input-wrapper input:focus {
+  border-color: #173b6c;
+  box-shadow: 0 0 0 3px rgba(23, 55, 99, 0.1);
+}
+
+/*JENIS AKUN*/
+.account-type-section {
+  margin-bottom: 8px;
+}
+
+.section-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #173b6c;
+  margin-bottom: 8px;
+}
+
+.role-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.role-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.2px solid #7D92B0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.role-card:hover {
+  border-color: #173b6c;
+  background-color: #F8FAFC;
+}
+
+.role-card input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #173b6c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.role-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.role-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-info strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173b6c;
+  margin-bottom: 2px;
+}
+
+.role-info span {
+  font-size: 11.5px;
+  color: #173b6c;
+  line-height: 1.3;
+}
+
+/*TERMS, SUBMIT & FOOTER*/
+.terms-group {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.terms-group input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #173b6c;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.terms-group label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #173b6c;
+  cursor: pointer;
+}
+
+.terms-group a {
+  color: #1D5BB8;
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.terms-group a:hover {
+  text-decoration: underline;
+}
+
+.inline-brand {
+  font-family: 'Bevan', cursive;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.btn-submit {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 46px;
+  background-color: #173b6c;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-submit:hover {
+  background-color: #102849;
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.login-prompt {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #173b6c;
+}
+
+.login-prompt a {
+  color: #1D5BB8;
+  text-decoration: underline;
+}
+
+/*RESPONSIVE*/
+@media (max-width: 960px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .left-info {
+    margin-left: 0;
+    padding-left: 0;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .illustration-box img {
+    max-width: 220px;
+  }
+}
+
+@media (max-width: 680px) {
+  .navbar {
+    padding: 12px 16px;
+  }
+
+  .nav-menu {
+    display: none;
+  }
+
+  .form-card {
+    padding: 24px 20px;
+  }
+
+  .form-grid,
+  .role-grid {
+    grid-template-columns: 1fr;
+  }
+}
