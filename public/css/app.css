@@ -1297,8 +1297,464 @@ a {
     color: #475569;
 }
 
-/* 12. Responsif untuk Tablet & HP */
+/* 12. Halaman Landing Page (welcome.blade.php) */
+@keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50%      { transform: translateY(-10px); }
+}
+
+.lp-body {
+    background-color: var(--bg-white);
+    color: var(--text-main);
+}
+
+.lp-container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* Navbar Landing Page */
+.lp-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+}
+
+.lp-nav-inner {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.lp-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.lp-nav-links a:hover {
+    color: var(--primary);
+}
+
+.lp-nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Hero Section - Gaya Editorial Bersih + Bento Preview */
+.lp-hero {
+    padding: 84px 0 72px;
+    background-color: #ffffff;
+    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-size: 24px 24px;
+    border-bottom: 1px solid var(--border);
+}
+
+.lp-hero-center {
+    text-align: center;
+    max-width: 760px;
+    margin: 0 auto 48px;
+}
+
+.lp-kicker {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 14px;
+}
+
+.lp-hero-title {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    color: var(--text-main);
+    margin-bottom: 18px;
+}
+
+/* Efek stabilo halus seperti catatan kuliah */
+.lp-mark {
+    background: linear-gradient(180deg, transparent 62%, #e0e7ff 62%);
+    padding: 0 4px;
+}
+
+.lp-hero-desc {
+    font-size: 16.5px;
+    color: var(--text-muted);
+    max-width: 560px;
+    margin: 0 auto 28px;
+    line-height: 1.65;
+}
+
+.lp-hero-cta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.btn-dark {
+    background-color: #0f172a;
+    color: #ffffff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-dark:hover {
+    background-color: #1e293b;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.16);
+}
+
+/* Bento Preview 3 Kolom di Bawah Hero */
+.lp-bento {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr 1fr;
+    gap: 16px;
+    max-width: 1020px;
+    margin: 0 auto;
+}
+
+.bento-card {
+    background-color: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.bento-card:hover {
+    transform: translateY(-3px);
+    border-color: #cbd5e1;
+}
+
+.bento-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 12px;
+}
+
+/* Bento 1: Slot Waktu Luang */
+.slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.slot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: var(--bg-body);
+}
+
+.slot-day {
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.slot-time {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 12.5px;
+}
+
+/* Bento 2: Mini Timer Interaktif */
+.bento-dark {
+    background-color: #0f172a;
+    border-color: #1e293b;
+    color: #ffffff;
+    text-align: center;
+    align-items: center;
+}
+
+.bento-dark .bento-label {
+    color: #94a3b8;
+}
+
+.demo-clock {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin: 4px 0 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.demo-task-name {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+}
+
+.btn-demo-timer {
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-demo-timer:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Bento 3: Progres & Beban Tugas */
+.bento-task {
+    margin-bottom: 12px;
+}
+
+.bento-task:last-child {
+    margin-bottom: 0;
+}
+
+.bento-task-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 7px;
+    background-color: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.fill-indigo { background-color: var(--primary); }
+.fill-red    { background-color: #ef4444; }
+.fill-green  { background-color: #10b981; }
+
+/* Section Umum Landing Page */
+.lp-section {
+    padding: 76px 0;
+}
+
+.lp-section-alt {
+    background-color: var(--bg-body);
+}
+
+.lp-section-head {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 44px;
+}
+
+.lp-section-head h2 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+}
+
+.lp-section-head p {
+    font-size: 15px;
+    color: var(--text-muted);
+}
+
+/* Grid 4 Fitur */
+.lp-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.lp-feature-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.lp-feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 14px 28px rgba(79, 70, 229, 0.1);
+    border-color: #c7d2fe;
+}
+
+.lp-feature-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 14px 0 6px;
+}
+
+.lp-feature-card p {
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+/* Grid 3 Langkah Cara Kerja */
+.lp-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.lp-step-card {
+    background-color: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+.lp-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 14px;
+}
+
+.lp-step-card h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.lp-step-card p {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+/* Grid Tim Pengembang */
+.lp-team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.lp-team-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background-color: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.lp-team-card:hover {
+    transform: translateY(-3px);
+    border-color: #c7d2fe;
+}
+
+.lp-team-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.lp-team-nim {
+    font-size: 12.5px;
+    color: var(--text-muted);
+}
+
+/* Banner CTA Bawah & Footer */
+.lp-cta-box {
+    background: linear-gradient(135deg, #1e1b4b 0%, var(--primary) 55%, var(--primary-2) 100%);
+    color: #ffffff;
+    border-radius: 22px;
+    padding: 48px 32px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(79, 70, 229, 0.24);
+}
+
+.lp-cta-box h2 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.lp-cta-box p {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 24px;
+}
+
+.btn-white {
+    background-color: #ffffff;
+    color: var(--primary);
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.btn-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+}
+
+.lp-footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text-muted);
+}
+
+/* 13. Responsif untuk Tablet & HP */
 @media (max-width: 1024px) {
+    .lp-bento {
+        grid-template-columns: 1fr;
+        max-width: 520px;
+    }
+
+    .lp-feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .lp-steps-grid,
+    .lp-team-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
     .stats-grid {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1314,6 +1770,21 @@ a {
 }
 
 @media (max-width: 768px) {
+    .lp-nav-links {
+        display: none;
+    }
+
+    .lp-hero {
+        padding: 48px 0 56px;
+    }
+
+    .lp-hero-title {
+        font-size: 32px;
+    }
+
+    .lp-feature-grid,
+    .lp-steps-grid,
+    .lp-team-grid,
     .form-grid,
     .filter-bar {
         grid-template-columns: 1fr;
