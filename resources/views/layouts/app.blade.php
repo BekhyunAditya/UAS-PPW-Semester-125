@@ -205,7 +205,25 @@
             alertBox.appendChild(teks);
             alertBox.appendChild(tombolTutup);
             area.appendChild(alertBox);
+
+            // Hilangkan notifikasi otomatis setelah 5 detik
+            hilangkanOtomatis(alertBox);
         }
+
+        function hilangkanOtomatis(elemenAlert) {
+            setTimeout(function () {
+                if (!elemenAlert || !elemenAlert.parentElement) return;
+                elemenAlert.classList.add('fade-out');
+                setTimeout(function () {
+                    elemenAlert.remove();
+                }, 300);
+            }, 5000);
+        }
+
+        // Hilangkan otomatis notifikasi dari server (login berhasil, error, dll.) setelah 5 detik
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.notification-area .alert').forEach(hilangkanOtomatis);
+        });
 
         // Mini Timer Global: baca status timer dari localStorage agar tetap terlihat saat pindah halaman
         (function jalankanMiniTimerGlobal() {

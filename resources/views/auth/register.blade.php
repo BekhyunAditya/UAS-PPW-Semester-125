@@ -20,6 +20,11 @@
         <section class="auth-left">
             <div class="auth-box">
 
+                <!-- Tombol Kembali ke Halaman Awal -->
+                <a href="{{ route('home') }}" class="auth-back anim-masuk delay-1">
+                    &larr; Kembali ke Beranda
+                </a>
+
                 <!-- Logo -->
                 <a href="{{ route('home') }}" class="auth-brand anim-masuk delay-1">
                     <span class="brand-icon">K</span>
@@ -153,12 +158,19 @@
 
     </div>
 
-    <!-- JS sederhana untuk lihat/sembunyikan password -->
+    <!-- JS sederhana untuk lihat/sembunyikan password & auto-tutup notifikasi 5 detik -->
     <script>
         function togglePassword(idInput) {
             const input = document.getElementById(idInput);
             input.type = (input.type === 'password') ? 'text' : 'password';
         }
+
+        document.querySelectorAll('.notification-area .alert').forEach(function (alertBox) {
+            setTimeout(function () {
+                alertBox.classList.add('fade-out');
+                setTimeout(function () { alertBox.remove(); }, 300);
+            }, 5000);
+        });
     </script>
 </body>
 </html>
