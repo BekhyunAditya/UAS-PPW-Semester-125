@@ -34,7 +34,8 @@ return new class extends Migration
                 'Belum Terjadwal',
                 'Terjadwal',
                 'Berisiko',
-                'Selesai'
+                'Selesai',
+                'Terlewat'
             ])->default('Belum Terjadwal');
 
             $table->timestamps();

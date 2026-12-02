@@ -18,10 +18,26 @@ class TugasService
     private const STATUS_TERJADWAL = 'Terjadwal';
     private const STATUS_BERISIKO = 'Berisiko';
     private const STATUS_SELESAI = 'Selesai';
+    private const STATUS_TERLEWAT = 'Terlewat';
 
     public function daftarTugas(int $userId): Collection
     {
-        return Task::query()->where('user_id', $userId)->orderBy('deadline')->get();
+        $daftarTugas = Task::query()->where('user_id', $userId)->orderBy('deadline')->get();
+
+        foreach ($daftarTugas as $tugas) {
+            if ($tugas->status === self::STATUS_SELESAI) {
+                continue;
+            }
+
+            $penilaian = $this->penilaianTugasService->nilaiTugas($tugas,$userId);
+
+            if ($penilaian['status'] === self::STATUS_TERLEWAT) {
+                $tugas->status = self::STATUS_TERLEWAT;
+                $tugas->save();
+            }
+        }
+
+        return $daftarTugas;
     }
 
     public function cariTugas(int $userId, int|string $id): ?Task
@@ -50,7 +66,7 @@ class TugasService
         $tugas->work_type = $this->normalisasiJenisPekerjaan($data['work_type']);
         $tugas->priority = $penilaian['priority'];
         $tugas->notes = $data['notes'] ?? null;
-        $tugas->status = $penilaian['status'] === self::STATUS_BERISIKO ? self::STATUS_BERISIKO : self::STATUS_BELUM_TERJADWAL;
+        $tugas->status = $penilaian['status'];
 
         $tugas->user_id = $userId;
         $tugas->save();
@@ -296,7 +312,7 @@ class TugasService
         $nilai = preg_replace('/\s+/', ' ', $nilai);
 
         return match ($nilai) { 'belum terjadwal', 'belum terjadwalkan' => self::STATUS_BELUM_TERJADWAL, 'terjadwal' => self::STATUS_TERJADWAL, 'berisiko', 'berisiko deadline' => self::STATUS_BERISIKO, 'selesai' => self::STATUS_SELESAI,
-            default => throw ValidationException::withMessages([ 'status' => 'Status tugas yang dipilih tidak valid.', ]),
+           'terlewat' => self::STATUS_TERLEWAT, default => throw ValidationException::withMessages([ 'status' => 'Status tugas yang dipilih tidak valid.', ]),
         };
     }
 

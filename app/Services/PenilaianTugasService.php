@@ -47,11 +47,14 @@ class PenilaianTugasService
 
         $prioritas = $this->klasifikasiPrioritas( $rasio ?? 0.0, $deadline );
 
-        $berisiko = $deadline < new DateTimeImmutable() || ( $menitTersedia !== null && $sisaMenit > $menitTersedia );
+        $deadlineTerlewat = $deadline->getTimestamp() < now()->timestamp;
+
+        $berisiko = $deadlineTerlewat || ( $menitTersedia !== null && $sisaMenit > $menitTersedia );
 
         $statusSaatIni = strtolower(trim((string) ($data['status'] ?? '')));
         $statusSaatIni = str_replace(['_', '-'], ' ', $statusSaatIni);
-        $status = $statusSaatIni === 'selesai' ? 'Selesai' : ($berisiko ? 'Berisiko' : 'Belum Terjadwal');
+
+        $status = match (true) { $statusSaatIni === 'selesai' => 'Selesai', $deadlineTerlewat => 'Terlewat', $berisiko => 'Berisiko', default => 'Belum Terjadwal', };
 
         $skorUrgensi = $this->hitungSkorUrgensi( $prioritas, (float) ($rasio ?? 0), $deadline );
 

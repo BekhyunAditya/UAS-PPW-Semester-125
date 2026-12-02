@@ -14,6 +14,7 @@ class PenjadwalanService
     private const STATUS_BERJALAN = 'Berjalan';
     private const STATUS_SELESAI = 'Selesai';
     private const STATUS_BERISIKO = 'Berisiko';
+    private const STATUS_TERLEWAT = 'Terlewat';
 
     public function __construct( private KetersediaanService $ketersediaanService, private PenilaianTugasService $penilaianTugasService) 
     {}
@@ -34,16 +35,28 @@ class PenjadwalanService
         return DB::transaction(function () use ($userId): array {
             $this->sinkronkanStatusBlok($userId);
 
+            $daftarTugas = Task::query()->where('user_id', $userId)->where('status', '!=', self::STATUS_SELESAI)->get();
+
+            foreach ($daftarTugas as $tugas) {
+                $penilaian = $this->penilaianTugasService->nilaiTugas( $tugas,
+                    $userId
+                );
+
+                if ($penilaian['status'] === self::STATUS_TERLEWAT) {
+                    $tugas->status = self::STATUS_TERLEWAT;
+                    $tugas->save();
+                }
+            }
+
             $statusTerkunci = [ self::STATUS_BERJALAN, self::STATUS_SELESAI, ];
 
             $blokTerkunci = ScheduleBlock::query()->where('user_id', $userId)->whereIn('block_status', $statusTerkunci)->get()->all();
 
             ScheduleBlock::query()->where('user_id', $userId)->whereNotIn('block_status', $statusTerkunci)->delete();
 
-            Task::query()->where('user_id', $userId)->where('status', '!=', self::STATUS_SELESAI)->where('remaining_minutes', '<=', 0)
-                         ->update(['status' => 'Belum Terjadwal']);
+            Task::query()->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '<=', 0)->update(['status' => 'Belum Terjadwal',]);
 
-            $tugasAktif = Task::query()->where('user_id', $userId)->where('status', '!=', self::STATUS_SELESAI)->where('remaining_minutes', '>', 0)->get();
+            $tugasAktif = Task::query()->where('user_id', $userId)->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '>', 0)->get();
 
             // Hitung prioritas seluruh tugas terlebih dahulu agar tugas berprioritas
             // lebih tinggi mendapatkan slot sebelum tugas dengan prioritas lebih rendah.
