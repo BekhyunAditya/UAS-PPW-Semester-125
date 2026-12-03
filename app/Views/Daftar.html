@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="Tampilan_Daftar.css">
+    <link rel="icon" type="image/x-icon" href="Logo_Kleanly.png">
+    <title>Halaman Daftar</title>
+</head>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<body>
+     <section class="Kanan-kiri">
+    <div class="container-kanan d-flex justify-content-center">
+        <div class="Kanan d-flex flex-column justify-content-start align-items-center gap-3">
+            <img src="Logo_Kleanly.png" alt="Logo Kleanly" height="100">
+            <h class="m-0">Selamat Datang</h>
+            <p class="m-1">Mulai hari ini, kamu tidak perlu lagi angkat ember buat bersihin rumah kamu</p>
+            <br>
+            <br>
+            <p class="m-1"> Lihat ulasan pengguna yang puas atas layanan kami</p>
+        </div>
+    </div>
+    </div>
+        <div class="container-kiri d-flex justify-content-center align-items-center">
+    <div class="Kiri d-flex flex-column gap-3">
+        <h1 class="h-0">DAFTAR</h1>
+
+        <button type="button" id="btnGoogle" class="daftar d-flex py-1 px-3 justify-content-start align-items-center gap-3">
+            <img src="Google.png" alt="Google" height="60">
+            Daftar menggunakan akun google
+        </button>
+
+        <ul class="kl-kp list-unstyled d-flex gap-3 m-0">
+            <li><a href="Ketentuan_Layanan.html" target="_blank">Ketentuan Layanan</a></li>
+            <li><a href="Kebijakan_Privasi.html" target="_blank">Kebijakan Privasi</a></li>
+        </ul>
+
+        <div class="setuju form-check">
+            <input class="form-check-input" type="checkbox" id="setujuKetentuan" name="setuju_ketentuan" required>
+            <label class="form-check-label" for="setujuKetentuan" style="font-size: 16px;">
+                "Dengan menekan ini. Saya telah membaca dan menyetujui Ketentuan Layanan serta Kebijakan Privasi"
+            </label>
+        </div>
+    </div>
+</div>
+    </section>
+    <script>
+    const CLIENT_ID = "552112663707-c5r68gmiev8ec2i84u8bmq3t3sfv00lj.apps.googleusercontent.com";
+    let tokenClient;
+
+    window.onload = function () {
+        if (typeof google === "undefined") {
+            alert("Library Google belum termuat. Pastikan ada internet dan dibuka lewat http://localhost");
+            return;
+        }
+
+        tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: CLIENT_ID,
+            scope: "email profile",
+            callback: function (tokenResponse) {
+                if (tokenResponse && tokenResponse.access_token) {
+                    fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                        headers: {
+                            Authorization: "Bearer " + tokenResponse.access_token
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(user => {
+                        alert("Gmail berhasil diambil:\nEmail: " + user.email + "\nNama: " + user.name);
+
+                        sessionStorage.setItem("user_gmail", user.email);
+                        sessionStorage.setItem("user_nama", user.name);
+                        window.location.href = "beranda.html";
+                    });
+                }
+            }
+        });
+    };
+
+    document.getElementById("btnGoogle").addEventListener("click", function () {
+        const checkbox = document.getElementById("setujuKetentuan");
+
+        if (!checkbox.checked) {
+            alert("Silakan centang persetujuan Ketentuan Layanan serta Kebijakan Privasi terlebih dahulu.");
+            return;
+        }
+
+        tokenClient.requestAccessToken({ prompt: "select_account" });
+    });
+</script>
+</body>
+</html>
