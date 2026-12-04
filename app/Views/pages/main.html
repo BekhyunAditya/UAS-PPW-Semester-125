@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kleanly - Your Trusted Partner for Home Clean Solutions</title>
+  
+  <!-- Google Fonts: Mona Sans, Poppins, Baloo 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-wrapper sticky-top">
+    <nav class="navbar max-canvas d-flex align-items-center justify-content-between">
+      <a href="#" class="logo-link">
+        <img src="assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+      </a>
+
+      <div class="nav-links d-flex align-items-center">
+        <a href="#home" class="nav-item active">Home</a>
+        <a href="#layanan" class="nav-item">Layanan</a>
+        <a href="#booking" class="btn-nav-booking text-decoration-none">Booking</a>
+        <a href="#kepegawaian" class="nav-item">Kepegawaian</a>
+        <a href="#testimoni" class="nav-item">Testimoni</a>
+      </div>
+
+      <div class="user-profile d-flex align-items-center">
+        <span class="user-name">user1234</span>
+        <img src="assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
+      </div>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section position-relative overflow-hidden" id="home">
+      <div class="hero-container max-canvas position-relative d-flex align-items-center">
+        <!-- Hero Text Content -->
+        <div class="hero-content">
+          <div class="hero-title mb-4">
+            <span class="title-line title-medium">Your Trusted</span>
+            <span class="title-line title-extrabold">Partner for Home</span>
+            <span class="title-line title-medium">Clean Solutions</span>
+          </div>
+          <p class="hero-description mb-4">
+            <strong class="desc-bold">Lorem ipsum</strong> <span class="desc-medium">is standard placeholder</span><br>
+            <span class="desc-medium">text used in graphic design, publishing.</span>
+          </p>
+          <div class="hero-cta-group d-flex align-items-center gap-4">
+            <a href="#booking" class="btn-primary text-decoration-none">Booking</a>
+            <a href="#layanan" class="btn-secondary text-decoration-none">Discover More</a>
+          </div>
+        </div>
+
+        <!-- Hero Images Layered Exactly as in Figma MAIN -->
+        <div class="hero-images">
+          <div class="hero-circle">
+            <img src="assets/imgEllipse1.svg" alt="" class="w-100 h-100">
+          </div>
+          <div class="hero-worker">
+            <img src="assets/img_lady.png" alt="Cleaning Professional">
+          </div>
+          <div class="hero-supplies">
+            <img src="assets/img_supplies.png" alt="Cleaning Supplies">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Banner & Vouchers Section -->
+    <section class="promo-section py-5" id="layanan">
+      <div class="container promo-container">
+        <div class="row g-4 align-items-stretch">
+          <!-- Promo Banner -->
+          <div class="col-lg-8">
+            <div class="promo-banner h-100">
+              <img src="assets/imgRectangle12.png" alt="Promosi Layanan Kebersihan" class="banner-image">
+            </div>
+          </div>
+
+          <!-- Voucher Cards -->
+          <div class="col-lg-4">
+            <div class="voucher-card-group d-flex flex-column gap-3 h-100">
+              <div class="voucher-img-card flex-fill">
+                <img src="assets/imgRectangle13.png" alt="Special Voucher" class="voucher-bg-image">
+              </div>
+              <a href="#vouchers" class="voucher-action-card flex-fill d-flex align-items-center justify-content-between text-decoration-none">
+                <span class="voucher-text">Check Your Vouchers</span>
+                <div class="voucher-arrow">
+                  <img src="assets/img.svg" alt="Arrow Right">
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Locations / Operational Areas Section -->
+    <section class="locations-section py-5" id="kepegawaian">
+      <div class="container locations-container">
+        <div class="row g-4 justify-content-center">
+          <!-- Location Card 1 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="location-card h-100 d-flex flex-column">
+              <div class="location-img-wrap">
+                <img src="assets/imgImage6.png" alt="Operate Area 1" class="location-img">
+              </div>
+              <div class="location-info flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center">
+                <div class="mb-3">
+                  <h3 class="location-headline">Wandering</h3>
+                  <p class="location-subhead">Where are we operate?</p>
+                </div>
+                <button class="btn-location" data-location="Area Operasional 1">Check Locations</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Card 2 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="location-card h-100 d-flex flex-column">
+              <div class="location-img-wrap">
+                <img src="assets/imgImage5.png" alt="Stationed Area" class="location-img">
+              </div>
+              <div class="location-info flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center">
+                <div class="mb-3">
+                  <h3 class="location-headline">Wandering</h3>
+                  <p class="location-subhead">Where are we stationed?</p>
+                </div>
+                <button class="btn-location" data-location="Pusat Wilayah 2">Check Locations</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location Card 3 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="location-card h-100 d-flex flex-column">
+              <div class="location-img-wrap">
+                <img src="assets/imgImage6.png" alt="Operate Area 2" class="location-img">
+              </div>
+              <div class="location-info flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center">
+                <div class="mb-3">
+                  <h3 class="location-headline">Wandering</h3>
+                  <p class="location-subhead">Where are we stationed?</p>
+                </div>
+                <button class="btn-location" data-location="Pusat Wilayah 3">Check Locations</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonial-section py-5" id="testimoni">
+      <div class="container testimonial-container text-center">
+        <div class="testimonial-header mb-5">
+          <span class="testimonial-badge d-block mb-1">Testimoni?</span>
+          <h2 class="testimonial-title mb-2">
+            Cek Bagaimana Tanggapan <span class="highlight">Pelanggan Kami!</span>
+          </h2>
+          <div class="testimonial-underline mx-auto">
+            <img src="assets/imgVector2.svg" alt="" class="img-fluid">
+          </div>
+        </div>
+
+        <div class="row g-4 mb-4 text-start justify-content-center">
+          <!-- Review Card 1 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="review-card h-100 d-flex flex-column">
+              <div class="quote-icon mb-3">
+                <img src="assets/imgBxsQuoteAltLeft.svg" alt="Quote">
+              </div>
+              <h4 class="review-headline mb-2">For the material and the chair as we expected it's good</h4>
+              <p class="review-body flex-grow-1 mb-4">
+                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever.
+              </p>
+              <div class="reviewer-meta d-flex align-items-center gap-3">
+                <img src="assets/imgUnsplashWNoLnJo7TS8.png" alt="Dagruel Manulo" class="reviewer-avatar rounded-circle">
+                <div class="reviewer-info">
+                  <h5 class="reviewer-name mb-0">Dagruel Manulo</h5>
+                  <span class="reviewer-location">Sydney, Australia</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Card 2 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="review-card h-100 d-flex flex-column">
+              <div class="quote-icon mb-3">
+                <img src="assets/imgBxsQuoteAltLeft.svg" alt="Quote">
+              </div>
+              <h4 class="review-headline mb-2">For the material and the chair as we expected it's good</h4>
+              <p class="review-body flex-grow-1 mb-4">
+                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever.
+              </p>
+              <div class="reviewer-meta d-flex align-items-center gap-3">
+                <img src="assets/imgUnsplashWNoLnJo7TS8.png" alt="Dagruel Manulo" class="reviewer-avatar rounded-circle">
+                <div class="reviewer-info">
+                  <h5 class="reviewer-name mb-0">Dagruel Manulo</h5>
+                  <span class="reviewer-location">Sydney, Australia</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Review Card 3 -->
+          <div class="col-lg-4 col-md-6">
+            <div class="review-card h-100 d-flex flex-column">
+              <div class="quote-icon mb-3">
+                <img src="assets/imgBxsQuoteAltLeft.svg" alt="Quote">
+              </div>
+              <h4 class="review-headline mb-2">For the material and the chair as we expected it's good</h4>
+              <p class="review-body flex-grow-1 mb-4">
+                Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever.
+              </p>
+              <div class="reviewer-meta d-flex align-items-center gap-3">
+                <img src="assets/imgUnsplashWNoLnJo7TS8.png" alt="Dagruel Manulo" class="reviewer-avatar rounded-circle">
+                <div class="reviewer-info">
+                  <h5 class="reviewer-name mb-0">Dagruel Manulo</h5>
+                  <span class="reviewer-location">Sydney, Australia</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial Indicator Dots -->
+        <div class="testimonial-indicator mt-4">
+          <img src="assets/imgGroup48095618.svg" alt="Indicators" height="15" class="mx-auto">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer py-4">
+    <div class="container footer-container d-flex flex-column align-items-center gap-3">
+      <div class="footer-logo">
+        <img src="assets/imgGroup480959551.png" alt="Kleanly Footer Logo" height="69">
+      </div>
+
+      <nav class="footer-nav d-flex align-items-center justify-content-center flex-wrap gap-4 gap-md-5">
+        <a href="#home">Home</a>
+        <a href="#layanan">Aktivitas</a>
+        <a href="#booking">Booking</a>
+        <a href="#kemitraan">Kemitraan</a>
+        <a href="#testimoni">Testimoni</a>
+      </nav>
+
+      <div class="footer-socials d-flex gap-3">
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <img src="assets/imgStyleOriginalRoundTrue.svg" alt="Facebook" width="24" height="24">
+        </a>
+        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+          <img src="assets/imgStyleOriginalRoundFalse.svg" alt="Twitter" width="24" height="24">
+        </a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram" width="24" height="24">
+        </a>
+      </div>
+
+      <div class="footer-copyright d-flex align-items-center gap-2">
+        <img src="assets/imgCopyright.svg" alt="Copyright" width="11" height="11">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal / Dialog for Interactive Actions -->
+  <div class="modal-custom" id="infoModal">
+    <div class="modal-backdrop-custom" id="modalBackdrop"></div>
+    <div class="modal-dialog-custom">
+      <div class="modal-header-custom d-flex justify-content-between align-items-center mb-3">
+        <h4 id="modalTitle" class="mb-0">Informasi</h4>
+        <button class="modal-close-custom" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body-custom mb-4" id="modalBody">
+        <p>Konten modal...</p>
+      </div>
+      <div class="modal-footer-custom d-flex justify-content-end">
+        <button class="btn-primary" id="modalActionBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Custom Interaction Script -->
+  <script src="/js/main.js"></script>
+</body>
+</html>
