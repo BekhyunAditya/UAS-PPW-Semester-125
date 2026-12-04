@@ -1,6 +1,6 @@
-# KantinKuy Preorder — Sistem Pemesanan & Antrean Kantin Berbasis Web
+# KantinKuy — Sistem Pemesanan & Antrean Kantin Berbasis Web
 
-Aplikasi web **KantinKuy Preorder** dirancang untuk proyek **UAS Mata Kuliah Perancangan dan Pemrograman Web**. Aplikasi ini memisahkan arsitektur **MVC** secara jelas dan menyediakan **Web Application (Blade + Session Auth)** sekaligus **REST API (Laravel Sanctum Bearer Token)** dalam satu proyek Laravel monolitik.
+Aplikasi web **KantinKuy** dirancang untuk proyek **UAS Mata Kuliah Perancangan dan Pemrograman Web**. Aplikasi ini memisahkan arsitektur **MVC** secara jelas dan menyediakan **Web Application (Blade + Session Auth)** sekaligus **REST API (Laravel Sanctum Bearer Token)** dalam satu proyek Laravel monolitik.
 
 ---
 
@@ -55,7 +55,7 @@ database/
 ├── migrations/            # users, personal_access_tokens, menus, orders, order_items
 └── seeders/               # DatabaseSeeder.php (2 akun demo + 9 menu contoh)
 docs/
-├── KantinKuy_Preorder.postman_collection.json
+├── KantinKuy.postman_collection.json
 └── DEBUGGING.md
 public/js/kantinkuy.js     # Filter katalog, Cart sidebar/drawer, Live Queue & Toast
 resources/views/           # layouts/app, auth/*, pembeli/*, admin/*
@@ -139,16 +139,16 @@ php artisan key:generate
 ```
 
 ### Konfigurasi Database MySQL / MariaDB
-1. Jalankan service **MySQL/MariaDB** (XAMPP / Laragon), lalu buat database baru bernama `kantinkuy_preorder`.
+1. Jalankan service **MySQL/MariaDB** (XAMPP / Laragon), lalu buat database baru bernama `kantinkuy`.
 2. Pastikan konfigurasi di file `.env` sesuai dengan database lokal Anda:
    ```env
-   APP_NAME="KantinKuy Preorder"
+   APP_NAME="KantinKuy"
    APP_TIMEZONE=Asia/Jakarta
 
    DB_CONNECTION=mysql
    DB_HOST=127.0.0.1
    DB_PORT=3306
-   DB_DATABASE=kantinkuy_preorder
+   DB_DATABASE=kantinkuy
    DB_USERNAME=root
    DB_PASSWORD=
    ```
@@ -201,7 +201,7 @@ Seeder juga mengisi **9 menu contoh** secara merata (**3 Makanan**, **3 Minuman*
 
 ### A. Pengujian REST API dengan Postman
 1. Buka aplikasi **Postman** -> klik **Import**.
-2. Pilih file `docs/KantinKuy_Preorder.postman_collection.json`.
+2. Pilih file `docs/KantinKuy.postman_collection.json`.
 3. Pastikan server lokal berjalan (`php artisan serve`) dan database sudah di-seed (`php artisan migrate:fresh --seed`).
 4. Klik **Run Collection** (atau jalankan request secara berurutan dari Folder 1 -> 2 -> 3).
    - Token (`pembeli_token` & `admin_token`), ID menu (`created_menu_id`), serta kode antrean (`order_kode` & `cancel_order_kode`) tersimpan otomatis via Postman Test Scripts.

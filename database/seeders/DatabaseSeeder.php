@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder utama untuk mengisi data demo KantinKuy Preorder:
+ * Seeder utama untuk mengisi data demo KantinKuy:
  * - 2 akun demo (1 Admin/Dapur & 1 Pembeli)
  * - 9 menu contoh terbagi rata di 3 kategori (3 Makanan, 3 Minuman, 3 Snack)
  *

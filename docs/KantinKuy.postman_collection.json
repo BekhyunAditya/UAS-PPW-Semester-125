@@ -1,8 +1,8 @@
 {
   "info": {
     "_postman_id": "a7f1c2e4-9b30-4c6e-91c2-202612050001",
-    "name": "KantinKuy Preorder — REST API (UAS)",
-    "description": "Koleksi Postman resmi untuk pengujian REST API KantinKuy Preorder (Laravel 12 + Sanctum).\n\nCara Pakai:\n1. Jalankan server Laravel: `php artisan serve`\n2. Pastikan database sudah dimigrasi & di-seed: `php artisan migrate:fresh --seed`\n3. Jalankan request secara berurutan (atau klik Run Collection) — script test otomatis menyimpan `pembeli_token`, `admin_token`, `created_menu_id`, `order_kode`, dan `cancel_order_kode`.\n\nCatatan: Mencakup skenario BERHASIL (200, 201) dan skenario GAGAL/KEAMANAN (401, 403, 404, 409, 422).",
+    "name": "KantinKuy — REST API (UAS)",
+    "description": "Koleksi Postman resmi untuk pengujian REST API KantinKuy (Laravel 12 + Sanctum).\n\nCara Pakai:\n1. Jalankan server Laravel: `php artisan serve`\n2. Pastikan database sudah dimigrasi & di-seed: `php artisan migrate:fresh --seed`\n3. Jalankan request secara berurutan (atau klik Run Collection) — script test otomatis menyimpan `pembeli_token`, `admin_token`, `created_menu_id`, `order_kode`, dan `cancel_order_kode`.\n\nCatatan: Mencakup skenario BERHASIL (200, 201) dan skenario GAGAL/KEAMANAN (401, 403, 404, 409, 422).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

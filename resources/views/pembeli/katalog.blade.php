@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Katalog Menu — KantinKuy Preorder')
+@section('title', 'Katalog Menu — KantinKuy')
 
 @section('content')
 @php

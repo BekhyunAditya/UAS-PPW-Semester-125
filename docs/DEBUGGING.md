@@ -1,6 +1,6 @@
-# Dokumentasi Kasus Debugging — KantinKuy Preorder
+# Dokumentasi Kasus Debugging — KantinKuy
 
-Dokumen ini merangkum 6 kasus *debugging* nyata (beserta gejala, akar penyebab, solusi kode, dan cara verifikasi) yang terjadi dan diselesaikan selama pengembangan **KantinKuy Preorder** sebagai referensi teknis tim dan bahan presentasi UAS.
+Dokumen ini merangkum 6 kasus *debugging* nyata (beserta gejala, akar penyebab, solusi kode, dan cara verifikasi) yang terjadi dan diselesaikan selama pengembangan **KantinKuy** sebagai referensi teknis tim dan bahan presentasi UAS.
 
 ---
 

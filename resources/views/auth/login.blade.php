@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Masuk — KantinKuy Preorder')
+@section('title', 'Masuk — KantinKuy')
 
 @section('content')
 <section class="max-w-md mx-auto px-4 py-12 sm:py-16">

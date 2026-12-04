@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'KantinKuy Preorder — Pemesanan & Antrean Kantin')</title>
+    <title>@yield('title', 'KantinKuy — Pemesanan & Antrean Kantin')</title>
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -157,7 +157,7 @@
     <footer class="bg-white border-t border-slate-200 mt-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <p class="font-medium text-slate-600">
-                &copy; {{ date('Y') }} <strong class="text-slate-800">KantinKuy Preorder</strong> — Sistem Pemesanan &amp; Antrean Kantin Berbasis Web.
+                &copy; {{ date('Y') }} <strong class="text-slate-800">KantinKuy</strong> — Sistem Pemesanan &amp; Antrean Kantin Berbasis Web.
             </p>
         </div>
     </footer>

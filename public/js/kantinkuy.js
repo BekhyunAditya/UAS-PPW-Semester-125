@@ -1,5 +1,5 @@
 /**
- * KantinKuy Preorder — Core Vanilla JavaScript (ES6+ & Fetch API)
+ * KantinKuy — Core Vanilla JavaScript (ES6+ & Fetch API)
  *
  * Menangani:
  * 1. Format Rupiah dengan Intl.NumberFormat('id-ID')

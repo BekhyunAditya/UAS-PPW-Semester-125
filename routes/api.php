@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| REST API Routes (/api/*) - KantinKuy Preorder
+| REST API Routes (/api/*) - KantinKuy
 |--------------------------------------------------------------------------
 | Seluruh route di file ini otomatis mendapat prefix `/api` dan middleware
 | `ForceJsonResponse` (didaftarkan di bootstrap/app.php) agar semua respons

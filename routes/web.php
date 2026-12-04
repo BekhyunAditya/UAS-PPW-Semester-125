@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes (Blade + Session Auth) - KantinKuy Preorder
+| Web Routes (Blade + Session Auth) - KantinKuy
 |--------------------------------------------------------------------------
 | Pemisahan jalur Web secara jelas:
 | - Publik/Utama : Katalog menu (juga mendukung pencarian & filter kategori)
