@@ -39,7 +39,7 @@ class AuthApiController extends Controller
             'role' => User::ROLE_PEMBELI,
         ]);
 
-        $token = $user->createToken('kantinku-api-token')->plainTextToken;
+        $token = $user->createToken('kantinkuy-api-token')->plainTextToken;
 
         return $this->successResponse([
             'user' => $this->formatUser($user),
@@ -65,7 +65,7 @@ class AuthApiController extends Controller
             );
         }
 
-        $token = $user->createToken('kantinku-api-token')->plainTextToken;
+        $token = $user->createToken('kantinkuy-api-token')->plainTextToken;
 
         return $this->successResponse([
             'user' => $this->formatUser($user),

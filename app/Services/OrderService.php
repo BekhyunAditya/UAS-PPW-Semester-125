@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Service Layer untuk logika transaksi pesanan & antrean KantinKu Preorder.
+ * Service Layer untuk logika transaksi pesanan & antrean KantinKuy Preorder.
  *
  * Memusatkan aturan bisnis (checkout transaksional, kalkulasi harga di server,
  * generator kode antrean harian, transisi status berurutan, dan pembatalan)

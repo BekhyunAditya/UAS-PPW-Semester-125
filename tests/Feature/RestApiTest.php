@@ -34,7 +34,7 @@ class RestApiTest extends TestCase
     {
         $response = $this->post('/api/register', [
             'nama' => 'Siti Aminah',
-            'email' => 'siti@kantinku.test',
+            'email' => 'siti@kantinkuy.test',
             'nomor_induk' => '230101099',
             'password' => 'rahasia123',
             'password_confirmation' => 'rahasia123',
@@ -48,7 +48,7 @@ class RestApiTest extends TestCase
             ->assertJsonStructure(['status', 'message', 'data' => ['user', 'token', 'token_type']]);
 
         $this->assertDatabaseHas('users', [
-            'email' => 'siti@kantinku.test',
+            'email' => 'siti@kantinkuy.test',
             'role' => 'pembeli',
         ]);
     }
@@ -57,13 +57,13 @@ class RestApiTest extends TestCase
     {
         // Login gagal -> 401 JSON
         $this->post('/api/login', [
-            'email' => 'pembeli@kantinku.test',
+            'email' => 'pembeli@kantinkuy.test',
             'password' => 'salah-password',
         ])->assertStatus(401)->assertJsonPath('status', 'error');
 
         // Login berhasil -> 200 + Bearer Token
         $login = $this->post('/api/login', [
-            'email' => 'pembeli@kantinku.test',
+            'email' => 'pembeli@kantinkuy.test',
             'password' => 'pembeli123',
         ]);
 
@@ -76,7 +76,7 @@ class RestApiTest extends TestCase
         $this->asBearer($token)
             ->get('/api/me')
             ->assertStatus(200)
-            ->assertJsonPath('data.user.email', 'pembeli@kantinku.test');
+            ->assertJsonPath('data.user.email', 'pembeli@kantinkuy.test');
 
         $this->asBearer($token)
             ->post('/api/logout')

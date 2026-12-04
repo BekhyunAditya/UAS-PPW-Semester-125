@@ -7,7 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeder utama untuk mengisi data demo KantinKu Preorder:
+ * Seeder utama untuk mengisi data demo KantinKuy Preorder:
  * - 2 akun demo (1 Admin/Dapur & 1 Pembeli)
  * - 9 menu contoh terbagi rata di 3 kategori (3 Makanan, 3 Minuman, 3 Snack)
  *
@@ -32,15 +32,15 @@ class DatabaseSeeder extends Seeder
     {
         $users = [
             [
-                'email' => 'admin@kantinku.test',
-                'nama' => 'Admin Dapur KantinKu',
+                'email' => 'admin@kantinkuy.test',
+                'nama' => 'Admin Dapur KantinKuy',
                 'password' => 'admin123',
                 'nomor_induk' => 'ADM-2026001',
                 'role' => User::ROLE_ADMIN,
                 'email_verified_at' => now(),
             ],
             [
-                'email' => 'pembeli@kantinku.test',
+                'email' => 'pembeli@kantinkuy.test',
                 'nama' => 'Budi Santoso',
                 'password' => 'pembeli123',
                 'nomor_induk' => '230101001',
