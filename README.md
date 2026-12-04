@@ -6,7 +6,7 @@ Kleanly adalah website pemesanan jasa kebersihan sekaligus sistem operasional ka
 
 Proyek UAS **Perancangan dan Pemrograman Web**, Program Studi Ilmu Komputer, Universitas Negeri Jakarta (2026).
 
-**Kelompok:** `3` | **Dosen:** `[nama dosen]`
+**Kelompok:** `3` | **Dosen:** 
 
 > **Status:** tahap perancangan (wireframe, user flow, struktur MVC, daftar endpoint, ERD). Skema database dan beberapa file inti backend (`Core/Database`, `Core/Model`, `Models/Pesanan`) sudah ditulis dan diuji. Sisa aplikasi dibangun mulai tahap implementasi. Bagian yang belum tersedia ditandai di bawah.
 
