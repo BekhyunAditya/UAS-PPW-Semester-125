@@ -12,7 +12,7 @@ declare(strict_types=1);
 define('BASE_PATH', dirname(__DIR__));
 
 // Halaman utama yang dibuat Tim Frontend
-$halamanUtama = BASE_PATH . '/app/Views/Masuk_Atau_Daftar.html';
+$halamanUtama = BASE_PATH . '/app/Views/auth/Masuk_Atau_Daftar.html';
 
 // Ambil path yang diminta, lalu buang folder tempat public/ berada
 // (agar tetap jalan di XAMPP: http://localhost/kleanly/public/)
@@ -30,7 +30,7 @@ if ($rute !== '/' && $rute !== '/index.php') {
 // Pastikan file halaman ada
 if (!is_file($halamanUtama)) {
     http_response_code(500);
-    echo 'File tampilan tidak ditemukan: app/Views/Masuk_Atau_Daftar.html';
+    echo 'File tampilan tidak ditemukan: app/Views/auth/Masuk_Atau_Daftar.html';
     exit;
 }
 
