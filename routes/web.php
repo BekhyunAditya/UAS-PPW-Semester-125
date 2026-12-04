@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes (Blade + Session Auth) - KantinKu Preorder
+| Web Routes (Blade + Session Auth) - KantinKuy Preorder
 |--------------------------------------------------------------------------
 | Pemisahan jalur Web secara jelas:
 | - Publik/Utama : Katalog menu (juga mendukung pencarian & filter kategori)
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 | - Admin/Dapur  : Seluruh prefix /admin/* diproteksi middleware auth + role:admin (403)
 */
 
-// Halaman utama katalog menu KantinKu
+// Halaman utama katalog menu KantinKuy
 Route::get('/', [KatalogController::class, 'index'])->name('home');
 
 // Autentikasi untuk tamu (belum login)

@@ -18,7 +18,7 @@ class UserFactory extends Factory
     protected static ?string $password;
 
     /**
-     * Definisi atribut default untuk model User (disesuaikan dengan skema KantinKu).
+     * Definisi atribut default untuk model User (disesuaikan dengan skema KantinKuy).
      *
      * @return array<string, mixed>
      */
