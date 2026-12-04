@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="Tampilan_Formulir_Pendaftaran.css">
-    <link rel="icon" type="image/x-icon" href="Logo_Kleanly.png">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Formulir_Pendaftaran.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
     <title>Formulir Pendaftaran</title>
 </head>
 <body>
@@ -13,7 +13,7 @@
         <!-- Panel Kanan -->
         <div class="container-kanan d-flex justify-content-center">
             <div class="Kanan d-flex flex-column justify-content-start align-items-center gap-3">
-                <img src="Logo_Kleanly.png" alt="Logo Kleanly" height="100">
+                <img src="/img/Logo_Kleanly.png" alt="Logo Kleanly" height="100">
                 <h2 class="m-0">Selamat Datang Kembali</h2>
                 <p class="m-1">Mulai hari ini, kamu tidak perlu lagi angkat ember buat bersihin rumah kamu</p>
                 <br>
@@ -29,6 +29,8 @@
 
                 <form action="Proses_Masuk.php" method="post">
                     <div class="Register-Form">
+                        <label for="email-user">Masukkan Email Anda</label>
+                        <input type="email" name="email-user" id="email-user" required>
                         <label for="pw-user">Masukkan Password Anda</label>
                         <div class="pw-wrapper">
                             <input type="password" name="pw-user" id="pw-user" required>
