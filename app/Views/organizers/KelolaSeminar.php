@@ -39,22 +39,21 @@ if (isset($seminars) && is_array($seminars)) {
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
+      
       <a href="index.php?page=kelola_seminar" class="menu-item active">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-<<<<<<< HEAD
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
-=======
+
       <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
->>>>>>> d01cef3396256cd635f6ff0f1e2bcbd394bc4e81
         <span>Data Peserta</span>
       </a>
+
       <a href="index.php?page=kelola_pendaftaran" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
+
       </a>
       <a href="index.php?page=profile" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/setting.png" alt="">
@@ -140,7 +139,7 @@ if (isset($seminars) && is_array($seminars)) {
             </tr>
           </thead>
           <tbody id="tableBody">
-<<<<<<< HEAD
+
             <?php if (!empty($seminarRows)): ?>
               <?php foreach ($seminarRows as $idx => $sem): ?>
                 <?php
@@ -224,7 +223,7 @@ if (isset($seminars) && is_array($seminars)) {
                 </td>
               </tr>
             <?php endif; ?>
-=======
+
             <tr data-status="selesai">
               <td class="col-no">1</td>
               <td class="col-title">Seminar Inovasi Digital dalam Pelayanan Publik</td>
@@ -264,7 +263,7 @@ if (isset($seminars) && is_array($seminars)) {
                 </div>
               </td>
             </tr>
->>>>>>> d01cef3396256cd635f6ff0f1e2bcbd394bc4e81
+
             <!-- baris ini tampil kalau tidak ada seminar yang cocok -->
             <tr class="empty-row" id="emptyRow" hidden>
               <td colspan="6">Seminar tidak ditemukan.</td>
