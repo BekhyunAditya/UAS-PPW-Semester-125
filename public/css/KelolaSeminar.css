@@ -102,16 +102,16 @@ ul { list-style: none; }
 /* ikon: kotak 44px, gambar di-crop supaya ikon terlihat pas */
 .menu-item img {
   width: 44px; height: 44px;
-  object-fit: cover;
+  object-fit: contain;
   flex-shrink: 0;
-  mix-blend-mode: multiply;   /* menyembunyikan latar putih PNG */
+  filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%);
 }
 
 /* saat di-hover: latar biru tua, teks & ikon putih */
 .menu-item:hover { background: var(--blue); color: #fff; }
-.menu-item:hover img {
-  filter: grayscale(1) invert(1) brightness(3) contrast(2);  /* ikon jadi putih, latar jadi hitam lalu hilang oleh blend screen */
-  mix-blend-mode: screen;
+.menu-item:hover img,
+.menu-item.active img {
+  filter: brightness(0) invert(1);
 }
 
 .menu-exit { margin-top: auto; }
@@ -175,7 +175,7 @@ body.collapsed .topbar-left { visibility: visible; }
 }
 .profile-btn:hover { background: #eef2f8; }
 
-.profile-icon { width: 60px; height: 40px; object-fit: cover; }
+.profile-icon { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; flex-shrink: 0; }
 .profile-name { font-size: 22px; font-weight: 600; }
 .chevron { width: 20px; height: 12px; object-fit: contain; transition: transform .25s; }
 .profile.open .chevron { transform: rotate(180deg); }
