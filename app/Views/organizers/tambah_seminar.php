@@ -14,34 +14,34 @@
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand" id="brandToggle" title="Klik logo untuk menutup sidebar">
-        <img src="assets/logo_sipena.png" alt="Logo SIPENA">
+        <img src="/seminar-information-website/SIPENA/public/assets/logo_sipena.png" alt="Logo SIPENA">
       </div>
 
       <nav class="navigation" aria-label="Navigasi utama">
         <a class="nav-link" href="#">
-          <img src="assets/dashboard.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
           <span>Dashboard</span>
         </a>
         <a class="nav-link" href="#">
-          <img src="assets/kelola_seminar.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/kelola_seminar.png" alt="">
           <span>Kelola Seminar</span>
         </a>
         <a class="nav-link" href="#">
-          <img src="assets/data_peserta.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/data_peserta.png" alt="">
           <span>Data Peserta</span>
         </a>
         <a class="nav-link" href="#">
-          <img src="assets/pendaftaran.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/pendaftaran.png" alt="">
           <span>Pendaftaran</span>
         </a>
         <a class="nav-link" href="#">
-          <img src="assets/settings.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/settings.png" alt="">
           <span>Pengaturan</span>
         </a>
       </nav>
 
       <a class="nav-link logout" href="#">
-        <img src="assets/keluar.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/keluar.png" alt="">
         <span>Keluar</span>
       </a>
     </aside>
@@ -51,12 +51,12 @@
         <div class="topbar-left">
           <button class="menu-button" id="menuButton" type="button"
                   aria-label="Buka atau tutup navigasi" aria-expanded="true">
-            <img src="assets/menu.png" alt="">
+            <img src="/seminar-information-website/SIPENA/public/assets/menu.png" alt="">
           </button>
-          <img class="top-logo" src="assets/logo_sipena.png" alt="SIPENA">
+          <img class="top-logo" src="/seminar-information-website/SIPENA/public/assets/logo_sipena.png" alt="SIPENA">
         </div>
         <button class="profile-button" type="button">
-          <img src="assets/profile.png" alt="">
+          <img src="/seminar-information-website/SIPENA/public/assets/profile.png" alt="">
           <span>Panitia</span>
           <span class="chevron"></span>
         </button>
