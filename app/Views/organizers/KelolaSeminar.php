@@ -25,11 +25,11 @@
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.html" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.html" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
         <span>Data Peserta</span>
       </a>

@@ -25,12 +25,12 @@
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.html" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.html" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item">
+        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
       <a href="#" class="menu-item">
@@ -65,7 +65,7 @@
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile.png" alt="" class="profile-icon">
+          <img src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg" alt="" class="profile-icon">
           <span class="profile-name">Panitia</span>
           <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
         </button>
