@@ -65,7 +65,7 @@
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile.png" alt="" class="profile-icon">
+          <img src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg" alt="" class="profile-icon">
           <span class="profile-name">Panitia</span>
           <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
         </button>
