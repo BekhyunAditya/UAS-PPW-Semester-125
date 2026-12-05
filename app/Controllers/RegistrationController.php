@@ -85,7 +85,34 @@ class RegistrationController
             $selectedRegistration = $registrations[0];
         }
 
-        require __DIR__ . '/../Views/registrations/status_saya.php';
+        if ($selectedRegistration !== null && count($registrations) > 1) {
+            $ordered = [$selectedRegistration];
+            foreach ($registrations as $reg) {
+                if ((int) $reg['id_pendaftaran'] !== (int) $selectedRegistration['id_pendaftaran']) {
+                    $ordered[] = $reg;
+                }
+            }
+            $registrations = $ordered;
+        }
+
+        $candidates = [
+            __DIR__ . '/../Views/registration/status_formulir.php',
+            __DIR__ . '/../Views/registration/status_saya.php',
+            __DIR__ . '/../Views/registrations/status_formulir.php',
+            __DIR__ . '/../Views/registrations/status_saya.php',
+            __DIR__ . '/../Views/seminars/status_formulir.php',
+            __DIR__ . '/../Views/seminars/status_saya.php',
+        ];
+
+        foreach ($candidates as $viewFile) {
+            if (file_exists($viewFile)) {
+                require $viewFile;
+                return;
+            }
+        }
+
+        http_response_code(404);
+        echo "File view status pendaftaran tidak ditemukan.";
     }
 
     public function seminarParticipants(): void
@@ -105,7 +132,20 @@ class RegistrationController
             ? $this->registrationModel->getBySeminar($idSeminar, $statusFilter)
             : [];
 
-        require __DIR__ . '/../Views/admin/data_peserta.php';
+        $candidates = [
+            __DIR__ . '/../Views/organizers/KelolaPendaftaran.php',
+            __DIR__ . '/../Views/admin/data_peserta.php',
+        ];
+
+        foreach ($candidates as $viewFile) {
+            if (file_exists($viewFile)) {
+                require $viewFile;
+                return;
+            }
+        }
+
+        http_response_code(404);
+        echo "File view kelola pendaftaran tidak ditemukan.";
     }
 
     public function updateStatus(): void
@@ -122,7 +162,14 @@ class RegistrationController
         }
 
         $idPendaftaran = isset($_POST['id_pendaftaran']) ? (int) $_POST['id_pendaftaran'] : 0;
-        $status = trim($_POST['status_pendaftaran'] ?? '');
+        $statusRaw = trim($_POST['status_pendaftaran'] ?? '');
+
+        if ($statusRaw === 'Menunggu Verifikasi') {
+            $status = 'Menunggu';
+        } else {
+            $status = $statusRaw;
+        }
+
         $allowedStatus = ['Menunggu', 'Terverifikasi', 'Ditolak'];
 
         if ($idPendaftaran <= 0 || !in_array($status, $allowedStatus, true)) {
@@ -131,7 +178,7 @@ class RegistrationController
         }
 
         $this->registrationModel->updateStatus($idPendaftaran, $status);
-        header('Location: index.php?page=data_peserta&updated=1');
+        header('Location: index.php?page=kelola_pendaftaran&id=' . $idPendaftaran . '&updated=1');
         exit;
     }
 }

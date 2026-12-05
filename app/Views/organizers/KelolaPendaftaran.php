@@ -242,11 +242,9 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
     const btnBurger = document.getElementById('btnBurger');
     const btnClose = document.getElementById('btnClose');
 
-    // Buka / tutup sidebar
     btnBurger.addEventListener('click', () => body.classList.remove('collapsed'));
     btnClose.addEventListener('click', () => body.classList.add('collapsed'));
 
-    // Dropdown profil
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
@@ -256,7 +254,6 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
       profileBtn.setAttribute('aria-expanded', open);
     });
 
-    // Klik di luar dropdown = tutup
     document.addEventListener('click', (e) => {
       if (!profile.contains(e.target)) {
         profile.classList.remove('open');
@@ -264,7 +261,6 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
       }
     });
 
-    // Ubah warna status sesuai pilihan
     const status = document.getElementById('status');
     function syncStatusClass() {
       const selectedOption = status.options[status.selectedIndex];

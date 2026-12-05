@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $userSession = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $profileData = isset($userProfile) && is_array($userProfile) ? $userProfile : $userSession;
 
@@ -33,6 +37,8 @@ if (isset($registrations) && is_array($registrations)) {
         $historyList = $registrationModel->getByUser($idUser);
     } elseif (method_exists($registrationModel, 'getUserRegistrations')) {
         $historyList = $registrationModel->getUserRegistrations($idUser);
+    } elseif (method_exists($registrationModel, 'getByPeserta')) {
+        $historyList = $registrationModel->getByPeserta($idUser);
     }
 }
 ?>

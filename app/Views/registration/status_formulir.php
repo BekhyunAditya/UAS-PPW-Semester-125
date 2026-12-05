@@ -164,19 +164,18 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
 			<div class="tombol-status">
 
 				<button type="button" onclick="window.print()">
-					<img src="/seminar-information-website/SIPENA/public/assets/logo-unduh.png" alt="Ikon unduh">
-					Unduh Bukti Pendaftaran
+					<span>Unduh Bukti Pendaftaran</span>
 				</button>
 
 				<?php if ($idSeminarTerkait > 0): ?>
 					<a href="index.php?page=detail_seminar&id=<?= $idSeminarTerkait ?>" class="btn-detail-seminar">
-						Lihat Detail Seminar
-						<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="Ikon panah">
+						<span>Lihat Detail Seminar</span>
+						<span aria-hidden="true">→</span>
 					</a>
 				<?php else: ?>
 					<a href="index.php?page=seminars" class="btn-detail-seminar">
-						Lihat Daftar Seminar
-						<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="Ikon panah">
+						<span>Lihat Daftar Seminar</span>
+						<span aria-hidden="true">→</span>
 					</a>
 				<?php endif; ?>
 

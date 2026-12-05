@@ -1,9 +1,11 @@
-body {
+html, body {
 	margin: 0;
 	font-family: 'Open Sauce Sans', sans-serif;
-	background-image: url("background.png");
+	background-image: url("/seminar-information-website/SIPENA/public/assets/background.png");
 	background-size: cover;
 	background-position: center;
+	overflow-x: hidden;
+	max-width: 100%;
 }
 
 .navbar {
@@ -20,7 +22,6 @@ body {
 	display: flex;
 	gap: 100px;
 	margin-left: 18px;
-
 }
 
 .menu a {
@@ -31,208 +32,248 @@ body {
 }
 
 .tandakuning {
-    display: inline-block;
+	display: inline-block;
 }
 
 .tandakuning::after {
-    content: "";
-    display: block;
-    width: 100%;
-    height: 5px;
-    background-color: #FFC83D;
-    border-radius: 50px;
-    margin-top: 10px;
+	content: "";
+	display: block;
+	width: 100%;
+	height: 5px;
+	background-color: #FFC83D;
+	border-radius: 50px;
+	margin-top: 10px;
 }
 
-.logo img{
+.logo img {
 	width: 170px;
 	height: auto;
 }
 
 .foto-profil {
-    width: 40px;
-    height: auto;
+	width: 40px;
+	height: auto;
 }
 
 header {
 	border-bottom: 1px solid #173B6C;
 }
 
-
 .dropdown-akun {
-    position: relative;
+	position: relative;
 }
 
 .dropdown-akun summary {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    cursor: pointer;
-    list-style: none;
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	cursor: pointer;
+	list-style: none;
 }
 
 .dropdown-akun summary::-webkit-details-marker {
-    display: none;
+	display: none;
 }
 
 .panah-dropdown {
-    width: 12px;
-    height: 12px;
-    border-right: 3px solid #52647A;
-    border-bottom: 3px solid #52647A;
-    transform: rotate(45deg);
-    margin-top: -6px;
+	width: 12px;
+	height: 12px;
+	border-right: 3px solid #52647A;
+	border-bottom: 3px solid #52647A;
+	transform: rotate(45deg);
+	margin-top: -6px;
 }
 
 .dropdown-akun[open] .panah-dropdown {
-    transform: rotate(225deg);
-    margin-top: 6px;
+	transform: rotate(225deg);
+	margin-top: 6px;
 }
 
 .menu-akun {
-    position: absolute;
-    top: 65px;
-    right: 0;
-    width: 250px;
-    background-color: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-    z-index: 10;
+	position: absolute;
+	top: 65px;
+	right: 0;
+	width: 250px;
+	background-color: white;
+	border-radius: 12px;
+	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+	overflow: hidden;
+	z-index: 10;
 }
 
 .menu-akun a {
-    display: block;
-    padding: 18px 20px;
-    text-decoration: none;
-    color: #173B6C;
-    font-size: 18px;
+	display: block;
+	padding: 18px 20px;
+	text-decoration: none;
+	color: #173B6C;
+	font-size: 18px;
 }
 
 .menu-akun a:hover {
-    background-color: #F0F5FC;
+	background-color: #F0F5FC;
 }
 
 .menu-akun .keluar {
-    color: #C44747;
-    border-top: 1px solid #dddddd;
+	color: #C44747;
+	border-top: 1px solid #dddddd;
 }
 
 main {
-    padding: 10px 8.5%;
+	padding: 10px 8.5%;
+	box-sizing: border-box;
 }
 
 main h1 {
-    font-family: 'Bevan', serif;
-    font-size: 36px;
-    color: #173B6C;
-    margin-bottom: 45px;
-    margin-top: 10px;
+	font-family: 'Bevan', serif;
+	font-size: 36px;
+	color: #173B6C;
+	margin-bottom: 45px;
+	margin-top: 10px;
 }
 
 .kolom-status {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    background-color: white;
-    padding: 35px 45px;
-    border-radius: 15px;
-    gap: 20px 40px;
-    margin-bottom: 35px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	background-color: white;
+	padding: 35px 45px;
+	border-radius: 15px;
+	gap: 20px 40px;
+	margin-bottom: 35px;
+	box-sizing: border-box;
 }
 
 .ilustrasi-status {
-    width: 30%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+	width: 30%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
 }
 
 .ilustrasi-status img {
-    width: 100%;
-    max-width: 300px;
-    height: auto;
+	width: 100%;
+	max-width: 300px;
+	height: auto;
 }
 
 .informasi-status {
-    flex: 1;
-    min-width: 0;
+	flex: 1;
+	min-width: 0;
+}
+
+.status-terverifikasi,
+.status-menunggu,
+.status-ditolak {
+	display: inline-block;
+	color: #173B6C;
+	font-size: 18px;
+	font-weight: bold;
+	padding: 8px 30px;
+	border-radius: 15px;
+	margin: 0 0 20px;
 }
 
 .status-terverifikasi {
-    display: inline-block;
-    background-color: #8cf1ac;
-    color: #173B6C;
-    font-size: 18px;
-    font-weight: bold;
-    padding: 8px 30px;
-    border-radius: 15px;
-    margin: 0 0 20px;
+	background-color: #8cf1ac;
+}
+
+.status-menunggu {
+	background-color: #ffe89e;
+}
+
+.status-ditolak {
+	background-color: #f8b4b4;
 }
 
 .informasi-status h2 {
-    font-size: 24px;
-    color: #173B6C;
-    font-weight: bold;
-    margin: 10px 0 15px;
+	font-size: 24px;
+	color: #173B6C;
+	font-weight: bold;
+	margin: 10px 0 15px;
 }
 
 .keterangan {
-    font-size: 18px;
-    color: #173B6C;
-    margin-bottom: 25px;
+	font-size: 18px;
+	color: #173B6C;
+	margin-bottom: 25px;
 }
 
 .tombol-status {
-    flex: 0 0 100%;
-    display: flex;
-    justify-content: space-evenly;
-    gap: 32px;
+	flex: 0 0 100%;
+	display: flex;
+	justify-content: space-evenly;
+	gap: 32px;
+	margin-top: 10px;
 }
 
-.tombol-status button {
-    width: 32%;
-    padding: 11px 15px;
-    background-color: white;
-    color: #2563a6;
-    border: 2px solid #2563a6;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
+.tombol-status button,
+.tombol-status a.btn-detail-seminar {
+	width: 32%;
+	min-width: 220px;
+	padding: 12px 18px;
+	background-color: white;
+	color: #2563a6;
+	border: 2px solid #2563a6;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: bold;
+	text-decoration: none;
+	cursor: pointer;
+	box-sizing: border-box;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.tombol-status button img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
+.tombol-status button:hover,
+.tombol-status a.btn-detail-seminar:hover {
+	background-color: #f0f5fc;
 }
 
 .detail-item {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin: 18px 0;
+	display: flex;
+	align-items: center;
+	gap: 15px;
+	margin: 18px 0;
 }
 
 .detail-item img {
-    width: 30px;
-    height: auto;
-    object-fit: contain;
+	width: 30px;
+	height: auto;
+	object-fit: contain;
 }
 
 .detail-item p {
-    font-size: 18px;
-    color: #173B6C;
-    margin: 0;
+	font-size: 18px;
+	color: #173B6C;
+	margin: 0;
 }
 
 .detail-item p span {
-    display: inline-block;
-    width: 75px;
+	display: inline-block;
+	width: 75px;
+}
+
+@media (max-width: 900px) {
+	.menu {
+		gap: 32px;
+	}
+
+	.ilustrasi-status {
+		width: 100%;
+	}
+
+	.tombol-status {
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.tombol-status button,
+	.tombol-status a.btn-detail-seminar {
+		width: 100%;
+		max-width: 360px;
+	}
 }

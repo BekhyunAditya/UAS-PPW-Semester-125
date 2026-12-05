@@ -157,7 +157,6 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
 
     menuButton.addEventListener('click', toggleSidebar);
 
-    // Klik logo saat sidebar terbuka untuk menutup sidebar.
     document.getElementById('brandToggle').addEventListener('click', function () {
       if (!sidebar.classList.contains('collapsed')) {
         toggleSidebar();

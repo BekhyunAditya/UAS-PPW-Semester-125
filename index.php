@@ -48,7 +48,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $seminarController->store();
             exit;
 
+        case 'update_seminar':
+            if (method_exists($seminarController, 'update')) {
+                $seminarController->update();
+            } else {
+                $seminarController->store();
+            }
+            exit;
+
+        case 'delete_seminar':
+            if (method_exists($seminarController, 'delete')) {
+                $seminarController->delete();
+            } elseif (method_exists($seminarController, 'destroy')) {
+                $seminarController->destroy();
+            } elseif (isset($_POST['id_seminar'])) {
+                $seminarModel->delete((int) $_POST['id_seminar']);
+                header('Location: index.php?page=kelola_seminar');
+            }
+            exit;
+
         case 'store_registration':
+        case 'register_seminar':
             $registrationController->store();
             exit;
 
@@ -74,6 +94,16 @@ switch ($page) {
 
     case 'detail_seminar':
         $seminarController->detail();
+        break;
+
+    case 'formulir_pendaftaran':
+        if (method_exists($registrationController, 'create')) {
+            $registrationController->create();
+        } else {
+            $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+            $seminar = ($id > 0) ? ($seminarModel->findById($id) ?? []) : [];
+            require __DIR__ . '/app/Views/seminars/formulir_pendaftaran.php';
+        }
         break;
 
     case 'login':
@@ -120,8 +150,52 @@ switch ($page) {
         }
         break;
 
+    case 'tambah_seminar':
+        $role = isset($_SESSION['user']['role']) ? $_SESSION['user']['role'] : '';
+        if (empty($_SESSION['user']) || $role !== 'penyelenggara') {
+            header('Location: index.php?page=login');
+            exit;
+        }
+        if (method_exists($seminarController, 'create')) {
+            $seminarController->create();
+        } elseif (file_exists(__DIR__ . '/app/Views/organizers/tambah_seminar.php')) {
+            require __DIR__ . '/app/Views/organizers/tambah_seminar.php';
+        } else {
+            require __DIR__ . '/app/Views/admin/seminars.php';
+        }
+        break;
+
+    case 'edit_seminar':
+        $role = isset($_SESSION['user']['role']) ? $_SESSION['user']['role'] : '';
+        if (empty($_SESSION['user']) || $role !== 'penyelenggara') {
+            header('Location: index.php?page=login');
+            exit;
+        }
+        if (method_exists($seminarController, 'edit')) {
+            $seminarController->edit();
+        } else {
+            $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+            $seminar = ($id > 0) ? ($seminarModel->findById($id) ?? []) : [];
+            if (file_exists(__DIR__ . '/app/Views/organizers/tambah_seminar.php')) {
+                require __DIR__ . '/app/Views/organizers/tambah_seminar.php';
+            } else {
+                require __DIR__ . '/app/Views/admin/seminars.php';
+            }
+        }
+        break;
+
     case 'data_peserta':
-        $registrationController->seminarParticipants();
+    case 'kelola_pendaftaran':
+        $role = isset($_SESSION['user']['role']) ? $_SESSION['user']['role'] : '';
+        if (empty($_SESSION['user']) || $role !== 'penyelenggara') {
+            header('Location: index.php?page=login');
+            exit;
+        }
+        if (method_exists($registrationController, 'seminarParticipants')) {
+            $registrationController->seminarParticipants();
+        } else {
+            require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
+        }
         break;
 
     case 'profile':

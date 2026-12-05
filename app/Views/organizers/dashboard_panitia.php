@@ -242,7 +242,6 @@ $chartData = isset($chartData) && is_array($chartData)
   </div>
 
   <script>
-    // 1. Grafik Batang Chart.js
     const labelsBulan = <?= json_encode(array_values($chartLabels)) ?>;
     const dataPendaftar = <?= json_encode(array_map('intval', array_values($chartData))) ?>;
 
@@ -297,7 +296,6 @@ $chartData = isset($chartData) && is_array($chartData)
       }
     });
 
-    // 2. Toggle Sidebar (Buka dari hamburger, tutup dengan klik area kosong luar sidebar)
     const appLayout = document.getElementById('appLayout');
     const sidebar = document.getElementById('sidebar');
     const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -329,7 +327,6 @@ $chartData = isset($chartData) && is_array($chartData)
       }
     });
 
-    // 3. Interaksi Dropdown "Panitia"
     const userBtn = document.getElementById('userBtn');
     const dropdownMenu = document.getElementById('dropdownMenu');
 
