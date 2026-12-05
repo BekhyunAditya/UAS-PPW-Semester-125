@@ -26,8 +26,8 @@ $seminarController = new SeminarController($seminarModel);
 $registrationController = new RegistrationController($registrationModel, $seminarModel);
 
 // 4. Tangkap parameter route
-$page = isset($_GET['page']) ? $_GET['page'] : 'beranda';
-$action = isset($_POST['action']) ? $_POST['action'] : (isset($_GET['action']) ? $_GET['action'] : '');
+$page = isset($_GET['page']) ? trim($_GET['page']) : 'landing_page';
+$action = isset($_POST['action']) ? trim($_POST['action']) : (isset($_GET['action']) ? trim($_GET['action']) : '');
 
 // 5. Proses aksi POST terlebih dahulu (jika ada)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -60,6 +60,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // 6. Routing halaman (GET)
 switch ($page) {
+    case 'landing_page':
+        require __DIR__ . '/app/Views/landing_page.php';
+        break;
+
     case 'beranda':
         require __DIR__ . '/app/Views/seminars/beranda.php';
         break;
@@ -111,7 +115,7 @@ switch ($page) {
     case 'data_peserta':
         $registrationController->seminarParticipants();
         break;
-    
+
     case 'profile':
         if (empty($_SESSION['user'])) {
             header('Location: index.php?page=login');

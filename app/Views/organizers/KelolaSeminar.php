@@ -129,8 +129,8 @@
               <td class="col-status"><span class="badge badge-selesai">Selesai</span></td>
               <td class="col-edit">
                 <div class="actions">
-                  <a href="#" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="assets/edit.png" alt=""></a>
-                  <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="assets/trash.png" alt=""></button>
+                  <a href="#" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="/seminar-information-website/SIPENA/public/assets/edit.png" alt=""></a>
+                  <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="/seminar-information-website/SIPENA/public/assets/trash.png" alt=""></button>
                 </div>
               </td>
             </tr>
