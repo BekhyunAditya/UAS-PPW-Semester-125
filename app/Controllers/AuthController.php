@@ -14,58 +14,58 @@ class AuthController
 
     public function showLogin()
     {
+        $error = '';
         require __DIR__ . '/../Views/auth/login_peserta.php';
     }
 
     public function login()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Method tidak diizinkan.";
-            return;
-        }
+{
+    $error = '';
+    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) ? $_POST['password'] : '';
+    $expectedRole = isset($_POST['jenis_akun'])
+        ? trim($_POST['jenis_akun'])
+        : (isset($_POST['role']) ? trim($_POST['role']) : '');
 
-        $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-        $password = isset($_POST['password']) ? $_POST['password'] : '';
-        $selectedRole = isset($_POST['role']) ? $_POST['role'] : '';
-
-        if ($email === '' || $password === '' || !in_array($selectedRole, ['peserta', 'penyelenggara'], true)) {
-            $error = "Email, password, dan jenis akun wajib dipilih.";
-            require __DIR__ . '/../Views/auth/login_peserta.php';
-            return;
-        }
-
-        $user = $this->userModel->authenticate($email, $password);
-
-        if (!$user) {
-            $error = "Email atau password salah.";
-            require __DIR__ . '/../Views/auth/login_peserta.php';
-            return;
-        }
-
-        if ($user['role'] !== $selectedRole) {
-            $error = "Akun ini tidak terdaftar sebagai " . htmlspecialchars($selectedRole) . ".";
-            require __DIR__ . '/../Views/auth/login_peserta.php';
-            return;
-        }
-
-        session_regenerate_id(true);
-        $_SESSION['user'] = [
-            'id_user'  => (int) $user['id_user'],
-            'nama'     => $user['nama'],
-            'email'    => $user['email'],
-            'nim_nip'  => $user['nim_nip'],
-            'instansi' => $user['instansi'],
-            'role'     => $user['role'],
-        ];
-
-        if ($user['role'] === 'penyelenggara') {
-            header('Location: index.php?page=dashboard');
-        } else {
-            header('Location: index.php?page=beranda');
-        }
-        exit;
+    if ($email === '' || $password === '') {
+        $error = 'Email dan password wajib diisi.';
+        require __DIR__ . '/../Views/auth/login_peserta.php';
+        return;
     }
+
+    $user = $this->userModel->findByEmail($email);
+    $passwordValid = $user && (
+        password_verify($password, $user['password']) || hash_equals($user['password'], $password)
+    );
+
+    if (!$user || !$passwordValid) {
+        $error = 'Email atau password salah.';
+        require __DIR__ . '/../Views/auth/login_peserta.php';
+        return;
+    }
+
+    if ($expectedRole !== '' && isset($user['role']) && $user['role'] !== $expectedRole) {
+        $error = $expectedRole === 'penyelenggara'
+            ? 'Akun ini bukan akun penyelenggara.'
+            : 'Akun ini bukan akun peserta.';
+        require __DIR__ . '/../Views/auth/login_peserta.php';
+        return;
+    }
+
+    $_SESSION['user'] = array(
+        'id_user' => (int) $user['id_user'],
+        'nama'    => $user['nama'],
+        'email'   => $user['email'],
+        'role'    => $user['role'],
+    );
+
+    if ($user['role'] === 'penyelenggara') {
+        header('Location: index.php?page=dashboard');
+    } else {
+        header('Location: index.php?page=beranda');
+    }
+    exit;
+}
 
     public function showRegister()
     {
@@ -160,7 +160,7 @@ class AuthController
         }
 
         session_destroy();
-        header('Location: index.php?page=login_peserta');
+        header('Location: index.php?page=login');
         exit;
     }
 }
