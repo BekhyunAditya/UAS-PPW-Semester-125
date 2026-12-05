@@ -44,14 +44,9 @@ if (isset($seminars) && is_array($seminars)) {
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-<<<<<<< HEAD
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
-=======
 
       <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
->>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
         <span>Data Peserta</span>
       </a>
 
@@ -144,11 +139,8 @@ if (isset($seminars) && is_array($seminars)) {
             </tr>
           </thead>
           <tbody id="tableBody">
-<<<<<<< HEAD
-=======
 
->>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
-            <?php if (!empty($seminarRows)): ?>
+          <?php if (!empty($seminarRows)): ?>
               <?php foreach ($seminarRows as $idx => $sem): ?>
                 <?php
                 $idSem = isset($sem['id_seminar']) ? (int) $sem['id_seminar'] : 0;
@@ -222,9 +214,7 @@ if (isset($seminars) && is_array($seminars)) {
                 </td>
               </tr>
             <?php endif; ?>
-<<<<<<< HEAD
-=======
-
+              
             <tr data-status="selesai">
               <td class="col-no">1</td>
               <td class="col-title">Seminar Inovasi Digital dalam Pelayanan Publik</td>
@@ -266,7 +256,6 @@ if (isset($seminars) && is_array($seminars)) {
             </tr>
 
             <!-- baris ini tampil kalau tidak ada seminar yang cocok -->
->>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
             <tr class="empty-row" id="emptyRow" hidden>
               <td colspan="6">Seminar tidak ditemukan.</td>
             </tr>
