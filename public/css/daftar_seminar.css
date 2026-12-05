@@ -1,7 +1,7 @@
 body {
 	margin: 0;
 	font-family: 'Open Sauce Sans', sans-serif;
-	background-image: url("seminar-information-website/SIPENA/public/assets/background.png");
+	background-image: url("/seminar-information-website/SIPENA/public/assets/background.png");
 	background-size: cover;
 	background-position: center;
 }
