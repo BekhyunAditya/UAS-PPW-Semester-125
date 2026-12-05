@@ -1,0 +1,137 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    min-height: 100vh;
+    margin: 0;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: black;
+    zoom: 80%;
+    background: linear-gradient(
+        135deg,
+        #69D7FF 0%,
+        #6A97F1 42%,
+        #6A97F1 56%,
+        #69D7FF 100%
+    ) !important;
+    background-attachment: fixed;
+}
+
+/* ================= NAVBAR ================= */
+nav {
+    font-size: 20px;
+    width: 100%;
+    padding: 1rem 2rem;
+    background-color: rgba(255, 255, 255, 0.85); /* Latar semi-transparan agar teks hitam navbar tetap kontras */
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(15px);
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: 6rem;
+    margin: 0 auto;
+    padding: 10px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: black;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-links a:hover {
+    background-color: rgb(55, 52, 52);
+    color: white;
+}
+
+.Akun {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.Akun p {
+    margin: 0;
+    font-weight: bold;
+}
+
+.btn-akun {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.btn-akun img {
+    height: 36px;
+    width: 36px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.Booking-Rumah {
+    color: white;
+    padding: 20px 40px;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+}
+.Booking-Rumah h1 {
+    font-weight: bold;
+    font-size: 55px;
+    padding: 20px;
+}
+.btn-for-chs {
+    width: 75%;
+    display: flex;              /* Wajib ada agar gap berfungsi */
+    flex-direction: column;
+    padding: 30px 60px;
+
+}
+.btn-choose {
+    border: none;
+    gap: 20px;
+    border-radius: 9px;
+    padding: 5px;
+    display: flex;
+    text-align: center;
+    align-items: center;
+    width: 100%;
+  
+}
+
+.btn-choose h2 {
+    font-size: 40px;
+    font-weight: bolder;
+    background-color: #ffffff; /* Wajib ada warna background supaya bentuk kotaknya terlihat jelas */
+    border-radius: 9px;
+    padding: 10px 20px;
+    margin: 0;                 /* Hapus margin bawaan <h2> Bootstrap agar posisi rata tengah */
+    display: inline-flex;      /* Supaya isi di dalam kotak rapi di tengah */
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.btn-choose p {
+    padding-top: 20px;
+}

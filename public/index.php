@@ -39,6 +39,9 @@ $daftarRute = [
     '/formulir_masuk_email.html'  => '/app/Views/auth/Formulir_Masuk_Email.html',
     '/ketentuan_layanan.html'     => '/app/Views/legal/Ketentuan_Layanan.html',
     '/kebijakan_privasi.html'     => '/app/Views/legal/Kebijakan_Privasi.html',
+    '/booking_rumah.html'         => '/app/Views/pages/Booking_Milih_Rumah.html',
+    '/booking_kondisi_rumah.html' => '/app/Views/pages/Booking_Kondisi_Rumah.html',
+    '/booking_besar_rumah.html'   => '/app/Views/pages/Booking_Besar_Rumah.html',
     '/beranda.html'               => '/app/Views/customer/beranda.html', // sesuaikan folder beranda.html kamu
 ];
 
