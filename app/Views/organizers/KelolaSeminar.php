@@ -16,35 +16,35 @@
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
+      <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
       <button class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
     </div>
 
     <nav class="menu">
       <a href="#" class="menu-item">
-        <img src="assets/dashboard.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
       <a href="KelolaSeminar.html" class="menu-item">
-        <img src="assets/kelolaSeminar.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
       <a href="KelolaPendaftaran.html" class="menu-item">
-        <img src="assets/peserta.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
         <span>Data Peserta</span>
       </a>
       <a href="#" class="menu-item">
-        <img src="assets/logoDaftar.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
       </a>
       <a href="#" class="menu-item">
-        <img src="assets/setting.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/setting.png" alt="">
         <span>Pengaturan</span>
       </a>
     </nav>
 
     <a href="#" class="menu-item menu-exit">
-      <img src="assets/exit.png" alt="">
+      <img src="/seminar-information-website/SIPENA/public/assets/exit.png" alt="">
       <span>Keluar</span>
     </a>
   </aside>
@@ -58,15 +58,15 @@
         <button class="btn-burger" id="btnBurger" aria-label="Buka menu">
           <span></span><span></span><span></span>
         </button>
-        <img src="assets/logo.png" alt="SIPENA" class="logo logo-topbar">
+        <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="assets/profile.png" alt="" class="profile-icon">
+          <img src="/seminar-information-website/SIPENA/public/assets/profile.png" alt="" class="profile-icon">
           <span class="profile-name">Panitia</span>
-          <img src="assets/dropDown.png" alt="" class="chevron">
+          <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
         </button>
 
         <ul class="dropdown" id="dropdown">
