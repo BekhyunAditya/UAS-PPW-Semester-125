@@ -21,15 +21,15 @@
     </div>
 
     <nav class="menu">
-      <a href="#" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/admin/dashboard.php" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="KelolaSeminar.html" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.html" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="KelolaPendaftaran.html" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.html" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
         <span>Data Peserta</span>
       </a>
@@ -87,7 +87,7 @@
           <h1>Kelola Seminar</h1>
           <p class="subtitle">Kelola informasi seminar yang Anda selenggarakan.</p>
         </div>
-        <a href="#" class="btn-add"><span class="plus">+</span> Tambah Seminar</a>
+        <a href="/seminar-information-website/SIPENA/app/Views/admin/seminars.php" class="btn-add"><span class="plus">+</span> Tambah Seminar</a>
       </div>
 
       <!-- PENCARIAN + FILTER STATUS -->
