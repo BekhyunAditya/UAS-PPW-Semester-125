@@ -25,7 +25,7 @@
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.php" class="menu-item">
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaSeminar.php" class="icon-kelola">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
