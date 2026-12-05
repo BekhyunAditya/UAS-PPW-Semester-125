@@ -1,0 +1,548 @@
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --navy: #193f70;
+  --blue: #2869a6;
+  --pale-blue: #deebfa;
+  --page: #f4f6fb;
+  --border: #dce1e6;
+  --muted: #a7b0bb;
+  --font-body: 'Open Sauce Sans', sans-serif;
+}
+
+body {
+  margin: 0;
+  color: var(--navy);
+  background: var(--page);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 372px;
+  min-width: 372px;
+  min-height: 100vh;
+  padding: 27px 31px 52px 45px;
+  background: var(--pale-blue);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    min-width 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.brand {
+  height: 123px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.brand img {
+  width: 260px;
+  height: 100px;
+  object-fit: contain;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  margin-top: 25px;
+}
+
+.nav-link {
+  min-height: 66px;
+  padding: 12px 24px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  color: var(--navy);
+  background: transparent;
+  text-decoration: none;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.nav-link img {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  object-fit: contain;
+  transition: filter 0.25s ease;
+}
+
+/* HOVER MENU */
+.nav-link:hover,
+.nav-link.active {
+  color: #fff;
+  background: var(--navy);
+  transform: translateX(2px);
+}
+
+.nav-link:hover img,
+.nav-link.active img {
+  filter: brightness(0) invert(1);
+}
+
+.nav-link:focus-visible,
+.button:focus-visible,
+.menu-button:focus-visible,
+.profile-button:focus-visible {
+  outline: 3px solid #8db9e5;
+  outline-offset: 3px;
+}
+
+.logout {
+  margin-top: auto;
+  padding-left: 30px;
+}
+
+/* HEADER */
+.main-area {
+  min-width: 0;
+  flex: 1;
+}
+
+.topbar {
+  height: 123px;
+  padding: 0 40px 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-bottom: 2px solid var(--navy);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+
+.menu-button {
+  width: 44px;
+  height: 44px;
+  padding: 5px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-button img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.menu-button:hover {
+  background: #edf3fa;
+}
+
+.top-logo {
+  display: none;
+  width: 260px;
+  height: 92px;
+  object-fit: contain;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 8px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  font: inherit;
+  font-size: 25px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-button img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  margin: -7px 4px 0 13px;
+  border-right: 3px solid #536779;
+  border-bottom: 3px solid #536779;
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
+}
+
+.profile-button:hover .chevron {
+  transform: translateY(3px) rotate(45deg);
+}
+
+/* KONTEN HALAMAN */
+.content {
+  max-width: 1068px;
+  margin: 0 auto;
+  padding: 43px 30px 18px;
+}
+
+.page-heading {
+  margin: 0 8px 16px;
+}
+
+.page-heading h1 {
+  margin: 0 0 2px;
+  color: var(--navy);
+  font-family: "Bevan", Georgia, serif;
+  font-size: 46px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+.page-heading p {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.5;
+}
+
+/* FORM TAMBAH SEMINAR */
+.seminar-form {
+  padding: 18px 40px 11px;
+  border-radius: 32px;
+  background: #fff;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 30px;
+  row-gap: 11px;
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 15px;
+  outline: none;
+  color: var(--navy);
+  background: #fff;
+  font: inherit;
+  font-size: 18px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.field textarea {
+  height: 90px;
+  min-height: 90px;
+  resize: none;
+}
+
+.field input:hover,
+.field textarea:hover {
+  border-color: #aebfd1;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(40, 105, 166, 0.12);
+}
+
+/* TOMBOL FORM */
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 0;
+}
+
+.button {
+  min-height: 43px;
+  padding: 9px 27px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(25, 63, 112, 0.15);
+}
+
+.button:active {
+  transform: translateY(0);
+}
+
+.button-cancel {
+  color: var(--blue);
+  background: #deebfa;
+}
+
+.button-cancel:hover {
+  background: #cbdff5;
+}
+
+.button-primary {
+  color: #fff;
+  background: var(--blue);
+}
+
+.button-primary:hover {
+  background: #20588e;
+}
+
+/* SIDEBAR DITUTUP */
+.sidebar.collapsed {
+  width: 0;
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  opacity: 0;
+  transform: translateX(-18px);
+  pointer-events: none;
+}
+
+.sidebar.collapsed > * {
+  opacity: 0;
+}
+
+.sidebar.collapsed + .main-area .menu-button {
+  display: flex;
+  animation: showMenuButton 0.35s ease both;
+}
+
+.sidebar.collapsed + .main-area .top-logo {
+  display: block;
+  animation: showMenuButton 0.35s ease both;
+}
+
+@keyframes showMenuButton {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* TABLET */
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 300px;
+    min-width: 300px;
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+
+  .brand img {
+    width: 230px;
+  }
+
+  .content {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .seminar-form {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .page-heading h1 {
+    font-size: 40px;
+  }
+}
+
+/* HP */
+@media (max-width: 760px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 280px;
+    min-width: 280px;
+    min-height: 100vh;
+    padding: 22px 20px 35px;
+    box-shadow: 8px 0 24px rgba(25, 63, 112, 0.12);
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    box-shadow: none;
+  }
+
+  .sidebar:not(.collapsed) > * {
+    opacity: 1;
+  }
+
+  .main-area .menu-button {
+    display: flex;
+  }
+
+  .main-area .top-logo {
+    display: block;
+  }
+
+  .topbar {
+    height: 88px;
+    padding: 0 18px;
+  }
+
+  .top-logo {
+    width: 165px;
+    height: 68px;
+  }
+
+  .topbar-left {
+    gap: 8px;
+  }
+
+  .profile-button {
+    gap: 7px;
+    font-size: 16px;
+  }
+
+  .profile-button img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .chevron {
+    width: 10px;
+    height: 10px;
+    margin-left: 5px;
+  }
+
+  .content {
+    padding: 28px 16px;
+  }
+
+  .page-heading {
+    margin: 0 2px 16px;
+  }
+
+  .page-heading h1 {
+    font-size: 30px;
+  }
+
+  .page-heading p {
+    font-size: 14px;
+  }
+
+  .seminar-form {
+    grid-template-columns: 1fr;
+    padding: 22px 18px 18px;
+    border-radius: 22px;
+    row-gap: 14px;
+  }
+
+  .field.full,
+  .form-actions {
+    grid-column: 1 / -1;
+  }
+
+  .field label {
+    font-size: 15px;
+  }
+
+  .field input,
+  .field textarea {
+    min-height: 52px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  .field textarea {
+    height: 90px;
+    min-height: 90px;
+  }
+
+  .form-actions {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .button {
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+}
+
+/* UKURAN DESKTOP SESUAI WIREFRAME */
+@media (min-width: 1101px) and (min-height: 900px) {
+  .content {
+    padding-top: 42px;
+    padding-bottom: 12px;
+  }
+
+  .page-heading h1 {
+    font-size: 46px;
+    line-height: 1.22;
+  }
+}

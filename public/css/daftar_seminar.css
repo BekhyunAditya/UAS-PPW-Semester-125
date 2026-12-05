@@ -1,0 +1,383 @@
+body {
+	margin: 0;
+	font-family: 'Open Sauce Sans', sans-serif;
+	background-image: url("seminar-information-website/SIPENA/public/assets/background.png");
+	background-size: cover;
+	background-position: center;
+}
+
+/*Navbar*/
+.navbar {
+	height: 80px;
+	display: flex;
+	align-items: center;
+    justify-content: space-between;
+    padding: 0 36px 0 20px;
+    border-bottom: 1.5px solid #193f75;
+    background-color: #ffffff;
+}
+
+.logo{
+	font-family: 'Bevan', serif;
+}
+
+.logo img{
+	width: 190px;
+  margin-top: 18px;
+    height: auto;
+    object-fit: contain;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    margin-left: auto;
+    margin-right: 200px;
+}
+
+.nav-menu a {
+    text-decoration: none;
+    color: #193f75;
+    font-size: 20px;
+    font-weight: 600;
+    position: relative;
+    padding: 12px 5px;
+}
+
+/* Garis kuning default */
+.nav-menu a::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 4px;
+    background-color: #ffc333;
+    border-radius: 10px;
+    bottom: 0;
+    left: 0;
+}
+
+/* Hover: langsung muncul, lebih tipis */
+.nav-menu a:hover:not(.active)::after {
+    width: 100%;
+    height: 3px;
+}
+
+/* Menu aktif: tetap terlihat dan lebih tebal */
+.nav-menu a.active::after {
+    width: 100%;
+    height: 6px;
+}
+
+/*Account*/
+.account-menu {
+  position: relative;
+}
+
+.account-checkbox {
+  display: none;
+}
+
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 8px;
+  user-select: none;
+}
+
+.account-trigger:hover {
+  background-color: #F4F8FC;
+}
+
+.account-avatar {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+  display: block;
+}
+
+.account-chevron {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.2s ease;
+}
+
+.account-checkbox:checked + .account-trigger .account-chevron {
+  transform: rotate(180deg);
+}
+
+.account-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 190px;
+  background-color: #FFFFFF;
+  border: 1.2px solid #CBD5E1;
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(23, 59, 108, 0.12);
+  padding: 6px 0;
+  z-index: 30;
+}
+
+.account-checkbox:checked ~ .account-dropdown {
+  display: block;
+}
+
+.account-dropdown a {
+  display: block;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #173b6c;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.account-dropdown a:hover {
+  background-color: #F4F8FC;
+}
+
+.account-dropdown .logout-link {
+  color: #B91C1C;
+  border-top: 1px solid #E2E8F0;
+  margin-top: 4px;
+}
+
+h1 {
+	font-family: 'Bevan', serif;
+	font-size: 30px;
+	margin-left: 130px;
+	color: #173B6C;
+}
+
+.input-box {
+	width: 60%;
+	border: 2px solid #52647a;
+	margin-left: 130px;
+	border-radius: 8px;
+	background-color: white;
+}
+
+.input-box input {
+	width: 100%;
+	padding: 15px 15px;
+	font-size: 18px;
+	outline: none;
+	box-sizing: border-box;
+	border: none;
+	background: transparent;
+}
+
+.filter-kategori{
+	width: 25%;
+}
+
+.filter-kategori select {
+    width: 100%;
+    font-size: 18px;
+    border-radius: 8px;
+    color: #173B6C;
+    font-weight: bold;
+    padding: 15px 45px 15px 15px;
+    background-color: white;
+    border: 2px solid #52647A;
+    text-align: center;
+    cursor: pointer;
+
+    appearance: none;
+    background-image: url("panah-bawah.jpeg");
+    background-repeat: no-repeat;
+    background-position: right 18px center;
+    background-size: 16px;
+}
+
+.pencarian {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-right: 110px;
+}
+.seminar-satu,
+.seminar-dua {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    background-color: white;
+    padding: 10px 15px;
+    border-radius: 15px;
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 15px;
+}
+
+.gambar-seminar {
+	width: 30%;
+	flex-shrink: 0;
+}
+
+.gambar-seminar img {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px;
+}
+
+.informasi-seminar h2 {
+    font-size: 24px;
+    color: #173B6C;
+    font-weight: bold;
+    margin-top: 0;
+    margin-bottom: 5px;
+}
+
+.tanggal-seminar {
+    width: 200px;
+    flex-shrink: 0;
+}
+
+.waktu-seminar {
+    font-size: 14px;
+    color: #173b6c;
+}
+
+.lokasi-seminar {
+    font-size: 14px;
+    color: #173b6c;
+    margin: 0;
+}
+
+.daftar-seminar {
+    margin-left: 130px;
+    margin-right: 110px;
+    margin-top: 35px;
+}
+
+.jadwal-seminar {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.tanggal-seminar,
+.waktu-seminar,
+.lokasi-seminar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #173b6c;
+    margin: 10px 0;
+}
+
+.tanggal-seminar img,
+.waktu-seminar img,
+.lokasi-seminar img {
+    width: 30px;
+    height: auto;
+}
+
+.aksi-seminar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 45px;
+}
+
+.status-seminar {
+    background-color: #ffc83d;
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: #173b6c;
+    font-weight: bold;
+}
+
+.tombol-detail {
+	background-color: #2563a6;
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: #ffffff;
+    font-weight: bold;
+    border: none;
+    text-decoration: none;
+	display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tombol-detail img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.dropdown-akun {
+    position: relative;
+}
+
+.dropdown-akun summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.dropdown-akun summary::-webkit-details-marker {
+    display: none;
+}
+
+.foto-profil {
+    width: 40px;
+    height: auto;
+}
+
+.panah-dropdown {
+    width: 12px;
+    height: 12px;
+    border-right: 3px solid #52647A;
+    border-bottom: 3px solid #52647A;
+    transform: rotate(45deg);
+    margin-top: -6px;
+}
+
+.dropdown-akun[open] .panah-dropdown {
+    transform: rotate(225deg);
+    margin-top: 6px;
+}
+
+.menu-akun {
+    position: absolute;
+    top: 65px;
+    right: 0;
+    width: 250px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    z-index: 10;
+}
+
+.menu-akun a {
+    display: block;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: #173B6C;
+    font-size: 18px;
+}
+
+.menu-akun a:hover {
+    background-color: #F0F5FC;
+}
+
+.menu-akun .keluar {
+    color: #C44747;
+    border-top: 1px solid #ddd;
+}

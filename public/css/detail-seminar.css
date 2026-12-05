@@ -1,26 +1,23 @@
-/*Reset*/
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+*{
+	margin: 0;
+	padding:0;
+	box-sizing: border-box;
 }
 
 body {
-  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
-  background-color: #FFFFFF;
-  color: #173b6c;
-  min-height: 100vh;
-  overflow-x: hidden;
+	font-family: 'Open Sauce Sans', sans-serif;
+	color: #193F75;
+	background-color: #FFFFFF;
 }
 
 /*Navbar*/
 .navbar {
-	height: 90px;
+	height: 80px;
 	display: flex;
 	align-items: center;
     justify-content: space-between;
     padding: 0 36px 0 20px;
-    border-bottom: 1.5px solid #173b6c;
+    border-bottom: 1.5px solid #193f75;
     background-color: #ffffff;
 }
 
@@ -29,7 +26,8 @@ body {
 }
 
 .logo img{
-	width: 185px;
+	width: 190px;
+  margin-top: 18px;
     height: auto;
     object-fit: contain;
 }
@@ -39,14 +37,14 @@ body {
     align-items: center;
     gap: 50px;
     margin-left: auto;
-    margin-right: 50px;
+    margin-right: 200px;
 }
 
 .nav-menu a {
     text-decoration: none;
-    color: #173b6c;
+    color: #193f75;
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 600;
     position: relative;
     padding: 12px 5px;
 }
@@ -57,7 +55,7 @@ body {
     position: absolute;
     width: 0;
     height: 4px;
-    background-color: #ffc83d;
+    background-color: #ffc333;
     border-radius: 10px;
     bottom: 0;
     left: 0;
@@ -87,7 +85,7 @@ body {
 .account-trigger {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
   cursor: pointer;
   padding: 4px 6px;
   border-radius: 8px;
@@ -99,15 +97,15 @@ body {
 }
 
 .account-avatar {
-  width: 34px;
-  height: 34px;
+  width: 50px;
+  height: 50px;
   object-fit: contain;
   display: block;
 }
 
 .account-chevron {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
   display: block;
   transition: transform 0.2s ease;

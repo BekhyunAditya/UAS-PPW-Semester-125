@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPENA - Dashboard</title>
+
+  <!-- Google Fonts: Bevan untuk judul Dashboard + fallback sans-serif -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- CSS Eksternal -->
+  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/dashboard_panitia.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout" id="appLayout">
+    <!-- Sidebar Navigasi (Muncul saat hamburger diklik) -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+      <div class="sidebar-top">
+        <a href="#" class="sidebar-brand" aria-label="Beranda SIPENA">
+          <img src="public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+        </a>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active">
+            <img src="public/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
+            <span>Dashboard</span>
+          </a>
+
+          <a href="#kelola-seminar" class="nav-item">
+            <img src="public/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
+            <span>Kelola Seminar</span>
+          </a>
+
+          <a href="#data-peserta" class="nav-item">
+            <img src="public/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
+            <span>Data Peserta</span>
+          </a>
+
+          <a href="#pendaftaran" class="nav-item">
+            <img src="public/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
+            <span>Pendaftaran</span>
+          </a>
+
+          <a href="#pengaturan" class="nav-item">
+            <img src="public/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
+            <span>Pengaturan</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Tombol Keluar di Bagian Bawah -->
+      <div class="sidebar-bottom">
+        <a href="#keluar" class="nav-item logout-link">
+          <img src="public/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
+          <span>Keluar</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Area Kanan (Navbar Putih Ramping + Konten dengan bgSIPENA.png) -->
+    <div class="main-wrapper" id="mainWrapper">
+      <header class="navbar">
+        <div class="navbar-left">
+          <button
+            type="button"
+            class="hamburger-btn"
+            id="hamburgerBtn"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+
+          <a href="#" class="navbar-brand" aria-label="Beranda SIPENA">
+            <img src="public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+          </a>
+        </div>
+
+        <div class="navbar-right">
+          <div class="user-menu" id="userMenu">
+            <button type="button" class="user-btn" id="userBtn" aria-expanded="false">
+              <span class="user-avatar" aria-hidden="true">
+                <img src="public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
+              </span>
+              <span class="user-name">Panitia</span>
+              <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+
+            <div class="dropdown-menu" id="dropdownMenu">
+              <a href="#profil">Profil Panitia</a>
+              <a href="#keluar" class="logout-item">Keluar</a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Konten Dashboard -->
+      <main class="dashboard-container">
+        <section class="page-header">
+          <h1>Dashboard</h1>
+          <p>Ringkasan aktivitas SIPENA</p>
+        </section>
+
+        <!-- 3 Kartu Ringkasan -->
+        <section class="summary-grid" aria-label="Ringkasan statistik">
+          <article class="stat-card card-seminar">
+            <div class="stat-info">
+              <h2>Total<br />Seminar</h2>
+              <p class="stat-number">10</p>
+            </div>
+          </article>
+
+          <article class="stat-card card-pendaftar">
+            <div class="stat-info">
+              <h2>Total<br />Pendaftaran</h2>
+              <p class="stat-number">143</p>
+            </div>
+          </article>
+
+          <article class="stat-card card-aktif">
+            <div class="stat-info">
+              <h2>Pendaftar<br />Aktif</h2>
+              <p class="stat-number">80</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bagian Bawah: Grafik + Seminar Terbaru -->
+        <section class="content-grid">
+          <article class="panel chart-panel">
+            <h2 class="panel-title">Statistik Pendaftaran</h2>
+            <div class="chart-wrapper">
+              <canvas id="registrationChart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel seminar-panel">
+            <h2 class="panel-title">Seminar Terbaru</h2>
+            <ul class="seminar-list">
+              <li class="seminar-item">
+                <h3>Seminar Teknologi</h3>
+                <p>Aktif &bull; 35 peserta</p>
+              </li>
+              <li class="seminar-item">
+                <h3>Workshop UI/UX</h3>
+                <p>Aktif &bull; 35 peserta</p>
+              </li>
+              <li class="seminar-item">
+                <h3>Seminar Data</h3>
+                <p>Aktif &bull; 35 peserta</p>
+              </li>
+            </ul>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // 1. Grafik Batang Chart.js (Data dummy sementara sebelum terhubung ke SQL)
+    const labelsBulan = ['Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const dataPendaftar = [22, 58, 102, 124, 86];
+
+    const ctx = document.getElementById('registrationChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: labelsBulan,
+        datasets: [{
+          label: 'Pendaftar',
+          data: dataPendaftar,
+          backgroundColor: '#2563A6',
+          hoverBackgroundColor: '#173B6C',
+          borderRadius: 2,
+          barPercentage: 0.44,
+          categoryPercentage: 0.82
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#173B6C',
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
+              label: (context) => ` ${context.parsed.y} pendaftar`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              color: '#52647A',
+              font: {
+                family: "'Open Sauce', 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif",
+                size: 13
+              }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { display: false },
+            border: { display: false },
+            ticks: { display: false }
+          }
+        }
+      }
+    });
+
+    // 2. Toggle Sidebar (Buka dari hamburger, tutup dengan klik area kosong luar sidebar)
+    const appLayout = document.getElementById('appLayout');
+    const sidebar = document.getElementById('sidebar');
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+
+    function setSidebarState(isOpen) {
+      appLayout.classList.toggle('sidebar-open', isOpen);
+      hamburgerBtn.setAttribute('aria-expanded', isOpen);
+    }
+
+    hamburgerBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !appLayout.classList.contains('sidebar-open');
+      setSidebarState(willOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        appLayout.classList.contains('sidebar-open') &&
+        !sidebar.contains(e.target) &&
+        !hamburgerBtn.contains(e.target)
+      ) {
+        setSidebarState(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && appLayout.classList.contains('sidebar-open')) {
+        setSidebarState(false);
+      }
+    });
+
+    // 3. Interaksi Dropdown "Panitia"
+    const userBtn = document.getElementById('userBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+
+    userBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = dropdownMenu.classList.toggle('show');
+      userBtn.setAttribute('aria-expanded', isOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!userBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
+        dropdownMenu.classList.remove('show');
+        userBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  </script>
+</body>
+</html>

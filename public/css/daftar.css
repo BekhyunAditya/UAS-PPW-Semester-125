@@ -5,8 +5,8 @@
 }
 
 body {
-  font-family: Arial, Helevetica, sans-serif;
-  background: var(--bg-gradient);
+  font-family: 'Open Sauce Sans', sans-serif;
+  background-image: url(/seminar-information-website/SIPENA/public/assets/bg-pattern.png);
   color: #173b6c;
   min-height: 100vh;
 }
@@ -19,12 +19,12 @@ body {
 
 /*Navbar*/
 .navbar {
-	height: 90px;
+	height: 80px;
 	display: flex;
 	align-items: center;
     justify-content: space-between;
     padding: 0 36px 0 20px;
-    border-bottom: 1.5px solid #173b6c;
+    border-bottom: 1.5px solid #193f75;
     background-color: #ffffff;
 }
 
@@ -33,7 +33,8 @@ body {
 }
 
 .logo img{
-	width: 185px;
+	width: 190px;
+  margin-top: 18px;
     height: auto;
     object-fit: contain;
 }
@@ -43,14 +44,14 @@ body {
     align-items: center;
     gap: 50px;
     margin-left: auto;
-    margin-right: 50px;
+    margin-right: 200px;
 }
 
 .nav-menu a {
     text-decoration: none;
-    color: #173b6c;
+    color: #193f75;
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 600;
     position: relative;
     padding: 12px 5px;
 }
@@ -61,7 +62,7 @@ body {
     position: absolute;
     width: 0;
     height: 4px;
-    background-color: #ffc83d;
+    background-color: #ffc333;
     border-radius: 10px;
     bottom: 0;
     left: 0;
@@ -79,47 +80,40 @@ body {
     height: 6px;
 }
 
-.nav-button {
-    display: flex;
+.btn-masuk,
+.btn-daftar {
+    display: inline-flex;
     align-items: center;
-    gap: 16px;
-}
-
-.nav-button a {
+    justify-content: center;
+    padding: 9px 24px;
+    border-radius: 8px;
     text-decoration: none;
-    font-size: 16px;
     font-weight: 600;
-    padding: 13px 18px;
-    border-radius: 12px;
-}
-
-
-.btn-masuk {
-    color: #173b6c;
-    border: 2px solid #173b6c;
-}
-
-.btn-masuk {
+    font-size: 15px;
     transition: 0.3s ease;
 }
 
+.btn-masuk {
+    color: #193f75;
+    border: 2px solid #193f75;
+    background-color: transparent;
+}
+
 .btn-masuk:hover {
-    background-color: #173b6c;
+    background-color: #193f75;
     color: #ffffff;
 }
 
 .btn-daftar {
-    background-color: #ffc83d;
-    color: #173b6c;
-}
-
-.btn-daftar {
-    transition: 0.3s ease;
+    background-color: #ffc333;
+    color: #193f75;
+    border: 2px solid #ffc333;
 }
 
 .btn-daftar:hover {
-    background-color: #dcb31d;
-    color: #173b6c;
+    background-color: #dcae37;
+    border-color: #dcae37;
+    color: #193f75;
 }
 
 /*Main Content */

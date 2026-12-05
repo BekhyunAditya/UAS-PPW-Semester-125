@@ -1,0 +1,747 @@
+
+/* =========================================
+   1. FONT
+========================================= */
+
+@import url('https://fonts.cdnfonts.com/css/open-sauce-one');
+@import url('https://fonts.googleapis.com/css2?family=Bevan&display=swap');
+
+
+/* =========================================
+   2. GLOBAL STYLE
+========================================= */
+
+:root {
+    --navy: #173B6C;
+    --blue: #2563A6;
+    --yellow: #FFC83D;
+    --white: #FFFFFF;
+    --soft-white: #F5F7FA;
+    --light-blue: #DCEBFA;
+    --gray: #52647A;
+    --light-gray: #DFE6EE;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Open Sauce Sans', sans-serif;
+}
+
+body {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    background-color: var(--soft-white);
+    background-image: url("assets/background.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: var(--navy);
+    min-height: 100vh;
+}
+
+
+/* =========================================
+   3. NAVBAR
+========================================= */
+
+.navbar {
+    width: 100%;
+    height: 100px;
+
+    background-color: var(--white);
+    border-bottom: 2px solid var(--navy);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 4%;
+
+    position: relative;
+    z-index: 100;
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+}
+
+.logo {
+    width: 205px;
+    height: auto;
+    object-fit: contain;
+}
+
+
+/* =========================================
+   4. NAVIGATION MENU
+========================================= */
+
+.navbar-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 45px;
+}
+
+.navbar-menu a {
+    position: relative;
+
+    text-decoration: none;
+    color: var(--navy);
+
+    font-family: 'Open Sauce Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+
+    padding: 12px 0;
+
+    transition: color 0.3s ease;
+}
+
+/* Garis kuning tidak muncul secara default */
+
+.navbar-menu a::after {
+    content: "";
+
+    position: absolute;
+    left: 0;
+    bottom: 0;
+
+    width: 0;
+    height: 4px;
+
+    background-color: var(--yellow);
+    border-radius: 10px;
+
+    transition: width 0.3s ease;
+}
+
+/* Garis kuning hanya muncul saat hover atau focus */
+
+.navbar-menu a:hover::after,
+.navbar-menu a:focus-visible::after {
+    width: 100%;
+}
+
+.navbar-menu a:hover {
+    color: var(--blue);
+}
+
+
+/* =========================================
+   5. PROFILE BUTTON
+   KUNING SEBAGAI PENANDA HALAMAN AKTIF
+========================================= */
+
+.profile-menu {
+    position: relative;
+}
+
+.profile-button {
+    width: 140px;
+    height: 64px;
+
+    border: none;
+    border-radius: 35px;
+
+    background-color: var(--yellow);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    cursor: pointer;
+
+    transition: none;
+}
+
+/* Warna tetap kuning saat hover, focus, dan klik */
+
+.profile-button:hover,
+.profile-button:focus,
+.profile-button:active,
+.profile-button:focus-visible {
+    background-color: var(--yellow);
+    outline: none;
+    box-shadow: none;
+}
+
+.navbar-avatar {
+    width: 50px;
+    height: 50px;
+
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.dropdown-arrow-img {
+    width: 17px;
+    height: 17px;
+
+    object-fit: contain;
+
+    transition: transform 0.3s ease;
+}
+
+/* Panah berputar saat dropdown dibuka */
+
+.profile-menu.open .dropdown-arrow-img {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================
+   6. PROFILE DROPDOWN
+========================================= */
+
+.profile-dropdown {
+    display: none;
+
+    position: absolute;
+    top: 75px;
+    right: 0;
+
+    width: 180px;
+    padding: 8px;
+
+    background-color: var(--white);
+    border-radius: 12px;
+
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.12);
+}
+
+.profile-dropdown.show {
+    display: block;
+}
+
+.profile-dropdown a {
+    display: block;
+
+    padding: 12px 14px;
+    border-radius: 8px;
+
+    text-decoration: none;
+    color: var(--navy);
+
+    font-family: 'Open Sauce Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: all 0.2s ease;
+}
+
+.profile-dropdown a:hover {
+    background-color: var(--light-blue);
+    color: var(--blue);
+}
+
+.profile-dropdown .logout-link:hover {
+    background-color: #FCE8E8;
+    color: #C62828;
+}
+
+
+/* =========================================
+   7. MAIN CONTAINER
+========================================= */
+
+.main-container {
+    width: 100%;
+    max-width: 1320px;
+
+    margin: 38px auto;
+    padding: 0 30px;
+}
+
+
+/* =========================================
+   8. PAGE TITLE
+   HANYA PROFIL SAYA MENGGUNAKAN BEVAN
+========================================= */
+
+.page-title {
+    font-family: 'Bevan', serif;
+
+    font-size: 58px;
+    font-weight: normal;
+
+    color: var(--navy);
+
+    margin-bottom: 46px;
+}
+
+
+/* =========================================
+   9. PROFILE LAYOUT
+========================================= */
+
+.profile-layout {
+    display: grid;
+
+    grid-template-columns: 353px 1fr;
+    gap: 31px;
+
+    align-items: stretch;
+}
+
+
+/* =========================================
+   10. LEFT PROFILE CARD
+========================================= */
+
+.profile-card {
+    min-height: 535px;
+
+    background-color: var(--white);
+    border-radius: 55px;
+
+    padding: 43px 38px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    box-shadow: 0 5px 20px rgba(23, 59, 108, 0.03);
+}
+
+
+/* PROFILE AVATAR */
+
+.profile-avatar {
+    width: 115px;
+    height: 115px;
+
+    border-radius: 50%;
+
+    background-color: var(--light-blue);
+    border: 2px solid var(--blue);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--navy);
+
+    font-family: 'Open Sauce Sans', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+
+    overflow: hidden;
+
+    margin-bottom: 22px;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/* PROFILE NAME */
+
+.profile-name {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    color: var(--navy);
+    text-align: center;
+
+    margin-bottom: 8px;
+}
+
+.profile-role {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    font-size: 16px;
+    font-weight: 500;
+
+    color: var(--gray);
+    text-align: center;
+
+    margin-bottom: 32px;
+}
+
+.profile-role span {
+    margin: 0 3px;
+}
+
+
+/* CHANGE PHOTO BUTTON */
+
+.change-photo-button {
+    width: 152px;
+    height: 46px;
+
+    border: none;
+    border-radius: 8px;
+
+    background-color: var(--light-blue);
+    color: var(--navy);
+
+    font-family: 'Open Sauce Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+.change-photo-button:hover {
+    background-color: var(--blue);
+    color: var(--white);
+}
+
+
+/* PROFILE DIVIDER */
+
+.profile-divider {
+    width: 100%;
+    height: 1px;
+
+    background-color: var(--light-gray);
+
+    margin: 25px 0 30px;
+}
+
+
+/* LOGOUT BUTTON */
+
+.logout-button {
+    width: 100%;
+
+    border: none;
+    background: transparent;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: #F04444;
+
+    font-family: 'Open Sauce Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: color 0.3s ease;
+}
+
+.logout-button:hover {
+    color: #C62828;
+}
+
+.logout-arrow {
+    font-size: 23px;
+}
+
+
+/* =========================================
+   11. RIGHT CONTENT
+========================================= */
+
+.profile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.info-card {
+    width: 100%;
+
+    background-color: var(--white);
+    border-radius: 40px;
+
+    padding: 30px 40px;
+
+    box-shadow: 0 5px 20px rgba(23, 59, 108, 0.03);
+}
+
+
+/* CARD TITLE - OPEN SAUCE SANS */
+
+.card-title {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    font-size: 25px;
+    font-weight: 800;
+
+    color: var(--navy);
+
+    margin-bottom: 32px;
+}
+
+
+/* =========================================
+   12. PERSONAL INFORMATION
+========================================= */
+
+.info-card:first-child {
+    min-height: 244px;
+}
+
+.info-list {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 25px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.info-label {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    color: var(--gray);
+
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.info-value {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    color: var(--navy);
+
+    font-size: 16px;
+    font-weight: 500;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   13. REGISTRATION HISTORY
+========================================= */
+
+.history-card {
+    min-height: 264px;
+}
+
+.history-card .card-title {
+    margin-bottom: 35px;
+}
+
+.seminar-history {
+    display: grid;
+
+    grid-template-columns: 1.5fr 0.8fr auto;
+
+    align-items: center;
+    gap: 25px;
+}
+
+.seminar-details h3 {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    color: var(--navy);
+
+    font-size: 16px;
+    font-weight: 800;
+
+    line-height: 1.5;
+}
+
+.seminar-date {
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    color: var(--gray);
+
+    font-size: 15px;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* STATUS BADGE */
+
+.status-badge {
+    display: inline-block;
+
+    padding: 9px 20px;
+
+    border-radius: 5px;
+
+    background-color: #218A52;
+    color: var(--white);
+
+    font-family: 'Open Sauce Sans', sans-serif;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    text-align: center;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   14. RESPONSIVE TABLET
+========================================= */
+
+@media (max-width: 1050px) {
+
+    .navbar {
+        padding: 0 25px;
+    }
+
+    .logo {
+        width: 170px;
+    }
+
+    .navbar-menu {
+        gap: 25px;
+    }
+
+    .navbar-menu a {
+        font-size: 19px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 280px 1fr;
+        gap: 20px;
+    }
+
+    .page-title {
+        font-size: 45px;
+    }
+
+    .info-card {
+        padding: 28px;
+    }
+
+    .seminar-history {
+        grid-template-columns: 1fr auto;
+    }
+
+    .seminar-date {
+        grid-column: 1;
+    }
+
+    .status-badge {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+
+
+/* =========================================
+   15. RESPONSIVE MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .navbar {
+        height: auto;
+        min-height: 90px;
+
+        padding: 15px 20px;
+
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        width: 130px;
+    }
+
+    .profile-button {
+        width: 100px;
+        height: 50px;
+    }
+
+    .navbar-avatar {
+        width: 38px;
+        height: 38px;
+    }
+
+    .dropdown-arrow-img {
+        width: 13px;
+        height: 13px;
+    }
+
+    .navbar-menu {
+        order: 3;
+
+        width: 100%;
+
+        justify-content: center;
+        gap: 25px;
+    }
+
+    .navbar-menu a {
+        font-size: 14px;
+    }
+
+    .main-container {
+        margin: 30px auto;
+        padding: 0 18px;
+    }
+
+    .page-title {
+        font-size: 35px;
+        margin-bottom: 30px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .profile-card {
+        min-height: auto;
+
+        padding: 35px 25px;
+
+        border-radius: 30px;
+    }
+
+    .info-card {
+        min-height: auto;
+
+        padding: 25px 22px;
+
+        border-radius: 25px;
+    }
+
+    .card-title {
+        font-size: 22px;
+        margin-bottom: 25px;
+    }
+
+    .info-list {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .info-item {
+        gap: 7px;
+    }
+
+    .seminar-history {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .history-card .card-title {
+        margin-bottom: 25px;
+    }
+
+}

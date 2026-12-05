@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Halaman Login</title>
+
+	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
+	
+	<link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/login_peserta.css">
+</head>
+<body>
+	
+	<header class="navbar">
+		<div class="logo">
+			<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
+		</div>
+		
+		<nav class="nav-menu">
+			<a href="url" class="active">Beranda</a>
+			<a href="url">Seminar</a>
+			<a href="url">Status Saya</a>
+		</nav>
+
+		<div class="nav-button">
+			<a href="url" class="btn-masuk">Masuk</a>
+			<a href="/seminar-information-website/SIPENA/app/Views/auth/daftar.php" class="btn-daftar">Daftar</a>
+		</div>
+	</header>
+
+	<main>
+
+		<section class="informasi">
+			<h1>SIPENA</h1>
+			<p><b>Sistem Informasi Pendaftaran Seminar</b></p>
+
+			<div class="garis"></div>
+
+			<p><b>
+				Daftar seminar dengan mudah, pantau
+				status pendaftaran, dan dapatkan
+				informasi terbaru seputar seminar.
+			</b></p>
+			<img src="/seminar-information-website/SIPENA/public/assets/logo-laptop.png" alt="logo laptop">
+		</section>
+
+		<section class="login">
+			<h1>Login Peserta</h1>
+
+			<form action="/seminar-information-website/SIPENA/app/Views/seminars/beranda.php" method="POST">
+
+		        <div class="input-box">
+		            <img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
+		            <input type="email" name="email" placeholder="Masukkan email" required>
+		        </div>
+
+		        <div class="input-box">
+		            <img src="/seminar-information-website/SIPENA/public/assets/logo-gembok.jpeg" alt="Ikon Gembok">
+		            <input type="password" name="password" placeholder="Masukkan password" required>
+		        </div>
+
+		        <a href="#" class="lupa-password">Lupa password?</a>
+
+		        <button type="submit" class="tombol-masuk">Masuk</button>
+
+		    </form>
+
+			<div class="atau">
+				<span></span>
+				<p>atau</p>
+				<span></span>
+			</div>
+
+			<a href="#" class="daftar-akun">
+				<img src="/seminar-information-website/SIPENA/public/assets/logo-daftarakun.png" alt="Ikon Daftar Akun">
+				Daftar Akun Baru
+			</a>
+
+			<div class="kembali">
+			<a href="/seminar-information-website/SIPENA/app/Views/landing_page.php">
+			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
+			Kembali ke Beranda</a>
+			</div>
+
+		</section>
+
+	</main>
+
+</body>
+</html>

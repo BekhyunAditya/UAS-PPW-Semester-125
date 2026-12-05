@@ -1,0 +1,229 @@
+body {
+	margin: 0;
+	font-family: 'Open Sauce Sans', sans-serif;
+	background-image: url("background.png");
+	background-size: cover;
+	background-position: center;
+}
+
+.navbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding-top: 15px;
+	padding-bottom: 5px;
+	padding-right: 40px;
+	padding-left: 40px;
+}
+
+.menu {
+	display: flex;
+	gap: 100px;
+	margin-left: 18px;
+
+}
+
+.menu a {
+	font-size: 18px;
+	text-decoration: none;
+	color: #173B6C;
+	font-weight: bold;
+}
+
+.tandakuning {
+    display: inline-block;
+}
+
+.tandakuning::after {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 5px;
+    background-color: #FFC83D;
+    border-radius: 50px;
+    margin-top: 10px;
+}
+
+.logo img{
+	width: 170px;
+	height: auto;
+}
+
+.logo-kanan-atas {
+    align-items: center;
+}
+
+.foto-profil {
+    width: 40px;
+    height: auto;
+}
+
+header {
+	border-bottom: 1px solid #173B6C;
+}
+
+
+.dropdown-akun {
+    position: relative;
+}
+
+.dropdown-akun summary {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.dropdown-akun summary::-webkit-details-marker {
+    display: none;
+}
+
+.panah-dropdown {
+    width: 12px;
+    height: 12px;
+    border-right: 3px solid #52647A;
+    border-bottom: 3px solid #52647A;
+    transform: rotate(45deg);
+    margin-top: -6px;
+}
+
+.dropdown-akun[open] .panah-dropdown {
+    transform: rotate(225deg);
+    margin-top: 6px;
+}
+
+.menu-akun {
+    position: absolute;
+    top: 65px;
+    right: 0;
+    width: 250px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    z-index: 10;
+}
+
+.menu-akun a {
+    display: block;
+    padding: 18px 20px;
+    text-decoration: none;
+    color: #173B6C;
+    font-size: 18px;
+}
+
+.menu-akun a:hover {
+    background-color: #F0F5FC;
+}
+
+.menu-akun .keluar {
+    color: #C44747;
+    border-top: 1px solid #ddd;
+}
+
+main {
+    padding: 10px 70px;
+}
+
+main h1 {
+    font-family: 'Bevan', serif;
+    font-size: 40px;
+    color: #173B6C;
+    margin-left: 30px;
+    margin-top: 20px;
+}
+
+.konten-pendaftaran {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 50px;
+    margin: 20px 30px;
+}
+
+.formulir {
+    flex: 1;
+    background-color: white;
+    padding: 30px 35px;
+    border-radius: 25px;
+    box-sizing: border-box;
+}
+
+.bagian-kanan {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ringkasan {
+    width: 100%;
+    background-color: #DCEAF9;
+    padding: 30px 35px;
+    border-radius: 25px;
+    box-sizing: border-box;
+}
+
+.formulir h2,
+.ringkasan h2 {
+    font-size: 24px;
+    color: #173B6C;
+    margin-top: 0;
+    margin-bottom: 30px;
+    font-weight: bold;
+}
+
+.input-form {
+    margin-bottom: 18px;
+}
+
+.input-form label {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+    color: #173B6C;
+    margin-bottom: 5px;
+}
+
+.input-form input {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 16px;
+    border: 1px solid #D0D7DE;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-family: 'Open Sauce Sans', sans-serif;
+}
+
+.nama-seminar {
+    font-size: 16px;
+    color: #173B6C;
+    margin-bottom: 50px;
+}
+
+.detail-seminar p {
+    font-size: 14px;
+    color: #52647A;
+    margin: 3px 0;
+}
+
+.input-form input[readonly] {
+	background-color: #dcebfa;
+    color: #173B6C;
+    cursor: default;
+    caret-color: transparent;
+}
+
+.tombol-konfirmasi {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    background-color: #173B6C;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+}

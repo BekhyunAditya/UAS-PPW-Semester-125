@@ -4,9 +4,10 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIPENA - Sistem Informasi pendaftaran Seminar</title>
-    <link rel="stylesheet" href="/UAS PPW/SIPENA/public/css/detail_seminar.css">
+    <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/detail-seminar.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
 </head>
 
@@ -14,11 +15,11 @@
     <!--Navbar-->
     <header class="navbar">
         <div class="logo">
-            <img src="/UAS PPW/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
+            <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
         </div>
         <nav class="nav-menu">
-            <a href="url" class="active">Beranda</a>
-            <a href="url">Seminar</a>
+            <a href="/seminar-information-website/SIPENA/app/Views/seminars/beranda.php">Beranda</a>
+            <a href="/seminar-information-website/SIPENA/app/Views/seminars/daftar_seminar.php" class="active">Seminar</a>
             <a href="url">Status Saya</a>
         </nav>
 
@@ -26,13 +27,13 @@
         <div class="account-menu">
             <input type="checkbox" id="account-toggle" class="account-checkbox">
             <label for="account-toggle" class="account-trigger">
-                <img src="/UAS PPW/SIPENA/public/assets/account-icon.png" alt="Akun" class="account-avatar">
-                <img src="/UAS PPW/SIPENA/public/assets/chevron-down.png" alt="Menu Akun" class="account-chevron">
+                <img src="/seminar-information-website/SIPENA/public/assets/account-icon.png" alt="Akun" class="account-avatar">
+                <img src="/seminar-information-website/SIPENA/public/assets/chevron-down.png" alt="Menu Akun" class="account-chevron">
             </label>
 
             <div class="account-dropdown">
-                <a href="profil.html">Profil Saya</a>
-                <a href="keluar.html" class="logout-link">Keluar</a>
+                <a href="profile.php">Profil Saya</a>
+                <a href="keluar.php" class="logout-link">Keluar</a>
             </div>
         </div>
     </header>
@@ -40,15 +41,15 @@
     <!--Main Content-->
     <main class="main-wrapper">
         <!--Background Image-->
-        <img src="/UAS PPW/SIPENA/public/assets/bg-pattern.png" alt="" class="bg-image" aria-hidden="true">
+        <img src="/seminar-information-website/SIPENA/public/assets/bg-pattern.png" alt="" class="bg-image" aria-hidden="true">
         <div class="container">
             <!--Breadcrumb-->
             <nav class="breadcrumb" aria-label="Breadcrumb">
-                <a href="index.html">Beranda</a>
+                <a href="/seminar-information-website/SIPENA/app/Views/seminars/beranda.php">Beranda</a>
                 <span>/</span>
-                <a href="seminar.html">Seminar</a>
+                <a href="daftar_seminar.php">Seminar</a>
                 <span>/</span>
-                <a href="detail.html" class="current">Detail</a>
+                <a href="detail-seminar.php" class="current">Detail</a>
             </nav>
 
             <!--Content Grid-->
@@ -57,7 +58,7 @@
                 <section class="left-col">
                     <!--Banner-->
                     <div class="banner-box">
-                        <img src="/UAS PPW/SIPENA/public/assets/banner-seminar.png" alt="Area Banner Seminar" class="banner-img">
+                        <img src="/seminar-information-website/SIPENA/public/assets/banner-seminar.png" alt="Area Banner Seminar" class="banner-img">
                     </div>
 
                     <!--Seminar Info-->
@@ -103,7 +104,7 @@
                         </div>
                     </div>
 
-                    <a href="daftar-seminar.html" class="btn-daftar-sekarang">Daftar Sekarang</a>
+                    <a href="/seminar-information-website/SIPENA/app/Views/seminars/formulir_pendaftaran.php" class="btn-daftar-sekarang">Daftar Sekarang</a>
                 </aside>
             </div>
         </div>
