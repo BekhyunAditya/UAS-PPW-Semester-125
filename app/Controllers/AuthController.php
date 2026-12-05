@@ -160,7 +160,7 @@ class AuthController
         }
 
         session_destroy();
-        header('Location: index.php?page=login_peserta');
+        header('Location: index.php?page=login');
         exit;
     }
 }
