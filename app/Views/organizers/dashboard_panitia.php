@@ -149,14 +149,14 @@ $chartData = isset($chartData) && is_array($chartData)
               <span class="user-avatar" aria-hidden="true">
                 <img src="/seminar-information-website/SIPENA/public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
               </span>
-              <span class="user-name"><?= htmlspecialchars($namaPanitia) ?></span>
+              <span class="user-name"></span>
               <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
 
             <div class="dropdown-menu" id="dropdownMenu">
-              <a href="index.php?page=profile">Profil Panitia</a>
+              <a href="index.php?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a>
               <a href="index.php?page=logout" class="logout-item">Keluar</a>
             </div>
           </div>

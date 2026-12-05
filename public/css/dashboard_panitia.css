@@ -327,17 +327,17 @@ body {
 
 .card-seminar {
   background-color: #ffffff;
-  background-image: url('assets/totalSeminar.png');
+  background-image: url('/seminar-information-website/SIPENA/public/assets/totalSeminar.png');
 }
 
 .card-pendaftar {
   background-color: var(--golden-yellow);
-  background-image: url('assets/totalPendaftar.png');
+  background-image: url('/seminar-information-website/SIPENA/public/assets/totalPendaftar.png');
 }
 
 .card-aktif {
   background-color: #ffffff;
-  background-image: url('assets/pendaftarAktif.png');
+  background-image: url('/seminar-information-website/SIPENA/public/assets/pendaftarAktif.png');
 }
 
 .stat-info {

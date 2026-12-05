@@ -39,17 +39,26 @@ if (isset($seminars) && is_array($seminars)) {
         <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
+      
       <a href="index.php?page=kelola_seminar" class="menu-item active">
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
+<<<<<<< HEAD
       <a href="index.php?page=kelola_pendaftaran" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
+=======
+
+      <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item">
+        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
+>>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
         <span>Data Peserta</span>
       </a>
+
       <a href="index.php?page=kelola_pendaftaran" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
+
       </a>
       <a href="index.php?page=profile" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/setting.png" alt="">
@@ -135,6 +144,10 @@ if (isset($seminars) && is_array($seminars)) {
             </tr>
           </thead>
           <tbody id="tableBody">
+<<<<<<< HEAD
+=======
+
+>>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
             <?php if (!empty($seminarRows)): ?>
               <?php foreach ($seminarRows as $idx => $sem): ?>
                 <?php
@@ -209,6 +222,51 @@ if (isset($seminars) && is_array($seminars)) {
                 </td>
               </tr>
             <?php endif; ?>
+<<<<<<< HEAD
+=======
+
+            <tr data-status="selesai">
+              <td class="col-no">1</td>
+              <td class="col-title">Seminar Inovasi Digital dalam Pelayanan Publik</td>
+              <td class="col-date">25 Nov 2026</td>
+              <td class="col-quota">100</td>
+              <td class="col-status"><span class="badge badge-selesai">Selesai</span></td>
+              <td class="col-edit">
+                <div class="actions">
+                  <a href="#" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="/seminar-information-website/SIPENA/public/assets/edit.png" alt=""></a>
+                  <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="/seminar-information-website/SIPENA/public/assets/trash.png" alt=""></button>
+                </div>
+              </td>
+            </tr>
+            <tr data-status="aktif">
+              <td class="col-no">2</td>
+              <td class="col-title">Seminar Lingkungan dan Pembangunan Berkelanjutan</td>
+              <td class="col-date">1 Des 2026</td>
+              <td class="col-quota">150</td>
+              <td class="col-status"><span class="badge badge-aktif">Aktif</span></td>
+              <td class="col-edit">
+                <div class="actions">
+                  <a href="#" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="/seminar-information-website/SIPENA/public/assets/edit.png" alt=""></a>
+                  <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="/seminar-information-website/SIPENA/public/assets/trash.png" alt=""></button>
+                </div>
+              </td>
+            </tr>
+            <tr data-status="aktif">
+              <td class="col-no">3</td>
+              <td class="col-title">Seminar Kepemimpinan Mahasiswa</td>
+              <td class="col-date">10 Des 2026</td>
+              <td class="col-quota">100</td>
+              <td class="col-status"><span class="badge badge-aktif">Aktif</span></td>
+              <td class="col-edit">
+                <div class="actions">
+                  <a href="#" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="/seminar-information-website/SIPENA/public/assets/edit.png" alt=""></a>
+                  <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="/seminar-information-website/SIPENA/public/assets/trash.png" alt=""></button>
+                </div>
+              </td>
+            </tr>
+
+            <!-- baris ini tampil kalau tidak ada seminar yang cocok -->
+>>>>>>> d9c1f7fe59ac6add4b1011e8ac61406f57a8b3d6
             <tr class="empty-row" id="emptyRow" hidden>
               <td colspan="6">Seminar tidak ditemukan.</td>
             </tr>

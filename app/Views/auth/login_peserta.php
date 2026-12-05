@@ -2,6 +2,10 @@
 $error = isset($error) ? $error : '';
 $registered = isset($_GET['registered']) && $_GET['registered'] === '1';
 $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
+$oldJenisAkun = (isset($_POST['jenis_akun']) && $_POST['jenis_akun'] === 'penyelenggara')
+	? 'penyelenggara'
+	: 'peserta';
+$user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -22,14 +26,18 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 		</div>
 
 		<nav class="nav-menu">
-			<a href="index.php?page=beranda">Beranda</a>
+			<a href="index.php?page=landing_page" class="active">Beranda</a>
 			<a href="index.php?page=seminars">Seminar</a>
 			<a href="index.php?page=status_saya">Status Saya</a>
 		</nav>
 
 		<div class="nav-button">
-			<a href="index.php?page=login" class="btn-masuk">Masuk</a>
-			<a href="index.php?page=register" class="btn-daftar">Daftar</a>
+			<?php if ($user): ?>
+				<a href="index.php?page=logout" class="btn-daftar">Keluar</a>
+			<?php else: ?>
+				<a href="index.php?page=login" class="btn-masuk">Masuk</a>
+				<a href="index.php?page=register" class="btn-daftar">Daftar</a>
+			<?php endif; ?>
 		</div>
 	</header>
 
@@ -37,6 +45,7 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 
 		<section class="informasi">
 			<h1>SIPENA</h1>
+
 			<p><b>Sistem Informasi Pendaftaran Seminar</b></p>
 
 			<div class="garis"></div>
@@ -50,7 +59,9 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 		</section>
 
 		<section class="login">
-			<h1>Login Peserta</h1>
+			<h1>Login ke SIPENA</h1>
+
+			<h2 class="subjudul-login">Pilih jenis akun dan masuk ke sistem</h2>
 
 			<?php if ($registered): ?>
 				<div style="color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;">
@@ -66,7 +77,20 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 
 			<form action="index.php" method="POST">
 				<input type="hidden" name="action" value="login">
-				<input type="hidden" name="role" value="peserta">
+
+				<div class="pilihan-akun">
+					<label class="opsi-akun <?= $oldJenisAkun === 'peserta' ? 'aktif' : '' ?>">
+						<input type="radio" name="jenis_akun" value="peserta" <?= $oldJenisAkun === 'peserta' ? 'checked' : '' ?>>
+						<img src="/seminar-information-website/SIPENA/public/assets/logo-peserta.png" alt="Logo Peserta">
+						Peserta
+					</label>
+
+					<label class="opsi-akun <?= $oldJenisAkun === 'penyelenggara' ? 'aktif' : '' ?>">
+						<input type="radio" name="jenis_akun" value="penyelenggara" <?= $oldJenisAkun === 'penyelenggara' ? 'checked' : '' ?>>
+						<img src="/seminar-information-website/SIPENA/public/assets/logo-penyelenggara.png" alt="Logo Penyelenggara">
+						Penyelenggara
+					</label>
+				</div>
 
 				<div class="input-box">
 					<img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
@@ -80,8 +104,13 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 
 				<a href="#" class="lupa-password">Lupa password?</a>
 
-				<button type="submit" class="tombol-masuk">Masuk</button>
-			</form>
+
+		        <button type="submit" class="tombol-masuk">
+					Masuk
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah-kanan.png" alt="Panah">
+				</button>
+
+		    </form>
 
 			<div class="atau">
 				<span></span>
@@ -95,15 +124,35 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 			</a>
 
 			<div class="kembali">
-				<a href="index.php?page=beranda">
-					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
-					Kembali ke Beranda
-				</a>
+
+			<a href="index.php?page=landing_page">
+			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
+			Kembali ke Beranda</a>
 			</div>
 
 		</section>
 
 	</main>
+
+	<script>
+    const pilihanAkun = document.querySelectorAll('.opsi-akun');
+
+    pilihanAkun.forEach(opsi => {
+        opsi.addEventListener('click', function() {
+
+            // Hapus warna kuning dari semua pilihan
+            pilihanAkun.forEach(item => {
+                item.classList.remove('aktif');
+            });
+
+            // Berikan warna kuning pada pilihan yang diklik
+            this.classList.add('aktif');
+
+            // Pilih radio button
+            this.querySelector('input').checked = true;
+        });
+    });
+	</script>
 
 </body>
 </html>
