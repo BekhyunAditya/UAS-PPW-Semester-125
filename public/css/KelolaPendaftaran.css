@@ -105,6 +105,9 @@ ul { list-style: none; }
   flex-shrink: 0;
   filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%)
 }
+.menu-item img.icon-kelola {
+  transform: scale(1.35);   /* ubah angkanya: 1.2 = sedikit, 1.5 = besar */
+}
 
 /* saat di-hover: latar biru tua, teks & ikon putih */
 .menu-item:hover { background: var(--blue); color: #fff; }
