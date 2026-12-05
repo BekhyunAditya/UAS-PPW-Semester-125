@@ -8,24 +8,23 @@ $oldJenisAkun = (isset($_POST['jenis_akun']) && $_POST['jenis_akun'] === 'penyel
 $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Halaman Login</title>
+	<title>Halaman Login - SIPENA</title>
 
 	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
 	<link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
-	
 	<link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/login_peserta.css">
 </head>
 <body>
-	
+
 	<header class="navbar">
 		<div class="logo">
 			<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
 		</div>
-		
+
 		<nav class="nav-menu">
 			<a href="index.php?page=landing_page" class="active">Beranda</a>
 			<a href="index.php?page=seminars">Seminar</a>
@@ -93,24 +92,29 @@ $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 					</label>
 				</div>
 
-		        <div class="input-box">
-		            <img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
-		            <input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
-		        </div>
+				<div class="input-box">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
+					<input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
+				</div>
 
-		        <div class="input-box">
-		            <img src="/seminar-information-website/SIPENA/public/assets/logo-gembok.jpeg" alt="Ikon Gembok">
-		            <input type="password" name="password" placeholder="Masukkan password" required>
-		        </div>
+				<div class="input-box">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-gembok.jpeg" alt="Ikon Gembok">
+					<input type="password" name="password" placeholder="Masukkan password" required>
+				</div>
 
-		        <a href="#" class="lupa-password">Lupa password?</a>
+				<a href="#" class="lupa-password">Lupa password?</a>
 
+<<<<<<< HEAD
 		        <button type="submit" class="tombol-masuk">
 					Masuk
 					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah-kanan.png" alt="Panah">
 				</button>
 
 		    </form>
+=======
+				<button type="submit" class="tombol-masuk">Masuk</button>
+			</form>
+>>>>>>> 5979fe60e158a679481dff7ff4e3745285a783c2
 
 			<div class="atau">
 				<span></span>
@@ -124,9 +128,16 @@ $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 			</a>
 
 			<div class="kembali">
+<<<<<<< HEAD
 			<a href="index.php?page=landing_page">
 			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
 			Kembali ke Beranda</a>
+=======
+				<a href="index.php?page=beranda">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
+					Kembali ke Beranda
+				</a>
+>>>>>>> 5979fe60e158a679481dff7ff4e3745285a783c2
 			</div>
 
 		</section>

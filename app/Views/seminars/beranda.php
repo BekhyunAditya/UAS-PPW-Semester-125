@@ -1,4 +1,10 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$baseUrl = 'index.php';
+
 $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaUser = ($user && !empty($user['nama'])) ? $user['nama'] : 'Pengunjung';
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
@@ -76,12 +82,12 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
       <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
     </div>
     <nav class="nav-menu">
-      <a href="index.php?page=beranda" class="active">Beranda</a>
-      <a href="index.php?page=seminars">Seminar</a>
+      <a href="<?= $baseUrl ?>?page=beranda" class="active">Beranda</a>
+      <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
       <?php if ($roleUser === 'penyelenggara'): ?>
-        <a href="index.php?page=dashboard">Dashboard</a>
+        <a href="<?= $baseUrl ?>?page=dashboard">Dashboard</a>
       <?php else: ?>
-        <a href="index.php?page=status_saya">Status Saya</a>
+        <a href="<?= $baseUrl ?>?page=status_saya">Status Saya</a>
       <?php endif; ?>
     </nav>
 
@@ -95,11 +101,11 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
 
       <div class="account-dropdown">
         <?php if ($user): ?>
-          <a href="index.php?page=profile">Profil Saya (<?= htmlspecialchars($namaUser) ?>)</a>
-          <a href="index.php?page=logout" class="logout-link">Keluar</a>
+          <a href="<?= $baseUrl ?>?page=profile">Profil Saya (<?= htmlspecialchars($namaUser) ?>)</a>
+          <a href="<?= $baseUrl ?>?page=logout" class="logout-link">Keluar</a>
         <?php else: ?>
-          <a href="index.php?page=login">Masuk</a>
-          <a href="index.php?page=register">Daftar</a>
+          <a href="<?= $baseUrl ?>?page=login">Masuk</a>
+          <a href="<?= $baseUrl ?>?page=register">Daftar</a>
         <?php endif; ?>
       </div>
     </div>
@@ -113,7 +119,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
       <div class="hero-text">
         <h1>Halo, <?= htmlspecialchars($namaUser) ?>!<br>Selamat datang kembali di SIPENA.</h1>
         <p>temukan seminar menarik, daftar dengan mudah, dan pantau status pendaftaranmu di sini.</p>
-        <a href="index.php?page=seminars" class="btn-lihat-seminar">
+        <a href="<?= $baseUrl ?>?page=seminars" class="btn-lihat-seminar">
           <span>Lihat Seminar</span>
           <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="Panah" class="btn-arrow">
         </a>
@@ -175,7 +181,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
               <img src="/seminar-information-website/SIPENA/public/assets/icon-presentation.png" alt="Seminar Saya" class="panel-icon">
               <h2>Seminar Saya yang Akan Datang</h2>
             </div>
-            <a href="index.php?page=status_saya" class="see-all-link">
+            <a href="<?= $baseUrl ?>?page=status_saya" class="see-all-link">
               <span>Lihat Semua</span>
               <img src="/seminar-information-website/SIPENA/public/assets/arrow-right-blue.png" alt="Panah" class="small-arrow">
             </a>
@@ -207,7 +213,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
                 </div>
 
                 <div class="seminar-action">
-                  <a href="index.php?page=detail_seminar&id=<?= (int) $seminarMendatang['id_seminar'] ?>" class="btn-detail">
+                  <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= (int) $seminarMendatang['id_seminar'] ?>" class="btn-detail">
                     <span>Detail</span>
                     <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="Panah" class="btn-arrow-sm">
                   </a>
@@ -231,7 +237,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
               <img src="/seminar-information-website/SIPENA/public/assets/icon-sparkles.png" alt="Seminar Terbaru" class="panel-icon">
               <h2>Seminar Terbaru</h2>
             </div>
-            <a href="index.php?page=seminars" class="see-all-link">
+            <a href="<?= $baseUrl ?>?page=seminars" class="see-all-link">
               <span>Lihat Semua</span>
               <img src="/seminar-information-website/SIPENA/public/assets/arrow-right-blue.png" alt="Panah" class="small-arrow">
             </a>
@@ -263,7 +269,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
                 </div>
 
                 <div class="seminar-action">
-                  <a href="index.php?page=detail_seminar&id=<?= (int) $seminarTerbaru['id_seminar'] ?>" class="btn-detail">
+                  <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= (int) $seminarTerbaru['id_seminar'] ?>" class="btn-detail">
                     <span>Detail</span>
                     <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="Panah" class="btn-arrow-sm">
                   </a>

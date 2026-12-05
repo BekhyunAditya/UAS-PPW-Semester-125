@@ -99,7 +99,11 @@ switch ($page) {
             exit;
         }
         $seminars = $seminarModel->getAll();
-        require __DIR__ . '/app/Views/admin/dashboard.php';
+        if (file_exists(__DIR__ . '/app/Views/organizers/dashboard_panitia.php')) {
+            require __DIR__ . '/app/Views/organizers/dashboard_panitia.php';
+        } else {
+            require __DIR__ . '/app/Views/admin/dashboard.php';
+        }
         break;
 
     case 'kelola_seminar':
@@ -109,7 +113,11 @@ switch ($page) {
             exit;
         }
         $seminars = $seminarModel->getAll();
-        require __DIR__ . '/app/Views/admin/kelola_seminar.php';
+        if (file_exists(__DIR__ . '/app/Views/organizers/KelolaSeminar.php')) {
+            require __DIR__ . '/app/Views/organizers/KelolaSeminar.php';
+        } else {
+            require __DIR__ . '/app/Views/admin/kelola_seminar.php';
+        }
         break;
 
     case 'data_peserta':

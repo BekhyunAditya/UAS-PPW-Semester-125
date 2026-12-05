@@ -2,7 +2,7 @@
 $error = isset($error) ? $error : '';
 $oldNama = isset($_POST['nama']) ? $_POST['nama'] : '';
 $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
-$oldHp = isset($_POST['hp']) ? $_POST['hp'] : (isset($_POST['no_telepon']) ? $_POST['no_telepon'] : '');
+$oldHp = isset($_POST['no_telepon']) ? $_POST['no_telepon'] : (isset($_POST['hp']) ? $_POST['hp'] : '');
 $oldInstansi = isset($_POST['instansi']) ? $_POST['instansi'] : '';
 $oldRole = isset($_POST['role']) ? $_POST['role'] : (isset($_POST['jenis_akun']) ? $_POST['jenis_akun'] : 'peserta');
 ?>
@@ -15,8 +15,7 @@ $oldRole = isset($_POST['role']) ? $_POST['role'] : (isset($_POST['jenis_akun'])
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap"
-rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
 </head>
 <body>
 	<!--Navbar-->
@@ -24,7 +23,7 @@ rel="stylesheet">
 		<div class="logo">
 			<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
 		</div>
-		
+
 		<nav class="nav-menu">
 			<a href="index.php?page=beranda">Beranda</a>
 			<a href="index.php?page=seminars">Seminar</a>
@@ -43,7 +42,7 @@ rel="stylesheet">
 			<!--Left-->
 			<section class="left-info">
 				<h1>SIPENA</h1>
-				<h2> Sistem Informasi Pendaftaran Seminar</h2>
+				<h2>Sistem Informasi Pendaftaran Seminar</h2>
 				<div class="yellow-line"></div>
 				<p>Daftar seminar dengan mudah, pantau<br>status pendaftaran, dan dapatkan<br>informasi terbaru seputar seminar.</p>
 				<div class="illustration-box">
@@ -109,7 +108,7 @@ rel="stylesheet">
 							<label for="password">Password</label>
 							<div class="input-wrapper">
 								<img src="/seminar-information-website/SIPENA/public/assets/lock.png" alt="Icon Lock" class="input-icon">
-								<input type="password" id="password" name="password" placeholder="Buat passowrd (min. 8 karakter)" required>
+								<input type="password" id="password" name="password" placeholder="Buat password (min. 8 karakter)" required>
 							</div>
 						</div>
 
@@ -146,26 +145,26 @@ rel="stylesheet">
 									<span>Mengelola seminar dan data peserta.</span>
 								</span>
 							</label>
-
-							<!--S&K-->
-							<div class="terms-group">
-								<input type="checkbox" id="terms" name="terms" required>
-								<label for="terms">
-									Saya menyetujui <a href="#">Syarat dan Ketentuan</a> serta <a href="#">Kebijakan Privasi <span class="inline-brand">SIPENA</span></a> 
-								</label>
-							</div>
-
-							<!--Submit-->
-							<button type="submit" class="btn-submit">
-								<img src="/seminar-information-website/SIPENA/public/assets/user-white.png" alt="Daftar" class="btn-icon">
-								Daftar Akun
-							</button>
-
-							<!--Footer-->
-							<p class="login-prompt">
-								Sudah punya akun? <a href="index.php?page=login">Masuk di sini</a>
-							</p>
 						</div>
+
+						<!--S&K-->
+						<div class="terms-group">
+							<input type="checkbox" id="terms" name="terms" required>
+							<label for="terms">
+								Saya menyetujui <a href="#">Syarat dan Ketentuan</a> serta <a href="#">Kebijakan Privasi <span class="inline-brand">SIPENA</span></a>
+							</label>
+						</div>
+
+						<!--Submit-->
+						<button type="submit" class="btn-submit">
+							<img src="/seminar-information-website/SIPENA/public/assets/user-white.png" alt="Daftar" class="btn-icon">
+							Daftar Akun
+						</button>
+
+						<!--Footer-->
+						<p class="login-prompt">
+							Sudah punya akun? <a href="index.php?page=login">Masuk di sini</a>
+						</p>
 					</div>
 				</form>
 			</section>
