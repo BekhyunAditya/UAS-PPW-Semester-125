@@ -25,32 +25,32 @@
     <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
       <div class="sidebar-top">
         <a href="#" class="sidebar-brand" aria-label="Beranda SIPENA">
-          <img src="public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+          <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
         </a>
 
         <nav class="sidebar-nav">
           <a href="#" class="nav-item active">
-            <img src="public/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
+            <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Dashboard</span>
           </a>
 
           <a href="#kelola-seminar" class="nav-item">
-            <img src="public/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
+            <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Kelola Seminar</span>
           </a>
 
           <a href="#data-peserta" class="nav-item">
-            <img src="public/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
+            <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Data Peserta</span>
           </a>
 
           <a href="#pendaftaran" class="nav-item">
-            <img src="public/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
+            <img src="/seminar-information-website/SIPENA/public/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pendaftaran</span>
           </a>
 
           <a href="#pengaturan" class="nav-item">
-            <img src="public/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
+            <img src="/seminar-information-website/SIPENA/public/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pengaturan</span>
           </a>
         </nav>
@@ -59,7 +59,7 @@
       <!-- Tombol Keluar di Bagian Bawah -->
       <div class="sidebar-bottom">
         <a href="#keluar" class="nav-item logout-link">
-          <img src="public/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
+          <img src="/seminar-information-website/SIPENA/public/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
           <span>Keluar</span>
         </a>
       </div>
@@ -82,7 +82,7 @@
           </button>
 
           <a href="#" class="navbar-brand" aria-label="Beranda SIPENA">
-            <img src="public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+            <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
           </a>
         </div>
 
@@ -90,7 +90,7 @@
           <div class="user-menu" id="userMenu">
             <button type="button" class="user-btn" id="userBtn" aria-expanded="false">
               <span class="user-avatar" aria-hidden="true">
-                <img src="public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
+                <img src="/seminar-information-website/SIPENA/public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
               </span>
               <span class="user-name">Panitia</span>
               <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
