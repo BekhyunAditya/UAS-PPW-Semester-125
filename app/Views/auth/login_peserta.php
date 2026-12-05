@@ -104,17 +104,16 @@ $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 
 				<a href="#" class="lupa-password">Lupa password?</a>
 
-<<<<<<< HEAD
+
 		        <button type="submit" class="tombol-masuk">
 					Masuk
 					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah-kanan.png" alt="Panah">
 				</button>
 
 		    </form>
-=======
+
 				<button type="submit" class="tombol-masuk">Masuk</button>
 			</form>
->>>>>>> 5979fe60e158a679481dff7ff4e3745285a783c2
 
 			<div class="atau">
 				<span></span>
@@ -128,16 +127,10 @@ $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 			</a>
 
 			<div class="kembali">
-<<<<<<< HEAD
+
 			<a href="index.php?page=landing_page">
 			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
 			Kembali ke Beranda</a>
-=======
-				<a href="index.php?page=beranda">
-					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
-					Kembali ke Beranda
-				</a>
->>>>>>> 5979fe60e158a679481dff7ff4e3745285a783c2
 			</div>
 
 		</section>
