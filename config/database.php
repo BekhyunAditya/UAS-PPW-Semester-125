@@ -1,7 +1,7 @@
 <?php
 
 $host = 'localhost';
-$dbname = 'sipena_db';
+$dbname = 'sipena_db'; // sesuaikan dengan nama database di phpMyAdmin
 $username = 'root';
 $password = ''; // Default XAMPP kosong
 

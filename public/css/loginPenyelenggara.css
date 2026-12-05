@@ -24,10 +24,10 @@ body {
   background: url("assets/background.png") center / cover no-repeat;
   min-height: 100vh;
 }
+
 a {
   text-decoration: none;
 }
-
 
 /* ===== NAVBAR ===== */
 .navbar {
@@ -38,6 +38,11 @@ a {
   height: 90px;
   background: white;
   border-bottom: 2px solid var(--navy);
+}
+
+.logo-link {
+  display: inline-flex;
+  align-items: center;
 }
 
 .logo {
@@ -52,13 +57,35 @@ a {
 }
 
 .menu a {
+  position: relative;
   color: var(--biru);
   font-size: 20px;
   font-weight: 600;
+  padding-bottom: 8px;
+  transition: color 0.2s ease;
 }
 
-.menu a:hover {
+.menu a:hover,
+.menu a.active {
   color: var(--navy);
+}
+
+/* Garis kuning otomatis di bawah menu saat aktif atau hover */
+.menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 5px;
+  background: var(--kuning);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.menu a:hover::after,
+.menu a.active::after {
+  width: 100%;
 }
 
 .auth-buttons {
@@ -72,6 +99,7 @@ a {
   border-radius: 10px;
   font-size: 18px;
   font-weight: 600;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 
 .btn-masuk {
@@ -80,10 +108,18 @@ a {
   background: white;
 }
 
+.btn-masuk:hover {
+  background: #f0f4fa;
+}
+
 .btn-daftar {
   background: var(--kuning);
   color: var(--navy);
   border: 3px solid var(--kuning);
+}
+
+.btn-daftar:hover {
+  opacity: 0.9;
 }
 
 /* ===== ISI HALAMAN (2 KOLOM) ===== */
@@ -219,10 +255,8 @@ a {
 .btn-submit:hover {
   background: var(--biru);
 }
-.mata img {
-  width: 60px;
-  display: block;
-}/* ===== IKON MATA ===== */
+
+/* ===== IKON MATA ===== */
 .mata {
   position: absolute;
   top: 50%;

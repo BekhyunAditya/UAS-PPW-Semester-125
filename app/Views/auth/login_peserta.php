@@ -4,24 +4,23 @@ $registered = isset($_GET['registered']) && $_GET['registered'] === '1';
 $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 ?>
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Halaman Login</title>
+	<title>Halaman Login - SIPENA</title>
 
 	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
 	<link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
-	
 	<link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/login_peserta.css">
 </head>
 <body>
-	
+
 	<header class="navbar">
 		<div class="logo">
 			<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
 		</div>
-		
+
 		<nav class="nav-menu">
 			<a href="index.php?page=beranda">Beranda</a>
 			<a href="index.php?page=seminars">Seminar</a>
@@ -69,21 +68,20 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 				<input type="hidden" name="action" value="login">
 				<input type="hidden" name="role" value="peserta">
 
-		        <div class="input-box">
-		            <img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
-		            <input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
-		        </div>
+				<div class="input-box">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
+					<input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
+				</div>
 
-		        <div class="input-box">
-		            <img src="/seminar-information-website/SIPENA/public/assets/logo-gembok.jpeg" alt="Ikon Gembok">
-		            <input type="password" name="password" placeholder="Masukkan password" required>
-		        </div>
+				<div class="input-box">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-gembok.jpeg" alt="Ikon Gembok">
+					<input type="password" name="password" placeholder="Masukkan password" required>
+				</div>
 
-		        <a href="#" class="lupa-password">Lupa password?</a>
+				<a href="#" class="lupa-password">Lupa password?</a>
 
-		        <button type="submit" class="tombol-masuk">Masuk</button>
-
-		    </form>
+				<button type="submit" class="tombol-masuk">Masuk</button>
+			</form>
 
 			<div class="atau">
 				<span></span>
@@ -97,9 +95,10 @@ $oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
 			</a>
 
 			<div class="kembali">
-			<a href="index.php?page=beranda">
-			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
-			Kembali ke Beranda</a>
+				<a href="index.php?page=beranda">
+					<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
+					Kembali ke Beranda
+				</a>
 			</div>
 
 		</section>
