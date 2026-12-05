@@ -1,3 +1,60 @@
+<?php
+$user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+$namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
+
+$allSeminars = array();
+if (isset($seminars) && is_array($seminars)) {
+    $allSeminars = $seminars;
+} elseif (isset($seminarModel) && is_object($seminarModel) && method_exists($seminarModel, 'getAll')) {
+    $fetched = $seminarModel->getAll();
+    if (is_array($fetched)) {
+        $allSeminars = $fetched;
+    }
+}
+
+$allRegistrations = array();
+if (isset($registrations) && is_array($registrations)) {
+    $allRegistrations = $registrations;
+} elseif (isset($registrationModel) && is_object($registrationModel) && method_exists($registrationModel, 'getAll')) {
+    $fetchedReg = $registrationModel->getAll();
+    if (is_array($fetchedReg)) {
+        $allRegistrations = $fetchedReg;
+    }
+}
+
+$totalSeminar = isset($totalSeminar) ? (int) $totalSeminar : (!empty($allSeminars) ? count($allSeminars) : 10);
+$totalPendaftaran = isset($totalPendaftaran) ? (int) $totalPendaftaran : (!empty($allRegistrations) ? count($allRegistrations) : 143);
+
+if (isset($pendaftarAktif)) {
+    $pendaftarAktif = (int) $pendaftarAktif;
+} elseif (!empty($allRegistrations)) {
+    $aktifCount = 0;
+    foreach ($allRegistrations as $reg) {
+        $st = strtolower(trim(isset($reg['status_pendaftaran']) ? $reg['status_pendaftaran'] : (isset($reg['status']) ? $reg['status'] : '')));
+        if (in_array($st, array('terverifikasi', 'diterima', 'disetujui', 'aktif', 'verified', 'approved'), true)) {
+            $aktifCount++;
+        }
+    }
+    $pendaftarAktif = $aktifCount;
+} else {
+    $pendaftarAktif = 80;
+}
+
+$latestSeminars = array();
+if (isset($recentSeminars) && is_array($recentSeminars)) {
+    $latestSeminars = array_slice($recentSeminars, 0, 3);
+} elseif (!empty($allSeminars)) {
+    $latestSeminars = array_slice($allSeminars, 0, 3);
+}
+
+$chartLabels = isset($chartLabels) && is_array($chartLabels)
+    ? $chartLabels
+    : array('Agu', 'Sep', 'Okt', 'Nov', 'Des');
+
+$chartData = isset($chartData) && is_array($chartData)
+    ? $chartData
+    : array(22, 58, 102, 124, 86);
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -24,32 +81,32 @@
     <!-- Sidebar Navigasi (Muncul saat hamburger diklik) -->
     <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
       <div class="sidebar-top">
-        <a href="#" class="sidebar-brand" aria-label="Beranda SIPENA">
+        <a href="index.php?page=beranda" class="sidebar-brand" aria-label="Beranda SIPENA">
           <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
         </a>
 
         <nav class="sidebar-nav">
-          <a href="#" class="nav-item active">
+          <a href="index.php?page=dashboard" class="nav-item active">
             <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Dashboard</span>
           </a>
 
-          <a href="#kelola-seminar" class="nav-item">
+          <a href="index.php?page=kelola_seminar" class="nav-item">
             <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Kelola Seminar</span>
           </a>
 
-          <a href="#data-peserta" class="nav-item">
+          <a href="index.php?page=kelola_pendaftaran" class="nav-item">
             <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Data Peserta</span>
           </a>
 
-          <a href="#pendaftaran" class="nav-item">
+          <a href="index.php?page=kelola_pendaftaran" class="nav-item">
             <img src="/seminar-information-website/SIPENA/public/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pendaftaran</span>
           </a>
 
-          <a href="#pengaturan" class="nav-item">
+          <a href="index.php?page=profile" class="nav-item">
             <img src="/seminar-information-website/SIPENA/public/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pengaturan</span>
           </a>
@@ -58,7 +115,7 @@
 
       <!-- Tombol Keluar di Bagian Bawah -->
       <div class="sidebar-bottom">
-        <a href="#keluar" class="nav-item logout-link">
+        <a href="index.php?page=logout" class="nav-item logout-link">
           <img src="/seminar-information-website/SIPENA/public/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
           <span>Keluar</span>
         </a>
@@ -81,7 +138,7 @@
             <span></span>
           </button>
 
-          <a href="#" class="navbar-brand" aria-label="Beranda SIPENA">
+          <a href="index.php?page=beranda" class="navbar-brand" aria-label="Beranda SIPENA">
             <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
           </a>
         </div>
@@ -92,15 +149,15 @@
               <span class="user-avatar" aria-hidden="true">
                 <img src="/seminar-information-website/SIPENA/public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
               </span>
-              <span class="user-name">Panitia</span>
+              <span class="user-name"><?= htmlspecialchars($namaPanitia) ?></span>
               <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
 
             <div class="dropdown-menu" id="dropdownMenu">
-              <a href="#profil">Profil Panitia</a>
-              <a href="#keluar" class="logout-item">Keluar</a>
+              <a href="index.php?page=profile">Profil Panitia</a>
+              <a href="index.php?page=logout" class="logout-item">Keluar</a>
             </div>
           </div>
         </div>
@@ -118,21 +175,21 @@
           <article class="stat-card card-seminar">
             <div class="stat-info">
               <h2>Total<br />Seminar</h2>
-              <p class="stat-number">10</p>
+              <p class="stat-number"><?= (int) $totalSeminar ?></p>
             </div>
           </article>
 
           <article class="stat-card card-pendaftar">
             <div class="stat-info">
               <h2>Total<br />Pendaftaran</h2>
-              <p class="stat-number">143</p>
+              <p class="stat-number"><?= (int) $totalPendaftaran ?></p>
             </div>
           </article>
 
           <article class="stat-card card-aktif">
             <div class="stat-info">
               <h2>Pendaftar<br />Aktif</h2>
-              <p class="stat-number">80</p>
+              <p class="stat-number"><?= (int) $pendaftarAktif ?></p>
             </div>
           </article>
         </section>
@@ -149,18 +206,34 @@
           <article class="panel seminar-panel">
             <h2 class="panel-title">Seminar Terbaru</h2>
             <ul class="seminar-list">
-              <li class="seminar-item">
-                <h3>Seminar Teknologi</h3>
-                <p>Aktif &bull; 35 peserta</p>
-              </li>
-              <li class="seminar-item">
-                <h3>Workshop UI/UX</h3>
-                <p>Aktif &bull; 35 peserta</p>
-              </li>
-              <li class="seminar-item">
-                <h3>Seminar Data</h3>
-                <p>Aktif &bull; 35 peserta</p>
-              </li>
+              <?php if (!empty($latestSeminars)): ?>
+                <?php foreach ($latestSeminars as $semItem): ?>
+                  <?php
+                  $judulItem = !empty($semItem['nama_seminar']) ? $semItem['nama_seminar'] : 'Seminar';
+                  $statusItem = !empty($semItem['status']) ? $semItem['status'] : 'Aktif';
+                  $jumlahItem = isset($semItem['jumlah_pendaftar'])
+                    ? (int) $semItem['jumlah_pendaftar']
+                    : (isset($semItem['terdaftar']) ? (int) $semItem['terdaftar'] : (isset($semItem['kuota']) ? (int) $semItem['kuota'] : 0));
+                  ?>
+                  <li class="seminar-item">
+                    <h3><?= htmlspecialchars($judulItem) ?></h3>
+                    <p><?= htmlspecialchars($statusItem) ?> &bull; <?= $jumlahItem ?> peserta</p>
+                  </li>
+                <?php endforeach; ?>
+              <?php else: ?>
+                <li class="seminar-item">
+                  <h3>Seminar Teknologi</h3>
+                  <p>Aktif &bull; 35 peserta</p>
+                </li>
+                <li class="seminar-item">
+                  <h3>Workshop UI/UX</h3>
+                  <p>Aktif &bull; 35 peserta</p>
+                </li>
+                <li class="seminar-item">
+                  <h3>Seminar Data</h3>
+                  <p>Aktif &bull; 35 peserta</p>
+                </li>
+              <?php endif; ?>
             </ul>
           </article>
         </section>
@@ -169,9 +242,9 @@
   </div>
 
   <script>
-    // 1. Grafik Batang Chart.js (Data dummy sementara sebelum terhubung ke SQL)
-    const labelsBulan = ['Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const dataPendaftar = [22, 58, 102, 124, 86];
+    // 1. Grafik Batang Chart.js
+    const labelsBulan = <?= json_encode(array_values($chartLabels)) ?>;
+    const dataPendaftar = <?= json_encode(array_map('intval', array_values($chartData))) ?>;
 
     const ctx = document.getElementById('registrationChart').getContext('2d');
     new Chart(ctx, {

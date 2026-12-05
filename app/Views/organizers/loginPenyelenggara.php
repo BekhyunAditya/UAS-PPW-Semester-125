@@ -1,3 +1,7 @@
+<?php
+$error = isset($error) ? $error : '';
+$oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,19 +23,19 @@
 
   <!-- 1. NAVBAR -->
   <header class="navbar">
-    <a href="/seminar-information-website/SIPENA/app/Views/home.php" class="logo-link" aria-label="Kembali ke Beranda">
+    <a href="index.php?page=beranda" class="logo-link" aria-label="Kembali ke Beranda">
       <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="logo">
     </a>
 
     <nav class="menu" id="navbar-menu">
-      <a href="/seminar-information-website/SIPENA/app/Views/home.php">Beranda</a>
-      <a href="/seminar-information-website/SIPENA/app/Views/seminars/">Seminar</a>
-      <a href="/seminar-information-website/SIPENA/app/Views/registration/">Status Saya</a>
+      <a href="index.php?page=beranda">Beranda</a>
+      <a href="index.php?page=seminars">Seminar</a>
+      <a href="index.php?page=status_saya">Status Saya</a>
     </nav>
 
     <div class="auth-buttons">
-      <a href="/seminar-information-website/SIPENA/app/Views/auth/login_peserta.php" class="btn-masuk">Masuk</a>
-      <a href="/seminar-information-website/SIPENA/app/Views/auth/daftar.php" class="btn-daftar">Daftar</a>
+      <a href="index.php?page=login" class="btn-masuk">Masuk</a>
+      <a href="index.php?page=register" class="btn-daftar">Daftar</a>
     </div>
   </header>
 
@@ -54,11 +58,19 @@
     <section class="login-card">
       <h2>Login<br>Penyelenggara</h2>
 
-      <!-- Sementara diarahkan ke dashboard_panitia.php untuk tes alur -->
-      <form action="/seminar-information-website/SIPENA/app/Views/organizers/dashboard_panitia.php" method="POST">
+      <?php if ($error !== ''): ?>
+        <div style="color: #b91c1c; background: #fee2e2; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;">
+          <?= htmlspecialchars($error) ?>
+        </div>
+      <?php endif; ?>
+
+      <form action="index.php" method="POST">
+        <input type="hidden" name="action" value="login">
+        <input type="hidden" name="role" value="penyelenggara">
+
         <div class="input-group">
           <img src="/seminar-information-website/SIPENA/public/assets/email.png" alt="" class="ikon ikon-email">
-          <input type="email" name="email" placeholder="Masukkan email" required>
+          <input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
         </div>
 
         <div class="input-group">
@@ -76,12 +88,12 @@
 
       <div class="pemisah"><span>atau</span></div>
 
-      <a href="/seminar-information-website/SIPENA/app/Views/auth/daftar.php" class="btn-akun-baru">
+      <a href="index.php?page=register" class="btn-akun-baru">
         <img src="/seminar-information-website/SIPENA/public/assets/daftar.png" alt="">
         Daftar Akun Baru
       </a>
 
-      <a href="/seminar-information-website/SIPENA/app/Views/home.php" class="kembali">← Kembali ke Beranda</a>
+      <a href="index.php?page=beranda" class="kembali">← Kembali ke Beranda</a>
     </section>
 
   </main>
@@ -102,11 +114,12 @@
     });
 
     // Otomatis memberi garis kuning (.active) sesuai URL halaman yang sedang dibuka
-    const currentPath = window.location.pathname;
+    const currentHref = window.location.search || "";
     const navLinks = document.querySelectorAll("#navbar-menu a");
 
     navLinks.forEach((link) => {
-      if (link.getAttribute("href") === currentPath) {
+      const href = link.getAttribute("href");
+      if (currentHref && href.includes(currentHref)) {
         link.classList.add("active");
       }
     });
