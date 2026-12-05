@@ -30,7 +30,7 @@
         <span>Kelola Seminar</span>
       </a>
       <a href="/seminar-information-website/SIPENA/app/Views/organizers/KelolaPendaftaran.php" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
       <a href="#" class="menu-item">
