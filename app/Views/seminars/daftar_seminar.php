@@ -1,3 +1,33 @@
+<?php
+$user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
+$roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
+$namaUser = ($user && !empty($user['nama'])) ? $user['nama'] : '';
+
+$keyword = isset($_GET['cari-seminar']) ? trim($_GET['cari-seminar']) : '';
+$kategori = isset($_GET['kategori']) ? trim($_GET['kategori']) : 'Semua Kategori';
+
+$rawSeminars = (isset($seminars) && is_array($seminars))
+    ? $seminars
+    : ((isset($seminarModel) && is_object($seminarModel)) ? $seminarModel->getAll() : array());
+
+$filteredSeminars = array();
+foreach ($rawSeminars as $item) {
+    $judul = isset($item['nama_seminar']) ? $item['nama_seminar'] : '';
+    $lokasi = isset($item['lokasi']) ? $item['lokasi'] : '';
+    $katItem = isset($item['kategori']) ? $item['kategori'] : '';
+
+    $matchKeyword = ($keyword === '')
+        || (stripos($judul, $keyword) !== false)
+        || (stripos($lokasi, $keyword) !== false);
+
+    $matchKategori = ($kategori === '' || $kategori === 'Semua Kategori')
+        || (strcasecmp($katItem, $kategori) === 0);
+
+    if ($matchKeyword && $matchKategori) {
+        $filteredSeminars[] = $item;
+    }
+}
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -17,9 +47,13 @@
             <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
         </div>
         <nav class="nav-menu">
-            <a href="/seminar-information-website/SIPENA/app/Views/seminars/beranda.php">Beranda</a>
-            <a href="/seminar-information-website/SIPENA/app/Views/seminars/daftar_seminar.php" class="active">Seminar</a>
-            <a href="url">Status Saya</a>
+            <a href="index.php?page=beranda">Beranda</a>
+            <a href="index.php?page=seminars" class="active">Seminar</a>
+            <?php if ($roleUser === 'penyelenggara'): ?>
+                <a href="index.php?page=dashboard">Dashboard</a>
+            <?php else: ?>
+                <a href="index.php?page=status_saya">Status Saya</a>
+            <?php endif; ?>
         </nav>
 
         <!--Account-->
@@ -31,8 +65,13 @@
             </label>
 
             <div class="account-dropdown">
-                <a href="profile.php">Profil Saya</a>
-                <a href="/seminar-information-website/SIPENA/app/Views/seminars/keluar.php" class="logout-link">Keluar</a>
+                <?php if ($user): ?>
+                    <a href="index.php?page=profile">Profil Saya<?= $namaUser !== '' ? ' (' . htmlspecialchars($namaUser) . ')' : '' ?></a>
+                    <a href="index.php?page=logout" class="logout-link">Keluar</a>
+                <?php else: ?>
+                    <a href="index.php?page=login">Masuk</a>
+                    <a href="index.php?page=register">Daftar</a>
+                <?php endif; ?>
             </div>
         </div>
     </header>
@@ -41,95 +80,77 @@
 
 		<h1>Daftar Seminar</h1>
 		
-		<div class="pencarian">
+		<form method="GET" action="index.php" class="pencarian">
+			<input type="hidden" name="page" value="seminars">
+
 			<div class="input-box">
-				<input type="text" name="cari-seminar" placeholder="Cari Seminar....">
+				<input type="text" name="cari-seminar" placeholder="Cari Seminar...." value="<?= htmlspecialchars($keyword) ?>">
 			</div>
 
 			<div class="filter-kategori">
-				<select name="kategori">
-					<option>Semua Kategori</option>
-					<option>Teknologi</option>
-					<option>Kesehatan</option>
-					<option>Pendidikan</option>
+				<select name="kategori" onchange="this.form.submit()">
+					<option value="Semua Kategori" <?= $kategori === 'Semua Kategori' ? 'selected' : '' ?>>Semua Kategori</option>
+					<option value="Teknologi" <?= $kategori === 'Teknologi' ? 'selected' : '' ?>>Teknologi</option>
+					<option value="Kesehatan" <?= $kategori === 'Kesehatan' ? 'selected' : '' ?>>Kesehatan</option>
+					<option value="Pendidikan" <?= $kategori === 'Pendidikan' ? 'selected' : '' ?>>Pendidikan</option>
 				</select>
 			</div>
-		</div>
+		</form>
 
 		<div class="daftar-seminar">
+			<?php if (!empty($filteredSeminars)): ?>
+				<?php foreach ($filteredSeminars as $index => $sem): ?>
+					<?php
+					$idSem = isset($sem['id_seminar']) ? (int) $sem['id_seminar'] : 0;
+					$namaSem = isset($sem['nama_seminar']) ? $sem['nama_seminar'] : 'Seminar';
+					$tglSem = isset($sem['tanggal']) ? $sem['tanggal'] : '-';
+					$waktuSem = isset($sem['waktu']) ? $sem['waktu'] : '-';
+					$lokasiSem = isset($sem['lokasi']) ? $sem['lokasi'] : '-';
+					$statusSem = isset($sem['status']) ? $sem['status'] : 'Tersedia';
+					$defaultPoster = ($index % 2 === 0)
+						? '/seminar-information-website/SIPENA/public/assets/seminar1.png'
+						: '/seminar-information-website/SIPENA/public/assets/seminar2.png';
+					$posterSem = !empty($sem['poster'])
+						? '/seminar-information-website/SIPENA/public/assets/' . ltrim($sem['poster'], '/')
+						: $defaultPoster;
+					$cardClass = ($index % 2 === 0) ? 'seminar-satu' : 'seminar-dua';
+					?>
+					<div class="<?= $cardClass ?>">
+						<div class="gambar-seminar">
+							<img src="<?= htmlspecialchars($posterSem) ?>" alt="<?= htmlspecialchars($namaSem) ?>">
+						</div>
 
-			<div class="seminar-satu">
-				<div class="gambar-seminar">
-					<img src="/seminar-information-website/SIPENA/public/assets/seminar1.png" alt="gambar seminar1">
-				</div>
+						<div class="informasi-seminar">
+							<h2><?= htmlspecialchars($namaSem) ?></h2>
 
-				<div class="informasi-seminar">
-					<h2>Seminar Inovasi Digital dalam Pelayanan Publik</h2>
+							<div class="jadwal-seminar">
+							    <p class="tanggal-seminar">
+							    <img src="/seminar-information-website/SIPENA/public/assets/tanggal.png" alt="ikon tanggal">
+							    <?= htmlspecialchars($tglSem) ?></p>
 
-					<div class="jadwal-seminar">
+							    <p class="waktu-seminar">
+							    <img src="/seminar-information-website/SIPENA/public/assets/waktu.png" alt="ikon waktu">
+							    <?= htmlspecialchars($waktuSem) ?></p>
+							</div>
 
-					    <p class="tanggal-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/tanggal.png" alt="ikon tanggal">
-					    Sel, 25 Nov 2026</p>
+							<p class="lokasi-seminar">
+							    <img src="/seminar-information-website/SIPENA/public/assets/lokasi.png" alt="ikon lokasi">
+							    <?= htmlspecialchars($lokasiSem) ?>
+							</p>
+						</div>
 
-					    <p class="waktu-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/waktu.png" alt="ikon waktu">
-					    08.00 - 12.00 WIB</p>
-
+						<div class="aksi-seminar">
+					        <p class="status-seminar"><?= htmlspecialchars($statusSem) ?></p>
+					        <a href="index.php?page=detail_seminar&id=<?= $idSem ?>" class="tombol-detail">
+							    Detail
+							    <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="ikon panah">
+							</a>
+					    </div>
 					</div>
-
-					<p class="lokasi-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/lokasi.png" alt="ikon lokasi">
-					    Aula Kampus A UNJ
-					</p>
-
-				</div>
-
-				<div class="aksi-seminar">
-			        <p class="status-seminar">Tersedia</p>
-			        <a href="/seminar-information-website/SIPENA/app/Views/seminars/detail-seminar.php" class="tombol-detail">
-					    Detail
-					    <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="ikon panah">
-					</a>
-			    </div>
-
-			</div>
-
-			<div class="seminar-dua">
-				<div class="gambar-seminar">
-					<img src="/seminar-information-website/SIPENA/public/assets/seminar2.png" alt="gambar seminar2">
-				</div>
-
-				<div class="informasi-seminar">
-					<h2>Seminar Lingkungan dan Pembangunan Berkelanjutan</h2>
-
-					<div class="jadwal-seminar">
-
-					    <p class="tanggal-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/tanggal.png" alt="ikon tanggal">
-					    Rab, 1 Des 2026</p>
-
-					    <p class="waktu-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/waktu.png" alt="ikon waktu">
-					    13.00 - 14.00 WIB</p>
-
-					</div>
-
-					<p class="lokasi-seminar">
-					    <img src="/seminar-information-website/SIPENA/public/assets/lokasi.png" alt="ikon lokasi">
-					    Aula Latief GDS
-					</p>
-
-				</div>
-
-				<div class="aksi-seminar">
-			        <p class="status-seminar">Tersedia</p>
-			        <a href="/seminar-information-website/SIPENA/app/Views/seminars/detail-seminar.php" class="tombol-detail">
-					    Detail
-					    <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="ikon panah">
-					</a>
-			    </div>
-			</div>
+				<?php endforeach; ?>
+			<?php else: ?>
+				<p>Belum ada seminar yang sesuai dengan pencarian atau filter.</p>
+			<?php endif; ?>
 		</div>
 
 	</main>

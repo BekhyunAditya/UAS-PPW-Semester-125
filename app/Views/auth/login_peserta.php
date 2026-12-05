@@ -1,3 +1,8 @@
+<?php
+$error = isset($error) ? $error : '';
+$registered = isset($_GET['registered']) && $_GET['registered'] === '1';
+$oldEmail = isset($_POST['email']) ? $_POST['email'] : '';
+?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -18,14 +23,14 @@
 		</div>
 		
 		<nav class="nav-menu">
-			<a href="url" class="active">Beranda</a>
-			<a href="url">Seminar</a>
-			<a href="url">Status Saya</a>
+			<a href="index.php?page=beranda">Beranda</a>
+			<a href="index.php?page=seminars">Seminar</a>
+			<a href="index.php?page=status_saya">Status Saya</a>
 		</nav>
 
 		<div class="nav-button">
-			<a href="url" class="btn-masuk">Masuk</a>
-			<a href="/seminar-information-website/SIPENA/app/Views/auth/daftar.php" class="btn-daftar">Daftar</a>
+			<a href="index.php?page=login" class="btn-masuk">Masuk</a>
+			<a href="index.php?page=register" class="btn-daftar">Daftar</a>
 		</div>
 	</header>
 
@@ -48,11 +53,25 @@
 		<section class="login">
 			<h1>Login Peserta</h1>
 
-			<form action="/seminar-information-website/SIPENA/app/Views/seminars/beranda.php" method="POST">
+			<?php if ($registered): ?>
+				<div style="color: #166534; background: #dcfce7; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;">
+					Pendaftaran berhasil! Silakan masuk dengan akun Anda.
+				</div>
+			<?php endif; ?>
+
+			<?php if ($error !== ''): ?>
+				<div style="color: #b91c1c; background: #fee2e2; padding: 10px 14px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;">
+					<?= htmlspecialchars($error) ?>
+				</div>
+			<?php endif; ?>
+
+			<form action="index.php" method="POST">
+				<input type="hidden" name="action" value="login">
+				<input type="hidden" name="role" value="peserta">
 
 		        <div class="input-box">
 		            <img src="/seminar-information-website/SIPENA/public/assets/logo-email.png" alt="Ikon Email">
-		            <input type="email" name="email" placeholder="Masukkan email" required>
+		            <input type="email" name="email" placeholder="Masukkan email" value="<?= htmlspecialchars($oldEmail) ?>" required>
 		        </div>
 
 		        <div class="input-box">
@@ -72,13 +91,13 @@
 				<span></span>
 			</div>
 
-			<a href="#" class="daftar-akun">
+			<a href="index.php?page=register" class="daftar-akun">
 				<img src="/seminar-information-website/SIPENA/public/assets/logo-daftarakun.png" alt="Ikon Daftar Akun">
 				Daftar Akun Baru
 			</a>
 
 			<div class="kembali">
-			<a href="/seminar-information-website/SIPENA/app/Views/landing_page.php">
+			<a href="index.php?page=beranda">
 			<img src="/seminar-information-website/SIPENA/public/assets/logo-panah.png" alt="logo panah">
 			Kembali ke Beranda</a>
 			</div>
