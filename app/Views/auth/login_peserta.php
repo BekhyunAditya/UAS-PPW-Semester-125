@@ -112,9 +112,6 @@ $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
 
 		    </form>
 
-				<button type="submit" class="tombol-masuk">Masuk</button>
-			</form>
-
 			<div class="atau">
 				<span></span>
 				<p>atau</p>
