@@ -25,19 +25,35 @@ class Request
         $this->jsonRusak = $jsonRusak;
     }
 
+    /**
+     * Folder tempat public/ berada relatif terhadap domain, tanpa garis miring di akhir.
+     * Kosong ('') jika public/ adalah document root (php -S ... -t public atau virtual host).
+     * Contoh di subfolder XAMPP: '/Projek PPW + Basdat/kleanly/public'.
+     */
+    public static function basePath(): string
+    {
+        return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    }
+
     /** Membuat Request dari variabel global PHP. */
     public static function dariGlobal(): self
     {
         $metode = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
-        // Ambil path, lalu buang folder tempat public/ berada (agar jalan di subfolder XAMPP)
-        $uri  = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-        $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+        // REQUEST_URI masih ter-encode (%20), sedangkan SCRIPT_NAME sudah berupa spasi.
+        // Karena itu URI di-decode dulu sebelum dibandingkan dengan folder dasar.
+        $uri  = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
+        $base = self::basePath();
         if ($base !== '' && strpos($uri, $base) === 0) {
             $uri = substr($uri, strlen($base));
         }
+
         $path = '/' . trim($uri, '/');
-        if ($path === '/index.php') {
+
+        // Terima juga bentuk http://host/.../index.php/masuk.html
+        if (stripos($path, '/index.php/') === 0) {
+            $path = substr($path, strlen('/index.php'));
+        } elseif (strcasecmp($path, '/index.php') === 0) {
             $path = '/';
         }
 
@@ -66,7 +82,7 @@ class Request
     /** True jika URL diawali /api (dipakai untuk memilih respons JSON atau HTML). */
     public function adalahApi(): bool
     {
-        return strpos($this->path, '/api') === 0;
+        return stripos($this->path, '/api') === 0;
     }
 
     /** True jika body bertipe JSON tetapi isinya rusak (dibalas 400). */
@@ -87,6 +103,13 @@ class Request
     public function semua(): array
     {
         return array_merge($this->query, $this->form, $this->json);
+    }
+
+    /** Membaca header request, contoh: header('X-CSRF-Token'). */
+    public function header(string $nama): ?string
+    {
+        $kunci = 'HTTP_' . strtoupper(str_replace('-', '_', $nama));
+        return $_SERVER[$kunci] ?? null;
     }
 
     /** Parameter dari URL, misalnya {id}. Diisi oleh Router. */

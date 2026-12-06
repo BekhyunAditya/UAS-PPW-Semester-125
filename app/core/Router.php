@@ -3,31 +3,44 @@ namespace App\Core;
 
 /**
  * Router — resepsionis: mencocokkan metode HTTP + URL dengan route,
- * lalu memanggil method Controller yang ditunjuk.
+ * menjalankan Middleware, lalu memanggil method Controller.
  *
- * Catatan: route pertama yang cocok yang dipakai, jadi tulis route statis
+ * Bentuk: $router->get('/url/{param}', [Kelas::class, 'aksi'], ['auth', 'role:admin']);
+ *
+ * Route pertama yang cocok yang dipakai, jadi tulis route statis
  * (/pesanan/estimasi) SEBELUM route berparameter (/pesanan/{id}).
- * Belum ada middleware (login, peran); itu tahap berikutnya.
  */
 class Router
 {
     private array $routes = [];
 
-    public function get(string $pola, array $handler): void    { $this->tambah('GET', $pola, $handler); }
-    public function post(string $pola, array $handler): void   { $this->tambah('POST', $pola, $handler); }
-    public function put(string $pola, array $handler): void    { $this->tambah('PUT', $pola, $handler); }
-    public function patch(string $pola, array $handler): void  { $this->tambah('PATCH', $pola, $handler); }
-    public function delete(string $pola, array $handler): void { $this->tambah('DELETE', $pola, $handler); }
+    public function get(string $pola, array $handler, array $mw = []): void    { $this->tambah('GET', $pola, $handler, $mw); }
+    public function post(string $pola, array $handler, array $mw = []): void   { $this->tambah('POST', $pola, $handler, $mw); }
+    public function put(string $pola, array $handler, array $mw = []): void    { $this->tambah('PUT', $pola, $handler, $mw); }
+    public function patch(string $pola, array $handler, array $mw = []): void  { $this->tambah('PATCH', $pola, $handler, $mw); }
+    public function delete(string $pola, array $handler, array $mw = []): void { $this->tambah('DELETE', $pola, $handler, $mw); }
 
-    private function tambah(string $metode, string $pola, array $handler): void
+    private function tambah(string $metode, string $pola, array $handler, array $mw): void
     {
-        // Ubah {id} menjadi ekspresi reguler dengan nama: (?P<id>[^/]+)
-        $regex = '#^' . preg_replace('#\{([a-zA-Z_]+)\}#', '(?P<$1>[^/]+)', $pola) . '$#';
+        // Bagian tetap di-escape (tanda titik di '/masuk.html' berarti titik, bukan "huruf apa saja"),
+        // sedangkan {id} diubah menjadi ekspresi reguler dengan nama: (?P<id>[^/]+).
+        // Flag 'i' membuat URL tidak peka huruf besar-kecil (/Masuk.html sama dengan /masuk.html).
+        $bagian = preg_split('#(\{[a-zA-Z_]+\})#', $pola, -1, PREG_SPLIT_DELIM_CAPTURE | PREG_SPLIT_NO_EMPTY);
+        $isi    = '';
+        foreach ($bagian as $b) {
+            if (preg_match('#^\{([a-zA-Z_]+)\}$#', $b, $m)) {
+                $isi .= '(?P<' . $m[1] . '>[^/]+)';
+            } else {
+                $isi .= preg_quote($b, '#');
+            }
+        }
+        $regex = '#^' . $isi . '$#i';
 
         $this->routes[] = [
-            'metode'  => $metode,
-            'regex'   => $regex,
-            'handler' => $handler,
+            'metode'     => $metode,
+            'regex'      => $regex,
+            'handler'    => $handler,
+            'middleware' => $mw,
         ];
     }
 
@@ -43,6 +56,11 @@ class Router
 
             if ($route['metode'] !== $request->metode()) {
                 continue;
+            }
+
+            // Pemeriksaan login, peran, dan CSRF SEBELUM Controller disentuh
+            if (!Middleware::jalankan($route['middleware'], $request)) {
+                return;
             }
 
             // Ambil parameter bernama saja ({id}), buang indeks angka

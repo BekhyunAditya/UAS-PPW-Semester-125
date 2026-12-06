@@ -15,9 +15,10 @@ abstract class Controller
     }
 
     /**
-     * Menampilkan View dari app/Views.
+     * Menampilkan View dari app/Views. Nama boleh memakai subfolder, contoh: 'auth/Masuk'.
+     * Nama harus SAMA PERSIS dengan nama file (huruf besar-kecil dihitung di hosting Linux).
      * - nama.php  : dijalankan sebagai PHP, $data tersedia sebagai variabel
-     * - nama.html : ditampilkan apa adanya (untuk prototipe dari Tim Frontend)
+     * - nama.html : ditampilkan apa adanya (untuk halaman dari Tim Frontend)
      */
     protected function view(string $nama, array $data = []): void
     {
@@ -36,11 +37,32 @@ abstract class Controller
 
         if (is_file($dasar . '.html')) {
             header('Content-Type: text/html; charset=UTF-8');
-            readfile($dasar . '.html');
+            echo $this->sesuaikanAset((string) file_get_contents($dasar . '.html'));
             return;
         }
 
         throw new \RuntimeException("View tidak ditemukan: $nama");
+    }
+
+    /**
+     * Jika aplikasi dibuka dari subfolder (bukan document root), awali semua
+     * href/src/action yang berawalan "/" dengan folder dasar, supaya "/css/x.css"
+     * dan "/daftar" tetap benar. Jika public/ adalah document root, tidak ada yang diubah.
+     * Catatan: url(/img/...) di dalam file CSS tidak ikut diubah.
+     */
+    private function sesuaikanAset(string $html): string
+    {
+        $base = Request::basePath();
+        if ($base === '') {
+            return $html;
+        }
+
+        $awalan = htmlspecialchars($base, ENT_QUOTES, 'UTF-8');
+        return preg_replace_callback(
+            '~\b(href|src|action)=(["\'])/(?!/)~i',
+            fn(array $m): string => $m[1] . '=' . $m[2] . $awalan . '/',
+            $html
+        );
     }
 
     protected function sukses(string $pesan, $data = null, int $status = 200): void

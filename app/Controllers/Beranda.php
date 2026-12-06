@@ -5,9 +5,9 @@ use App\Core\Controller;
 
 class BerandaController extends Controller
 {
-    // GET / dan GET /masuk -> menampilkan halaman dari Tim Frontend
+    // GET /beranda (P1). Sesuaikan nama folder dengan lokasi file beranda.html yang sebenarnya.
     public function index(): void
     {
-        $this->view('auth/Masuk_Atau_Daftar');
+        $this->view('customer/beranda');
     }
 }

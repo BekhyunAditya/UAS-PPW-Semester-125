@@ -1,0 +1,29 @@
+<?php
+/**
+ * routes/api.php — route JSON. Variabel $router disediakan oleh public/index.php.
+ *
+ * Middleware: 'auth' (harus login), 'role:admin', 'role:admin,petugas', 'csrf', 'guest'.
+ * Route API belum memakai 'csrf' (keputusan tim masih terbuka); cookie sesi sudah SameSite=Lax.
+ */
+
+use App\Controllers\Api\PingController;
+use App\Controllers\Api\PesananController;
+use App\Controllers\Api\LayananController;
+use App\Controllers\Api\AuthController;
+
+/** @var \App\Core\Router $router */
+
+$router->get('/api/ping', [PingController::class, 'index']);
+
+// Autentikasi
+$router->post('/api/auth/register', [AuthController::class, 'register']);
+$router->post('/api/auth/login',    [AuthController::class, 'login']);
+$router->post('/api/auth/logout',   [AuthController::class, 'logout'], ['auth']);
+$router->get('/api/auth/me',        [AuthController::class, 'me'],     ['auth']);
+
+// Layanan (baca: publik)
+$router->get('/api/layanan',        [LayananController::class, 'index']);
+$router->get('/api/layanan/{id}',   [LayananController::class, 'show']);
+
+// Estimasi (prototipe; nanti memanggil Pesanan::hitungHarga). Butuh login.
+$router->post('/api/pesanan/estimasi', [PesananController::class, 'estimasi'], ['auth']);
