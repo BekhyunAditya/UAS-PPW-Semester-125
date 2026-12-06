@@ -21,7 +21,7 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->datetime('started_at');
-            $table->datetime('ended_at');
+            $table->datetime('ended_at')->nullable();
 
             $table->enum('method',['Micro','Klasik','Akademik','JamEfektif','DeskTime','DeepWork'])->default('Klasik');
             $table->enum('session_status',['Selesai','SedangBerlangsung', 'Batal'])->default('Selesai');

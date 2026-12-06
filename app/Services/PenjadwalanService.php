@@ -54,7 +54,7 @@ class PenjadwalanService
 
             ScheduleBlock::query()->where('user_id', $userId)->whereNotIn('block_status', $statusTerkunci)->delete();
 
-            Task::query()->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '<=', 0)->update(['status' => 'Belum Terjadwal',]);
+            Task::query()->where('user_id', $userId)->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '<=', 0)->update(['status' => 'Belum Terjadwal',]);
 
             $tugasAktif = Task::query()->where('user_id', $userId)->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '>', 0)->get();
 

@@ -75,6 +75,10 @@ class KetersediaanService
             throw ValidationException::withMessages([ 'exception_date' => 'Tanggal pengecualian harus berupa tanggal yang valid.', ]);
         }
 
+        if ($tanggal < now()->toDateString()) {
+            throw ValidationException::withMessages([ 'exception_date' => 'Tanggal pengecualian tidak boleh sebelum hari ini.', ]);
+        }
+
         $tersedia = filter_var( $data['is_available'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
 
         if ($tersedia === null) {
