@@ -212,6 +212,19 @@ a {
     transform: rotate(-6deg) scale(1.06);
 }
 
+.brand-logo {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
+    display: block;
+    transition: transform 0.25s ease;
+}
+
+.brand:hover .brand-logo,
+.auth-brand:hover .brand-logo {
+    transform: scale(1.06);
+}
+
 .sidebar-nav {
     flex: 1;
     padding: 16px 12px;

@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KuyFokus - Atur Tugas Kuliah, Jadwal Otomatis & Fokus Pomodoro</title>
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
     <!-- Font modern dari Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +20,7 @@
     <header class="lp-nav">
         <div class="lp-container lp-nav-inner">
             <a href="{{ route('home') }}" class="brand">
-                <span class="brand-icon">K</span>
+                <img src="{{ asset('logo.png') }}" alt="Logo KuyFokus" class="brand-logo">
                 <span>KuyFokus</span>
             </a>
 
