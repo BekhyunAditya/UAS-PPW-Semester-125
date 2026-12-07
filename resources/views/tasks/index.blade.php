@@ -82,6 +82,7 @@
                     <option value="Belum Terjadwal">Belum Terjadwal</option>
                     <option value="Terjadwal">Terjadwal</option>
                     <option value="Berisiko">Berisiko</option>
+                    <option value="Terlewat">Terlewat</option>
                     <option value="Selesai">Selesai</option>
                 </select>
             </div>
@@ -172,7 +173,7 @@
             const badgePrioritas = warnaPrioritas(tugas.priority);
             const kelasKartu = tugas.status === 'Selesai'
                 ? 'is-done'
-                : (tugas.status === 'Berisiko' ? 'is-risk' : '');
+                : (tugas.status === 'Berisiko' || tugas.status === 'Terlewat' ? 'is-risk' : '');
 
             return `
                 <div class="task-card ${kelasKartu}">
@@ -336,7 +337,7 @@
     // Helper warna badge & format teks
     function warnaStatus(status) {
         if (status === 'Selesai') return 'badge-green';
-        if (status === 'Berisiko') return 'badge-red';
+        if (status === 'Berisiko' || status === 'Terlewat') return 'badge-red';
         if (status === 'Terjadwal') return 'badge-indigo';
         return 'badge-gray';
     }

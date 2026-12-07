@@ -97,6 +97,7 @@ class FilterTugasService
             'terjadwal' => 'Terjadwal',
             'berisiko', 'berisiko deadline' => 'Berisiko',
             'selesai' => 'Selesai',
+            'terlewat' => 'Terlewat',
             default => throw ValidationException::withMessages([ 'status' => 'Status tugas yang dipilih tidak valid.', ]),
         };
     }
