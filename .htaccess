@@ -1,3 +1,6 @@
 # Untuk XAMPP/Apache: arahkan /api/... ke api/index.php
 RewriteEngine On
+
+# Jangan rewrite api/index.php ke dirinya sendiri (mencegah loop 500).
+RewriteCond %{REQUEST_URI} !/api/index\.php$
 RewriteRule ^api/ api/index.php [QSA,L]

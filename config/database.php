@@ -1,9 +1,10 @@
 <?php
 
-$host = 'localhost';
-$dbname = 'sipena_db'; // sesuaikan dengan nama database di phpMyAdmin
-$username = 'root';
-$password = ''; // Default XAMPP kosong
+// Default = XAMPP (root, tanpa password). Bisa dioverride lewat environment variable.
+$host     = getenv('DB_HOST') ?: 'localhost';
+$dbname   = getenv('DB_NAME') ?: 'sipena_db';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
 
 try {
     $pdo = new PDO(
