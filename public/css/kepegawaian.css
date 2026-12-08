@@ -1,0 +1,135 @@
+/* Kleanly Kepegawaian — Essential Styles with Bootstrap 5 */
+
+:root {
+  --yellow: #f8ff69;
+  --orange: #e89c4a;
+  --cream: #fff3e0;
+  --brown: #6b5335;
+  --brown-dark: #4a2c0f;
+  --dark: #04080f;
+  --font-main: 'Mona Sans', system-ui, sans-serif;
+  --font-cta: 'Poppins', system-ui, sans-serif;
+  --font-footer: 'Baloo 2', cursive, sans-serif;
+}
+
+body {
+  font-family: var(--font-main);
+  color: var(--dark);
+  background: #fff;
+  overflow-x: hidden;
+}
+.max-canvas { max-width: 1622px; margin: 0 auto; width: 100%; }
+
+/* ── NAVBAR ── */
+.navbar-wrapper {
+  background: #fff;
+  box-shadow: 0 4px 35px 6px rgba(0, 0, 0, .13);
+  border-radius: 0 0 10px 10px;
+}
+.navbar { height: 75px; padding: 0 43px; }
+.brand-logo { height: 55px; }
+.nav-links { gap: 3.5rem; }
+.nav-item { font-size: 18px; color: #000; text-decoration: none; }
+.nav-item:hover, .nav-item.active { color: var(--brown); font-weight: 600; }
+.btn-nav-booking {
+  background: var(--yellow);
+  color: #000;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 8px 32px;
+  border-radius: 17px;
+}
+.user-profile { gap: 14px; }
+.user-name { font-size: 15px; }
+.user-avatar { width: 50px; height: 50px; object-fit: cover; }
+.menu-toggle { display: none; flex-direction: column; gap: 5px; background: none; border: none; padding: 5px; }
+.menu-toggle .bar { width: 25px; height: 3px; background: #333; border-radius: 2px; }
+
+/* ── HERO ── */
+.hero-section {
+  background: linear-gradient(90deg, #fff44f 0%, #f5a65b 50%, #fff44f 100%);
+  min-height: 440px;
+}
+.hero-row { min-height: 440px; }
+.title-medium { font-size: 36px; font-weight: 500; line-height: 1.15; }
+.title-extrabold { font-size: 46px; font-weight: 800; line-height: 1.15; }
+.hero-description { font-size: 16px; line-height: 1.5; max-width: 360px; }
+.hero-worker-img {
+  height: 420px;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  object-position: bottom;
+  display: block;
+}
+
+.btn-brown {
+  background: var(--brown);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 14px;
+  padding: 10px 36px;
+  border: none;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.btn-brown:hover { opacity: .9; color: #fff; }
+.btn-discover { color: #fff; font-size: 14px; font-weight: 500; }
+
+/* ── INFO SECTION ── */
+.info-section { background: var(--cream); }
+.info-img { max-height: 380px; object-fit: cover; }
+.info-desc { font-size: 16px; color: #333; max-width: 360px; }
+
+/* ── CTA SECTION ── */
+.cta-title { font-family: var(--font-cta); font-size: 32px; font-weight: 700; line-height: 1.3; }
+.cta-highlight { color: var(--orange); }
+.cta-underline { max-width: 160px; }
+.btn-lg-daftar { padding: 14px 72px; font-size: 20px; border-radius: 14px; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--brown-dark);
+  color: #fff;
+  font-family: var(--font-footer);
+  min-height: 180px;
+}
+.footer-nav a { font-size: 16px; font-weight: 700; color: #fff; text-decoration: none; }
+.footer-nav a:hover { opacity: .8; }
+.footer-copyright { font-size: 11px; font-weight: 500; }
+
+/* ── MODAL ── */
+.modal-custom { display: none; position: fixed; inset: 0; z-index: 2000; }
+.modal-custom.active { display: flex; align-items: center; justify-content: center; }
+.modal-backdrop-custom { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); }
+.modal-dialog-custom {
+  position: relative;
+  background: #fff;
+  border-radius: 12px;
+  max-width: 480px;
+  width: 90%;
+  padding: 1.75rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
+}
+.modal-header-custom h4 { font-size: 1.25rem; color: var(--brown-dark); }
+.modal-close-custom { font-size: 1.5rem; color: #888; background: none; border: none; cursor: pointer; }
+
+@media (max-width: 768px) {
+  .menu-toggle { display: flex; }
+  .nav-links {
+    display: none !important;
+    position: absolute;
+    top: 75px; left: 0; right: 0;
+    background: #fff;
+    flex-direction: column;
+    padding: 1.5rem 0;
+    gap: 1.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+    z-index: 100;
+  }
+  .nav-links.active { display: flex !important; }
+  .title-medium { font-size: 28px; }
+  .title-extrabold { font-size: 34px; }
+  .user-name { display: none; }
+}
