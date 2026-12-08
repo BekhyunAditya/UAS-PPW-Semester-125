@@ -119,6 +119,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'update_registration_status':
             $registrationController->updateStatus();
             exit;
+        
+        case 'send_recovery':
+          $authController->sendRecovery();
+          exit;
 
         default:
             header('Location: index.php');
@@ -194,6 +198,15 @@ switch ($page) {
     case 'register':
         $authController->showRegister();
         break;
+    
+    // Lupa password //
+    case 'pemulihan_akun':
+      $authController->showRecovery();
+      break;
+    
+    case 'link_pemulihan_terkirim':
+      $authController->showRecoverySent();
+      break;
 
     // --------------------------------------
     // LOGOUT
