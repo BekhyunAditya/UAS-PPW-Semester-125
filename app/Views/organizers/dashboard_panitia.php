@@ -1,4 +1,7 @@
 <?php
+$baseUrl = '/seminar-information-website/SIPENA/index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
@@ -22,12 +25,24 @@ if (isset($registrations) && is_array($registrations)) {
     }
 }
 
-$totalSeminar = isset($totalSeminar) ? (int) $totalSeminar : (!empty($allSeminars) ? count($allSeminars) : 10);
-$totalPendaftaran = isset($totalPendaftaran) ? (int) $totalPendaftaran : (!empty($allRegistrations) ? count($allRegistrations) : 143);
+// Hitung jumlah pendaftar per seminar jika belum ada di array seminar
+$regCountBySeminar = array();
+foreach ($allRegistrations as $reg) {
+    $sId = isset($reg['id_seminar']) ? (int) $reg['id_seminar'] : (isset($reg['seminar_id']) ? (int) $reg['seminar_id'] : 0);
+    if ($sId > 0) {
+        if (!isset($regCountBySeminar[$sId])) {
+            $regCountBySeminar[$sId] = 0;
+        }
+        $regCountBySeminar[$sId]++;
+    }
+}
+
+$totalSeminar = isset($totalSeminar) ? (int) $totalSeminar : count($allSeminars);
+$totalPendaftaran = isset($totalPendaftaran) ? (int) $totalPendaftaran : count($allRegistrations);
 
 if (isset($pendaftarAktif)) {
     $pendaftarAktif = (int) $pendaftarAktif;
-} elseif (!empty($allRegistrations)) {
+} else {
     $aktifCount = 0;
     foreach ($allRegistrations as $reg) {
         $st = strtolower(trim(isset($reg['status_pendaftaran']) ? $reg['status_pendaftaran'] : (isset($reg['status']) ? $reg['status'] : '')));
@@ -36,8 +51,6 @@ if (isset($pendaftarAktif)) {
         }
     }
     $pendaftarAktif = $aktifCount;
-} else {
-    $pendaftarAktif = 80;
 }
 
 $latestSeminars = array();
@@ -51,9 +64,32 @@ $chartLabels = isset($chartLabels) && is_array($chartLabels)
     ? $chartLabels
     : array('Agu', 'Sep', 'Okt', 'Nov', 'Des');
 
-$chartData = isset($chartData) && is_array($chartData)
-    ? $chartData
-    : array(22, 58, 102, 124, 86);
+if (isset($chartData) && is_array($chartData)) {
+    $finalChartData = array_map('intval', array_values($chartData));
+} else {
+    $monthMap = array(
+        '08' => 0, '8' => 0,
+        '09' => 1, '9' => 1,
+        '10' => 2,
+        '11' => 3,
+        '12' => 4,
+    );
+    $finalChartData = array(0, 0, 0, 0, 0);
+
+    foreach ($allRegistrations as $reg) {
+        $tglRaw = !empty($reg['tanggal_daftar']) ? $reg['tanggal_daftar'] : (!empty($reg['created_at']) ? $reg['created_at'] : '');
+        if ($tglRaw !== '') {
+            $ts = strtotime($tglRaw);
+            if ($ts !== false) {
+                $bulanAngka = date('n', $ts);
+                if (isset($monthMap[(string) $bulanAngka])) {
+                    $idxBulan = $monthMap[(string) $bulanAngka];
+                    $finalChartData[$idxBulan]++;
+                }
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -71,7 +107,7 @@ $chartData = isset($chartData) && is_array($chartData)
   />
 
   <!-- CSS Eksternal -->
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/dashboard_panitia.css" />
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/dashboard_panitia.css" />
 
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -81,33 +117,33 @@ $chartData = isset($chartData) && is_array($chartData)
     <!-- Sidebar Navigasi (Muncul saat hamburger diklik) -->
     <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
       <div class="sidebar-top">
-        <a href="index.php?page=beranda" class="sidebar-brand" aria-label="Beranda SIPENA">
-          <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+        <a href="<?= $baseUrl ?>?page=beranda" class="sidebar-brand" aria-label="Beranda SIPENA">
+          <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
         </a>
 
         <nav class="sidebar-nav">
-          <a href="index.php?page=dashboard" class="nav-item active">
-            <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
+          <a href="<?= $baseUrl ?>?page=dashboard" class="nav-item active">
+            <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Dashboard</span>
           </a>
 
-          <a href="index.php?page=kelola_seminar" class="nav-item">
-            <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
+          <a href="<?= $baseUrl ?>?page=kelola_seminar" class="nav-item">
+            <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Kelola Seminar</span>
           </a>
 
-          <a href="index.php?page=kelola_pendaftaran" class="nav-item">
-            <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
+          <a href="<?= $baseUrl ?>?page=data_peserta" class="nav-item">
+            <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Data Peserta</span>
           </a>
 
-          <a href="index.php?page=kelola_pendaftaran" class="nav-item">
-            <img src="/seminar-information-website/SIPENA/public/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
+          <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="nav-item">
+            <img src="<?= $assetUrl ?>/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pendaftaran</span>
           </a>
 
-          <a href="index.php?page=profile" class="nav-item">
-            <img src="/seminar-information-website/SIPENA/public/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
+          <a href="<?= $baseUrl ?>?page=profile" class="nav-item">
+            <img src="<?= $assetUrl ?>/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
             <span>Pengaturan</span>
           </a>
         </nav>
@@ -115,8 +151,8 @@ $chartData = isset($chartData) && is_array($chartData)
 
       <!-- Tombol Keluar di Bagian Bawah -->
       <div class="sidebar-bottom">
-        <a href="index.php?page=logout" class="nav-item logout-link">
-          <img src="/seminar-information-website/SIPENA/public/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
+        <a href="<?= $baseUrl ?>?page=logout" class="nav-item logout-link">
+          <img src="<?= $assetUrl ?>/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
           <span>Keluar</span>
         </a>
       </div>
@@ -138,8 +174,8 @@ $chartData = isset($chartData) && is_array($chartData)
             <span></span>
           </button>
 
-          <a href="index.php?page=beranda" class="navbar-brand" aria-label="Beranda SIPENA">
-            <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
+          <a href="<?= $baseUrl ?>?page=beranda" class="navbar-brand" aria-label="Beranda SIPENA">
+            <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
           </a>
         </div>
 
@@ -147,17 +183,19 @@ $chartData = isset($chartData) && is_array($chartData)
           <div class="user-menu" id="userMenu">
             <button type="button" class="user-btn" id="userBtn" aria-expanded="false">
               <span class="user-avatar" aria-hidden="true">
-                <img src="/seminar-information-website/SIPENA/public/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
+                <img src="<?= $assetUrl ?>/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
               </span>
-              <span class="user-name"></span>
+              <span class="user-name"><?= htmlspecialchars($namaPanitia) ?></span>
               <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </button>
 
             <div class="dropdown-menu" id="dropdownMenu">
-              <a href="index.php?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a>
-              <a href="index.php?page=logout" class="logout-item">Keluar</a>
+              <a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a>
+              <a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a>
+              <a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a>
+              <a href="<?= $baseUrl ?>?page=logout" class="logout-item">Keluar</a>
             </div>
           </div>
         </div>
@@ -209,11 +247,21 @@ $chartData = isset($chartData) && is_array($chartData)
               <?php if (!empty($latestSeminars)): ?>
                 <?php foreach ($latestSeminars as $semItem): ?>
                   <?php
-                  $judulItem = !empty($semItem['nama_seminar']) ? $semItem['nama_seminar'] : 'Seminar';
+                  $semIdItem = isset($semItem['id_seminar']) ? (int) $semItem['id_seminar'] : (isset($semItem['id']) ? (int) $semItem['id'] : 0);
+                  $judulItem = !empty($semItem['nama_seminar'])
+                      ? $semItem['nama_seminar']
+                      : (!empty($semItem['judul']) ? $semItem['judul'] : 'Seminar');
                   $statusItem = !empty($semItem['status']) ? $semItem['status'] : 'Aktif';
-                  $jumlahItem = isset($semItem['jumlah_pendaftar'])
-                    ? (int) $semItem['jumlah_pendaftar']
-                    : (isset($semItem['terdaftar']) ? (int) $semItem['terdaftar'] : (isset($semItem['kuota']) ? (int) $semItem['kuota'] : 0));
+
+                  if (isset($semItem['jumlah_pendaftar'])) {
+                      $jumlahItem = (int) $semItem['jumlah_pendaftar'];
+                  } elseif (isset($semItem['total_pendaftar'])) {
+                      $jumlahItem = (int) $semItem['total_pendaftar'];
+                  } elseif ($semIdItem > 0 && isset($regCountBySeminar[$semIdItem])) {
+                      $jumlahItem = (int) $regCountBySeminar[$semIdItem];
+                  } else {
+                      $jumlahItem = 0;
+                  }
                   ?>
                   <li class="seminar-item">
                     <h3><?= htmlspecialchars($judulItem) ?></h3>
@@ -222,16 +270,8 @@ $chartData = isset($chartData) && is_array($chartData)
                 <?php endforeach; ?>
               <?php else: ?>
                 <li class="seminar-item">
-                  <h3>Seminar Teknologi</h3>
-                  <p>Aktif &bull; 35 peserta</p>
-                </li>
-                <li class="seminar-item">
-                  <h3>Workshop UI/UX</h3>
-                  <p>Aktif &bull; 35 peserta</p>
-                </li>
-                <li class="seminar-item">
-                  <h3>Seminar Data</h3>
-                  <p>Aktif &bull; 35 peserta</p>
+                  <h3>Belum ada seminar</h3>
+                  <p>0 peserta</p>
                 </li>
               <?php endif; ?>
             </ul>
@@ -243,7 +283,7 @@ $chartData = isset($chartData) && is_array($chartData)
 
   <script>
     const labelsBulan = <?= json_encode(array_values($chartLabels)) ?>;
-    const dataPendaftar = <?= json_encode(array_map('intval', array_values($chartData))) ?>;
+    const dataPendaftar = <?= json_encode(array_values($finalChartData)) ?>;
 
     const ctx = document.getElementById('registrationChart').getContext('2d');
     new Chart(ctx, {
