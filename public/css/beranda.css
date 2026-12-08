@@ -4,7 +4,8 @@ body {font-family: 'Open Sauce Sans', sans-serif;color: #193F75;background-color
 /*Navbar*/
 .navbar {height: 80px;display: flex;align-items: center;justify-content: space-between;padding: 0 36px 0 20px;border-bottom: 1.5px solid #193f75;background-color: #ffffff;}
 .logo{font-family: 'Bevan', serif;}
-.logo img{width: 190px;margin-top: 18px;height: auto;object-fit: contain;}.nav-menu {display: flex;align-items: center;gap: 50px;margin-left: auto;margin-right: 200px;}
+.logo img{width: 190px;margin-top: 18px;height: auto;object-fit: contain;}
+.nav-menu {display: flex;align-items: center;gap: 50px;margin-left: auto;margin-right: 200px;}
 .nav-menu a {text-decoration: none;color: #193f75;font-size: 20px;font-weight: 600;position: relative;padding: 12px 5px;}
 /* Garis kuning default */
 .nav-menu a::after {content: "";position: absolute;width: 0;height: 4px;background-color: #ffc333;border-radius: 10px;bottom: 0;left: 0;}
