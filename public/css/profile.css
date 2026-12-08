@@ -53,6 +53,7 @@ button {
     height: auto;
     object-fit: contain;
     flex-shrink: 0;
+    margin-top: 11px;
 }
 
 /* Menu navigasi */
@@ -61,7 +62,7 @@ button {
     align-items: center;
     gap: 50px;
     margin-left: auto;
-    margin-right: 315px;
+    margin-right: 316px;
 }
 
 .navbar-menu a {
@@ -562,11 +563,6 @@ button {
         padding: 15px 5%;
         flex-wrap: wrap;
         gap: 15px;
-    }
-
-    .navbar .navbar-left img.logo {
-        width: 130px;
-        margin-top: 18px;
     }
 
     .navbar-menu {

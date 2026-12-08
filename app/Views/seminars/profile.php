@@ -120,7 +120,7 @@ function profileEscape($value)
         <div class="navbar-left">
             <a href="index.php?page=beranda">
                 <img
-                    src="/seminar-information-website/SIPENA/public/assets/logo-sipena.png"
+                    src="/seminar-information-website/SIPENA/public/assets/sipena.png"
                     alt="Logo SIPENA"
                     class="logo"
                 >
