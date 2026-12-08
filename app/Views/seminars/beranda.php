@@ -79,7 +79,9 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
   <!--Navbar-->
   <header class="navbar">
     <div class="logo">
+      <a href="index.php?page=beranda">
       <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
+     </a>
     </div>
     <nav class="nav-menu">
       <a href="<?= $baseUrl ?>?page=beranda" class="active">Beranda</a>
