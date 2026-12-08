@@ -1,150 +1,437 @@
 <?php
-// Variabel dari RegistrationController::seminarParticipants():
-//   $seminars, $idSeminar, $statusFilter, $participants
-$h = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
-$namaUser   = isset($_SESSION['user']['nama']) ? $_SESSION['user']['nama'] : 'Panitia';
-$statusList = ['Menunggu', 'Terverifikasi', 'Ditolak'];
+$baseUrl = '/seminar-information-website/SIPENA/index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
+$user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
+$namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
+
+$regList = array();
+if (isset($participants) && is_array($participants)) {
+    $regList = $participants;
+} elseif (isset($registrations) && is_array($registrations)) {
+    $regList = $registrations;
+} elseif (isset($registrationModel) && is_object($registrationModel) && method_exists($registrationModel, 'getAll')) {
+    $fetched = $registrationModel->getAll();
+    if (is_array($fetched)) {
+        $regList = $fetched;
+    }
+}
+
+$seminarOptions = array();
+if (isset($seminars) && is_array($seminars) && !empty($seminars)) {
+    foreach ($seminars as $sem) {
+        $semId = isset($sem['id_seminar']) ? (int) $sem['id_seminar'] : (isset($sem['id']) ? (int) $sem['id'] : 0);
+        $semJudul = !empty($sem['judul']) ? $sem['judul'] : (!empty($sem['nama_seminar']) ? $sem['nama_seminar'] : '');
+        if ($semId > 0 && $semJudul !== '') {
+            $seminarOptions[$semId] = $semJudul;
+        }
+    }
+}
+foreach ($regList as $row) {
+    $semId = isset($row['id_seminar']) ? (int) $row['id_seminar'] : 0;
+    $semJudul = !empty($row['nama_seminar']) ? $row['nama_seminar'] : (!empty($row['judul_seminar']) ? $row['judul_seminar'] : '');
+    if ($semId > 0 && $semJudul !== '' && !isset($seminarOptions[$semId])) {
+        $seminarOptions[$semId] = $semJudul;
+    }
+}
+
+$selectedSeminar = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
+$selectedStatus = isset($_GET['status']) ? trim($_GET['status']) : '';
+$keyword = isset($_GET['q']) ? trim($_GET['q']) : '';
+$selectedId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+
+$filteredList = array();
+foreach ($regList as $idx => $row) {
+    $rowId = isset($row['id_pendaftaran']) ? (int) $row['id_pendaftaran'] : (isset($row['id']) ? (int) $row['id'] : ($idx + 1));
+    $rowSemId = isset($row['id_seminar']) ? (int) $row['id_seminar'] : 0;
+    $rowNama = !empty($row['nama_peserta']) ? $row['nama_peserta'] : (!empty($row['nama']) ? $row['nama'] : '-');
+    $rowNim = !empty($row['nim']) ? $row['nim'] : (!empty($row['nim_nip']) ? $row['nim_nip'] : '-');
+    $rowEmail = !empty($row['email']) ? $row['email'] : '-';
+    $rowHp = !empty($row['no_hp']) ? $row['no_hp'] : (!empty($row['no_telepon']) ? $row['no_telepon'] : '-');
+    $rowSeminar = !empty($row['nama_seminar']) ? $row['nama_seminar'] : (isset($seminarOptions[$rowSemId]) ? $seminarOptions[$rowSemId] : '-');
+    $rowTanggal = !empty($row['tanggal_daftar']) ? $row['tanggal_daftar'] : (!empty($row['created_at']) ? $row['created_at'] : '-');
+
+    $rawStatus = !empty($row['status_pendaftaran']) ? $row['status_pendaftaran'] : (!empty($row['status']) ? $row['status'] : 'Menunggu Verifikasi');
+    $lowerStatus = strtolower(trim($rawStatus));
+
+    if (in_array($lowerStatus, array('ok', 'terverifikasi', 'diterima', 'disetujui', 'verified', 'approved'), true)) {
+        $badgeClass = 'badge-ok';
+        $badgeLabel = 'Terverifikasi';
+        $filterKey = 'terverifikasi';
+    } elseif (in_array($lowerStatus, array('no', 'ditolak', 'rejected'), true)) {
+        $badgeClass = 'badge-no';
+        $badgeLabel = 'Ditolak';
+        $filterKey = 'ditolak';
+    } else {
+        $badgeClass = 'badge-wait';
+        $badgeLabel = 'Menunggu';
+        $filterKey = 'menunggu';
+    }
+
+    if ($selectedSeminar > 0 && $rowSemId !== $selectedSeminar) {
+        continue;
+    }
+
+    if ($selectedStatus !== '' && strtolower($selectedStatus) !== 'semua' && $filterKey !== strtolower($selectedStatus)) {
+        continue;
+    }
+
+    if ($keyword !== '') {
+        $haystack = strtolower($rowNama . ' ' . $rowNim . ' ' . $rowEmail . ' ' . $rowHp . ' ' . $badgeLabel);
+        if (strpos($haystack, strtolower($keyword)) === false) {
+            continue;
+        }
+    }
+
+    $filteredList[] = array(
+        'id' => $rowId,
+        'nama' => $rowNama,
+        'nim' => $rowNim,
+        'email' => $rowEmail,
+        'no_hp' => $rowHp,
+        'seminar' => $rowSeminar,
+        'tanggal' => $rowTanggal,
+        'badge_class' => $badgeClass,
+        'badge_label' => $badgeLabel,
+    );
+}
+
+$activeDetail = null;
+if ($selectedId > 0) {
+    foreach ($filteredList as $item) {
+        if ($item['id'] === $selectedId) {
+            $activeDetail = $item;
+            break;
+        }
+    }
+    if ($activeDetail === null) {
+        foreach ($regList as $idx => $row) {
+            $rowId = isset($row['id_pendaftaran']) ? (int) $row['id_pendaftaran'] : (isset($row['id']) ? (int) $row['id'] : ($idx + 1));
+            if ($rowId === $selectedId) {
+                $rawStatus = !empty($row['status_pendaftaran']) ? $row['status_pendaftaran'] : (!empty($row['status']) ? $row['status'] : 'Menunggu Verifikasi');
+                $lowerStatus = strtolower(trim($rawStatus));
+                $badgeClass = in_array($lowerStatus, array('ok', 'terverifikasi', 'diterima', 'disetujui', 'verified', 'approved'), true)
+                    ? 'badge-ok'
+                    : (in_array($lowerStatus, array('no', 'ditolak', 'rejected'), true) ? 'badge-no' : 'badge-wait');
+                $badgeLabel = $badgeClass === 'badge-ok' ? 'Terverifikasi' : ($badgeClass === 'badge-no' ? 'Ditolak' : 'Menunggu');
+
+                $activeDetail = array(
+                    'id' => $rowId,
+                    'nama' => !empty($row['nama_peserta']) ? $row['nama_peserta'] : (!empty($row['nama']) ? $row['nama'] : '-'),
+                    'nim' => !empty($row['nim']) ? $row['nim'] : (!empty($row['nim_nip']) ? $row['nim_nip'] : '-'),
+                    'email' => !empty($row['email']) ? $row['email'] : '-',
+                    'no_hp' => !empty($row['no_hp']) ? $row['no_hp'] : (!empty($row['no_telepon']) ? $row['no_telepon'] : '-'),
+                    'seminar' => !empty($row['nama_seminar']) ? $row['nama_seminar'] : '-',
+                    'tanggal' => !empty($row['tanggal_daftar']) ? $row['tanggal_daftar'] : (!empty($row['created_at']) ? $row['created_at'] : '-'),
+                    'badge_class' => $badgeClass,
+                    'badge_label' => $badgeLabel,
+                );
+                break;
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data Peserta | SIPENA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Peserta - SIPENA</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="public/css/data_peserta.css">
-</head>
-<body>
+  <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar" aria-label="Menu panitia">
-    <a href="index.php?page=dashboard" class="brand">
-      <svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true">
-        <rect x="9" y="2" width="22" height="22" fill="#FFC83D"/>
-        <circle cx="20" cy="12" r="4" fill="none" stroke="#fff" stroke-width="2"/>
-        <circle cx="14" cy="19" r="5" fill="#173B6C"/>
-        <rect x="3" y="26" width="22" height="4" rx="1" fill="#173B6C"/>
-        <rect x="5" y="31" width="18" height="7" rx="1" fill="#173B6C"/>
-      </svg>
-      <span class="brand-text">SIPENA</span>
-    </a>
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/data_peserta.css">
+</head>
+<body class="collapsed">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
+      <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
+    </div>
 
     <nav class="menu">
-      <a href="index.php?page=dashboard" class="menu-link">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 16v-4M12 16V9M16 16v-2"/></svg>
-        Dashboard
+      <a href="<?= $baseUrl ?>?page=dashboard" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="">
+        <span>Dashboard</span>
       </a>
-      <a href="index.php?page=kelola_seminar" class="menu-link">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>
-        Kelola Seminar
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="">
+        <span>Kelola Seminar</span>
       </a>
-      <a href="index.php?page=data_peserta" class="menu-link active" aria-current="page">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><circle cx="6" cy="16" r="2.5"/><circle cx="18" cy="16" r="2.5"/><path d="M12 9v3M9 14l-1 .5M15 14l1 .5"/></svg>
-        Data Peserta
+      <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item active">
+        <img src="<?= $assetUrl ?>/assets/peserta.png" alt="">
+        <span>Data Peserta</span>
       </a>
-      <a href="#" class="menu-link"><!-- TODO: halaman Kelola Pendaftaran -->
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3z"/></svg>
-        Pendaftaran
+      <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/logoDaftar.png" alt="">
+        <span>Pendaftaran</span>
       </a>
-      <a href="#" class="menu-link"><!-- TODO: halaman Pengaturan -->
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
-        Pengaturan
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/setting.png" alt="">
+        <span>Pengaturan</span>
       </a>
     </nav>
 
-    <a href="index.php?page=logout" class="menu-link logout">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M9 12h11M16 8l4 4-4 4"/></svg>
-      Keluar
+    <a href="<?= $baseUrl ?>?page=logout" class="menu-item menu-exit">
+      <img src="<?= $assetUrl ?>/assets/exit.png" alt="">
+      <span>Keluar</span>
     </a>
   </aside>
-  <div class="overlay" id="overlay"></div>
 
-  <!-- KONTEN UTAMA -->
-  <div class="main">
+  <!-- ================= KONTEN UTAMA ================= -->
+  <div class="main" id="main">
+
+    <!-- TOPBAR -->
     <header class="topbar">
-      <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-      <a href="index.php?page=dashboard" class="brand brand-mobile">
-        <span class="brand-text">SIPENA</span>
-      </a>
-      <button class="user" type="button">
-        <svg class="avatar" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#173B6C"/><circle cx="12" cy="9" r="3.6" fill="#fff"/><path d="M5.5 19.5a7 7 0 0 1 13 0A11 11 0 0 1 5.5 19.5z" fill="#fff"/></svg>
-        <span><?= $h($namaUser) ?></span>
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
-      </button>
+      <div class="topbar-left">
+        <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
+          <span></span><span></span><span></span>
+        </button>
+        <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
+      </div>
+
+      <!-- PROFIL + DROPDOWN -->
+      <div class="profile" id="profile">
+        <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+          <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon">
+          <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
+          <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron">
+        </button>
+
+        <ul class="dropdown" id="dropdown">
+          <li><a href="<?= $baseUrl ?>?page=profile">Profil Saya</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_seminar">Kelola Seminar</a></li>
+          <li><a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
+          <li class="divider"></li>
+          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
+        </ul>
+      </div>
     </header>
 
+    <!-- ISI HALAMAN -->
     <main class="content">
       <h1>Data Peserta</h1>
       <p class="subtitle">Lihat dan kelola peserta yang telah mendaftar pada seminar Anda</p>
 
-      <form class="filters" method="get" action="index.php">
+      <!-- FILTER & PENCARIAN -->
+      <form action="<?= $baseUrl ?>" method="GET" class="filter-bar">
         <input type="hidden" name="page" value="data_peserta">
-        <div class="select-wrap grow">
-          <label for="filter-seminar" class="sr-only">Pilih seminar</label>
-          <select id="filter-seminar" name="id_seminar">
-            <?php foreach ($seminars as $s): ?>
-              <option value="<?= (int) $s['id_seminar'] ?>" <?= (int) $s['id_seminar'] === (int) $idSeminar ? 'selected' : '' ?>>
-                <?= $h($s['nama_seminar']) ?>
+
+        <div class="select-wrap">
+          <select name="seminar_id" class="filter-select" aria-label="Pilih seminar">
+            <option value="0">Semua Seminar</option>
+            <?php foreach ($seminarOptions as $sId => $sJudul): ?>
+              <option value="<?= (int) $sId ?>" <?= $selectedSeminar === (int) $sId ? 'selected' : '' ?>>
+                <?= htmlspecialchars($sJudul) ?>
               </option>
             <?php endforeach; ?>
           </select>
         </div>
-        <div class="select-wrap">
-          <label for="filter-status" class="sr-only">Filter status</label>
-          <select id="filter-status" name="status">
-            <option value="">Semua Status</option>
-            <?php foreach ($statusList as $st): ?>
-              <option value="<?= $h($st) ?>" <?= $statusFilter === $st ? 'selected' : '' ?>><?= $h($st) ?></option>
-            <?php endforeach; ?>
+
+        <div class="search-box">
+          <select name="status" class="status-filter" aria-label="Filter status">
+            <option value="" <?= $selectedStatus === '' ? 'selected' : '' ?>>Semua Status</option>
+            <option value="menunggu" <?= strtolower($selectedStatus) === 'menunggu' ? 'selected' : '' ?>>Menunggu</option>
+            <option value="terverifikasi" <?= strtolower($selectedStatus) === 'terverifikasi' ? 'selected' : '' ?>>Terverifikasi</option>
+            <option value="ditolak" <?= strtolower($selectedStatus) === 'ditolak' ? 'selected' : '' ?>>Ditolak</option>
           </select>
+          <input type="text" name="q" value="<?= htmlspecialchars($keyword) ?>" placeholder="Cari nama atau NIM..." aria-label="Cari peserta">
+          <button type="submit" class="btn-search" aria-label="Cari">
+            <img src="<?= $assetUrl ?>/assets/lihat.png" alt="Cari">
+          </button>
         </div>
-        <noscript><button type="submit">Terapkan</button></noscript>
       </form>
 
-      <section class="table-card" aria-label="Daftar peserta">
-        <div class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>No.</th>
-                <th>Nama Peserta</th>
-                <th>NIM</th>
-                <th>Email</th>
-                <th>No Hp</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              <?php foreach ($participants as $i => $p): ?>
-                <?php
-                  $st = $p['status_pendaftaran'];
-                  $badge = $st === 'Terverifikasi' ? 'badge-ok' : ($st === 'Ditolak' ? 'badge-no' : 'badge-wait');
-                ?>
+      <!-- LAYOUT KIRI (DETAIL PESERTA SAAT DIKLIK) + KANAN (TABEL DATA PESERTA) -->
+      <div class="data-layout <?= $activeDetail ? 'has-detail' : 'table-only' ?>">
+
+        <!-- PANEL DETAIL (MUNCUL SAAT SALAH SATU PESERTA DIKLIK) -->
+        <aside class="detail-panel" id="detailPanel" <?= $activeDetail ? '' : 'hidden' ?>>
+          <div class="detail-header">
+            <h2>Detail Peserta</h2>
+            <a href="<?= $baseUrl ?>?page=data_peserta" class="btn-tutup-detail" id="btnCloseDetail" aria-label="Tutup detail">&times;</a>
+          </div>
+
+          <div class="detail-body">
+            <div class="detail-item">
+              <span class="detail-label">Nama Peserta</span>
+              <span class="detail-value" id="detailNama"><?= $activeDetail ? htmlspecialchars($activeDetail['nama']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">NIM</span>
+              <span class="detail-value" id="detailNim"><?= $activeDetail ? htmlspecialchars($activeDetail['nim']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Email</span>
+              <span class="detail-value" id="detailEmail"><?= $activeDetail ? htmlspecialchars($activeDetail['email']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">No Hp</span>
+              <span class="detail-value" id="detailHp"><?= $activeDetail ? htmlspecialchars($activeDetail['no_hp']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Seminar</span>
+              <span class="detail-value" id="detailSeminar"><?= $activeDetail ? htmlspecialchars($activeDetail['seminar']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Tanggal Daftar</span>
+              <span class="detail-value" id="detailTanggal"><?= $activeDetail ? htmlspecialchars($activeDetail['tanggal']) : '-' ?></span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Status</span>
+              <span id="detailStatusBadge" class="status-badge <?= $activeDetail ? htmlspecialchars($activeDetail['badge_class']) : 'badge-wait' ?>">
+                <?= $activeDetail ? htmlspecialchars($activeDetail['badge_label']) : 'Menunggu' ?>
+              </span>
+            </div>
+          </div>
+
+          <div class="detail-footer">
+            <a
+              href="<?= $baseUrl ?>?page=kelola_pendaftaran&id=<?= $activeDetail ? (int) $activeDetail['id'] : 0 ?>"
+              id="detailKelolaLink"
+              class="btn-kelola"
+            >
+              Kelola Status Pendaftaran
+            </a>
+          </div>
+        </aside>
+
+        <!-- PANEL KANAN: TABEL DATA PESERTA -->
+        <section class="table-card">
+          <div class="table-responsive">
+            <table class="peserta-table">
+              <thead>
                 <tr>
-                  <td><?= $i + 1 ?></td>
-                  <td><?= $h($p['nama_peserta']) ?></td>
-                  <td><?= $h($p['nim_nip']) ?></td>
-                  <td><?= $h($p['email']) ?></td>
-                  <td><?= $h($p['no_telepon']) ?></td>
-                  <td><span class="badge <?= $badge ?>"><?= $h($st) ?></span></td>
+                  <th>No.</th>
+                  <th>Nama Peserta</th>
+                  <th>NIM</th>
+                  <th>Email</th>
+                  <th>No Hp</th>
+                  <th>Status</th>
                 </tr>
-              <?php endforeach; ?>
-            </tbody>
-          </table>
-        </div>
-        <?php if (empty($participants)): ?>
-          <p class="empty">
-            <?= $statusFilter !== '' ? 'Tidak ada peserta dengan status ini.' : 'Belum ada peserta yang mendaftar pada seminar ini.' ?>
-          </p>
-        <?php endif; ?>
-      </section>
+              </thead>
+              <tbody>
+                <?php if (empty($filteredList)): ?>
+                  <tr>
+                    <td colspan="6" class="empty-row">Belum ada data peserta yang sesuai.</td>
+                  </tr>
+                <?php else: ?>
+                  <?php foreach ($filteredList as $i => $item): ?>
+                    <?php $isSelected = ($activeDetail && $activeDetail['id'] === $item['id']); ?>
+                    <tr
+                      class="peserta-row <?= $isSelected ? 'selected' : '' ?>"
+                      tabindex="0"
+                      data-id="<?= (int) $item['id'] ?>"
+                      data-nama="<?= htmlspecialchars($item['nama'], ENT_QUOTES) ?>"
+                      data-nim="<?= htmlspecialchars($item['nim'], ENT_QUOTES) ?>"
+                      data-email="<?= htmlspecialchars($item['email'], ENT_QUOTES) ?>"
+                      data-hp="<?= htmlspecialchars($item['no_hp'], ENT_QUOTES) ?>"
+                      data-seminar="<?= htmlspecialchars($item['seminar'], ENT_QUOTES) ?>"
+                      data-tanggal="<?= htmlspecialchars($item['tanggal'], ENT_QUOTES) ?>"
+                      data-status="<?= htmlspecialchars($item['badge_label'], ENT_QUOTES) ?>"
+                      data-badge-class="<?= htmlspecialchars($item['badge_class'], ENT_QUOTES) ?>"
+                    >
+                      <td><?= $i + 1 ?></td>
+                      <td class="col-nama"><?= htmlspecialchars($item['nama']) ?></td>
+                      <td><?= htmlspecialchars($item['nim']) ?></td>
+                      <td class="col-email"><?= htmlspecialchars($item['email']) ?></td>
+                      <td><?= htmlspecialchars($item['no_hp']) ?></td>
+                      <td>
+                        <span class="status-badge <?= htmlspecialchars($item['badge_class']) ?>">
+                          <?= htmlspecialchars($item['badge_label']) ?>
+                        </span>
+                      </td>
+                    </tr>
+                  <?php endforeach; ?>
+                <?php endif; ?>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
     </main>
   </div>
 
-  <script src="public/js/data_peserta.js"></script>
+  <script>
+    const SIPENA_BASE_URL = <?= json_encode($baseUrl) ?>;
+
+    const body = document.body;
+    const btnBurger = document.getElementById('btnBurger');
+    const btnClose = document.getElementById('btnClose');
+
+    btnBurger.addEventListener('click', () => body.classList.remove('collapsed'));
+    btnClose.addEventListener('click', () => body.classList.add('collapsed'));
+
+    const profile = document.getElementById('profile');
+    const profileBtn = document.getElementById('profileBtn');
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = profile.classList.toggle('open');
+      profileBtn.setAttribute('aria-expanded', open);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profile.contains(e.target)) {
+        profile.classList.remove('open');
+        profileBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    const dataLayout = document.querySelector('.data-layout');
+    const detailPanel = document.getElementById('detailPanel');
+    const btnCloseDetail = document.getElementById('btnCloseDetail');
+    const rows = document.querySelectorAll('.peserta-row');
+
+    function openDetailFromRow(row) {
+      document.getElementById('detailNama').textContent = row.dataset.nama || '-';
+      document.getElementById('detailNim').textContent = row.dataset.nim || '-';
+      document.getElementById('detailEmail').textContent = row.dataset.email || '-';
+      document.getElementById('detailHp').textContent = row.dataset.hp || '-';
+      document.getElementById('detailSeminar').textContent = row.dataset.seminar || '-';
+      document.getElementById('detailTanggal').textContent = row.dataset.tanggal || '-';
+
+      const badge = document.getElementById('detailStatusBadge');
+      badge.textContent = row.dataset.status || 'Menunggu';
+      badge.className = 'status-badge ' + (row.dataset.badgeClass || 'badge-wait');
+
+      const link = document.getElementById('detailKelolaLink');
+      link.href = SIPENA_BASE_URL + '?page=kelola_pendaftaran&id=' + encodeURIComponent(row.dataset.id || '');
+
+      rows.forEach(r => r.classList.remove('selected'));
+      row.classList.add('selected');
+
+      detailPanel.hidden = false;
+      dataLayout.classList.remove('table-only');
+      dataLayout.classList.add('has-detail');
+    }
+
+    rows.forEach(row => {
+      row.addEventListener('click', () => openDetailFromRow(row));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openDetailFromRow(row);
+        }
+      });
+    });
+
+    if (btnCloseDetail) {
+      btnCloseDetail.addEventListener('click', (e) => {
+        e.preventDefault();
+        detailPanel.hidden = true;
+        dataLayout.classList.remove('has-detail');
+        dataLayout.classList.add('table-only');
+        rows.forEach(r => r.classList.remove('selected'));
+      });
+    }
+  </script>
 </body>
 </html>

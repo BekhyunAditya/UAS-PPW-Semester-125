@@ -90,6 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'update_seminar':
             if (method_exists($seminarController, 'update')) {
                 $seminarController->update();
+            } else {
+                header('Location: index.php?page=kelola_seminar');
             }
             exit;
 
@@ -119,10 +121,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'update_registration_status':
             $registrationController->updateStatus();
             exit;
-        
+
         case 'send_recovery':
-          $authController->sendRecovery();
-          exit;
+            $authController->sendRecovery();
+            exit;
 
         default:
             header('Location: index.php');
@@ -198,15 +200,18 @@ switch ($page) {
     case 'register':
         $authController->showRegister();
         break;
-    
-    // Lupa password //
+
+    // --------------------------------------
+    // LUPA PASSWORD / PEMULIHAN AKUN
+    // --------------------------------------
+
     case 'pemulihan_akun':
-      $authController->showRecovery();
-      break;
-    
+        $authController->showRecovery();
+        break;
+
     case 'link_pemulihan_terkirim':
-      $authController->showRecoverySent();
-      break;
+        $authController->showRecoverySent();
+        break;
 
     // --------------------------------------
     // LOGOUT
@@ -232,13 +237,27 @@ switch ($page) {
 
         if (
             empty($_SESSION['user']) ||
-            $_SESSION['user']['role'] !== 'penyelenggara'
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
         ) {
             header('Location: index.php?page=login');
             exit;
         }
 
-        $seminars = $seminarModel->getAll();
+        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
+        $registrations = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+
+        $totalSeminar = is_array($seminars) ? count($seminars) : 0;
+        $totalPendaftaran = is_array($registrations) ? count($registrations) : 0;
+
+        $pendaftarAktif = 0;
+        if (is_array($registrations)) {
+            foreach ($registrations as $reg) {
+                $st = strtolower(trim($reg['status_pendaftaran'] ?? ($reg['status'] ?? '')));
+                if (in_array($st, ['terverifikasi', 'diterima', 'disetujui', 'aktif', 'ok', 'verified', 'approved'], true)) {
+                    $pendaftarAktif++;
+                }
+            }
+        }
 
         if (file_exists(__DIR__ . '/app/Views/organizers/dashboard_panitia.php')) {
             require __DIR__ . '/app/Views/organizers/dashboard_panitia.php';
@@ -256,13 +275,13 @@ switch ($page) {
 
         if (
             empty($_SESSION['user']) ||
-            $_SESSION['user']['role'] !== 'penyelenggara'
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
         ) {
             header('Location: index.php?page=login');
             exit;
         }
 
-        $seminars = $seminarModel->getAll();
+        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
 
         if (file_exists(__DIR__ . '/app/Views/organizers/KelolaSeminar.php')) {
             require __DIR__ . '/app/Views/organizers/KelolaSeminar.php';
@@ -280,7 +299,7 @@ switch ($page) {
 
         if (
             empty($_SESSION['user']) ||
-            $_SESSION['user']['role'] !== 'penyelenggara'
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
         ) {
             header('Location: index.php?page=login');
             exit;
@@ -302,7 +321,7 @@ switch ($page) {
 
         if (
             empty($_SESSION['user']) ||
-            $_SESSION['user']['role'] !== 'penyelenggara'
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
         ) {
             header('Location: index.php?page=login');
             exit;
@@ -324,17 +343,58 @@ switch ($page) {
     // --------------------------------------
 
     case 'data_peserta':
-    case 'kelola_pendaftaran':
 
         if (
             empty($_SESSION['user']) ||
-            $_SESSION['user']['role'] !== 'penyelenggara'
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
         ) {
             header('Location: index.php?page=login');
             exit;
         }
 
-        $registrationController->seminarParticipants();
+        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
+
+        $seminarId = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
+        if ($seminarId > 0 && method_exists($registrationModel, 'getBySeminar')) {
+            $registrations = $registrationModel->getBySeminar($seminarId);
+        } elseif (method_exists($registrationModel, 'getAll')) {
+            $registrations = $registrationModel->getAll();
+        } else {
+            $registrations = [];
+        }
+
+        if (file_exists(__DIR__ . '/app/Views/admin/data_peserta.php')) {
+            require __DIR__ . '/app/Views/admin/data_peserta.php';
+        } elseif (file_exists(__DIR__ . '/app/Views/organizers/data_peserta.php')) {
+            require __DIR__ . '/app/Views/organizers/data_peserta.php';
+        } else {
+            $registrationController->seminarParticipants();
+        }
+
+        break;
+
+    // --------------------------------------
+    // KELOLA PENDAFTARAN
+    // --------------------------------------
+
+    case 'kelola_pendaftaran':
+
+        if (
+            empty($_SESSION['user']) ||
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
+        ) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        $registrations = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+
+        if (file_exists(__DIR__ . '/app/Views/organizers/KelolaPendaftaran.php')) {
+            require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
+        } else {
+            $registrationController->seminarParticipants();
+        }
+
         break;
 
     // --------------------------------------

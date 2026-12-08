@@ -1,4 +1,7 @@
 <?php
+$baseUrl = '/seminar-information-website/SIPENA/index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
@@ -95,42 +98,42 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/KelolaPendaftaran.css">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/KelolaPendaftaran.css">
 </head>
 <body class="collapsed">
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
+      <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
       <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
     </div>
 
     <nav class="menu">
-      <a href="index.php?page=dashboard" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
+      <a href="<?= $baseUrl ?>?page=dashboard" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="index.php?page=kelola_seminar" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="index.php?page=data_peserta" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
+      <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/peserta.png" alt="">
         <span>Data Peserta</span>
       </a>
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
+      <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item active">
+        <img src="<?= $assetUrl ?>/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
       </a>
-      <a href="index.php?page=profile" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/setting.png" alt="">
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/setting.png" alt="">
         <span>Pengaturan</span>
       </a>
     </nav>
 
-    <a href="index.php?page=logout" class="menu-item menu-exit">
-      <img src="/seminar-information-website/SIPENA/public/assets/exit.png" alt="">
+    <a href="<?= $baseUrl ?>?page=logout" class="menu-item menu-exit">
+      <img src="<?= $assetUrl ?>/assets/exit.png" alt="">
       <span>Keluar</span>
     </a>
   </aside>
@@ -144,24 +147,24 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
           <span></span><span></span><span></span>
         </button>
-        <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
+        <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg" alt="" class="profile-icon">
+          <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon">
           <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
-          <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
+          <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron">
         </button>
 
         <ul class="dropdown" id="dropdown">
-          <li><a href="index.php?page=profile">Profil Saya</a></li>
-          <li><a href="index.php?page=kelola_seminar">Kelola Seminar</a></li>
-          <li><a href="index.php?page=data_peserta">Data Peserta</a></li>
-          <li><a href="index.php?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
+          <li><a href="<?= $baseUrl ?>?page=profile">Profil Saya</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_seminar">Kelola Seminar</a></li>
+          <li><a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
           <li class="divider"></li>
-          <li><a href="index.php?page=logout" class="danger">Keluar</a></li>
+          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
         </ul>
       </div>
     </header>
@@ -186,7 +189,7 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
             $isActiveItem = ($rowId === $idReg);
             ?>
             <a
-              href="index.php?page=kelola_pendaftaran&id=<?= $rowId ?>"
+              href="<?= $baseUrl ?>?page=kelola_pendaftaran&id=<?= $rowId ?>"
               style="padding: 6px 12px; border-radius: 8px; text-decoration: none; font-size: 13px; background: <?= $isActiveItem ? '#173B6C' : '#DCEBFA' ?>; color: <?= $isActiveItem ? '#ffffff' : '#173B6C' ?>;"
             >
               <?= htmlspecialchars($rowNama) ?>
@@ -195,7 +198,7 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
         </div>
       <?php endif; ?>
 
-      <form action="index.php" method="POST" class="card">
+      <form action="<?= $baseUrl ?>" method="POST" class="card">
         <input type="hidden" name="action" value="update_registration_status">
         <input type="hidden" name="id_pendaftaran" value="<?= $idReg ?>">
 
