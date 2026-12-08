@@ -87,7 +87,7 @@ $oldRole = isset($_POST['role']) ? $_POST['role'] : (isset($_POST['jenis_akun'])
 
 						<!--No HP-->
 						<div class="form-group">
-							<label for="hp">Nomor Telefon</label>
+							<label for="hp">Nomor Telepon</label>
 							<div class="input-wrapper">
 								<img src="/seminar-information-website/SIPENA/public/assets/phone.png" alt="Icon Telefon" class="input-icon">
 								<input type="tel" id="hp" name="no_telepon" placeholder="Contoh: 081234567890" value="<?= htmlspecialchars($oldHp) ?>" required>

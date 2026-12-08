@@ -38,7 +38,7 @@ body {
     align-items: center;
     gap: 50px;
     margin-left: auto;
-    margin-right: 200px;
+    margin-right: 316px;
 }
 
 .nav-menu a {
@@ -356,11 +356,12 @@ body {
     display: none;
   }
 
-  .nav-menu {
-    display: none;
-  }
-
   .info-card {
     padding: 24px 20px;
   }
+}
+.btn-daftar-sekarang.disabled {
+    background-color: #CBD5E1;
+    color: #64748B;
+    cursor: not-allowed;
 }

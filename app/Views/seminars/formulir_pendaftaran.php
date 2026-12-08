@@ -45,7 +45,7 @@ $oldTelepon = isset($_POST['telepon']) ? $_POST['telepon'] : $hpUserSession;
 
 			<div class="logo">
 				<a href="index.php?page=beranda">
-				<img src="/seminar-information-website/SIPENA/public/assets/logo-sipena.png" alt="logo SIPENA">
+				<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="logo SIPENA">
 				</a>
 			</div>
 
