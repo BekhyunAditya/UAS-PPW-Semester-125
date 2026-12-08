@@ -118,11 +118,13 @@ function profileEscape($value)
     <nav class="navbar">
 
         <div class="navbar-left">
-            <img
-                src="/seminar-information-website/SIPENA/public/assets/logo-sipena.png"
-                alt="Logo SIPENA"
-                class="logo"
-            >
+            <a href="index.php?page=beranda">
+                <img
+                    src="/seminar-information-website/SIPENA/public/assets/logo-sipena.png"
+                    alt="Logo SIPENA"
+                    class="logo"
+                >
+            </a>
         </div>
 
         <div class="navbar-menu">

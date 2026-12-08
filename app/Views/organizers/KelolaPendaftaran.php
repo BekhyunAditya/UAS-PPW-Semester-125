@@ -115,11 +115,11 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
         <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item active">
+      <a href="index.php?page=data_peserta" class="menu-item">
         <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
         <span>Data Peserta</span>
       </a>
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item">
+      <a href="index.php?page=kelola_pendaftaran" class="menu-item active">
         <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
       </a>
@@ -158,6 +158,7 @@ $pesanSukses = isset($_GET['updated']) && $_GET['updated'] === '1'
         <ul class="dropdown" id="dropdown">
           <li><a href="index.php?page=profile">Profil Saya</a></li>
           <li><a href="index.php?page=kelola_seminar">Kelola Seminar</a></li>
+          <li><a href="index.php?page=data_peserta">Data Peserta</a></li>
           <li><a href="index.php?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
           <li class="divider"></li>
           <li><a href="index.php?page=logout" class="danger">Keluar</a></li>
