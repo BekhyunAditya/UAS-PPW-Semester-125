@@ -297,4 +297,39 @@ class AuthController
         header('Location: index.php?page=login');
         exit;
     }
+
+    public function showRecovery()
+    {
+        $error = '';
+        require __DIR__ . '/../Views/auth/lupa_password.php';
+    }
+
+    public function sendRecovery()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo "Method tidak diizinkan.";
+            return;
+        }
+
+        $error = '';
+        $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Masukkan alamat email yang valid.';
+            require __DIR__ . '/../Views/auth/lupa_password.php';
+            return;
+        }
+
+        $_SESSION['recovery_email'] = $email;
+
+        header('Location: index.php?page=link_pemulihan_terkirim');
+        exit;
+    }
+
+    public function showRecoverySent()
+    {
+        $recoveryEmail = isset($_SESSION['recovery_email']) ? $_SESSION['recovery_email'] : '';
+        require __DIR__ . '/../Views/auth/link_pemulihan_terkirim.php';
+    }
 }
