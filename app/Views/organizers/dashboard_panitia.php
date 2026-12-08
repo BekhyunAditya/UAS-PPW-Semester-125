@@ -98,187 +98,173 @@ if (isset($chartData) && is_array($chartData)) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIPENA - Dashboard</title>
 
-  <!-- Google Fonts: Bevan untuk judul Dashboard + fallback sans-serif -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bevan&family=Mulish:wght@400;600;700&display=swap"
     rel="stylesheet"
   />
 
-  <!-- CSS Eksternal -->
   <link rel="stylesheet" href="<?= $assetUrl ?>/css/dashboard_panitia.css" />
-
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-  <div class="app-layout" id="appLayout">
-    <!-- Sidebar Navigasi (Muncul saat hamburger diklik) -->
-    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
-      <div class="sidebar-top">
-        <a href="<?= $baseUrl ?>?page=beranda" class="sidebar-brand" aria-label="Beranda SIPENA">
-          <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
-        </a>
+<body class="collapsed">
 
-        <nav class="sidebar-nav">
-          <a href="<?= $baseUrl ?>?page=dashboard" class="nav-item active">
-            <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="" class="nav-icon" aria-hidden="true" />
-            <span>Dashboard</span>
-          </a>
-
-          <a href="<?= $baseUrl ?>?page=kelola_seminar" class="nav-item">
-            <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="" class="nav-icon" aria-hidden="true" />
-            <span>Kelola Seminar</span>
-          </a>
-
-          <a href="<?= $baseUrl ?>?page=data_peserta" class="nav-item">
-            <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="" class="nav-icon" aria-hidden="true" />
-            <span>Data Peserta</span>
-          </a>
-
-          <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="nav-item">
-            <img src="<?= $assetUrl ?>/assets/pendaftaran.png" alt="" class="nav-icon" aria-hidden="true" />
-            <span>Pendaftaran</span>
-          </a>
-
-          <a href="<?= $baseUrl ?>?page=profile" class="nav-item">
-            <img src="<?= $assetUrl ?>/assets/pengaturan.png" alt="" class="nav-icon" aria-hidden="true" />
-            <span>Pengaturan</span>
-          </a>
-        </nav>
-      </div>
-
-      <!-- Tombol Keluar di Bagian Bawah -->
-      <div class="sidebar-bottom">
-        <a href="<?= $baseUrl ?>?page=logout" class="nav-item logout-link">
-          <img src="<?= $assetUrl ?>/assets/keluar.png" alt="" class="nav-icon" aria-hidden="true" />
-          <span>Keluar</span>
-        </a>
-      </div>
-    </aside>
-
-    <!-- Area Kanan (Navbar Putih Ramping + Konten dengan bgSIPENA.png) -->
-    <div class="main-wrapper" id="mainWrapper">
-      <header class="navbar">
-        <div class="navbar-left">
-          <button
-            type="button"
-            class="hamburger-btn"
-            id="hamburgerBtn"
-            aria-label="Buka menu navigasi"
-            aria-expanded="false"
-          >
-            <span></span>
-            <span></span>
-            <span></span>
-          </button>
-
-          <a href="<?= $baseUrl ?>?page=beranda" class="navbar-brand" aria-label="Beranda SIPENA">
-            <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="brand-img" />
-          </a>
-        </div>
-
-        <div class="navbar-right">
-          <div class="user-menu" id="userMenu">
-            <button type="button" class="user-btn" id="userBtn" aria-expanded="false">
-              <span class="user-avatar" aria-hidden="true">
-                <img src="<?= $assetUrl ?>/assets/userSIPENA.png" alt="Avatar Panitia" class="user-avatar-img" />
-              </span>
-              <span class="user-name"><?= htmlspecialchars($namaPanitia) ?></span>
-              <svg class="chevron-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="m5 7.5 5 5 5-5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </button>
-
-            <div class="dropdown-menu" id="dropdownMenu">
-              <a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a>
-              <a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a>
-              <a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a>
-              <a href="<?= $baseUrl ?>?page=logout" class="logout-item">Keluar</a>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <!-- Konten Dashboard -->
-      <main class="dashboard-container">
-        <section class="page-header">
-          <h1>Dashboard</h1>
-          <p>Ringkasan aktivitas SIPENA</p>
-        </section>
-
-        <!-- 3 Kartu Ringkasan -->
-        <section class="summary-grid" aria-label="Ringkasan statistik">
-          <article class="stat-card card-seminar">
-            <div class="stat-info">
-              <h2>Total<br />Seminar</h2>
-              <p class="stat-number"><?= (int) $totalSeminar ?></p>
-            </div>
-          </article>
-
-          <article class="stat-card card-pendaftar">
-            <div class="stat-info">
-              <h2>Total<br />Pendaftaran</h2>
-              <p class="stat-number"><?= (int) $totalPendaftaran ?></p>
-            </div>
-          </article>
-
-          <article class="stat-card card-aktif">
-            <div class="stat-info">
-              <h2>Pendaftar<br />Aktif</h2>
-              <p class="stat-number"><?= (int) $pendaftarAktif ?></p>
-            </div>
-          </article>
-        </section>
-
-        <!-- Bagian Bawah: Grafik + Seminar Terbaru -->
-        <section class="content-grid">
-          <article class="panel chart-panel">
-            <h2 class="panel-title">Statistik Pendaftaran</h2>
-            <div class="chart-wrapper">
-              <canvas id="registrationChart"></canvas>
-            </div>
-          </article>
-
-          <article class="panel seminar-panel">
-            <h2 class="panel-title">Seminar Terbaru</h2>
-            <ul class="seminar-list">
-              <?php if (!empty($latestSeminars)): ?>
-                <?php foreach ($latestSeminars as $semItem): ?>
-                  <?php
-                  $semIdItem = isset($semItem['id_seminar']) ? (int) $semItem['id_seminar'] : (isset($semItem['id']) ? (int) $semItem['id'] : 0);
-                  $judulItem = !empty($semItem['nama_seminar'])
-                      ? $semItem['nama_seminar']
-                      : (!empty($semItem['judul']) ? $semItem['judul'] : 'Seminar');
-                  $statusItem = !empty($semItem['status']) ? $semItem['status'] : 'Aktif';
-
-                  if (isset($semItem['jumlah_pendaftar'])) {
-                      $jumlahItem = (int) $semItem['jumlah_pendaftar'];
-                  } elseif (isset($semItem['total_pendaftar'])) {
-                      $jumlahItem = (int) $semItem['total_pendaftar'];
-                  } elseif ($semIdItem > 0 && isset($regCountBySeminar[$semIdItem])) {
-                      $jumlahItem = (int) $regCountBySeminar[$semIdItem];
-                  } else {
-                      $jumlahItem = 0;
-                  }
-                  ?>
-                  <li class="seminar-item">
-                    <h3><?= htmlspecialchars($judulItem) ?></h3>
-                    <p><?= htmlspecialchars($statusItem) ?> &bull; <?= $jumlahItem ?> peserta</p>
-                  </li>
-                <?php endforeach; ?>
-              <?php else: ?>
-                <li class="seminar-item">
-                  <h3>Belum ada seminar</h3>
-                  <p>0 peserta</p>
-                </li>
-              <?php endif; ?>
-            </ul>
-          </article>
-        </section>
-      </main>
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-header">
+      <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+        <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-sidebar" />
+      </a>
+      <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
     </div>
+
+    <nav class="menu">
+      <a href="<?= $baseUrl ?>?page=dashboard" class="menu-item active">
+        <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="" aria-hidden="true" />
+        <span>Dashboard</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="" aria-hidden="true" />
+        <span>Kelola Seminar</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="" aria-hidden="true" />
+        <span>Data Peserta</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/logoDaftar.png" alt="" aria-hidden="true" />
+        <span>Pendaftaran</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/setting.png" alt="" aria-hidden="true" />
+        <span>Pengaturan</span>
+      </a>
+    </nav>
+
+    <a href="<?= $baseUrl ?>?page=logout" class="menu-item menu-exit">
+      <img src="<?= $assetUrl ?>/assets/exit.png" alt="" aria-hidden="true" />
+      <span>Keluar</span>
+    </a>
+  </aside>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <div class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+          <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-topbar" />
+        </a>
+      </div>
+
+      <!-- PROFIL + DROPDOWN -->
+      <div class="profile" id="profile">
+        <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+          <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon" />
+          <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
+          <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron" />
+        </button>
+
+        <ul class="dropdown" id="dropdown">
+          <li><a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_seminar">Kelola Seminar</a></li>
+          <li><a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a></li>
+          <li><a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
+          <li class="divider"></li>
+          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
+        </ul>
+      </div>
+    </header>
+
+    <!-- ISI HALAMAN -->
+    <main class="content">
+      <section class="page-header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Ringkasan aktivitas SIPENA.</p>
+      </section>
+
+      <!-- 3 Kartu Ringkasan -->
+      <section class="summary-grid" aria-label="Ringkasan statistik">
+        <article class="stat-card card-seminar">
+          <img src="<?= $assetUrl ?>/assets/icon-presentation.png" alt="" class="stat-logo" aria-hidden="true" />
+          <div class="stat-info">
+            <h2>Total<br />Seminar</h2>
+            <p class="stat-number"><?= (int) $totalSeminar ?></p>
+          </div>
+        </article>
+
+        <article class="stat-card card-pendaftar">
+          <img src="<?= $assetUrl ?>/assets/totalPendaftar.png" alt="" class="stat-logo" aria-hidden="true" />
+          <div class="stat-info">
+            <h2>Total<br />Pendaftaran</h2>
+            <p class="stat-number"><?= (int) $totalPendaftaran ?></p>
+          </div>
+        </article>
+
+        <article class="stat-card card-aktif">
+          <img src="<?= $assetUrl ?>/assets/icon-check-circle.png" alt="" class="stat-logo" aria-hidden="true" />
+          <div class="stat-info">
+            <h2>Pendaftar<br />Aktif</h2>
+            <p class="stat-number"><?= (int) $pendaftarAktif ?></p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bagian Bawah: Grafik + Seminar Terbaru -->
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <h2 class="panel-title">Statistik Pendaftaran</h2>
+          <div class="chart-wrapper">
+            <canvas id="registrationChart"></canvas>
+          </div>
+        </article>
+
+        <article class="panel seminar-panel">
+          <h2 class="panel-title">Seminar Terbaru</h2>
+          <ul class="seminar-list">
+            <?php if (!empty($latestSeminars)): ?>
+              <?php foreach ($latestSeminars as $semItem): ?>
+                <?php
+                $semIdItem = isset($semItem['id_seminar']) ? (int) $semItem['id_seminar'] : (isset($semItem['id']) ? (int) $semItem['id'] : 0);
+                $judulItem = !empty($semItem['nama_seminar'])
+                    ? $semItem['nama_seminar']
+                    : (!empty($semItem['judul']) ? $semItem['judul'] : 'Seminar');
+                $statusItem = !empty($semItem['status']) ? $semItem['status'] : 'Aktif';
+
+                if (isset($semItem['jumlah_pendaftar'])) {
+                    $jumlahItem = (int) $semItem['jumlah_pendaftar'];
+                } elseif (isset($semItem['total_pendaftar'])) {
+                    $jumlahItem = (int) $semItem['total_pendaftar'];
+                } elseif ($semIdItem > 0 && isset($regCountBySeminar[$semIdItem])) {
+                    $jumlahItem = (int) $regCountBySeminar[$semIdItem];
+                } else {
+                    $jumlahItem = 0;
+                }
+                ?>
+                <li class="seminar-item">
+                  <h3><?= htmlspecialchars($judulItem) ?></h3>
+                  <p><?= htmlspecialchars($statusItem) ?> &bull; <?= $jumlahItem ?> peserta</p>
+                </li>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <li class="seminar-item">
+                <h3>Belum ada seminar</h3>
+                <p>0 peserta</p>
+              </li>
+            <?php endif; ?>
+          </ul>
+        </article>
+      </section>
+    </main>
   </div>
 
   <script>
@@ -293,8 +279,8 @@ if (isset($chartData) && is_array($chartData)) {
         datasets: [{
           label: 'Pendaftar',
           data: dataPendaftar,
-          backgroundColor: '#2563A6',
-          hoverBackgroundColor: '#173B6C',
+          backgroundColor: '#2563a6',
+          hoverBackgroundColor: '#17386d',
           borderRadius: 2,
           barPercentage: 0.44,
           categoryPercentage: 0.82
@@ -306,7 +292,7 @@ if (isset($chartData) && is_array($chartData)) {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: '#173B6C',
+            backgroundColor: '#17386d',
             padding: 10,
             cornerRadius: 8,
             callbacks: {
@@ -319,9 +305,9 @@ if (isset($chartData) && is_array($chartData)) {
             grid: { display: false },
             border: { display: false },
             ticks: {
-              color: '#52647A',
+              color: '#4a5d7a',
               font: {
-                family: "'Open Sauce', 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif",
+                family: "'Open Sauce', 'Mulish', sans-serif",
                 size: 13
               }
             }
@@ -336,50 +322,41 @@ if (isset($chartData) && is_array($chartData)) {
       }
     });
 
-    const appLayout = document.getElementById('appLayout');
-    const sidebar = document.getElementById('sidebar');
-    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const body = document.body;
+    const btnBurger = document.getElementById('btnBurger');
+    const btnClose = document.getElementById('btnClose');
 
     function setSidebarState(isOpen) {
-      appLayout.classList.toggle('sidebar-open', isOpen);
-      hamburgerBtn.setAttribute('aria-expanded', isOpen);
+      body.classList.toggle('collapsed', !isOpen);
+      btnBurger.setAttribute('aria-expanded', isOpen);
     }
 
-    hamburgerBtn.addEventListener('click', (e) => {
+    btnBurger.addEventListener('click', (e) => {
       e.stopPropagation();
-      const willOpen = !appLayout.classList.contains('sidebar-open');
-      setSidebarState(willOpen);
+      setSidebarState(body.classList.contains('collapsed'));
     });
 
-    document.addEventListener('click', (e) => {
-      if (
-        appLayout.classList.contains('sidebar-open') &&
-        !sidebar.contains(e.target) &&
-        !hamburgerBtn.contains(e.target)
-      ) {
-        setSidebarState(false);
-      }
-    });
+    btnClose.addEventListener('click', () => setSidebarState(false));
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && appLayout.classList.contains('sidebar-open')) {
+      if (e.key === 'Escape' && !body.classList.contains('collapsed')) {
         setSidebarState(false);
       }
     });
 
-    const userBtn = document.getElementById('userBtn');
-    const dropdownMenu = document.getElementById('dropdownMenu');
+    const profile = document.getElementById('profile');
+    const profileBtn = document.getElementById('profileBtn');
 
-    userBtn.addEventListener('click', (e) => {
+    profileBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const isOpen = dropdownMenu.classList.toggle('show');
-      userBtn.setAttribute('aria-expanded', isOpen);
+      const open = profile.classList.toggle('open');
+      profileBtn.setAttribute('aria-expanded', open);
     });
 
     document.addEventListener('click', (e) => {
-      if (!userBtn.contains(e.target) && !dropdownMenu.contains(e.target)) {
-        dropdownMenu.classList.remove('show');
-        userBtn.setAttribute('aria-expanded', 'false');
+      if (!profile.contains(e.target)) {
+        profile.classList.remove('open');
+        profileBtn.setAttribute('aria-expanded', 'false');
       }
     });
   </script>
