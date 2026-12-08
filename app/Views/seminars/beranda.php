@@ -69,11 +69,12 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Beranda - SIPENA</title>
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/beranda.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/beranda.css">
 </head>
 <body>
   <!--Navbar-->

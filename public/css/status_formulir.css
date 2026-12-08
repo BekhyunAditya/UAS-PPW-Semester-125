@@ -8,55 +8,64 @@ html, body {
 	max-width: 100%;
 }
 
+/* Navbar */
 .navbar {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	padding-top: 15px;
-	padding-bottom: 5px;
-	padding-right: 40px;
-	padding-left: 40px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 36px 0 20px;
+    border-bottom: 1px solid #193f75;
+    background-color: #ffffff;
 }
 
-.menu {
-	display: flex;
-	gap: 100px;
-	margin-left: 18px;
-}
-
-.menu a {
-	font-size: 18px;
-	text-decoration: none;
-	color: #173B6C;
-	font-weight: bold;
-}
-
-.tandakuning {
-	display: inline-block;
-}
-
-.tandakuning::after {
-	content: "";
-	display: block;
-	width: 100%;
-	height: 5px;
-	background-color: #FFC83D;
-	border-radius: 50px;
-	margin-top: 10px;
+.logo {
+    font-family: 'Bevan', serif;
 }
 
 .logo img {
-	width: 170px;
-	height: auto;
+    width: 190px;
+    margin-top: 18px;
+    height: auto;
+    object-fit: contain;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 50px;
+    margin-left: auto;
+    margin-right: 331px;
+}
+
+.menu a {
+    font-size: 20px;
+    text-decoration: none;
+    color: #173B6C;
+    font-weight: bold;
+    position: relative;
+    padding: 12px 5px;
+}
+
+.tandakuning {
+    display: inline-block;
+}
+
+.tandakuning::after {
+    content: "";
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 5px;
+    background-color: #FFC83D;
+    border-radius: 50px;
+    bottom: 0;
+    left: 0;
 }
 
 .foto-profil {
 	width: 40px;
 	height: auto;
-}
-
-header {
-	border-bottom: 1px solid #173B6C;
 }
 
 .dropdown-akun {
