@@ -8,55 +8,90 @@ html, body {
 	max-width: 100%;
 }
 
+/* Navbar (disamakan dengan daftar_seminar) */
 .navbar {
+	height: 80px;
 	display: flex;
-	justify-content: space-between;
 	align-items: center;
-	padding-top: 15px;
-	padding-bottom: 5px;
-	padding-right: 40px;
-	padding-left: 40px;
+	justify-content: space-between;
+	padding: 0 36px 0 20px;
+	border-bottom: 1.5px solid #193f75;
+	background-color: #ffffff;
+	box-sizing: border-box;
+}
+
+header {
+	border-bottom: none;
+}
+
+.logo {
+	font-family: 'Bevan', serif;
+}
+
+.logo img {
+	width: 190px;
+	margin-top: 18px;
+	height: auto;
+	object-fit: contain;
 }
 
 .menu {
 	display: flex;
-	gap: 100px;
-	margin-left: 18px;
+	align-items: center;
+	gap: 50px;
+	margin-left: auto;
+	margin-right: 200px;
 }
 
 .menu a {
-	font-size: 18px;
 	text-decoration: none;
-	color: #173B6C;
-	font-weight: bold;
+	color: #193f75;
+	font-size: 20px;
+	font-weight: 600;
+	position: relative;
+	padding: 12px 5px;
 }
 
+/* Garis kuning default (tersembunyi) */
+.menu a::after {
+	content: "";
+	position: absolute;
+	width: 0;
+	height: 4px;
+	background-color: #ffc333;
+	border-radius: 10px;
+	bottom: 0;
+	left: 0;
+}
+
+/* Hover: muncul, lebih tipis */
+.menu a:hover:not(.tandakuning)::after {
+	width: 100%;
+	height: 3px;
+}
+
+/* Menu aktif: tetap terlihat dan lebih tebal */
 .tandakuning {
-	display: inline-block;
+	position: relative;
 }
 
 .tandakuning::after {
 	content: "";
+	position: absolute;
 	display: block;
 	width: 100%;
-	height: 5px;
-	background-color: #FFC83D;
-	border-radius: 50px;
-	margin-top: 10px;
+	height: 6px;
+	background-color: #ffc333;
+	border-radius: 10px;
+	bottom: 0;
+	left: 0;
+	margin-top: 0;
 }
 
-.logo img {
-	width: 170px;
-	height: auto;
-}
-
+/* Akun */
 .foto-profil {
 	width: 40px;
 	height: auto;
-}
-
-header {
-	border-bottom: 1px solid #173B6C;
 }
 
 .dropdown-akun {
@@ -118,17 +153,19 @@ header {
 	border-top: 1px solid #dddddd;
 }
 
+/* Konten utama */
 main {
-	padding: 10px 8.5%;
+	padding: 0 110px 40px 130px;
 	box-sizing: border-box;
 }
 
 main h1 {
 	font-family: 'Bevan', serif;
-	font-size: 36px;
+	font-size: 30px;
 	color: #173B6C;
-	margin-bottom: 45px;
-	margin-top: 10px;
+	margin-top: 30px;
+	margin-bottom: 30px;
+	margin-left: 0;
 }
 
 .kolom-status {
@@ -136,7 +173,7 @@ main h1 {
 	flex-wrap: wrap;
 	align-items: center;
 	background-color: white;
-	padding: 35px 45px;
+	padding: 30px 40px;
 	border-radius: 15px;
 	gap: 20px 40px;
 	margin-bottom: 35px;
@@ -166,10 +203,10 @@ main h1 {
 .status-ditolak {
 	display: inline-block;
 	color: #173B6C;
-	font-size: 18px;
+	font-size: 16px;
 	font-weight: bold;
-	padding: 8px 30px;
-	border-radius: 15px;
+	padding: 8px 14px;
+	border-radius: 8px;
 	margin: 0 0 20px;
 }
 
@@ -189,11 +226,11 @@ main h1 {
 	font-size: 24px;
 	color: #173B6C;
 	font-weight: bold;
-	margin: 10px 0 15px;
+	margin: 0 0 8px;
 }
 
 .keterangan {
-	font-size: 18px;
+	font-size: 14px;
 	color: #173B6C;
 	margin-bottom: 25px;
 }
@@ -210,12 +247,12 @@ main h1 {
 .tombol-status a.btn-detail-seminar {
 	width: 32%;
 	min-width: 220px;
-	padding: 12px 18px;
+	padding: 10px 14px;
 	background-color: white;
 	color: #2563a6;
 	border: 2px solid #2563a6;
-	border-radius: 12px;
-	font-size: 16px;
+	border-radius: 8px;
+	font-size: 14px;
 	font-weight: bold;
 	text-decoration: none;
 	cursor: pointer;
@@ -224,7 +261,7 @@ main h1 {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 12px;
+	gap: 8px;
 	transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -236,8 +273,8 @@ main h1 {
 .detail-item {
 	display: flex;
 	align-items: center;
-	gap: 15px;
-	margin: 18px 0;
+	gap: 10px;
+	margin: 10px 0;
 }
 
 .detail-item img {
@@ -247,7 +284,7 @@ main h1 {
 }
 
 .detail-item p {
-	font-size: 18px;
+	font-size: 14px;
 	color: #173B6C;
 	margin: 0;
 }
@@ -258,8 +295,21 @@ main h1 {
 }
 
 @media (max-width: 900px) {
+	.navbar {
+		padding: 0 16px;
+	}
+
 	.menu {
-		gap: 32px;
+		gap: 24px;
+		margin-right: 20px;
+	}
+
+	.menu a {
+		font-size: 16px;
+	}
+
+	main {
+		padding: 0 20px 40px;
 	}
 
 	.ilustrasi-status {
