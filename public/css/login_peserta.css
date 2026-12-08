@@ -344,3 +344,144 @@ main {
     height: 35px;
     object-fit: contain;
 }
+
+/* ---------- A. Perbaikan untuk SEMUA ukuran layar ---------- */
+
+/* Kolom email/password boleh mengecil, tidak mendorong keluar kartu */
+.input-box input {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+}
+
+/* Garis di kiri-kanan tulisan "atau" ikut menyesuaikan lebar kartu */
+.atau span {
+    width: auto;
+    flex: 1;
+}
+
+/* Lebar paragraf maksimal 330px, tapi boleh lebih kecil */
+.informasi p {
+    width: auto;
+    max-width: 330px;
+}
+
+/* Tulisan menu dan pilihan akun tidak patah jadi dua baris */
+.nav-menu a,
+.opsi-akun {
+    white-space: nowrap;
+}
+
+/* Gambar tidak pernah lebih lebar dari wadahnya */
+.informasi img,
+.logo img {
+    max-width: 100%;
+    height: auto;
+}
+
+
+/* ---------- B. Jendela sedang (1100px ke bawah) ---------- */
+@media (max-width: 1100px) {
+    .navbar {
+        padding: 0 20px;
+    }
+    .nav-menu {
+        gap: 24px;
+        margin-right: 24px;
+    }
+    .nav-menu a {
+        font-size: 17px;
+    }
+    main {
+        padding: 40px 30px;
+        gap: 30px;
+    }
+    .informasi {
+        margin: 0;
+    }
+    .login {
+        width: 45%;
+        margin-right: 0;
+    }
+}
+
+/* ---------- C. Split screen / tablet (900px ke bawah) ---------- */
+@media (max-width: 900px) {
+    /* Navbar: logo kiri, tombol kanan, menu pindah ke baris kedua */
+    .navbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        gap: 6px 16px;
+    }
+    .logo {
+        order: 1;
+    }
+    .nav-button {
+        order: 2;
+    }
+    .nav-menu {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        margin: 0;
+        gap: 18px;
+    }
+    .logo img {
+        width: 130px;
+        margin-top: 0;
+    }
+
+/* Dua kolom jadi ditumpuk: teks sambutan di atas, kartu login di bawah */
+    main {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 30px 20px;
+        gap: 30px;
+    }
+    .informasi {
+        width: 100%;
+        margin: 0;
+    }
+    .informasi p {
+        max-width: none;
+    }
+    .informasi img {
+        width: 220px;
+    }
+    .login {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        align-self: center;
+    }
+}
+
+/* ---------- D. Layar kecil / HP (480px ke bawah) ---------- */
+@media (max-width: 480px) {
+    .nav-menu a {
+        font-size: 15px;
+    }
+    .login {
+        padding: 16px;
+    }
+    .login h1 {
+        font-size: 24px;
+    }
+    .opsi-akun {
+        font-size: 13px;
+        gap: 6px;
+    }
+    .opsi-akun:first-child img {
+        width: 20px;
+        height: 20px;
+    }
+    .opsi-akun:last-child img {
+        width: 28px;
+        height: 28px;
+    }
+    .input-box img {
+        width: 22px;
+        margin-left: 12px;
+    }
+}
