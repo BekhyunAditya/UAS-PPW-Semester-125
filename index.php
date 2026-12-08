@@ -119,10 +119,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'update_registration_status':
             $registrationController->updateStatus();
             exit;
-        
+
         case 'send_recovery':
-          $authController->sendRecovery();
-          exit;
+            $authController->sendRecovery();
+            exit;
 
         default:
             header('Location: index.php');
@@ -198,15 +198,18 @@ switch ($page) {
     case 'register':
         $authController->showRegister();
         break;
-    
-    // Lupa password //
+
+    // --------------------------------------
+    // LUPA PASSWORD / PEMULIHAN AKUN
+    // --------------------------------------
+
     case 'pemulihan_akun':
-      $authController->showRecovery();
-      break;
-    
+        $authController->showRecovery();
+        break;
+
     case 'link_pemulihan_terkirim':
-      $authController->showRecoverySent();
-      break;
+        $authController->showRecoverySent();
+        break;
 
     // --------------------------------------
     // LOGOUT
@@ -324,6 +327,40 @@ switch ($page) {
     // --------------------------------------
 
     case 'data_peserta':
+
+        if (
+            empty($_SESSION['user']) ||
+            $_SESSION['user']['role'] !== 'penyelenggara'
+        ) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
+
+        $seminarId = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
+        if ($seminarId > 0 && method_exists($registrationModel, 'getBySeminar')) {
+            $registrations = $registrationModel->getBySeminar($seminarId);
+        } elseif (method_exists($registrationModel, 'getAll')) {
+            $registrations = $registrationModel->getAll();
+        } else {
+            $registrations = [];
+        }
+
+        if (file_exists(__DIR__ . '/app/Views/admin/data_peserta.php')) {
+            require __DIR__ . '/app/Views/admin/data_peserta.php';
+        } elseif (file_exists(__DIR__ . '/app/Views/organizers/data_peserta.php')) {
+            require __DIR__ . '/app/Views/organizers/data_peserta.php';
+        } else {
+            $registrationController->seminarParticipants();
+        }
+
+        break;
+
+    // --------------------------------------
+    // KELOLA PENDAFTARAN
+    // --------------------------------------
+
     case 'kelola_pendaftaran':
 
         if (
@@ -334,7 +371,14 @@ switch ($page) {
             exit;
         }
 
-        $registrationController->seminarParticipants();
+        $registrations = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+
+        if (file_exists(__DIR__ . '/app/Views/organizers/KelolaPendaftaran.php')) {
+            require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
+        } else {
+            $registrationController->seminarParticipants();
+        }
+
         break;
 
     // --------------------------------------
