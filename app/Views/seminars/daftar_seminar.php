@@ -44,13 +44,17 @@ foreach ($rawSeminars as $item) {
 </head>
 <body>
 	<!--Navbar-->
+	
+	
 	<header class="navbar">
 		<div class="logo">
 			<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
 		</div>
+
 		<nav class="nav-menu">
 			<a href="index.php?page=beranda">Beranda</a>
 			<a href="index.php?page=seminars" class="active">Seminar</a>
+
 			<?php if ($roleUser === 'penyelenggara'): ?>
 				<a href="index.php?page=dashboard">Dashboard</a>
 			<?php else: ?>
@@ -58,25 +62,29 @@ foreach ($rawSeminars as $item) {
 			<?php endif; ?>
 		</nav>
 
-		<!--Account-->
-		<div class="account-menu">
-			<input type="checkbox" id="account-toggle" class="account-checkbox">
-			<label for="account-toggle" class="account-trigger">
-				<img src="/seminar-information-website/SIPENA/public/assets/account-icon.png" alt="Akun" class="account-avatar">
-				<img src="/seminar-information-website/SIPENA/public/assets/chevron-down.png" alt="Menu Akun" class="account-chevron">
-			</label>
+		<div class="nav-button">
+			<div class="account-menu">
+				<input type="checkbox" id="account-toggle" class="account-checkbox">
 
-			<div class="account-dropdown">
-				<?php if ($user): ?>
-					<a href="index.php?page=profile">Profil Saya<?= $namaUser !== '' ? ' (' . htmlspecialchars($namaUser) . ')' : '' ?></a>
-					<a href="index.php?page=logout" class="logout-link">Keluar</a>
-				<?php else: ?>
-					<a href="index.php?page=login">Masuk</a>
-					<a href="index.php?page=register">Daftar</a>
-				<?php endif; ?>
+				<label for="account-toggle" class="account-trigger">
+					<img src="/seminar-information-website/SIPENA/public/assets/account-icon.png" alt="Akun" class="account-avatar">
+					<img src="/seminar-information-website/SIPENA/public/assets/chevron-down.png" alt="Menu Akun" class="account-chevron">
+				</label>
+
+				<div class="account-dropdown">
+					<?php if ($user): ?>
+						<a href="index.php?page=profile">Profil Saya<?= $namaUser !== '' ? ' (' . htmlspecialchars($namaUser) . ')' : '' ?></a>
+						<a href="index.php?page=logout" class="logout-link">Keluar</a>
+					<?php else: ?>
+						<a href="index.php?page=login">Masuk</a>
+						<a href="index.php?page=register">Daftar</a>
+					<?php endif; ?>
+				</div>
 			</div>
 		</div>
 	</header>
+
+
 
 	<main>
 

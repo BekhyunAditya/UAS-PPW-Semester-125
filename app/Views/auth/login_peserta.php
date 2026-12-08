@@ -40,7 +40,7 @@ unset($_SESSION['old_email'], $_SESSION['old_role']);
     </div>
 
     <nav class="nav-menu">
-        <a href="index.php?page=landing_page" class="active">Beranda</a>
+        <a href="index.php?page=beranda" class="active">Beranda</a>
         <a href="index.php?page=seminars">Seminar</a>
         <a href="index.php?page=status_saya">Status Saya</a>
     </nav>
@@ -164,7 +164,7 @@ unset($_SESSION['old_email'], $_SESSION['old_role']);
 
             </div>
 
-            <a href="#" class="lupa-password">Lupa password?</a>
+            <a href="index.php?page=pemulihan_akun" class="lupa-password">Lupa password?</a>
 
             <button type="submit" class="tombol-masuk">
 

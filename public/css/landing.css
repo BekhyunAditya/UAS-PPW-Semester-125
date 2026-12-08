@@ -1,15 +1,3 @@
-*{
-	margin: 0;
-	padding:0;
-	box-sizing: border-box;
-}
-
-body {
-	font-family: 'Open Sauce Sans', sans-serif;
-	color: #193F75;
-	background-image: url(/seminar-information-website/SIPENA/public/assets/background-gradient.png);
-}
-
 /*Navbar*/
 .navbar {
 	height: 80px;
