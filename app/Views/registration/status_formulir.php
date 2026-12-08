@@ -73,7 +73,9 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
 		<nav class="navbar">
 
 			<div class="logo">
+				<a href="index.php?page=beranda">
 				<img src="/seminar-information-website/SIPENA/public/assets/logo-sipena.png" alt="logo SIPENA">
+			</a>
 			</div>
 
 			<div class="menu">
