@@ -164,13 +164,13 @@ function profileEscape($value)
             >
 
                 <img
-                    src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg"
+                    src="/seminar-information-website/SIPENA/public/assets/profile.png"
                     alt="Foto Profil"
                     class="navbar-avatar"
                 >
 
                 <img
-                    src="/seminar-information-website/SIPENA/public/assets/dropdown-arrow.jpeg"
+                    src="/seminar-information-website/SIPENA/public/assets/dropDown.png"
                     alt="Dropdown"
                     class="dropdown-arrow-img"
                 >

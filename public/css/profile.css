@@ -1,7 +1,3 @@
-/* =========================================
-   1. RESET DAN FONT
-========================================= */
-
 * {
     margin: 0;
     padding: 0;
@@ -9,25 +5,20 @@
 }
 
 body {
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sauce Sans', sans-serif;
     background: #F5F7FA;
     color: #173B6C;
 }
 
 button,
 input {
-    font-family: 'Open Sans', sans-serif;
+    font-family: 'Open Sauce Sans', sans-serif;
 }
 
 button {
     cursor: pointer;
 }
 
-/* =========================================
-   2. NAVBAR
-========================================= */
-
-/* NAVBAR */
 .navbar {
     width: 100%;
     height: 80px;
@@ -46,7 +37,6 @@ button {
     align-items: center;
 }
 
-/* Logo SIPENA */
 .navbar .navbar-left img.logo {
     display: block;
     width: 190px;
@@ -56,7 +46,6 @@ button {
     margin-top: 11px;
 }
 
-/* Menu navigasi */
 .navbar-menu {
     display: flex;
     align-items: center;
@@ -66,15 +55,15 @@ button {
 }
 
 .navbar-menu a {
+    font-family: 'Open Sauce Sans', sans-serif;
     text-decoration: none;
     color: #193F75;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 500;
     position: relative;
     padding: 12px 5px;
 }
 
-/* Garis kuning */
 .navbar-menu a::after {
     content: "";
     position: absolute;
@@ -91,32 +80,58 @@ button {
     height: 3px;
 }
 
-/* Menu aktif */
 .navbar-menu a.active::after {
     width: 100%;
     height: 6px;
 }
 
-/* Dropdown profil */
 .profile-menu {
     position: relative;
+    flex-shrink: 0;
 }
 
 .profile-button {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 18px;
     width: auto;
     height: auto;
-    padding: 4px 6px;
+    padding: 7px 18px;
     border: none;
-    border-radius: 8px;
-    background: transparent;
+    border-radius: 50px;
+    background: #FFC333;
+    cursor: pointer;
 }
 
 .profile-button:hover {
-    background-color: #F4F8FC;
+    background-color: #F5B923;
+}
+
+.profile-menu .profile-button .navbar-avatar {
+    display: block;
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+    max-width: 35px !important;
+    min-height: 35px !important;
+    max-height: 35px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.profile-menu .profile-button .dropdown-arrow-img {
+    display: block;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    min-height: 18px !important;
+    max-height: 18px !important;
+    object-fit: contain;
+    transition: transform 0.3s ease;
 }
 
 .profile-menu.active .dropdown-arrow-img {
@@ -161,31 +176,6 @@ button {
     margin-top: 4px;
 }
 
-/* =========================================
-   3. PROFILE DROPDOWN
-========================================= */
-
-.navbar-avatar {
-    width: 53px;
-    height: 53px;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-/* Gambar panah */
-.dropdown-arrow-img {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    display: inline-block;
-    transform: rotate(0deg);
-    transition: transform 0.3s ease;
-}
-
-/* =========================================
-   4. MAIN CONTAINER
-========================================= */
-
 .main-container {
     width: 83%;
     max-width: 1450px;
@@ -194,39 +184,33 @@ button {
 
 .page-title {
     font-family: 'Bevan', serif;
-    font-size: 55px;
+    font-size: 45px;
     color: #173B6C;
     margin-bottom: 45px;
 }
 
-/* =========================================
-   5. PROFILE LAYOUT
-========================================= */
-
 .profile-layout {
     display: grid;
-    grid-template-columns: 340px 1fr;
+    grid-template-columns: 300px minmax(0, 1fr);
     gap: 32px;
-    align-items: stretch;
+    align-items: start;
 }
 
-/* =========================================
-   6. PROFILE CARD
-========================================= */
-
 .profile-card {
+    width: 100%;
     background: #FFFFFF;
-    border-radius: 55px;
-    min-height: 515px;
+    border-radius: 35px;
+    min-height: 0;
+    height: fit-content;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 43px 40px;
+    padding: 30px 25px;
 }
 
 .profile-avatar {
-    width: 115px;
-    height: 115px;
+    width: 90px;
+    height: 90px;
     border-radius: 50%;
     border: 2px solid #2563A6;
     background: #DCEBFA;
@@ -240,8 +224,8 @@ button {
 }
 
 .profile-avatar img {
-    width: 100%;
-    height: 100%;
+    width: 90%;
+    height: 90%;
     object-fit: cover;
 }
 
@@ -303,10 +287,6 @@ button {
     font-size: 25px;
 }
 
-/* =========================================
-   7. RIGHT CONTENT
-========================================= */
-
 .profile-content {
     display: flex;
     flex-direction: column;
@@ -349,10 +329,6 @@ button {
     background: #DCEBFA;
 }
 
-/* =========================================
-   8. PERSONAL INFORMATION
-========================================= */
-
 .info-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -376,10 +352,6 @@ button {
     font-weight: 500;
     overflow-wrap: anywhere;
 }
-
-/* =========================================
-   9. EDIT PROFILE FORM
-========================================= */
 
 .profile-form {
     display: grid;
@@ -424,10 +396,6 @@ button {
     grid-column: 1 / -1;
 }
 
-/* =========================================
-   10. FORM BUTTONS
-========================================= */
-
 .profile-form-actions {
     grid-column: 1 / -1;
     display: flex;
@@ -464,10 +432,6 @@ button {
 .save-button:hover {
     background: #173B6C;
 }
-
-/* =========================================
-   11. REGISTRATION HISTORY
-========================================= */
 
 .history-card {
     min-height: 260px;
@@ -512,10 +476,6 @@ button {
     font-size: 16px;
 }
 
-/* =========================================
-   12. RESPONSIVE TABLET
-========================================= */
-
 @media (max-width: 1000px) {
 
     .main-container {
@@ -523,14 +483,15 @@ button {
     }
 
     .profile-layout {
-        grid-template-columns: 280px 1fr;
+        grid-template-columns: 280px minmax(0, 1fr);
         gap: 20px;
+        align-items: start;
     }
 
     .navbar-menu {
-    gap: 25px;
-    margin-left: auto;
-    margin-right: 40px;
+        gap: 25px;
+        margin-left: auto;
+        margin-right: 40px;
     }
 
     .navbar-menu a {
@@ -550,10 +511,6 @@ button {
         width: fit-content;
     }
 }
-
-/* =========================================
-   13. RESPONSIVE MOBILE
-========================================= */
 
 @media (max-width: 700px) {
 
@@ -575,11 +532,6 @@ button {
 
     .navbar-menu a {
         font-size: 14px;
-    }
-
-    .navbar-avatar {
-        width: 40px;
-        height: 40px;
     }
 
     .main-container {
