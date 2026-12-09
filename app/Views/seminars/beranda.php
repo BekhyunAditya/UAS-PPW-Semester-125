@@ -5,10 +5,22 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $baseUrl = 'index.php';
 
-$user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
-$namaUser = ($user && !empty($user['nama'])) ? $user['nama'] : 'Pengunjung';
-$roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
-$idUser = ($user && !empty($user['id_user'])) ? (int) $user['id_user'] : 0;
+$user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
+$isLoggedIn = ($user !== null);
+
+if (!$isLoggedIn) {
+    $landingPath = __DIR__ . '/../landing_page.php';
+    if (file_exists($landingPath)) {
+        require $landingPath;
+        exit;
+    }
+    header('Location: ' . $baseUrl . '?page=landing_page');
+    exit;
+}
+
+$namaUser = !empty($user['nama']) ? $user['nama'] : 'Pengguna';
+$roleUser = !empty($user['role']) ? $user['role'] : '';
+$idUser   = !empty($user['id_user']) ? (int) $user['id_user'] : 0;
 
 $allSeminars = (isset($seminarModel) && is_object($seminarModel)) ? $seminarModel->getAll() : array();
 $myRegs = ($idUser > 0 && isset($registrationModel) && is_object($registrationModel))
@@ -73,17 +85,17 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/beranda.css">
+  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/beranda.css?v=11">
 </head>
 <body>
-  <!--Navbar-->
+  <!-- Navbar -->
   <header class="navbar">
     <div class="logo">
-      <a href="index.php?page=beranda">
-      <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
-     </a>
+      <a href="<?= $baseUrl ?>?page=beranda">
+        <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
+      </a>
     </div>
+
     <nav class="nav-menu">
       <a href="<?= $baseUrl ?>?page=beranda" class="active">Beranda</a>
       <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
@@ -94,7 +106,6 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
       <?php endif; ?>
     </nav>
 
-    <!--Account-->
     <div class="account-menu">
       <input type="checkbox" id="account-toggle" class="account-checkbox">
       <label for="account-toggle" class="account-trigger">
@@ -103,44 +114,30 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
       </label>
 
       <div class="account-dropdown">
-        <?php if ($user): ?>
-          <a href="<?= $baseUrl ?>?page=profile">Profil Saya (<?= htmlspecialchars($namaUser) ?>)</a>
-          <a href="<?= $baseUrl ?>?page=logout" class="logout-link">Keluar</a>
-        <?php else: ?>
-          <a href="<?= $baseUrl ?>?page=login">Masuk</a>
-          <a href="<?= $baseUrl ?>?page=register">Daftar</a>
-        <?php endif; ?>
+        <a href="<?= $baseUrl ?>?page=profile">Profil Saya (<?= htmlspecialchars($namaUser) ?>)</a>
+        <a href="<?= $baseUrl ?>?page=logout" class="logout-link">Keluar</a>
       </div>
     </div>
   </header>
 
-  <!--Hero-->
-  <section class="hero-banner">
-    <img src="/seminar-information-website/SIPENA/public/assets/beranda-bg.png" alt="" class="hero-bg-img" aria-hidden="true">
+  <!-- Hero Beranda -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Halo, <?= htmlspecialchars($namaUser) ?>!<br>Selamat datang kembali di SIPENA.</h1>
+      <p>temukan seminar menarik, daftar dengan mudah, dan pantau status pendaftaranmu di sini.</p>
+      <a href="<?= $baseUrl ?>?page=seminars" class="btn-seminar">
+        Lihat Seminar <span>&#8594;</span>
+      </a>
+    </div>
 
-    <div class="container hero-grid">
-      <div class="hero-text">
-        <h1>Halo, <?= htmlspecialchars($namaUser) ?>!<br>Selamat datang kembali di SIPENA.</h1>
-        <p>temukan seminar menarik, daftar dengan mudah, dan pantau status pendaftaranmu di sini.</p>
-        <a href="<?= $baseUrl ?>?page=seminars" class="btn-lihat-seminar">
-          <span>Lihat Seminar</span>
-          <img src="/seminar-information-website/SIPENA/public/assets/panah-kanan.png" alt="Panah" class="btn-arrow">
-        </a>
-      </div>
-
-      <div class="hero-illustration">
-        <img src="/seminar-information-website/SIPENA/public/assets/hero-sipena.png" alt="Ilustrasi SIPENA">
-      </div>
+    <div class="hero-image">
+      <img src="/seminar-information-website/SIPENA/public/assets/hero-sipena.png" alt="Ilustrasi SIPENA">
     </div>
   </section>
 
-  <!--Main Content-->
+  <!-- Statistik & Panel Seminar -->
   <main class="main-content">
-    <!--Background Image-->
-    <img src="/seminar-information-website/SIPENA/public/assets/main-bg.png" alt="" class="main-bg-img" aria-hidden="true">
-
     <div class="container">
-      <!--Stats-->
       <section class="stats-grid">
         <div class="stat-card">
           <img src="/seminar-information-website/SIPENA/public/assets/icon-calendar.png" alt="Seminar Tersedia" class="stat-icon">
@@ -175,9 +172,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
         </div>
       </section>
 
-      <!--Panels-->
       <section class="panels-grid">
-        <!--Seminar Saya yang Akan Datang-->
         <div class="panel-box">
           <div class="panel-header">
             <div class="panel-title">
@@ -193,13 +188,11 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
           <?php if ($seminarMendatang): ?>
             <div class="seminar-card">
               <img src="<?= htmlspecialchars($posterMendatang) ?>" alt="<?= htmlspecialchars($seminarMendatang['nama_seminar']) ?>" class="seminar-thumb">
-
               <div class="seminar-body">
                 <div class="seminar-top">
                   <h3><?= htmlspecialchars($seminarMendatang['nama_seminar']) ?></h3>
                   <span class="badge badge-terdaftar"><?= htmlspecialchars($seminarMendatang['status_pendaftaran']) ?></span>
                 </div>
-
                 <div class="seminar-meta">
                   <div class="meta-row">
                     <img src="/seminar-information-website/SIPENA/public/assets/icon-calendar.png" alt="Tanggal" class="meta-icon">
@@ -214,7 +207,6 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
                     <span><?= htmlspecialchars($seminarMendatang['waktu']) ?></span>
                   </div>
                 </div>
-
                 <div class="seminar-action">
                   <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= (int) $seminarMendatang['id_seminar'] ?>" class="btn-detail">
                     <span>Detail</span>
@@ -224,7 +216,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
               </div>
             </div>
           <?php else: ?>
-            <div class="seminar-card">
+            <div class="seminar-card seminar-card-empty">
               <div class="seminar-body">
                 <h3>Belum ada seminar yang akan datang</h3>
                 <p>Silakan pilih seminar yang tersedia di halaman daftar seminar.</p>
@@ -233,7 +225,6 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
           <?php endif; ?>
         </div>
 
-        <!--Seminar Terbaru-->
         <div class="panel-box">
           <div class="panel-header">
             <div class="panel-title">
@@ -249,13 +240,11 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
           <?php if ($seminarTerbaru): ?>
             <div class="seminar-card">
               <img src="<?= htmlspecialchars($posterTerbaru) ?>" alt="<?= htmlspecialchars($seminarTerbaru['nama_seminar']) ?>" class="seminar-thumb">
-
               <div class="seminar-body">
                 <div class="seminar-top">
                   <h3><?= htmlspecialchars($seminarTerbaru['nama_seminar']) ?></h3>
                   <span class="badge badge-tersedia"><?= htmlspecialchars($seminarTerbaru['status']) ?></span>
                 </div>
-
                 <div class="seminar-meta">
                   <div class="meta-row">
                     <img src="/seminar-information-website/SIPENA/public/assets/icon-calendar.png" alt="Tanggal" class="meta-icon">
@@ -270,7 +259,6 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
                     <span><?= htmlspecialchars($seminarTerbaru['waktu']) ?></span>
                   </div>
                 </div>
-
                 <div class="seminar-action">
                   <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= (int) $seminarTerbaru['id_seminar'] ?>" class="btn-detail">
                     <span>Detail</span>
@@ -280,7 +268,7 @@ $posterTerbaru = ($seminarTerbaru && !empty($seminarTerbaru['poster']))
               </div>
             </div>
           <?php else: ?>
-            <div class="seminar-card">
+            <div class="seminar-card seminar-card-empty">
               <div class="seminar-body">
                 <h3>Belum ada seminar tersedia</h3>
                 <p>Data seminar akan tampil di sini setelah ditambahkan.</p>

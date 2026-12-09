@@ -57,7 +57,7 @@ $registrationController = new RegistrationController(
 // 7. AMBIL ROUTE
 // ==========================================
 
-$page = $_GET['page'] ?? 'landing_page';
+$page = $_GET['page'] ?? 'beranda';
 
 $action = $_POST['action']
     ?? $_GET['action']
@@ -139,17 +139,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 switch ($page) {
 
     // --------------------------------------
-    // LANDING PAGE
+    // BERANDA / LANDING PAGE (DESAIN A)
     // --------------------------------------
 
     case 'landing_page':
-        require __DIR__ . '/app/Views/landing_page.php';
-        break;
-
-    // --------------------------------------
-    // BERANDA PESERTA
-    // --------------------------------------
-
     case 'beranda':
         require __DIR__ . '/app/Views/seminars/beranda.php';
         break;
