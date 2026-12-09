@@ -37,11 +37,30 @@ abstract class Controller
 
         if (is_file($dasar . '.html')) {
             header('Content-Type: text/html; charset=UTF-8');
-            echo $this->sesuaikanAset((string) file_get_contents($dasar . '.html'));
+            echo $this->isiPenampung($this->sesuaikanAset((string) file_get_contents($dasar . '.html')));
             return;
         }
 
         throw new \RuntimeException("View tidak ditemukan: $nama");
+    }
+
+    /**
+     * Mengisi penampung sederhana di file .html dari Tim Frontend:
+     *   {{nama_pengguna}} -> nama pengguna yang login (sudah di-escape)
+     *   {{csrf_token}}    -> token CSRF sesi (untuk form atau Fetch yang butuh)
+     */
+    private function isiPenampung(string $html): string
+    {
+        if (strpos($html, '{{') === false) {
+            return $html;
+        }
+
+        $pengguna = Auth::pengguna();
+        return str_replace(
+            ['{{nama_pengguna}}', '{{csrf_token}}'],
+            [e($pengguna['nama'] ?? ''), e(Auth::tokenCsrf())],
+            $html
+        );
     }
 
     /**

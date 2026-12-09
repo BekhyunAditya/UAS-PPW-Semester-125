@@ -51,6 +51,17 @@ class Auth
         return $user !== null && in_array($user['role'], $peran, true);
     }
 
+    /** Halaman tujuan setelah login, menurut peran. Server yang menentukan, bukan frontend. */
+    public static function halamanUtama(?string $role): string
+    {
+        return match ($role) {
+            'admin'     => '/admin/dashboard',
+            'petugas'   => '/petugas/tugas',
+            'pelanggan' => '/beranda',
+            default     => '/masuk',
+        };
+    }
+
     public static function tokenCsrf(): string
     {
         if (empty($_SESSION['csrf'])) {

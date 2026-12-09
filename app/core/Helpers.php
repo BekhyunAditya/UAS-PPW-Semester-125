@@ -20,3 +20,13 @@ function csrf_field(): string
 {
     return '<input type="hidden" name="_csrf" value="' . e(\App\Core\Auth::tokenCsrf()) . '">';
 }
+
+/**
+ * Membuat URL internal yang benar baik saat public/ adalah document root maupun
+ * saat aplikasi dibuka dari subfolder. Contoh: url('/beranda').
+ */
+function url(string $path = ''): string
+{
+    $base = implode('/', array_map('rawurlencode', explode('/', \App\Core\Request::basePath())));
+    return $base . '/' . ltrim($path, '/');
+}

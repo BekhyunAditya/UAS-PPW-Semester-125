@@ -41,8 +41,12 @@ class Response
         echo $isi;
     }
 
+    /** Mengalihkan browser. URL internal (diawali "/") otomatis diberi folder dasar. */
     public static function redirect(string $url): void
     {
+        if (strpos($url, '/') === 0 && strpos($url, '//') !== 0) {
+            $url = url($url);
+        }
         header('Location: ' . $url);
     }
 }

@@ -3,13 +3,14 @@
  * routes/web.php — route halaman web (mengembalikan View).
  * Variabel $router disediakan oleh public/index.php.
  *
- * Setiap halaman punya URL bersih (/daftar) dan, sementara, alias lama berakhiran .html
- * (/daftar.html) supaya link di file HTML Tim Frontend tetap jalan. Hapus alias
- * setelah semua link di HTML diganti ke URL bersih.
+ * Middleware:
+ *   guest            -> hanya tamu (yang sudah login dialihkan ke halaman utama perannya)
+ *   auth + role:xxx  -> harus login dengan peran tertentu (belum login dialihkan ke /masuk)
+ *   csrf             -> wajib untuk POST dari form halaman .php
  *
- * Middleware BELUM dipasang pada halaman Tim Frontend karena form login belum tersambung.
- * Jika dipasang sekarang, halaman pemesanan tidak bisa dibuka. Setelah login jalan,
- * aktifkan baris middleware yang dikomentari di bawah.
+ * Setiap halaman punya URL bersih (/daftar) dan, sementara, alias lama berakhiran .html
+ * (/daftar.html) agar link di file HTML Tim Frontend tetap jalan. Hapus alias setelah
+ * semua link di HTML diganti ke URL bersih. Alias tidak peka huruf besar-kecil.
  */
 
 use App\Controllers\AuthController;
@@ -18,25 +19,33 @@ use App\Controllers\ContohController;
 use App\Controllers\LegalController;
 use App\Controllers\PesananController;
 use App\Controllers\Admin;
+use App\Controllers\Petugas;
 
 /** @var \App\Core\Router $router */
 
-/* ---------- Autentikasi (P2): publik ---------- */
-// TODO setelah login jalan: tambahkan ['guest'] pada halaman masuk dan daftar
-$router->get('/',                       [AuthController::class, 'landing']);
-$router->get('/masuk',                  [AuthController::class, 'formMasuk']);
-$router->get('/daftar',                 [AuthController::class, 'formDaftar']);
-$router->get('/daftar/formulir',        [AuthController::class, 'formulirPendaftaran']);
-$router->get('/masuk/gmail',            [AuthController::class, 'formulirMasukGmail']);
-$router->get('/masuk/email',            [AuthController::class, 'formulirMasukEmail']);
-$router->post('/keluar',                [AuthController::class, 'keluar'], ['auth', 'csrf']);
+$tamu      = ['guest'];
+$pelanggan = ['auth', 'role:pelanggan'];
 
-// Alias lama (hapus kalau link di HTML sudah diganti)
-$router->get('/masuk.html',                  [AuthController::class, 'formMasuk']);
-$router->get('/daftar.html',                 [AuthController::class, 'formDaftar']);
-$router->get('/formulir_pendaftaran.html',   [AuthController::class, 'formulirPendaftaran']);
-$router->get('/formulir_masuk_gmail.html',   [AuthController::class, 'formulirMasukGmail']);
-$router->get('/formulir_masuk_email.html',   [AuthController::class, 'formulirMasukEmail']);
+/* ---------- Autentikasi (P2): hanya untuk tamu ---------- */
+$router->get('/',                  [AuthController::class, 'landing'],             $tamu);
+$router->get('/masuk',             [AuthController::class, 'formMasuk'],           $tamu);
+$router->get('/masuk/email',       [AuthController::class, 'formulirMasukEmail'],  $tamu);
+$router->get('/masuk/gmail',       [AuthController::class, 'formulirMasukGmail'],  $tamu);
+$router->get('/daftar',            [AuthController::class, 'formDaftar'],          $tamu);
+$router->get('/daftar/formulir',   [AuthController::class, 'formulirPendaftaran'], $tamu);
+$router->get('/daftar/berhasil',   [AuthController::class, 'berhasilDaftar'],      $tamu);
+$router->get('/masuk/berhasil',    [AuthController::class, 'masukBerhasil'],       ['auth']);
+$router->post('/keluar',           [AuthController::class, 'keluar'],              ['auth', 'csrf']);
+
+// Alias lama (sesuai link di file HTML yang sudah ada)
+$router->get('/masuk_atau_daftar.html',        [AuthController::class, 'landing'],             $tamu);
+$router->get('/masuk.html',                    [AuthController::class, 'formMasuk'],           $tamu);
+$router->get('/formulir_masuk_email.html',     [AuthController::class, 'formulirMasukEmail'],  $tamu);
+$router->get('/formulir_masuk_gmail.html',     [AuthController::class, 'formulirMasukGmail'],  $tamu);
+$router->get('/daftar.html',                   [AuthController::class, 'formDaftar'],          $tamu);
+$router->get('/formulir_pendaftaran.html',     [AuthController::class, 'formulirPendaftaran'], $tamu);
+$router->get('/halaman_berhasil_daftar.html',  [AuthController::class, 'berhasilDaftar'],      $tamu);
+$router->get('/masuk_ke_beranda.html',         [AuthController::class, 'masukBerhasil'],       ['auth']);
 
 /* ---------- Halaman hukum: publik ---------- */
 $router->get('/ketentuan-layanan',  [LegalController::class, 'ketentuan']);
@@ -45,20 +54,27 @@ $router->get('/kebijakan-privasi',  [LegalController::class, 'privasi']);
 $router->get('/ketentuan_layanan.html', [LegalController::class, 'ketentuan']);   // alias lama
 $router->get('/kebijakan_privasi.html', [LegalController::class, 'privasi']);     // alias lama
 
-/* ---------- Pelanggan (P1, P4) ---------- */
-// TODO setelah login jalan: tambahkan ['auth', 'role:pelanggan'] pada semua route di bagian ini
-$router->get('/beranda',                [BerandaController::class, 'index']);
-$router->get('/booking/rumah',          [PesananController::class, 'bookingRumah']);
-$router->get('/booking/kondisi',        [PesananController::class, 'bookingKondisi']);
-$router->get('/booking/ukuran',         [PesananController::class, 'bookingUkuran']);
+/* ---------- Pelanggan (P1, P3, P4): harus login sebagai pelanggan ---------- */
+$router->get('/beranda',          [BerandaController::class, 'index'],          $pelanggan);
+$router->get('/layanan',          [BerandaController::class, 'layanan'],        $pelanggan);
+$router->get('/booking/rumah',    [PesananController::class, 'bookingRumah'],   $pelanggan);
+$router->get('/booking/kondisi',  [PesananController::class, 'bookingKondisi'], $pelanggan);
+$router->get('/booking/ukuran',   [PesananController::class, 'bookingUkuran'],  $pelanggan);
 
-$router->get('/beranda.html',                  [BerandaController::class, 'index']);            // alias lama
-$router->get('/booking_rumah.html',            [PesananController::class, 'bookingRumah']);     // alias lama
-$router->get('/booking_kondisi_rumah.html',    [PesananController::class, 'bookingKondisi']);   // alias lama
-$router->get('/booking_besar_rumah.html',      [PesananController::class, 'bookingUkuran']);    // alias lama
+// Alias lama
+$router->get('/beranda.html',                  [BerandaController::class, 'index'],          $pelanggan);
+$router->get('/main.html',                     [BerandaController::class, 'index'],          $pelanggan);
+$router->get('/beranda_layanan.html',          [BerandaController::class, 'layanan'],        $pelanggan);
+$router->get('/booking_milih_rumah.html',      [PesananController::class, 'bookingRumah'],   $pelanggan);
+$router->get('/booking_rumah.html',            [PesananController::class, 'bookingRumah'],   $pelanggan);
+$router->get('/booking_kondisi_rumah.html',    [PesananController::class, 'bookingKondisi'], $pelanggan);
+$router->get('/booking_besar_rumah.html',      [PesananController::class, 'bookingUkuran'],  $pelanggan);
 
-/* ---------- Admin: sudah dilindungi ---------- */
+/* ---------- Admin ---------- */
 $router->get('/admin/dashboard', [Admin\DashboardController::class, 'index'], ['auth', 'role:admin']);
+
+/* ---------- Petugas ---------- */
+$router->get('/petugas/tugas',   [Petugas\TugasController::class, 'index'],   ['auth', 'role:petugas']);
 
 /* ---------- Contoh latihan (boleh dihapus) ---------- */
 $router->get('/contoh',        [ContohController::class, 'index']);
