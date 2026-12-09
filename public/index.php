@@ -36,7 +36,7 @@ try {
     Autoloader::register(BASE_PATH);
 
     // 3. Fungsi bantu global (e, rupiah, csrf_field)
-    require BASE_PATH . '/app/Core/helpers.php';
+    require BASE_PATH . '/app/Core/Helpers.php';
 
     // 4. Mulai sesi (login), baca request, siapkan Router, daftarkan route
     Auth::mulai();

@@ -6,7 +6,7 @@ namespace App\Core;
  *
  * Aturan yang dikenal:
  *   auth                -> harus login           (401, web dialihkan ke /masuk)
- *   guest               -> hanya yang belum login (web dialihkan ke /, API 403)
+ *   guest               -> hanya yang belum login (web dialihkan ke halaman utama perannya, API 403)
  *   role:admin          -> hanya peran itu       (403)
  *   role:admin,petugas  -> salah satu dari peran (403)
  *   csrf                -> token CSRF valid pada POST/PUT/PATCH/DELETE (403)
@@ -30,8 +30,10 @@ class Middleware
                     break;
 
                 case 'guest':
-                    if (Auth::pengguna() !== null) {
-                        return self::tolak($request, 403, 'Sudah login', '/');
+                    $sudahLogin = Auth::pengguna();
+                    if ($sudahLogin !== null) {
+                        // Web: dialihkan ke halaman utama sesuai peran. API: 403.
+                        return self::tolak($request, 403, 'Sudah login', Auth::halamanUtama($sudahLogin['role']));
                     }
                     break;
 

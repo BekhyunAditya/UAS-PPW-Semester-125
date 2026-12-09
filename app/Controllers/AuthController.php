@@ -6,9 +6,8 @@ use App\Core\Controller;
 use App\Core\Response;
 
 /**
- * Controller web untuk halaman autentikasi (P2). Saat ini hanya menampilkan
- * halaman statis dari Tim Frontend. Pemrosesan form (masuk, daftar) menyusul
- * dan akan memanggil Api\AuthController lewat Fetch atau method POST di sini.
+ * Controller web untuk halaman autentikasi (P2). Halaman statis dari Tim Frontend.
+ * Pemrosesan login dan daftar dilakukan lewat Fetch ke Api\AuthController.
  */
 class AuthController extends Controller
 {
@@ -18,8 +17,10 @@ class AuthController extends Controller
     public function formulirPendaftaran(): void { $this->view('auth/Formulir_Pendaftaran'); }
     public function formulirMasukGmail(): void  { $this->view('auth/Formulir_Masuk_Gmail'); }
     public function formulirMasukEmail(): void  { $this->view('auth/Formulir_Masuk_Email'); }
+    public function berhasilDaftar(): void      { $this->view('auth/Halaman_Berhasil_Daftar'); }
+    public function masukBerhasil(): void       { $this->view('auth/Masuk_ke_beranda'); }
 
-    // POST /keluar  (middleware: auth + csrf)
+    // POST /keluar  (middleware: auth + csrf). Dipakai form di halaman .php.
     public function keluar(): void
     {
         Auth::keluar();
