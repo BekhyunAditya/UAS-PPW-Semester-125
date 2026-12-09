@@ -175,7 +175,7 @@ switch ($page) {
             ? $seminarModel->findById($id)
             : [];
 
-        require __DIR__ . '/app/Views/seminars/formulir_pendaftaran.php';
+        require __DIR__ . '/app/Views/registration/formulir_pendaftaran.php';
         break;
 
     // --------------------------------------
@@ -222,7 +222,7 @@ switch ($page) {
         $registrationController->myRegistrations();
         break;
 
-    // --------------------------------------
+// --------------------------------------
     // DASHBOARD PENYELENGGARA
     // --------------------------------------
 
@@ -236,31 +236,35 @@ switch ($page) {
             exit;
         }
 
-        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
-        $registrations = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+        $organizerId = (int) ($_SESSION['user']['id_user'] ?? 0);
+        $seminars = $seminarModel->getAll('', '', $organizerId);
 
-        $totalSeminar = is_array($seminars) ? count($seminars) : 0;
-        $totalPendaftaran = is_array($registrations) ? count($registrations) : 0;
+        $allowedSeminarIds = array_map(
+            static fn($row) => (int) ($row['id_seminar'] ?? 0),
+            $seminars
+        );
+
+        $allRegs = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+        $registrations = array_values(array_filter(
+            is_array($allRegs) ? $allRegs : [],
+            static fn($reg) => in_array((int) ($reg['id_seminar'] ?? ($reg['seminar_id'] ?? 0)), $allowedSeminarIds, true)
+        ));
+
+        $totalSeminar = count($seminars);
+        $totalPendaftaran = count($registrations);
 
         $pendaftarAktif = 0;
-        if (is_array($registrations)) {
-            foreach ($registrations as $reg) {
-                $st = strtolower(trim($reg['status_pendaftaran'] ?? ($reg['status'] ?? '')));
-                if (in_array($st, ['terverifikasi', 'diterima', 'disetujui', 'aktif', 'ok', 'verified', 'approved'], true)) {
-                    $pendaftarAktif++;
-                }
+        foreach ($registrations as $reg) {
+            $st = strtolower(trim($reg['status_pendaftaran'] ?? ($reg['status'] ?? '')));
+            if (in_array($st, ['terverifikasi', 'diterima', 'disetujui', 'aktif', 'ok', 'verified', 'approved'], true)) {
+                $pendaftarAktif++;
             }
         }
 
-        if (file_exists(__DIR__ . '/app/Views/organizers/dashboard_panitia.php')) {
-            require __DIR__ . '/app/Views/organizers/dashboard_panitia.php';
-        } else {
-            require __DIR__ . '/app/Views/admin/dashboard.php';
-        }
-
+        require __DIR__ . '/app/Views/organizers/dashboard_panitia.php';
         break;
 
-    // --------------------------------------
+// --------------------------------------
     // KELOLA SEMINAR
     // --------------------------------------
 
@@ -274,14 +278,48 @@ switch ($page) {
             exit;
         }
 
-        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
+        $organizerId = (int) ($_SESSION['user']['id_user'] ?? 0);
+        $seminars = $seminarModel->getAll('', '', $organizerId);
 
-        if (file_exists(__DIR__ . '/app/Views/organizers/KelolaSeminar.php')) {
-            require __DIR__ . '/app/Views/organizers/KelolaSeminar.php';
-        } else {
-            require __DIR__ . '/app/Views/admin/kelola_seminar.php';
+        require __DIR__ . '/app/Views/organizers/KelolaSeminar.php';
+        break;
+
+    // --------------------------------------
+    // DATA PESERTA
+    // --------------------------------------
+
+    case 'data_peserta':
+
+        if (
+            empty($_SESSION['user']) ||
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
+        ) {
+            header('Location: index.php?page=login');
+            exit;
         }
 
+        $organizerId = (int) ($_SESSION['user']['id_user'] ?? 0);
+        $seminars = $seminarModel->getAll('', '', $organizerId);
+
+        $allowedSeminarIds = array_map(
+            static fn($row) => (int) ($row['id_seminar'] ?? 0),
+            $seminars
+        );
+
+        $seminarId = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
+        if ($seminarId > 0 && in_array($seminarId, $allowedSeminarIds, true) && method_exists($registrationModel, 'getBySeminar')) {
+            $registrations = $registrationModel->getBySeminar($seminarId);
+        } elseif (method_exists($registrationModel, 'getAll')) {
+            $allRegs = $registrationModel->getAll();
+            $registrations = array_values(array_filter(
+                is_array($allRegs) ? $allRegs : [],
+                static fn($reg) => in_array((int) ($reg['id_seminar'] ?? ($reg['seminar_id'] ?? 0)), $allowedSeminarIds, true)
+            ));
+        } else {
+            $registrations = [];
+        }
+
+        require __DIR__ . '/app/Views/organizers/data_peserta.php';
         break;
 
     // --------------------------------------
@@ -366,7 +404,7 @@ switch ($page) {
 
         break;
 
-    // --------------------------------------
+// --------------------------------------
     // KELOLA PENDAFTARAN
     // --------------------------------------
 
@@ -380,14 +418,21 @@ switch ($page) {
             exit;
         }
 
-        $registrations = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+        $organizerId = (int) ($_SESSION['user']['id_user'] ?? 0);
+        $mySeminars = $seminarModel->getAll('', '', $organizerId);
 
-        if (file_exists(__DIR__ . '/app/Views/organizers/KelolaPendaftaran.php')) {
-            require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
-        } else {
-            $registrationController->seminarParticipants();
-        }
+        $allowedSeminarIds = array_map(
+            static fn($row) => (int) ($row['id_seminar'] ?? 0),
+            $mySeminars
+        );
 
+        $allRegs = method_exists($registrationModel, 'getAll') ? $registrationModel->getAll() : [];
+        $registrations = array_values(array_filter(
+            is_array($allRegs) ? $allRegs : [],
+            static fn($reg) => in_array((int) ($reg['id_seminar'] ?? ($reg['seminar_id'] ?? 0)), $allowedSeminarIds, true)
+        ));
+
+        require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
         break;
 
     // --------------------------------------
@@ -405,7 +450,11 @@ switch ($page) {
             (int) $_SESSION['user']['id_user']
         );
 
-        require __DIR__ . '/app/Views/seminars/profile.php';
+        if (($_SESSION['user']['role'] ?? '') === 'penyelenggara') {
+            require __DIR__ . '/app/Views/organizers/profile_panitia.php';
+        } else {
+            require __DIR__ . '/app/Views/seminars/profile.php';
+        }
         break;
 
     // --------------------------------------

@@ -1,14 +1,25 @@
 <?php
-$user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+$baseUrl = 'index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
+$user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
 $namaUser = ($user && !empty($user['nama'])) ? $user['nama'] : '';
-$idUser = ($user && !empty($user['id_user'])) ? (int) $user['id_user'] : (($user && !empty($user['id'])) ? (int) $user['id'] : 0);
+$idUser = ($user && !empty($user['id_user']))
+    ? (int) $user['id_user']
+    : (($user && !empty($user['id'])) ? (int) $user['id'] : 0);
 
 $regList = array();
 if (isset($registrations) && is_array($registrations)) {
     $regList = $registrations;
 } elseif (isset($registrationModel) && is_object($registrationModel) && $idUser > 0) {
-    if (method_exists($registrationModel, 'getByUser')) {
+    if (method_exists($registrationModel, 'getByPeserta')) {
+        $regList = $registrationModel->getByPeserta($idUser);
+    } elseif (method_exists($registrationModel, 'getByUser')) {
         $regList = $registrationModel->getByUser($idUser);
     } elseif (method_exists($registrationModel, 'getUserRegistrations')) {
         $regList = $registrationModel->getUserRegistrations($idUser);
@@ -59,147 +70,165 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
 <!DOCTYPE html>
 <html lang="id">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Status Formulir Saya - SIPENA</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Status Pendaftaran Saya - SIPENA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
 
-	<link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
-	<link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
-
-	<link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/status_formulir.css">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/status_formulir.css">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/navbar.css">
 </head>
 <body>
-	<header>
-		<nav class="navbar">
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">
+      <a href="<?= $baseUrl ?>?page=beranda">
+        <img src="<?= $assetUrl ?>/assets/sipena.png" alt="Logo SIPENA">
+      </a>
+    </div>
 
-			<div class="logo">
-				<a href="index.php?page=beranda">
-				<img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="logo SIPENA">
-			</a>
-			</div>
+    <nav class="nav-menu">
+      <a href="<?= $baseUrl ?>?page=beranda">Beranda</a>
+      <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
+      <?php if ($roleUser === 'penyelenggara'): ?>
+        <a href="<?= $baseUrl ?>?page=dashboard" class="active">Dashboard</a>
+      <?php else: ?>
+        <a href="<?= $baseUrl ?>?page=status_saya" class="active">Status Saya</a>
+      <?php endif; ?>
+    </nav>
 
-			<div class="menu">
-				<a href="index.php?page=beranda">Beranda</a>
-				<a href="index.php?page=seminars">Seminar</a>
-				<?php if ($roleUser === 'penyelenggara'): ?>
-					<a href="index.php?page=dashboard" class="tandakuning">Dashboard</a>
-				<?php else: ?>
-					<a href="index.php?page=status_saya" class="tandakuning">Status Saya</a>
-				<?php endif; ?>
-			</div>
+    <?php if ($user): ?>
+      <div class="account-menu">
+        <input type="checkbox" id="account-toggle" class="account-checkbox">
+        <label for="account-toggle" class="account-trigger">
+          <img src="<?= $assetUrl ?>/assets/account-icon.png" alt="Akun" class="account-avatar">
+          <img src="<?= $assetUrl ?>/assets/chevron-down.png" alt="Menu Akun" class="account-chevron">
+        </label>
 
-			<div class="logo-kanan-atas">
-				<details class="dropdown-akun">
-					<summary>
-						<img src="/seminar-information-website/SIPENA/public/assets/logo-kepala.png" class="foto-profil" alt="foto profil">
-						<span class="panah-dropdown"></span>
-					</summary>
+        <div class="account-dropdown">
+          <a href="<?= $baseUrl ?>?page=profile">Profil Saya<?= $namaUser !== '' ? ' (' . htmlspecialchars($namaUser) . ')' : '' ?></a>
+          <a href="<?= $baseUrl ?>?page=logout" class="logout-link">Keluar</a>
+        </div>
+      </div>
+    <?php else: ?>
+      <div class="auth-buttons">
+        <a href="<?= $baseUrl ?>?page=login" class="btn-masuk">Masuk</a>
+        <a href="<?= $baseUrl ?>?page=register" class="btn-daftar">Daftar</a>
+      </div>
+    <?php endif; ?>
+  </header>
 
-					<div class="menu-akun">
-						<?php if ($user): ?>
-							<a href="index.php?page=profile">Profil Saya<?= $namaUser !== '' ? ' (' . htmlspecialchars($namaUser) . ')' : '' ?></a>
-							<a href="index.php?page=status_saya">Status Pendaftaran</a>
-							<a href="index.php?page=logout" class="keluar">Keluar</a>
-						<?php else: ?>
-							<a href="index.php?page=login">Masuk</a>
-							<a href="index.php?page=register">Daftar</a>
-						<?php endif; ?>
-					</div>
-				</details>
-			</div>
+  <!-- Main Content -->
+  <main class="main-wrapper">
+    <div class="container">
+      <h1>Status Pendaftaran Saya</h1>
 
-		</nav>
-	</header>
+      <?php if (!$user): ?>
+        <div class="alert-warning">
+          Silakan <a href="<?= $baseUrl ?>?page=login">masuk terlebih dahulu</a> untuk melihat riwayat pendaftaran akun Anda.
+        </div>
+      <?php endif; ?>
 
-	<main>
+      <section class="kolom-status">
+        <div class="ilustrasi-status">
+          <img src="<?= $assetUrl ?>/assets/ilustrasi-status.png" alt="Ilustrasi status pendaftaran">
+        </div>
 
-		<h1>Status Pendaftaran Saya</h1>
+        <div class="informasi-status">
+          <span class="status-badge <?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($statusLabel) ?></span>
 
-		<?php if (!$user): ?>
-			<div style="background: #fef3c7; color: #92400e; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
-				Silakan <a href="index.php?page=login">masuk terlebih dahulu</a> untuk melihat riwayat pendaftaran akun Anda.
-			</div>
-		<?php endif; ?>
+          <h2><?= htmlspecialchars($judulStatus) ?></h2>
 
-		<div class="kolom-status">
+          <p class="keterangan">
+            <?= htmlspecialchars($ketStatus) ?>
+          </p>
 
-			<div class="ilustrasi-status">
-				<img src="/seminar-information-website/SIPENA/public/assets/ilustrasi-status.png" alt="Ilustrasi pendaftaran berhasil">
-			</div>
+          <div class="detail-pendaftaran">
+            <div class="detail-item">
+              <img src="<?= $assetUrl ?>/assets/info-seminar.png" alt="Ikon seminar">
+              <p><span>Seminar</span>: <strong><?= htmlspecialchars($namaSeminarItem) ?></strong></p>
+            </div>
 
-			<div class="informasi-status">
+            <div class="detail-item">
+              <img src="<?= $assetUrl ?>/assets/tanggal.png" alt="Ikon tanggal">
+              <p><span>Tanggal</span>: <?= htmlspecialchars($tanggalSeminarItem) ?></p>
+            </div>
 
-				<p class="<?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($statusLabel) ?></p>
+            <div class="detail-item">
+              <img src="<?= $assetUrl ?>/assets/waktu.png" alt="Ikon waktu">
+              <p><span>Waktu</span>: <?= htmlspecialchars($waktuSeminarItem) ?></p>
+            </div>
 
-				<h2><?= htmlspecialchars($judulStatus) ?></h2>
+            <div class="detail-item">
+              <img src="<?= $assetUrl ?>/assets/lokasi.png" alt="Ikon lokasi">
+              <p><span>Lokasi</span>: <?= htmlspecialchars($lokasiSeminarItem) ?></p>
+            </div>
+          </div>
+        </div>
 
-				<p class="keterangan">
-					<?= htmlspecialchars($ketStatus) ?>
-				</p>
+        <div class="tombol-status">
+          <button type="button" class="btn-unduh" onclick="window.print()">
+            <span>Unduh Bukti Pendaftaran</span>
+          </button>
 
-				<div class="detail-pendaftaran">
+          <?php if ($idSeminarTerkait > 0): ?>
+            <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= $idSeminarTerkait ?>" class="btn-detail-seminar">
+              <span>Lihat Detail Seminar</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          <?php else: ?>
+            <a href="<?= $baseUrl ?>?page=seminars" class="btn-detail-seminar">
+              <span>Lihat Daftar Seminar</span>
+              <span aria-hidden="true">&#8594;</span>
+            </a>
+          <?php endif; ?>
+        </div>
+      </section>
 
-					<div class="detail-item">
-						<img src="/seminar-information-website/SIPENA/public/assets/info-seminar.png" alt="Ikon seminar">
-						<p><span>Seminar</span> : <?= htmlspecialchars($namaSeminarItem) ?></p>
-					</div>
+      <?php if (count($regList) > 1): ?>
+        <section class="riwayat-lain">
+          <h2>Riwayat Pendaftaran Lainnya</h2>
 
-					<div class="detail-item">
-						<img src="/seminar-information-website/SIPENA/public/assets/tanggal.png" alt="Ikon tanggal">
-						<p><span>Tanggal</span> : <?= htmlspecialchars($tanggalSeminarItem) ?></p>
-					</div>
+          <div class="riwayat-list">
+            <?php foreach ($regList as $idx => $regItem): ?>
+              <?php
+              if ($idx === 0) {
+                  continue;
+              }
+              $itemNama = !empty($regItem['nama_seminar']) ? $regItem['nama_seminar'] : 'Seminar';
+              $itemTgl = !empty($regItem['tanggal']) ? $regItem['tanggal'] : '-';
+              $itemStatus = !empty($regItem['status_pendaftaran']) ? $regItem['status_pendaftaran'] : 'Menunggu';
+              $itemLower = strtolower(trim($itemStatus));
 
-					<div class="detail-item">
-						<img src="/seminar-information-website/SIPENA/public/assets/waktu.png" alt="Ikon waktu">
-						<p><span>Waktu</span> : <?= htmlspecialchars($waktuSeminarItem) ?></p>
-					</div>
+              $itemBadgeClass = 'status-menunggu';
+              if (in_array($itemLower, array('terverifikasi', 'diterima', 'disetujui', 'verified', 'approved'), true)) {
+                  $itemBadgeClass = 'status-terverifikasi';
+              } elseif (in_array($itemLower, array('ditolak', 'rejected'), true)) {
+                  $itemBadgeClass = 'status-ditolak';
+              }
+              $itemIdSem = isset($regItem['id_seminar']) ? (int) $regItem['id_seminar'] : 0;
+              ?>
+              <div class="riwayat-item">
+                <div class="riwayat-info">
+                  <h3><?= htmlspecialchars($itemNama) ?></h3>
+                  <span><?= htmlspecialchars($itemTgl) ?></span>
+                </div>
 
-					<div class="detail-item">
-						<img src="/seminar-information-website/SIPENA/public/assets/lokasi.png" alt="Ikon lokasi">
-						<p><span>Lokasi</span> : <?= htmlspecialchars($lokasiSeminarItem) ?></p>
-					</div>
-
-				</div>
-
-			</div>
-
-			<div class="tombol-status">
-
-				<button type="button" onclick="window.print()">
-					<span>Unduh Bukti Pendaftaran</span>
-				</button>
-
-				<?php if ($idSeminarTerkait > 0): ?>
-					<a href="index.php?page=detail_seminar&id=<?= $idSeminarTerkait ?>" class="btn-detail-seminar">
-						<span>Lihat Detail Seminar</span>
-						<span aria-hidden="true">→</span>
-					</a>
-				<?php else: ?>
-					<a href="index.php?page=seminars" class="btn-detail-seminar">
-						<span>Lihat Daftar Seminar</span>
-						<span aria-hidden="true">→</span>
-					</a>
-				<?php endif; ?>
-
-			</div>
-
-		</div>
-
-		<?php if (count($regList) > 1): ?>
-			<section class="riwayat-lain" style="margin-top: 24px;">
-				<h2>Riwayat Pendaftaran Lainnya</h2>
-				<ul>
-					<?php foreach ($regList as $idx => $regItem): ?>
-						<?php if ($idx === 0) continue; ?>
-						<li>
-							<strong><?= htmlspecialchars(!empty($regItem['nama_seminar']) ? $regItem['nama_seminar'] : 'Seminar') ?></strong>
-							— Status: <?= htmlspecialchars(!empty($regItem['status_pendaftaran']) ? $regItem['status_pendaftaran'] : 'Menunggu') ?>
-						</li>
-					<?php endforeach; ?>
-				</ul>
-			</section>
-		<?php endif; ?>
-
-	</main>
+                <div class="riwayat-actions">
+                  <span class="status-badge <?= $itemBadgeClass ?>"><?= htmlspecialchars(ucfirst($itemStatus)) ?></span>
+                  <?php if ($itemIdSem > 0): ?>
+                    <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= $itemIdSem ?>" class="link-detail-kecil">Detail &#8594;</a>
+                  <?php endif; ?>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          </div>
+        </section>
+      <?php endif; ?>
+    </div>
+  </main>
 </body>
 </html>

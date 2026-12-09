@@ -141,8 +141,8 @@ if (isset($chartData) && is_array($chartData)) {
       </a>
 
       <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
-        <img src="<?= $assetUrl ?>/assets/setting.png" alt="" aria-hidden="true" />
-        <span>Pengaturan</span>
+        <img src="<?= $assetUrl ?>/assets/user-white.png" alt="" aria-hidden="true" />
+        <span>Profil Saya</span>
       </a>
     </nav>
 
@@ -176,9 +176,6 @@ if (isset($chartData) && is_array($chartData)) {
 
         <ul class="dropdown" id="dropdown">
           <li><a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a></li>
-          <li><a href="<?= $baseUrl ?>?page=kelola_seminar">Kelola Seminar</a></li>
-          <li><a href="<?= $baseUrl ?>?page=data_peserta">Data Peserta</a></li>
-          <li><a href="<?= $baseUrl ?>?page=kelola_pendaftaran">Kelola Pendaftaran</a></li>
           <li class="divider"></li>
           <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
         </ul>

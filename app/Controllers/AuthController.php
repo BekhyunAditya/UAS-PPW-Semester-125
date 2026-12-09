@@ -210,8 +210,8 @@ class AuthController
 
         $nama = trim($_POST['nama'] ?? '');
         $email = trim($_POST['email'] ?? '');
-        $noTelepon = trim($_POST['no_telepon'] ?? '');
-        $nimNip = trim($_POST['nim_nip'] ?? '');
+        $noTelepon = trim($_POST['no_telepon'] ?? ($_POST['no_hp'] ?? ''));
+        $nimNip = trim($_POST['nim_nip'] ?? ($_POST['nim'] ?? ''));
         $instansi = trim($_POST['instansi'] ?? '');
 
         if ($nama === '' || $email === '' || $noTelepon === '') {
@@ -238,6 +238,26 @@ class AuthController
             exit;
         }
 
+        // Proses upload foto profil jika user memilih file baru
+        $fotoBaru = $_SESSION['user']['foto'] ?? '';
+        if (!empty($_FILES['foto']['name']) && ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $uploadDir = __DIR__ . '/../../public/uploads/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0775, true);
+                }
+                $namaFile = 'profile_' . $idUser . '_' . time() . '.' . $ext;
+                if (move_uploaded_file($_FILES['foto']['tmp_name'], $uploadDir . $namaFile)) {
+                    $fotoBaru = $namaFile;
+                }
+            } else {
+                $_SESSION['error'] = 'Format foto harus JPG, PNG, atau WEBP.';
+                header('Location: index.php?page=profile');
+                exit;
+            }
+        }
+
         try {
             $updated = $this->userModel->updateProfile($idUser, [
                 'nama'       => $nama,
@@ -259,6 +279,9 @@ class AuthController
             $_SESSION['user']['no_telepon'] = $noTelepon;
             $_SESSION['user']['nim_nip'] = $nimNip;
             $_SESSION['user']['instansi'] = $instansi;
+            if ($fotoBaru !== '') {
+                $_SESSION['user']['foto'] = $fotoBaru;
+            }
 
             $_SESSION['success'] = 'Profil berhasil diperbarui.';
 

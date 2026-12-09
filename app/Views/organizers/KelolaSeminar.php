@@ -5,15 +5,7 @@ $assetUrl = '/seminar-information-website/SIPENA/public';
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
-$seminarRows = array();
-if (isset($seminars) && is_array($seminars)) {
-    $seminarRows = $seminars;
-} elseif (isset($seminarModel) && is_object($seminarModel) && method_exists($seminarModel, 'getAll')) {
-    $fetchedSeminars = $seminarModel->getAll();
-    if (is_array($fetchedSeminars)) {
-        $seminarRows = $fetchedSeminars;
-    }
-}
+$seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -47,7 +39,7 @@ if (isset($seminars) && is_array($seminars)) {
         <span>Kelola Seminar</span>
       </a>
       <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item">
-        <img src="<?= $assetUrl ?>/assets/peserta.png" alt="">
+        <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
       <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item">
@@ -55,8 +47,8 @@ if (isset($seminars) && is_array($seminars)) {
         <span>Pendaftaran</span>
       </a>
       <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
-        <img src="<?= $assetUrl ?>/assets/setting.png" alt="">
-        <span>Pengaturan</span>
+        <img src="<?= $assetUrl ?>/assets/user-white.png" alt="">
+        <span>Profil Saya</span>
       </a>
     </nav>
 
@@ -88,7 +80,6 @@ if (isset($seminars) && is_array($seminars)) {
 
         <ul class="dropdown" id="dropdown">
           <li><a href="<?= $baseUrl ?>?page=profile">Profil Saya</a></li>
-          <li><a href="<?= $baseUrl ?>?page=kelola_seminar">Kelola Seminar</a></li>
           <li class="divider"></li>
           <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
         </ul>
@@ -171,48 +162,12 @@ if (isset($seminars) && is_array($seminars)) {
                 </tr>
               <?php endforeach; ?>
             <?php else: ?>
-              <tr data-status="selesai">
-                <td class="col-no">1</td>
-                <td class="col-title">Seminar Inovasi Digital dalam Pelayanan Publik</td>
-                <td class="col-date">25 Nov 2026</td>
-                <td class="col-quota">100</td>
-                <td class="col-status"><span class="badge badge-selesai">Selesai</span></td>
-                <td class="col-edit">
-                  <div class="actions">
-                    <a href="<?= $baseUrl ?>?page=edit_seminar&id=1" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="<?= $assetUrl ?>/assets/edit.png" alt=""></a>
-                    <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="<?= $assetUrl ?>/assets/trash.png" alt=""></button>
-                  </div>
-                </td>
-              </tr>
-              <tr data-status="aktif">
-                <td class="col-no">2</td>
-                <td class="col-title">Seminar Lingkungan dan Pembangunan Berkelanjutan</td>
-                <td class="col-date">1 Des 2026</td>
-                <td class="col-quota">150</td>
-                <td class="col-status"><span class="badge badge-aktif">Aktif</span></td>
-                <td class="col-edit">
-                  <div class="actions">
-                    <a href="<?= $baseUrl ?>?page=edit_seminar&id=2" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="<?= $assetUrl ?>/assets/edit.png" alt=""></a>
-                    <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="<?= $assetUrl ?>/assets/trash.png" alt=""></button>
-                  </div>
-                </td>
-              </tr>
-              <tr data-status="aktif">
-                <td class="col-no">3</td>
-                <td class="col-title">Seminar Kepemimpinan Mahasiswa</td>
-                <td class="col-date">10 Des 2026</td>
-                <td class="col-quota">100</td>
-                <td class="col-status"><span class="badge badge-aktif">Aktif</span></td>
-                <td class="col-edit">
-                  <div class="actions">
-                    <a href="<?= $baseUrl ?>?page=edit_seminar&id=3" class="icon-btn btn-edit" aria-label="Edit seminar"><img src="<?= $assetUrl ?>/assets/edit.png" alt=""></a>
-                    <button type="button" class="icon-btn btn-delete" aria-label="Hapus seminar"><img src="<?= $assetUrl ?>/assets/trash.png" alt=""></button>
-                  </div>
-                </td>
+              <tr>
+                <td colspan="6" style="text-align:center; padding: 24px;">Belum ada seminar yang Anda selenggarakan.</td>
               </tr>
             <?php endif; ?>
 
-            <!-- baris ini tampil kalau tidak ada seminar yang cocok -->
+            <!-- baris ini tampil kalau hasil filter pencarian kosong -->
             <tr class="empty-row" id="emptyRow" hidden>
               <td colspan="6">Seminar tidak ditemukan.</td>
             </tr>
@@ -252,6 +207,11 @@ if (isset($seminars) && is_array($seminars)) {
       const keyword = searchInput.value.trim().toLowerCase();
       const rows = [...tableBody.querySelectorAll('tr[data-status]')];
 
+      if (rows.length === 0) {
+        emptyRow.hidden = true;
+        return;
+      }
+
       let no = 0;
       const visible = [];
 
@@ -280,17 +240,6 @@ if (isset($seminars) && is_array($seminars)) {
 
     statusFilter.addEventListener('change', applyFilter);
     searchInput.addEventListener('input', applyFilter);
-
-    tableBody.addEventListener('click', (e) => {
-      const btn = e.target.closest('button.btn-delete');
-      if (!btn || btn.closest('form')) return;
-      const row = btn.closest('tr');
-      const judul = row.querySelector('.col-title').textContent;
-      if (confirm('Hapus seminar "' + judul + '"?')) {
-        row.remove();
-        applyFilter();
-      }
-    });
 
     applyFilter();
   </script>

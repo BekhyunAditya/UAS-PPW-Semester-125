@@ -161,12 +161,16 @@ if ($selectedId > 0) {
         <span>Kelola Seminar</span>
       </a>
       <a href="index.php?page=data_peserta" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/peserta.png" alt="">
+        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
+      <a href="index.php?page=kelola_pendaftaran" class="menu-item">
+        <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
+        <span>Pendaftaran</span>
+      </a>
       <a href="index.php?page=profile" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/setting.png" alt="">
-        <span>Pengaturan</span>
+        <img src="/seminar-information-website/SIPENA/public/assets/user-white.png" alt="">
+        <span>Profil Saya</span>
       </a>
     </nav>
 
@@ -198,8 +202,6 @@ if ($selectedId > 0) {
 
         <ul class="dropdown" id="dropdown">
           <li><a href="index.php?page=profile">Profil Saya</a></li>
-          <li><a href="index.php?page=kelola_seminar">Kelola Seminar</a></li>
-          <li><a href="index.php?page=data_peserta">Data Peserta</a></li>
           <li class="divider"></li>
           <li><a href="index.php?page=logout" class="danger">Keluar</a></li>
         </ul>

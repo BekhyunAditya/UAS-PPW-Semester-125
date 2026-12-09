@@ -19,6 +19,7 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/landing.css?v=1">
+  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/navbar.css?v=1">
 </head>
 <body>
   <!-- Navbar -->
@@ -31,7 +32,7 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
 
     <nav class="nav-menu">
       <a href="<?= $baseUrl ?>?page=landing_page" class="active">Beranda</a>
-      <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
+      <a href="<?= $baseUrl ?>?page=login">Seminar</a>
       <?php if ($roleUser === 'penyelenggara'): ?>
         <a href="<?= $baseUrl ?>?page=dashboard">Dashboard</a>
       <?php else: ?>
