@@ -23,6 +23,8 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
         <div class="nav-actions">
             <button id="language-toggle" class="language-toggle" type="button">
+                🇬🇧 EN
+            </button>
             <a href="booking.php" class="btn btn-primary" data-en="Book a Ride" data-id="Pesan Antar-Jemput">Book a Ride</a>
             <?php require __DIR__ . '/../includes/account_switcher.php'; ?>
         </div>
