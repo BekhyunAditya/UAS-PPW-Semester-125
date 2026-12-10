@@ -16,6 +16,12 @@ class BerandaController extends Controller
         $this->view(self::VIEW_BERANDA);
     }
 
+    // GET /profil: profil pelanggan (data dimuat lewat /api/profil)
+    public function profil(): void
+    {
+        $this->view('pages/profile');
+    }
+
     // GET /kepegawaian: halaman info dan pendaftaran pegawai (publik)
     public function kepegawaian(): void
     {

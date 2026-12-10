@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
     <title>Booking - Kondisi</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Booking_Rumah.css">
@@ -20,36 +21,37 @@
         </ul>
         <div class="Akun">
             <p>{{nama_pengguna}}</p>
-            <button class="btn-akun"><img src="/img/Placeholder_face.jpeg"></button>
+            <button class="btn-akun" title="Profil saya" onclick="window.location.href='{{base_url}}/profil'"><img src="/img/Placeholder_face.jpeg"></button>
         </div>
     </nav>
 
     <div class="Booking-Rumah">
         <h1>Booking Kleanly</h1>
         <div class="btn-for-chs gap-3">
-            <p>Jasa apa yang anda butuhkan?</p>
-            <button class="btn-choose">
+            <p>Bagaimana kondisi tempat yang akan dibersihkan?</p>
+            <button class="btn-choose" onclick="Booking.pilih('kondisi','biasa','Kotor biasa','/booking/alamat')">
                 <h2>A</h2>
                 <p>Kotor biasa (Tidak dibersihkan beberapa hari) </p>
             </button>
-            <button class="btn-choose">
+            <button class="btn-choose" onclick="Booking.pilih('kondisi','sedang','Kotor sedang','/booking/alamat')">
                 <h2>B</h2>
                 <p>Kotor Sedang (Setelah acara dirumah, Kerak, Noda)</p>
             </button>
-            <button class="btn-choose">
+            <button class="btn-choose" onclick="Booking.pilih('kondisi','sangat','Sangat kotor','/booking/alamat')">
                 <h2>C</h2>
                 <p>Sangat Kotor (Pasca Renovasi, Setelah Banjir)</p>
             </button>
-            <button class="btn-choose">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/ukuran'">
                 <h2>D</h2>
                 <p>Kembali ke sebelumnya</p>
             </button>
-            <button class="btn-choose">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/beranda'">
                 <h2>E</h2>
                 <p>Kembali ke beranda</p>
             </button>
         </div>
     </div>
     
+    <script src="/js/booking.js"></script>
 </body>
 </html>

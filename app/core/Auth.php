@@ -29,6 +29,14 @@ class Auth
         ];
     }
 
+    /** Menyegarkan nama di sesi setelah profil diubah. */
+    public static function perbaruiNama(string $nama): void
+    {
+        if (isset($_SESSION['pengguna'])) {
+            $_SESSION['pengguna']['nama'] = $nama;
+        }
+    }
+
     public static function keluar(): void
     {
         $_SESSION = [];

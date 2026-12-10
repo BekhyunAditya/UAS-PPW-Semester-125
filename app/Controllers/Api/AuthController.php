@@ -24,8 +24,10 @@ class AuthController extends Controller
         $errors = [];
         if ($nama === '') {
             $errors['nama'] = 'Nama wajib diisi';
+        } elseif (mb_strlen($nama) > 64) {
+            $errors['nama'] = 'Nama maksimal 64 karakter';
         }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if (strlen($email) > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Format email tidak valid';
         } elseif (User::cariEmail($email)) {
             $errors['email'] = 'Email sudah terdaftar';

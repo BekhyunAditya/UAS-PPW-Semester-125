@@ -76,17 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 4. Booking Buttons Trigger
-  const bookingButtons = document.querySelectorAll('a[href="#booking"], .btn-nav-booking');
-  bookingButtons.forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      openModal(
-        'Booking Layanan Kleanly',
-        'Terima kasih telah memilih Kleanly! Sistem booking online kami siap melayani penjadwalan pembersihan rumah Anda. Silakan hubungi customer service kami atau unduh aplikasi Kleanly.'
-      );
-    });
-  });
+  // 4. (dihapus) Tombol Booking kini langsung menuju /booking/rumah lewat link biasa.
 
   // 5. Voucher Action Trigger
   const voucherBtn = document.querySelector('.voucher-action-card');
@@ -104,6 +94,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const locationButtons = document.querySelectorAll('.btn-location');
   locationButtons.forEach(btn => {
     btn.addEventListener('click', () => {
+      // Tombol dengan data-href berpindah halaman (Booking, Services); sisanya membuka modal info
+      if (btn.dataset.href) {
+        const meta = document.querySelector('meta[name="base-url"]');
+        const base = (meta ? meta.getAttribute('content') : '').replace(/\/$/, '');
+        window.location.href = base + btn.dataset.href;
+        return;
+      }
       const location = btn.dataset.location || 'Wilayah Kami';
       openModal(
         'Lokasi & Area Operasional',

@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
     <title>Booking - Rumah</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Booking_Rumah.css">
@@ -20,7 +21,7 @@
         </ul>
         <div class="Akun">
             <p>{{nama_pengguna}}</p>
-            <button class="btn-akun"><img src="/img/Placeholder_face.jpeg"></button>
+            <button class="btn-akun" title="Profil saya" onclick="window.location.href='{{base_url}}/profil'"><img src="/img/Placeholder_face.jpeg"></button>
         </div>
     </nav>
 
@@ -28,15 +29,15 @@
         <h1>Booking Kleanly</h1>
         <div class="btn-for-chs gap-3">
             <p>Jasa apa yang anda butuhkan?</p>
-            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/ukuran'">
+            <button class="btn-choose" onclick="Booking.pilih('jenis_tempat','rumah','Rumah','/booking/ukuran')">
                 <h2>A</h2>
                 <p>Pembersihan Rumah</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/ukuran'">
+            <button class="btn-choose" onclick="Booking.pilih('jenis_tempat','kantor','Kantor','/booking/ukuran')">
                 <h2>B</h2>
                 <p>Pembersihan Kantor</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/ukuran'">
+            <button class="btn-choose" onclick="Booking.pilih('jenis_tempat','acara','Event','/booking/ukuran')">
                 <h2>C</h2>
                 <p>Pembersihan Event</p>
             </button>
@@ -47,5 +48,6 @@
         </div>
     </div>
     
+    <script src="/js/booking.js"></script>
 </body>
 </html>

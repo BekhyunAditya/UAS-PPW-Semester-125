@@ -26,6 +26,12 @@ class User extends Model
         return (int) Database::koneksi()->lastInsertId();
     }
 
+    /** Mengubah nama dan nomor HP (boleh null). Email, peran, dan password tidak dapat diubah di sini. */
+    public static function perbaruiProfil(int $id, string $nama, ?string $noHp): void
+    {
+        Database::kueri('UPDATE users SET nama = ?, no_hp = ? WHERE id = ?', [$nama, $noHp, $id]);
+    }
+
     /** Mengembalikan data pengguna jika email dan password cocok, selain itu null. */
     public static function verifikasi(string $email, string $password): ?array
     {

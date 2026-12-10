@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
     <title>Layanan</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Layanan.css">
@@ -21,7 +22,7 @@
         </ul>
         <div class="Akun">
             <p>{{nama_pengguna}}</p>
-            <button class="btn-akun"><img src="/img/Placeholder_face.jpeg"></button>
+            <button class="btn-akun" title="Profil saya" onclick="window.location.href='{{base_url}}/profil'"><img src="/img/Placeholder_face.jpeg"></button>
         </div>
     </nav>
     <section class="hero-layanan-kleanly py-1">
@@ -113,7 +114,5 @@
 
 
 
-</body>
-    
 </body>
 </html>

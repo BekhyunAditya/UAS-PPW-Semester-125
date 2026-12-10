@@ -10,6 +10,7 @@ use App\Controllers\Api\PingController;
 use App\Controllers\Api\PesananController;
 use App\Controllers\Api\LayananController;
 use App\Controllers\Api\AuthController;
+use App\Controllers\Api\ProfilController;
 
 /** @var \App\Core\Router $router */
 
@@ -21,6 +22,10 @@ $router->post('/api/auth/login',    [AuthController::class, 'login']);
 $router->post('/api/auth/google',   [AuthController::class, 'google'], ['guest']);
 $router->post('/api/auth/logout',   [AuthController::class, 'logout'], ['auth']);
 $router->get('/api/auth/me',        [AuthController::class, 'me'],     ['auth']);
+
+// Profil pengguna yang sedang login
+$router->get('/api/profil',  [ProfilController::class, 'show'],   ['auth']);
+$router->post('/api/profil', [ProfilController::class, 'update'], ['auth', 'csrf']);
 
 // Layanan (baca: publik)
 $router->get('/api/layanan',        [LayananController::class, 'index']);

@@ -1,7 +1,6 @@
 <?php
 namespace App\Controllers\Admin;
 
-use App\Core\Auth;
 use App\Core\Controller;
 
 /**
@@ -12,6 +11,6 @@ class DashboardController extends Controller
     // GET /admin/dashboard  (middleware: auth + role:admin ada di route)
     public function index(): void
     {
-        $this->view('admin/dashboard', ['pengguna' => Auth::pengguna()]);
+        $this->view('admin/Dashboard_Admin_Pesanan');
     }
 }
