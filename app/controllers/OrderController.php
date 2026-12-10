@@ -55,7 +55,9 @@ class OrderController extends BaseController
                 $this->positiveInteger($input['service_id'] ?? null, 'Service ID'),
                 trim((string) ($input['pickup_location'] ?? '')),
                 trim((string) ($input['destination'] ?? '')),
-                trim((string) ($input['pickup_date'] ?? ''))
+                trim((string) ($input['pickup_date'] ?? '')),
+                isset($input['pickup_time']) ? (string) $input['pickup_time'] : null,
+                isset($input['notes']) ? (string) $input['notes'] : null
             );
 
             return $this->success('Your transportation order has been created.', [
