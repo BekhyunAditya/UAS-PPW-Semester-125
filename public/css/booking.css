@@ -302,3 +302,56 @@
         gap: 12px;
     }
 }
+
+
+/* Functional booking controls */
+.booking-quick-add {
+    margin-top: 28px;
+    padding: 22px;
+    border: 1px dashed #b9cde0;
+    border-radius: 12px;
+    background: #f8fbff;
+}
+
+.booking-quick-add[hidden] {
+    display: none;
+}
+
+.booking-quick-add h3 {
+    color: var(--navy);
+    margin-bottom: 7px;
+}
+
+.booking-quick-add > p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 16px;
+}
+
+.booking-summary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.booking-summary-actions .btn {
+    flex: 1 1 180px;
+}
+
+.booking-summary .booking-preview-notice {
+    background: #edf4fb;
+    color: var(--navy);
+}
+
+.booking-submit:disabled,
+#confirm-booking:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .booking-quick-add {
+        padding: 18px;
+    }
+}
