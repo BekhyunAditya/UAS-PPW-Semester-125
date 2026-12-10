@@ -10,13 +10,12 @@ const setMessage = (element, message, isError = false) => {
     element.textContent = message;
     element.style.color = isError ? "#b42318" : "";
 };
-const rupiahNumberFormatter = new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-});
 const formatRupiah = value => {
     const amount = Number(value);
-    return Number.isFinite(amount) ? "Rp " + rupiahNumberFormatter.format(amount) : "—";
+    if (!Number.isFinite(amount)) return "—";
+    const wholeRupiah = String(Math.round(amount));
+    const groupedRupiah = wholeRupiah.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+    return "Rp " + groupedRupiah;
 };
 
 async function apiRequest(route, options = {}) {
