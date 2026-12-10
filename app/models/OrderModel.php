@@ -161,7 +161,8 @@ class OrderModel
             WHERE p.id_user = :id_user
             ORDER BY p.id_pesanan DESC'
         );
-        $statement->execute([':id_user' => $userId]);
+        $statement->bindValue(':id_user', $userId, PDO::PARAM_INT);
+        $statement->execute();
 
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -290,11 +291,11 @@ class OrderModel
                     l.nama_layanan,
                     l.deskripsi AS deskripsi_layanan
                 FROM pesanan p
-                INNER JOIN users u ON u.id_user = p.id_user
-                INNER JOIN hewan h ON h.id_hewan = p.id_hewan
+                LEFT JOIN users u ON u.id_user = p.id_user
+                LEFT JOIN hewan h ON h.id_hewan = p.id_hewan
                 LEFT JOIN kurir k ON k.id_kurir = p.id_kurir
                 LEFT JOIN users k_user ON k_user.id_user = k.id_user
-                INNER JOIN layanan l ON l.id_layanan = p.id_layanan';
+                LEFT JOIN layanan l ON l.id_layanan = p.id_layanan';
     }
 
     private function validateStatus(string $status): void
