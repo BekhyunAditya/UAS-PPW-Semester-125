@@ -28,9 +28,14 @@ function formatDate(dateValue, timeValue) {
 function formatPrice(value) {
     const amount = Number(value);
     if (!Number.isFinite(amount)) return "—";
+
     const wholeRupiah = String(Math.round(amount));
-    const groupedRupiah = wholeRupiah.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
-    return "Rp " + groupedRupiah;
+    const groups = [];
+    for (let end = wholeRupiah.length; end > 0; end -= 3) {
+        groups.unshift(wholeRupiah.slice(Math.max(0, end - 3), end));
+    }
+
+    return "Rp " + groups.join(".");
 }
 
 function renderTimeline(status) {
