@@ -38,6 +38,15 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 <p data-en="Here's what's happening with your pet's journeys." data-id="Berikut informasi terbaru tentang perjalanan hewan kesayangan Anda.">
                     Here's what's happening with your pet's journeys.
                 </p>
+                <p
+                    class="dashboard-account-context"
+                    id="customer-account-context"
+                    data-user-id="<?= (int) ($currentUser['id_user'] ?? 0) ?>"
+                    data-user-email="<?= htmlspecialchars((string) ($currentUser['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                >
+                    Signed in as <strong><?= htmlspecialchars((string) ($currentUser['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?></strong>
+                    · Account #<?= (int) ($currentUser['id_user'] ?? 0) ?>
+                </p>
             </div>
             <a href="booking.php" class="btn btn-primary dashboard-welcome-button"
                 data-en="+ Book a New Ride" data-id="+ Pesan Antar-Jemput Baru">+ Book a New Ride</a>
@@ -88,6 +97,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 </div>
             </div>
 
+            <p id="booking-notice" class="dashboard-booking-notice" role="status" hidden></p>
             <p id="bookings-loading" class="dashboard-empty-state"
                 data-en="Loading your bookings..."
                 data-id="Memuat pesanan Anda...">Loading your bookings...</p>
