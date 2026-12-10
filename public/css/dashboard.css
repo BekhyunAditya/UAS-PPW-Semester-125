@@ -400,3 +400,9 @@
 .dashboard-track-link:hover {
     text-decoration: underline;
 }
+
+
+.status-cancelled {
+    background: #fff0f0;
+    color: #9b3434;
+}
