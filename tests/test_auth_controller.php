@@ -112,6 +112,20 @@ try {
     }
     $passed[] = '[PASS] Valid login creates a safe session.';
 
+    // A courier account can authenticate through the courier-only portal.
+    $courierLogin = $controller->login([
+        'email' => $courierEmail,
+        'password' => $password,
+        'expected_role' => 'courier',
+    ]);
+    if (
+        ($courierLogin['http_status'] ?? 0) !== 200
+        || ($courierLogin['data']['user']['role'] ?? '') !== 'courier'
+    ) {
+        throw new RuntimeException('A courier account could not log in through the courier portal.');
+    }
+    $passed[] = '[PASS] Courier accounts can log in through the courier portal.';
+
     // Wrong password should be rejected.
     $wrongPassword = $controller->login([
         'email' => $email,
