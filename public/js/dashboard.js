@@ -38,7 +38,7 @@ function createBookingDetail(labelEn, labelId, value) {
     const wrapper = document.createElement("div");
     const label = document.createElement("span");
     const detail = document.createElement("strong");
-    label.textContent = currentLanguage() === "id" ? labelId : labelEn;
+    label.textContent = dashboardLanguage() === "id" ? labelId : labelEn;
     label.dataset.en = labelEn;
     label.dataset.id = labelId;
     detail.textContent = value || "—";
@@ -59,7 +59,7 @@ function formatPickupDate(value, time) {
     if (!value) return "—";
     const date = new Date(String(value) + "T" + (time || "00:00") + ":00");
     if (Number.isNaN(date.getTime())) return [value, time].filter(Boolean).join(" ");
-    return date.toLocaleString(currentLanguage() === "id" ? "id-ID" : "en-US", {
+    return date.toLocaleString(dashboardLanguage() === "id" ? "id-ID" : "en-US", {
         dateStyle: "medium",
         ...(time ? { timeStyle: "short" } : {})
     });
@@ -98,7 +98,7 @@ function createBookingCard(order) {
 
     const statusBadge = document.createElement("span");
     statusBadge.className = "booking-status " + status.css;
-    statusBadge.textContent = currentLanguage() === "id" ? status.id : status.en;
+    statusBadge.textContent = dashboardLanguage() === "id" ? status.id : status.en;
     statusBadge.dataset.en = status.en;
     statusBadge.dataset.id = status.id;
 
@@ -119,7 +119,7 @@ function createBookingCard(order) {
     const viewLink = document.createElement("a");
     viewLink.className = "btn btn-outline";
     viewLink.href = "order-details.php?order_id=" + encodeURIComponent(order.id_pesanan);
-    viewLink.textContent = currentLanguage() === "id" ? "Lihat Detail" : "View Details";
+    viewLink.textContent = dashboardLanguage() === "id" ? "Lihat Detail" : "View Details";
     actions.append(viewLink);
 
     card.append(top, details, actions);
@@ -139,10 +139,10 @@ function applyBookingFilter() {
     emptyBookingsMessage.hidden = visibleCount > 0;
     if (visibleCount === 0) {
         emptyBookingsMessage.textContent = allCustomerOrders.length === 0
-            ? (currentLanguage() === "id"
+            ? (dashboardLanguage() === "id"
                 ? "Belum ada pesanan untuk akun " + (accountContext?.dataset.userEmail || "ini") + " (akun #" + (accountContext?.dataset.userId || "—") + "). Pastikan Anda masuk menggunakan akun yang dipakai saat membuat pesanan."
                 : "No bookings are linked to " + (accountContext?.dataset.userEmail || "this account") + " (account #" + (accountContext?.dataset.userId || "—") + "). Make sure you are signed in with the same customer account used to book.")
-            : (currentLanguage() === "id"
+            : (dashboardLanguage() === "id"
                 ? "Belum ada pesanan dalam kategori ini."
                 : "There are no bookings in this category yet.");
     }
@@ -260,7 +260,7 @@ async function loadCustomerBookings() {
         console.error("PetRide customer dashboard error:", error);
         loadingBookingsMessage.hidden = true;
         bookingsErrorMessage.hidden = false;
-        bookingsErrorMessage.textContent = currentLanguage() === "id"
+        bookingsErrorMessage.textContent = dashboardLanguage() === "id"
             ? "Pesanan tidak dapat dimuat: " + error.message
             : "Your bookings could not be loaded: " + error.message;
     }
