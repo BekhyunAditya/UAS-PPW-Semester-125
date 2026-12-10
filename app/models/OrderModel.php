@@ -1,0 +1,279 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Handles PetRide transportation orders.
+ *
+ * The order total is copied from the selected service price at booking time,
+ * so later service price changes do not change existing orders.
+ */
+class OrderModel
+{
+    private PDO $pdo;
+
+    private const ALLOWED_STATUSES = [
+        'pending',
+        'confirmed',
+        'picked_up',
+        'in_transit',
+        'completed',
+        'cancelled',
+    ];
+
+    public function __construct(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+    /**
+     * Create an order for one of the customer's pets.
+     *
+     * The pet must belong to the customer. The total is taken from the
+     * selected service record rather than trusting a price sent by a browser.
+     */
+    public function create(
+        int $userId,
+        int $petId,
+        int $serviceId,
+        string $pickupLocation,
+        string $destination,
+        string $pickupDate
+    ): int {
+        $pickupLocation = trim($pickupLocation);
+        $destination = trim($destination);
+        $pickupDate = trim($pickupDate);
+
+        if ($userId <= 0 || $petId <= 0 || $serviceId <= 0) {
+            throw new InvalidArgumentException('Valid customer, pet, and service IDs are required.');
+        }
+
+        if ($pickupLocation === '' || $destination === '' || $pickupDate === '') {
+            throw new InvalidArgumentException('Pickup location, destination, and pickup date are required.');
+        }
+
+        $petCheck = $this->pdo->prepare(
+            'SELECT 1
+             FROM hewan
+             WHERE id_hewan = :id_hewan AND id_user = :id_user
+             LIMIT 1'
+        );
+        $petCheck->execute([
+            ':id_hewan' => $petId,
+            ':id_user' => $userId,
+        ]);
+
+        if ($petCheck->fetchColumn() === false) {
+            throw new InvalidArgumentException('The selected pet does not belong to this customer.');
+        }
+
+        $serviceCheck = $this->pdo->prepare(
+            'SELECT harga FROM layanan WHERE id_layanan = :id_layanan LIMIT 1'
+        );
+        $serviceCheck->execute([':id_layanan' => $serviceId]);
+        $servicePrice = $serviceCheck->fetchColumn();
+
+        if ($servicePrice === false) {
+            throw new InvalidArgumentException('The selected service could not be found.');
+        }
+
+        $statement = $this->pdo->prepare(
+            'INSERT INTO pesanan (
+                id_user,
+                id_hewan,
+                id_layanan,
+                lokasi_penjemputan,
+                lokasi_tujuan,
+                tanggal_penjemputan,
+                total_harga
+             ) VALUES (
+                :id_user,
+                :id_hewan,
+                :id_layanan,
+                :lokasi_penjemputan,
+                :lokasi_tujuan,
+                :tanggal_penjemputan,
+                :total_harga
+             )'
+        );
+        $statement->execute([
+            ':id_user' => $userId,
+            ':id_hewan' => $petId,
+            ':id_layanan' => $serviceId,
+            ':lokasi_penjemputan' => $pickupLocation,
+            ':lokasi_tujuan' => $destination,
+            ':tanggal_penjemputan' => $pickupDate,
+            ':total_harga' => (float) $servicePrice,
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    /**
+     * Find an order with customer, pet, service, and courier display details.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findById(int $orderId): ?array
+    {
+        $statement = $this->pdo->prepare($this->selectWithDetails() . '
+            WHERE p.id_pesanan = :id_pesanan
+            LIMIT 1'
+        );
+        $statement->execute([':id_pesanan' => $orderId]);
+
+        $order = $statement->fetch(PDO::FETCH_ASSOC);
+
+        return $order !== false ? $order : null;
+    }
+
+    /**
+     * List a customer's orders, newest first.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findByUserId(int $userId): array
+    {
+        $statement = $this->pdo->prepare($this->selectWithDetails() . '
+            WHERE p.id_user = :id_user
+            ORDER BY p.id_pesanan DESC'
+        );
+        $statement->execute([':id_user' => $userId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * List orders assigned to one courier, newest first.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findByCourierId(int $courierId): array
+    {
+        $statement = $this->pdo->prepare($this->selectWithDetails() . '
+            WHERE p.id_kurir = :id_kurir
+            ORDER BY p.id_pesanan DESC'
+        );
+        $statement->execute([':id_kurir' => $courierId]);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * List all orders, optionally filtered by order status.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getAll(?string $status = null): array
+    {
+        $sql = $this->selectWithDetails();
+        $parameters = [];
+
+        if ($status !== null) {
+            $this->validateStatus($status);
+            $sql .= ' WHERE p.status_pesanan = :status';
+            $parameters[':status'] = $status;
+        }
+
+        $sql .= ' ORDER BY p.id_pesanan DESC';
+
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute($parameters);
+
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Assign an available courier to an order that has not started.
+     *
+     * The controller can also update the courier's availability to "busy"
+     * as part of the same application-level operation.
+     */
+    public function assignCourier(int $orderId, int $courierId): bool
+    {
+        $courierCheck = $this->pdo->prepare(
+            'SELECT 1
+             FROM kurir
+             WHERE id_kurir = :id_kurir
+               AND status_ketersediaan = :status
+             LIMIT 1'
+        );
+        $courierCheck->execute([
+            ':id_kurir' => $courierId,
+            ':status' => 'available',
+        ]);
+
+        if ($courierCheck->fetchColumn() === false) {
+            throw new InvalidArgumentException('The selected courier is not available.');
+        }
+
+        $statement = $this->pdo->prepare(
+            'UPDATE pesanan
+             SET id_kurir = :id_kurir,
+                 status_pesanan = :confirmed
+             WHERE id_pesanan = :id_pesanan
+               AND status_pesanan IN (:pending, :confirmed_current)'
+        );
+        $statement->execute([
+            ':id_kurir' => $courierId,
+            ':confirmed' => 'confirmed',
+            ':id_pesanan' => $orderId,
+            ':pending' => 'pending',
+            ':confirmed_current' => 'confirmed',
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
+    /**
+     * Change an order's workflow status.
+     */
+    public function updateStatus(int $orderId, string $status): bool
+    {
+        $this->validateStatus($status);
+
+        $statement = $this->pdo->prepare(
+            'UPDATE pesanan
+             SET status_pesanan = :status
+             WHERE id_pesanan = :id_pesanan'
+        );
+        $statement->execute([
+            ':status' => $status,
+            ':id_pesanan' => $orderId,
+        ]);
+
+        return $statement->rowCount() > 0;
+    }
+
+    private function selectWithDetails(): string
+    {
+        return 'SELECT
+                    p.id_pesanan,
+                    p.id_user,
+                    p.id_hewan,
+                    p.id_kurir,
+                    p.id_layanan,
+                    p.lokasi_penjemputan,
+                    p.lokasi_tujuan,
+                    p.tanggal_penjemputan,
+                    p.status_pesanan,
+                    p.total_harga,
+                    u.nama AS nama_pelanggan,
+                    h.nama_hewan,
+                    k_user.nama AS nama_kurir,
+                    l.nama_layanan,
+                    l.deskripsi AS deskripsi_layanan
+                FROM pesanan p
+                INNER JOIN users u ON u.id_user = p.id_user
+                INNER JOIN hewan h ON h.id_hewan = p.id_hewan
+                LEFT JOIN kurir k ON k.id_kurir = p.id_kurir
+                LEFT JOIN users k_user ON k_user.id_user = k.id_user
+                INNER JOIN layanan l ON l.id_layanan = p.id_layanan';
+    }
+
+    private function validateStatus(string $status): void
+    {
+        if (!in_array($status, self::ALLOWED_STATUSES, true)) {
+            throw new InvalidArgumentException('Invalid order status.');
+        }
+    }
+}
