@@ -4,7 +4,7 @@
  * Nilai di bawah adalah bawaan XAMPP. Jangan commit password asli ke GitHub.
  * Setiap orang boleh menimpanya di config/database.local.php yang tidak di-push ke dalam Git
  */
-return [
+$bawaan = [
     'host' => 'localhost',
     'port' => 3306,
     'nama' => 'kleanly',
