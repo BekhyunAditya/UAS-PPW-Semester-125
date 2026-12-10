@@ -1,23 +1,43 @@
-// Login form: send credentials to the PetRide REST API.
-const loginForm = document.getElementById("login-form");
+// PetRide authentication: login and customer registration.
+const petRideLanguage = () => localStorage.getItem("petride-language") || "en";
 
+function petRideMessage(element, english, indonesian) {
+    if (element) {
+        element.textContent = petRideLanguage() === "en" ? english : indonesian;
+    }
+}
+
+async function petRideReadApiResponse(response) {
+    try {
+        return await response.json();
+    } catch (error) {
+        throw new Error("The server returned an invalid response.");
+    }
+}
+
+// Show a friendly confirmation after a successful registration.
+const loginForm = document.getElementById("login-form");
 if (loginForm) {
+    const loginMessage = document.getElementById("login-message");
+    const query = new URLSearchParams(window.location.search);
+
+    if (query.get("registered") === "1") {
+        petRideMessage(
+            loginMessage,
+            "Your account has been created. Please log in.",
+            "Akun Anda berhasil dibuat. Silakan masuk."
+        );
+    }
+
     loginForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
-        const message = document.getElementById("login-message");
         const submitButton = loginForm.querySelector('button[type="submit"]');
-        const language = localStorage.getItem("petride-language") || "en";
         const email = document.getElementById("email").value.trim();
         const password = document.getElementById("password").value;
 
-        message.textContent = language === "en"
-            ? "Signing in..."
-            : "Sedang masuk...";
-
-        if (submitButton) {
-            submitButton.disabled = true;
-        }
+        petRideMessage(loginMessage, "Signing in...", "Sedang masuk...");
+        if (submitButton) submitButton.disabled = true;
 
         try {
             const response = await fetch("../../public/api/index.php?route=auth/login", {
@@ -30,74 +50,120 @@ if (loginForm) {
                 body: JSON.stringify({ email, password })
             });
 
-            const result = await response.json();
+            const result = await petRideReadApiResponse(response);
 
             if (!response.ok || !result.success) {
-                message.textContent = result.message || (
-                    language === "en"
-                        ? "Login failed. Please check your details."
-                        : "Login gagal. Periksa kembali data Anda."
-                );
+                const fallback = petRideLanguage() === "en"
+                    ? "Login failed. Please check your details."
+                    : "Login gagal. Periksa kembali data Anda.";
+                if (loginMessage) loginMessage.textContent = result.message || fallback;
                 return;
             }
 
             const role = result.data?.user?.role;
-
-            message.textContent = language === "en"
-                ? "Login successful. Redirecting..."
-                : "Berhasil masuk. Mengalihkan...";
-
-            // Send each account type to its existing dashboard page.
             const dashboardByRole = {
                 admin: "admin-dashboard.php",
                 courier: "courier-dashboard.php",
                 customer: "dashboard.php"
             };
-
             const destination = dashboardByRole[role];
 
             if (!destination) {
-                message.textContent = language === "en"
-                    ? "Your account has an unsupported role. Please contact an administrator."
-                    : "Peran akun Anda tidak didukung. Hubungi administrator.";
+                petRideMessage(
+                    loginMessage,
+                    "Your account has an unsupported role. Please contact an administrator.",
+                    "Peran akun Anda tidak didukung. Hubungi administrator."
+                );
                 return;
             }
 
-            window.location.href = destination;
+            petRideMessage(loginMessage, "Login successful. Redirecting...", "Berhasil masuk. Mengalihkan...");
+            window.location.assign(destination);
         } catch (error) {
             console.error("PetRide login error:", error);
-            message.textContent = language === "en"
-                ? "Could not connect to PetRide. Make sure the PHP server is running."
-                : "Tidak dapat terhubung ke PetRide. Pastikan server PHP sedang berjalan.";
+            petRideMessage(
+                loginMessage,
+                "Could not connect to PetRide. Make sure the PHP server is running.",
+                "Tidak dapat terhubung ke PetRide. Pastikan server PHP sedang berjalan."
+            );
         } finally {
-            if (submitButton) {
-                submitButton.disabled = false;
-            }
+            if (submitButton) submitButton.disabled = false;
         }
     });
 }
 
-// Registration form remains a placeholder until the registration integration step.
+// Create a customer account through the REST API.
 const registerForm = document.getElementById("register-form");
-
 if (registerForm) {
-    registerForm.addEventListener("submit", function (event) {
+    registerForm.addEventListener("submit", async function (event) {
         event.preventDefault();
 
         const message = document.getElementById("register-message");
-        const language = localStorage.getItem("petride-language") || "en";
+        const submitButton = registerForm.querySelector('button[type="submit"]');
+        const fullName = document.getElementById("full-name").value.trim();
+        const email = document.getElementById("register-email").value.trim();
+        const phone = document.getElementById("phone").value.trim();
         const password = document.getElementById("register-password").value;
         const confirmPassword = document.getElementById("confirm-password").value;
 
         if (password !== confirmPassword) {
-            message.textContent = language === "en"
-                ? "The passwords do not match."
-                : "Kata sandi tidak cocok.";
+            petRideMessage(message, "The passwords do not match.", "Kata sandi tidak cocok.");
             return;
         }
 
-        message.textContent = language === "en"
-            ? "Registration is not connected to the backend yet."
-            : "Pendaftaran belum terhubung ke backend.";
+        if (password.length < 8) {
+            petRideMessage(message, "Password must be at least 8 characters.", "Kata sandi minimal 8 karakter.");
+            return;
+        }
+
+        petRideMessage(message, "Creating your account...", "Sedang membuat akun Anda...");
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const response = await fetch("../../public/api/index.php?route=auth/register", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    full_name: fullName,
+                    email,
+                    phone,
+                    password,
+                    confirm_password: confirmPassword
+                })
+            });
+
+            const result = await petRideReadApiResponse(response);
+
+            if (!response.ok || !result.success) {
+                const fallback = petRideLanguage() === "en"
+                    ? "Registration failed. Please try again."
+                    : "Pendaftaran gagal. Silakan coba lagi.";
+                if (message) message.textContent = result.message || fallback;
+                return;
+            }
+
+            registerForm.reset();
+            petRideMessage(
+                message,
+                "Account created successfully! Redirecting you to login...",
+                "Akun berhasil dibuat! Mengalihkan Anda ke halaman masuk..."
+            );
+            window.setTimeout(() => {
+                window.location.assign("login.php?registered=1");
+            }, 900);
+        } catch (error) {
+            console.error("PetRide registration error:", error);
+            petRideMessage(
+                message,
+                "Could not connect to PetRide. Make sure the PHP server is running.",
+                "Tidak dapat terhubung ke PetRide. Pastikan server PHP sedang berjalan."
+            );
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
     });
 }
