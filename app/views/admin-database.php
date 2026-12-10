@@ -88,6 +88,7 @@ $tableData = !empty($tableResponse['success'])
         <div class="database-nav-actions">
             <a href="admin-dashboard.php" class="database-back-link">← Back to Admin</a>
             <button id="language-toggle" class="language-toggle" type="button">🇬🇧 EN</button>
+            <a href="login.php?switch=1" class="login-link" data-logout data-switch-account>Switch Account</a>
             <a href="home.php" class="login-link" data-logout>Log Out</a>
         </div>
     </header>
