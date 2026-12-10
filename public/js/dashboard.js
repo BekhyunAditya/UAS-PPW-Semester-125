@@ -4,6 +4,17 @@ const bookingList = document.getElementById("booking-list");
 const emptyBookingsMessage = document.getElementById("empty-bookings");
 const loadingBookingsMessage = document.getElementById("bookings-loading");
 const bookingsErrorMessage = document.getElementById("bookings-error");
+const bookingNotice = document.getElementById("booking-notice");
+const accountContext = document.getElementById("customer-account-context");
+
+const rupiahNumberFormatter = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+});
+const formatRupiah = value => {
+    const amount = Number(value);
+    return Number.isFinite(amount) ? "Rp " + rupiahNumberFormatter.format(amount) : "—";
+};
 
 let allCustomerOrders = [];
 let selectedBookingFilter = "all";
@@ -95,7 +106,8 @@ function createBookingCard(order) {
         createBookingDetail("Booking ID", "ID Pesanan", "#" + String(order.id_pesanan ?? "")),
         createBookingDetail("Pickup", "Penjemputan", order.lokasi_penjemputan),
         createBookingDetail("Destination", "Tujuan", order.lokasi_tujuan),
-        createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan, order.waktu_penjemputan))
+        createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan, order.waktu_penjemputan)),
+        createBookingDetail("Price", "Harga", formatRupiah(order.total_harga))
     );
 
     const actions = document.createElement("div");
@@ -144,6 +156,13 @@ bookingFilterButtons.forEach(button => {
     });
 });
 
+function showBookingNotice(message, isWarning = false) {
+    if (!bookingNotice) return;
+    bookingNotice.textContent = message;
+    bookingNotice.classList.toggle("is-warning", isWarning);
+    bookingNotice.hidden = !message;
+}
+
 async function loadCustomerBookings() {
     try {
         const response = await fetch("../../public/api/index.php?route=orders/mine", {
@@ -165,7 +184,31 @@ async function loadCustomerBookings() {
             throw new Error(result.message || "Could not load your bookings.");
         }
 
-        allCustomerOrders = Array.isArray(result.data?.orders) ? result.data.orders : [];
+        if (!Array.isArray(result.data?.orders)) {
+            throw new Error("The booking service returned an unexpected response. Please refresh and try again.");
+        }
+
+        allCustomerOrders = result.data.orders;
+        const accountId = Number(accountContext?.dataset.userId || 0);
+        const accountEmail = accountContext?.dataset.userEmail || "your signed-in account";
+        const requestedBookingId = new URLSearchParams(window.location.search).get("booking_created");
+
+        if (requestedBookingId && /^\d+$/.test(requestedBookingId)) {
+            const savedBookingIsListed = allCustomerOrders.some(order =>
+                String(order.id_pesanan) === requestedBookingId
+            );
+
+            if (savedBookingIsListed) {
+                showBookingNotice("Booking #" + requestedBookingId + " was saved and is now listed below.");
+            } else {
+                showBookingNotice(
+                    "Booking #" + requestedBookingId + " was submitted, but it is not listed for the account currently signed in as "
+                    + accountEmail + " (account #" + accountId + "). Check that this is the same customer account used to make the booking. The booking is already saved, so do not submit it again yet.",
+                    true
+                );
+            }
+        }
+
         const activeStatuses = ["pending", "confirmed", "picked_up", "in_transit"];
         const activeCount = allCustomerOrders.filter(order =>
             activeStatuses.includes(String(order.status_pesanan || "").toLowerCase())
@@ -187,8 +230,8 @@ async function loadCustomerBookings() {
         loadingBookingsMessage.hidden = true;
         bookingsErrorMessage.hidden = false;
         bookingsErrorMessage.textContent = currentLanguage() === "id"
-            ? "Pesanan tidak dapat dimuat. Periksa koneksi server lalu muat ulang halaman."
-            : "Your bookings could not be loaded. Check the server connection and refresh the page.";
+            ? "Pesanan tidak dapat dimuat: " + error.message
+            : "Your bookings could not be loaded: " + error.message;
     }
 }
 
