@@ -162,11 +162,20 @@ try {
         'service_id' => $serviceId,
         'pickup_location' => 'Test pickup address',
         'destination' => 'Test destination',
-        'pickup_date' => '2026-12-20 10:00:00',
+        'pickup_date' => '2026-12-20',
+        'pickup_time' => '10:00',
+        'notes' => 'Please handle gently.',
     ]);
     controllerTest($orderResult['http_status'] === 201, 'Customer can create an order for their own pet.');
 
     $orderId = (int) $orderResult['data']['order_id'];
+    $createdOrder = $orderModel->findById($orderId);
+    controllerTest(
+        $createdOrder !== null
+            && $createdOrder['waktu_penjemputan'] === '10:00'
+            && $createdOrder['catatan_pesanan'] === 'Please handle gently.',
+        'Booking saves pickup time and additional notes.'
+    );
     controllerTest(
         count($orderController->myOrders($customer)['data']['orders']) === 1,
         'Customer can list their own orders.'
