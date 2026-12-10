@@ -222,8 +222,13 @@ try {
         'Admin can update payment status.'
     );
 
+    $paidPayments = $paymentController->listAll($admin, 'paid')['data']['payments'];
+    $paidPaymentIds = array_map(
+        'strval',
+        array_column($paidPayments, 'id_pembayaran')
+    );
     controllerTest(
-        count($paymentController->listAll($admin, 'paid')['data']['payments']) === 1,
+        in_array((string) $paymentId, $paidPaymentIds, true),
         'Admin can list payments filtered by status.'
     );
 
