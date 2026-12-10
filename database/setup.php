@@ -19,7 +19,16 @@ try {
     $schema = file_get_contents($schemaPath);
     $pdo->exec($schema);
 
-    echo "PetRide database created successfully!\n";
+    // Add booking detail columns to databases created before this update.
+    $orderColumns = $pdo->query("PRAGMA table_info(pesanan)")->fetchAll(PDO::FETCH_COLUMN, 1);
+    if (!in_array('waktu_penjemputan', $orderColumns, true)) {
+        $pdo->exec('ALTER TABLE pesanan ADD COLUMN waktu_penjemputan TEXT');
+    }
+    if (!in_array('catatan_pesanan', $orderColumns, true)) {
+        $pdo->exec('ALTER TABLE pesanan ADD COLUMN catatan_pesanan TEXT');
+    }
+
+    echo "PetRide database created or updated successfully!\\n";
     echo "Database location: {$databasePath}\n";
 } catch (PDOException $e) {
     exit("Database setup failed: " . $e->getMessage() . "\n");
