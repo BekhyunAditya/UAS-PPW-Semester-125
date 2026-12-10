@@ -23,6 +23,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
         <div class="nav-actions">
             <button id="language-toggle" class="language-toggle" type="button">🇬🇧 EN</button>
+            <a href="login.php?switch=1" class="login-link" data-logout data-switch-account data-en="Switch Account" data-id="Ganti Akun">Switch Account</a>
             <a href="home.php" class="login-link" data-logout data-en="Log Out" data-id="Keluar">Log Out</a>
         </div>
     </header>
