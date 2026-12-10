@@ -24,7 +24,7 @@ class ServiceController extends BaseController
      *
      * @return array<string, mixed>
      */
-    public function list(): array
+    public function getAll(): array
     {
         try {
             return $this->success('Services retrieved successfully.', [
