@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lokasi Kami - Kleanly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../public/css/lokasi.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="/beranda" class="logo-link">
+        <img src="../../../public/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+      </a>
+
+      <div class="nav-links">
+        <a href="/beranda" class="nav-item">Home</a>
+        <a href="/layanan" class="nav-item">Layanan</a>
+        <a href="/booking/rumah" class="btn-nav-booking">Booking</a>
+        <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
+        <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+      </div>
+
+      <div class="user-profile">
+        <span class="user-name">user1234</span>
+        <img src="../../../public/assets/imgEllipse2.png" alt="User Profile" class="user-avatar">
+      </div>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section lokasi-hero">
+      <div class="hero-container">
+        <div class="hero-content">
+          <div class="hero-title">
+            <span class="title-medium">Dimana</span>
+            <span class="title-extrabold">Lokasi</span>
+            <span class="title-medium">Kami?</span>
+          </div>
+          <p class="hero-description">
+            <strong>Kleanly</strong> hadir di kota-kota besar Indonesia dengan kantor pusat di Universitas Negeri Jakarta.
+          </p>
+          <div class="hero-cta-group">
+            <a href="/booking/rumah" class="btn-primary">Booking</a>
+            <a href="#daftar-lokasi" class="btn-secondary">Lihat Lokasi</a>
+          </div>
+        </div>
+
+        <div class="lokasi-hero-visual">
+          <div class="pin-backdrop"></div>
+          <svg class="pin-svg" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M60 6C30.18 6 6 30.18 6 60C6 97.5 60 134 60 134C60 134 114 97.5 114 60C114 30.18 89.82 6 60 6Z" fill="#FF2E55"/>
+            <circle cx="60" cy="58" r="22" fill="#FFFFFF"/>
+            <circle cx="60" cy="58" r="10" fill="#69D7FF"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Locations Grid -->
+    <section class="lokasi-section" id="daftar-lokasi">
+      <div class="lokasi-header">
+        <span class="lokasi-badge">Jangkauan Layanan</span>
+        <h2 class="lokasi-heading">Temukan <span class="highlight">Cabang &amp; Kantor Pusat</span> Kami</h2>
+      </div>
+
+      <div class="lokasi-grid">
+        <!-- Jakarta -->
+        <article class="lokasi-card">
+          <div class="lokasi-card-img">
+            <img src="../../../public/assets/imgImage6.png" alt="Cabang Jakarta">
+            <span class="lokasi-tag">Cabang Operasional</span>
+          </div>
+          <div class="lokasi-card-body">
+            <h3>Jakarta</h3>
+            <p class="lokasi-address">Jakarta Pusat, Selatan, Timur, Barat &amp; Utara</p>
+            <ul class="lokasi-meta">
+              <li>Estimasi tiba: 30–45 menit</li>
+              <li>Jam operasional: 07.00 – 21.00 WIB</li>
+            </ul>
+            <div class="lokasi-actions">
+              <a href="/booking/rumah" class="btn-lokasi">Booking</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Kantor Pusat (Gedung Dewi Sartika, UNJ) -->
+        <article class="lokasi-card lokasi-card-featured">
+          <div class="lokasi-card-img">
+            <img src="../../../public/assets/lokasi-unj.jpg" alt="Kantor Pusat Gedung Dewi Sartika UNJ">
+            <span class="lokasi-tag tag-hq">Kantor Pusat</span>
+          </div>
+          <div class="lokasi-card-body">
+            <h3>Kantor Pusat</h3>
+            <p class="lokasi-address">
+              <strong>Gedung Dewi Sartika</strong><br>
+              Universitas Negeri Jakarta (UNJ)<br>
+              Jl. Rawamangun Muka, Jakarta Timur 13220
+            </p>
+            <ul class="lokasi-meta">
+              <li>Pusat Layanan &amp; Kemitraan</li>
+              <li>Senin – Sabtu: 08.00 – 17.00 WIB</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Bandung -->
+        <article class="lokasi-card">
+          <div class="lokasi-card-img">
+            <img src="../../../public/assets/lokasi-bandung.jpg" alt="Cabang Bandung">
+            <span class="lokasi-tag">Cabang Operasional</span>
+          </div>
+          <div class="lokasi-card-body">
+            <h3>Bandung</h3>
+            <p class="lokasi-address">Kota Bandung, Dago, Pasteur, Buah Batu &amp; sekitarnya</p>
+            <ul class="lokasi-meta">
+              <li>Estimasi tiba: 30–45 menit</li>
+              <li>Jam operasional: 07.00 – 21.00 WIB</li>
+            </ul>
+            <div class="lokasi-actions">
+              <a href="/booking/rumah" class="btn-lokasi">Booking</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="../../../public/assets/imgGroup480959551.png" alt="Kleanly Footer Logo">
+      </div>
+
+      <nav class="footer-nav">
+        <a href="/beranda">Home</a>
+        <a href="/layanan">Aktivitas</a>
+        <a href="/booking/rumah">Booking</a>
+        <a href="/kepegawaian">Kemitraan</a>
+        <a href="/beranda#testimoni">Testimoni</a>
+      </nav>
+
+      <div class="footer-socials">
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+          <img src="../../../public/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook">
+        </a>
+        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+          <img src="../../../public/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter">
+        </a>
+        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+          <img src="../../../public/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram">
+        </a>
+      </div>
+
+      <div class="footer-copyright">
+        <img src="../../../public/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../public/js/main.js"></script>
+</body>
+</html>
