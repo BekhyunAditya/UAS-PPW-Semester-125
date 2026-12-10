@@ -4,10 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/BaseController.php';
 
 /**
- * Provides read-only access to PetRide database tables for administrators.
- *
- * Table names and selected columns are allowlisted. This viewer never accepts
- * arbitrary SQL or changes records. Password hashes are excluded from users.
+ * Provides allowlisted database viewing and guarded record deletion for admins.
+ * Password hashes are excluded, and operational order/payment history is protected.
  */
 class DatabaseController extends BaseController
 {
@@ -173,4 +171,79 @@ class DatabaseController extends BaseController
             return $this->handleException($error, 'database table view');
         }
     }
+
+    /**
+     * Delete an explicitly supported record type. Order and payment records
+     * are intentionally excluded to preserve booking and financial history.
+     *
+     * @param array<string, mixed> $actor
+     * @return array<string, mixed>
+     */
+    public function deleteRecord(array $actor, string $tableName, int $recordId): array
+    {
+        $denied = $this->authorize($actor, ['admin']);
+        if ($denied !== null) {
+            return $denied;
+        }
+
+        $recordId = $this->positiveInteger($recordId, 'Record ID');
+
+        $deleteDefinitions = [
+            'users' => ['primary_key' => 'id_user', 'message' => 'Account deleted successfully.'],
+            'hewan' => ['primary_key' => 'id_hewan', 'message' => 'Pet deleted successfully.'],
+            'kurir' => ['primary_key' => 'id_kurir', 'message' => 'Courier profile removed. The user account remains.'],
+            'layanan' => ['primary_key' => 'id_layanan', 'message' => 'Service deleted successfully.'],
+        ];
+
+        if (!isset($deleteDefinitions[$tableName])) {
+            return $this->failure('This table does not allow deletion from the database viewer.', 403);
+        }
+
+        try {
+            $definition = $deleteDefinitions[$tableName];
+
+            if ($tableName === 'users') {
+                $roleStatement = $this->pdo->prepare(
+                    'SELECT role FROM users WHERE id_user = :id_user LIMIT 1'
+                );
+                $roleStatement->execute([':id_user' => $recordId]);
+                $role = $roleStatement->fetchColumn();
+
+                if ($role === false) {
+                    return $this->failure('Account not found.', 404);
+                }
+
+                if ($role === 'admin') {
+                    return $this->failure('Administrator accounts cannot be deleted from this screen.', 403);
+                }
+            }
+
+            $statement = $this->pdo->prepare(
+                'DELETE FROM "' . $tableName . '" WHERE "' . $definition['primary_key'] . '" = :record_id'
+            );
+            $statement->execute([':record_id' => $recordId]);
+
+            if ($statement->rowCount() === 0) {
+                return $this->failure('The selected record was not found.', 404);
+            }
+
+            return $this->success($definition['message']);
+        } catch (PDOException $error) {
+            if (stripos($error->getMessage(), 'FOREIGN KEY constraint failed') !== false) {
+                $message = match ($tableName) {
+                    'users' => 'This account is linked to booking history and cannot be deleted. Keep the account so the records remain intact.',
+                    'hewan' => 'This pet is used in an existing booking and cannot be deleted.',
+                    'layanan' => 'This service is used in an existing booking and cannot be deleted.',
+                    default => 'This record is still used by another record and cannot be deleted.',
+                };
+
+                return $this->failure($message, 409);
+            }
+
+            return $this->handleException($error, 'database record delete');
+        } catch (Throwable $error) {
+            return $this->handleException($error, 'database record delete');
+        }
+    }
+
 }
