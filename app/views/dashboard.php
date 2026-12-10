@@ -89,7 +89,7 @@
                             <h3>Mochi</h3>
                             <span data-en="Cat · Veterinary visit" data-id="Kucing · Kunjungan dokter hewan">Cat · Veterinary visit</span>
                         </div>
-                        <span class="booking-status status-pending" data-en="Pending" data-id="Menunggu">Pending</span>
+                        <span class="booking-status status-assigned" data-en="Courier Assigned" data-id="Kurir Ditugaskan">Courier Assigned</span>
                     </div>
                     <div class="dashboard-booking-details">
                         <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-004</strong></div>
