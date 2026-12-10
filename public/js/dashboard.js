@@ -200,9 +200,17 @@ async function loadCustomerBookings() {
             if (savedBookingIsListed) {
                 showBookingNotice("Booking #" + requestedBookingId + " was saved and is now listed below.");
             } else {
+                const createdForDifferentAccount = bookingCreatorId > 0 && bookingCreatorId !== accountId;
+                const apiUsesDifferentAccount = apiCustomerId > 0 && apiCustomerId !== accountId;
+                const diagnostic = createdForDifferentAccount
+                    ? " It was created under customer account #" + bookingCreatorId + "."
+                    : (apiUsesDifferentAccount
+                        ? " The orders API is currently using customer account #" + apiCustomerId + "."
+                        : " The orders API returned " + (Number(result.data.orders_count) || allCustomerOrders.length) + " orders for this account.");
                 showBookingNotice(
-                    "Booking #" + requestedBookingId + " was submitted, but it is not listed for the account currently signed in as "
-                    + accountEmail + " (account #" + accountId + "). Check that this is the same customer account used to make the booking. The booking is already saved, so do not submit it again yet.",
+                    "Booking #" + requestedBookingId + " was submitted, but it is not listed for " + accountEmail
+                    + " (account #" + accountId + ")." + diagnostic
+                    + " Do not submit it again yet; check the account IDs in the admin database.",
                     true
                 );
             }
