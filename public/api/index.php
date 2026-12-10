@@ -150,6 +150,10 @@ try {
         petRideApiRespond($authController->register($input));
     }
 
+    if ($segments === ['auth', 'register-courier'] && $method === 'POST') {
+        petRideApiRespond($authController->registerCourier($input));
+    }
+
     if ($segments === ['auth', 'login'] && $method === 'POST') {
         $loginResult = $authController->login($input);
 
