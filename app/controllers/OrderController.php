@@ -62,6 +62,7 @@ class OrderController extends BaseController
 
             return $this->success('Your transportation order has been created.', [
                 'order_id' => $orderId,
+                'customer_id' => (int) $actor['id_user'],
             ], 201);
         } catch (Throwable $error) {
             return $this->handleException($error, 'order create');
@@ -82,8 +83,13 @@ class OrderController extends BaseController
         }
 
         try {
+            $customerId = (int) $actor['id_user'];
+            $orders = $this->orders->findByUserId($customerId);
+
             return $this->success('Your orders were retrieved successfully.', [
-                'orders' => $this->orders->findByUserId((int) $actor['id_user']),
+                'customer_id' => $customerId,
+                'orders_count' => count($orders),
+                'orders' => $orders,
             ]);
         } catch (Throwable $error) {
             return $this->handleException($error, 'customer order list');
