@@ -144,3 +144,81 @@ courierCards.forEach((card) => {
 });
 
 updateCourierCounts();
+
+
+// Load and update the signed-in courier's real availability status.
+const availabilitySelect = document.getElementById("courier-availability");
+const availabilityMessage = document.getElementById("courier-availability-message");
+let currentCourierId = null;
+let savedAvailability = "unavailable";
+
+function setAvailabilityMessage(english, indonesian) {
+    if (!availabilityMessage) return;
+    availabilityMessage.textContent = currentLanguage() === "en" ? english : indonesian;
+}
+
+async function loadCourierAvailability() {
+    if (!availabilitySelect || !availabilityMessage) return;
+
+    try {
+        const response = await fetch("../../public/api/index.php?route=courier/me", {
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" }
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success || !result.data?.courier) {
+            throw new Error(result.message || "Could not load courier profile.");
+        }
+
+        const courier = result.data.courier;
+        currentCourierId = Number(courier.id_kurir);
+        savedAvailability = courier.status_ketersediaan || "unavailable";
+        availabilitySelect.value = savedAvailability;
+        availabilitySelect.disabled = false;
+        setAvailabilityMessage("Your availability is saved to your account.", "Status ketersediaan tersimpan di akun Anda.");
+    } catch (error) {
+        console.error("PetRide courier profile error:", error);
+        availabilitySelect.disabled = true;
+        setAvailabilityMessage("Could not load your availability. Refresh the page to try again.", "Tidak dapat memuat status ketersediaan. Muat ulang halaman untuk mencoba lagi.");
+    }
+}
+
+if (availabilitySelect) {
+    availabilitySelect.addEventListener("change", async () => {
+        if (!currentCourierId) return;
+
+        const nextAvailability = availabilitySelect.value;
+        availabilitySelect.disabled = true;
+        setAvailabilityMessage("Saving availability...", "Menyimpan status ketersediaan...");
+
+        try {
+            const response = await fetch(
+                `../../public/api/index.php?route=couriers/${currentCourierId}/availability`,
+                {
+                    method: "PATCH",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify({ status: nextAvailability })
+                }
+            );
+            const result = await response.json();
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Availability could not be updated.");
+            }
+
+            savedAvailability = nextAvailability;
+            setAvailabilityMessage("Availability updated successfully.", "Status ketersediaan berhasil diperbarui.");
+        } catch (error) {
+            console.error("PetRide availability update error:", error);
+            availabilitySelect.value = savedAvailability;
+            setAvailabilityMessage("Could not save availability. Please try again.", "Tidak dapat menyimpan status. Silakan coba lagi.");
+        } finally {
+            availabilitySelect.disabled = false;
+        }
+    });
+
+    loadCourierAvailability();
+}
