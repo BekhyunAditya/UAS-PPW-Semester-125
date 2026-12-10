@@ -32,8 +32,8 @@
 
             <div class="courier-registration-note">
                 <strong data-en="A quick note" data-id="Informasi penting">A quick note</strong>
-                <p data-en="Your courier profile starts as Unavailable. You can change your availability from your courier dashboard when you are ready."
-                    data-id="Profil kurir Anda dimulai dengan status Tidak Tersedia. Anda dapat mengubah ketersediaan melalui dasbor kurir saat siap.">
+                <p data-en="Your courier profile starts as Unavailable. You can change your availability from your courier dashboard whenever you are ready."
+                    data-id="Profil kurir Anda dimulai dengan status Tidak Tersedia. Anda dapat mengubah ketersediaan melalui dasbor kurir kapan saja saat siap.">
                     Your courier profile starts as Unavailable. You can change your availability from your courier dashboard when you are ready.
                 </p>
             </div>
