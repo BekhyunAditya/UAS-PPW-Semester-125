@@ -148,7 +148,9 @@ Create order JSON:
   "service_id": 1,
   "pickup_location": "Pickup address",
   "destination": "Destination address",
-  "pickup_date": "2026-12-20 10:00:00"
+  "pickup_date": "2026-12-20",
+  "pickup_time": "10:00",
+  "notes": "Please handle gently."
 }
 ```
 
@@ -200,7 +202,7 @@ Update payment status JSON:
 
 Payment statuses: `pending`, `paid`, `failed`, `refunded`.
 
-The payment amount is read from the associated order; it is not accepted from the browser.
+The order total is read from the selected service record; the browser cannot submit or override a price. Pickup time and notes are optional order details stored with the booking.
 
 ## Admin database viewer API
 
