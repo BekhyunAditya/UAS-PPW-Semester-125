@@ -195,7 +195,19 @@ async function loadCustomerBookings() {
         allCustomerOrders = result.data.orders;
         const accountId = Number(accountContext?.dataset.userId || 0);
         const accountEmail = accountContext?.dataset.userEmail || "your signed-in account";
-        const requestedBookingId = new URLSearchParams(window.location.search).get("booking_created");
+        const queryParams = new URLSearchParams(window.location.search);
+        const requestedBookingId = queryParams.get("booking_created");
+        const bookingCreatorId = Number(queryParams.get("booking_user") || 0);
+        const apiCustomerId = Number(result.data.customer_id || 0);
+
+        if (apiCustomerId > 0 && accountId > 0 && apiCustomerId !== accountId) {
+            showBookingNotice(
+                "Account/session mismatch: this dashboard is account #" + accountId
+                + ", but the orders API is using account #" + apiCustomerId
+                + ". Sign out completely, then sign back into the customer account.",
+                true
+            );
+        }
 
         if (requestedBookingId && /^\d+$/.test(requestedBookingId)) {
             const savedBookingIsListed = allCustomerOrders.some(order =>
