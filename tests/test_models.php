@@ -175,8 +175,13 @@ try {
         'OrderModel updates an order status.'
     );
 
+    $inTransitOrders = $orderModel->getAll('in_transit');
+    $inTransitIds = array_map(
+        'strval',
+        array_column($inTransitOrders, 'id_pesanan')
+    );
     modelTest(
-        count($orderModel->getAll('in_transit')) === 1,
+        in_array((string) $orderId, $inTransitIds, true),
         'OrderModel filters orders by status.'
     );
 
@@ -202,7 +207,14 @@ try {
     );
 
     $paidPayments = $paymentModel->getAll('paid');
-    modelTest(count($paidPayments) >= 1, 'PaymentModel filters payments by status.');
+    $paidPaymentIds = array_map(
+        'strval',
+        array_column($paidPayments, 'id_pembayaran')
+    );
+    modelTest(
+        in_array((string) $paymentId, $paidPaymentIds, true),
+        'PaymentModel filters payments by status.'
+    );
 
     $paidPayment = $paymentModel->findById($paymentId);
     modelTest(
