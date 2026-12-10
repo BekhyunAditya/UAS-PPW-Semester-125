@@ -182,3 +182,42 @@
     border-color: #2864a5;
     background: #eef5fc;
 }
+
+
+.auth-role-links {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.auth-role-links a {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-role-links a:hover {
+    text-decoration: underline;
+}
+
+.courier-registration-note {
+    margin: 0 0 22px;
+    padding: 13px 15px;
+    border: 1px solid #dbe5f0;
+    border-radius: 9px;
+    background: #f7faff;
+}
+
+.courier-registration-note strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--navy);
+    font-size: 13px;
+}
+
+.courier-registration-note p {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+}
