@@ -10,9 +10,14 @@ const setMessage = (element, message, isError = false) => {
     element.textContent = message;
     element.style.color = isError ? "#b42318" : "";
 };
-const formatRupiah = value => new Intl.NumberFormat("id-ID", {
-    style: "currency", currency: "IDR", maximumFractionDigits: 0
-}).format(Number(value || 0));
+const rupiahNumberFormatter = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+});
+const formatRupiah = value => {
+    const amount = Number(value);
+    return Number.isFinite(amount) ? "Rp " + rupiahNumberFormatter.format(amount) : "—";
+};
 
 async function apiRequest(route, options = {}) {
     const response = await fetch(apiUrl + route, {
