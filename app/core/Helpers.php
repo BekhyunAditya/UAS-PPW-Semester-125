@@ -30,3 +30,20 @@ function url(string $path = ''): string
     $base = implode('/', array_map('rawurlencode', explode('/', \App\Core\Request::basePath())));
     return $base . '/' . ltrim($path, '/');
 }
+
+/**
+ * Membaca pengaturan dari config/app.php (ditimpa config/app.local.php bila ada).
+ * Contoh: config('google_client_id')
+ */
+function config(string $kunci, $bawaan = null)
+{
+    static $data = null;
+    if ($data === null) {
+        $data  = require BASE_PATH . '/config/app.php';
+        $lokal = BASE_PATH . '/config/app.local.php';
+        if (is_file($lokal)) {
+            $data = array_merge($data, require $lokal);
+        }
+    }
+    return $data[$kunci] ?? $bawaan;
+}

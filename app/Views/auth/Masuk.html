@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="/css/Tampilan_Masuk.css">
     <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
     <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="google-client-id" content="{{google_client_id}}">
+    <link rel="stylesheet" href="/css/auth.css">
     <title>Halaman Masuk</title>
 </head>
 <body>
@@ -37,58 +40,16 @@
 
                 <!-- Jalur Pindah ke Halaman Daftar -->
                 <p class="m-0" style="font-size: 16px;">
-                    Belum punya akun? <a href="Daftar.html" style="color: #fff; font-weight: 700; text-decoration: underline;">Daftar di sini</a>
+                    Belum punya akun? <a href="/daftar" style="color: #fff; font-weight: 700; text-decoration: underline;">Daftar di sini</a>
                 </p>
 
                 <ul class="kl-kp list-unstyled d-flex gap-3 m-0">
-                    <li><a href="Ketentuan_Layanan.html" target="_blank">Ketentuan Layanan</a></li>
-                    <li><a href="Kebijakan_Privasi.html" target="_blank">Kebijakan Privasi</a></li>
+                    <li><a href="/ketentuan-layanan" target="_blank">Ketentuan Layanan</a></li>
+                    <li><a href="/kebijakan-privasi" target="_blank">Kebijakan Privasi</a></li>
                 </ul>
             </div>
         </div>
     </section>
-    <script>
-    const CLIENT_ID = "552112663707-c5r68gmiev8ec2i84u8bmq3t3sfv00lj.apps.googleusercontent.com";
-    let tokenClient;
-
-    window.onload = function () {
-        if (typeof google === "undefined") {
-            alert("Library Google belum termuat. Pastikan ada internet dan dibuka lewat http://localhost");
-            return;
-        }
-
-        tokenClient = google.accounts.oauth2.initTokenClient({
-            client_id: CLIENT_ID,
-            scope: "email profile",
-            callback: function (tokenResponse) {
-                if (tokenResponse && tokenResponse.access_token) {
-                    fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-                        headers: {
-                            Authorization: "Bearer " + tokenResponse.access_token
-                        }
-                    })
-                    .then(res => res.json())
-                    .then(user => {
-                        sessionStorage.setItem("user_gmail", user.email);
-                        sessionStorage.setItem("user_nama", user.name);
-                        window.location.href = "Formulir_Masuk_Gmail.html";
-                    });
-                }
-            }
-        });
-    };
-
-    // Tombol Login Google (Pelanggan) -> Simpan Gmail & arahkan ke form password
-    document.getElementById("btnGoogle").addEventListener("click", function () {
-        tokenClient.requestAccessToken({ prompt: "select_account" });
-    });
-
-    // Tombol Login Email (Manual) -> Hapus sisa session lama & arahkan ke form input email + password
-    document.getElementById("btnEmail").addEventListener("click", function () {
-        sessionStorage.removeItem("user_gmail");
-        sessionStorage.removeItem("user_nama");
-        window.location.href = "Formulir_Masuk_Email.html";
-    });
-</script>
+    <script src="/js/auth.js"></script>
 </body>
 </html>

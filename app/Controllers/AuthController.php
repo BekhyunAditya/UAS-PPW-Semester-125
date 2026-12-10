@@ -15,7 +15,6 @@ class AuthController extends Controller
     public function formMasuk(): void           { $this->view('auth/Masuk'); }
     public function formDaftar(): void          { $this->view('auth/Daftar'); }
     public function formulirPendaftaran(): void { $this->view('auth/Formulir_Pendaftaran'); }
-    public function formulirMasukGmail(): void  { $this->view('auth/Formulir_Masuk_Gmail'); }
     public function formulirMasukEmail(): void  { $this->view('auth/Formulir_Masuk_Email'); }
     public function berhasilDaftar(): void      { $this->view('auth/Halaman_Berhasil_Daftar'); }
     public function masukBerhasil(): void       { $this->view('auth/Masuk_ke_beranda'); }

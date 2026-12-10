@@ -8,6 +8,16 @@
 
 declare(strict_types=1);
 
+// Server bawaan PHP (php -S) tidak membaca .htaccess. Jika yang diminta file nyata
+// (css, js, gambar), biarkan server melayaninya langsung, bukan lewat Router.
+if (PHP_SAPI === 'cli-server') {
+    $jalur = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+    $file  = __DIR__ . $jalur;
+    if ($jalur !== '/' && is_file($file) && basename($file) !== 'index.php') {
+        return false;
+    }
+}
+
 use App\Core\Auth;
 use App\Core\Autoloader;
 use App\Core\Request;
@@ -36,7 +46,7 @@ try {
     Autoloader::register(BASE_PATH);
 
     // 3. Fungsi bantu global (e, rupiah, csrf_field)
-    require BASE_PATH . '/app/Core/Helpers.php';
+    require BASE_PATH . '/app/Core/helpers.php';
 
     // 4. Mulai sesi (login), baca request, siapkan Router, daftarkan route
     Auth::mulai();

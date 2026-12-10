@@ -15,7 +15,6 @@
 
 use App\Controllers\AuthController;
 use App\Controllers\BerandaController;
-use App\Controllers\ContohController;
 use App\Controllers\LegalController;
 use App\Controllers\PesananController;
 use App\Controllers\Admin;
@@ -30,7 +29,6 @@ $pelanggan = ['auth', 'role:pelanggan'];
 $router->get('/',                  [AuthController::class, 'landing'],             $tamu);
 $router->get('/masuk',             [AuthController::class, 'formMasuk'],           $tamu);
 $router->get('/masuk/email',       [AuthController::class, 'formulirMasukEmail'],  $tamu);
-$router->get('/masuk/gmail',       [AuthController::class, 'formulirMasukGmail'],  $tamu);
 $router->get('/daftar',            [AuthController::class, 'formDaftar'],          $tamu);
 $router->get('/daftar/formulir',   [AuthController::class, 'formulirPendaftaran'], $tamu);
 $router->get('/daftar/berhasil',   [AuthController::class, 'berhasilDaftar'],      $tamu);
@@ -41,7 +39,6 @@ $router->post('/keluar',           [AuthController::class, 'keluar'],           
 $router->get('/masuk_atau_daftar.html',        [AuthController::class, 'landing'],             $tamu);
 $router->get('/masuk.html',                    [AuthController::class, 'formMasuk'],           $tamu);
 $router->get('/formulir_masuk_email.html',     [AuthController::class, 'formulirMasukEmail'],  $tamu);
-$router->get('/formulir_masuk_gmail.html',     [AuthController::class, 'formulirMasukGmail'],  $tamu);
 $router->get('/daftar.html',                   [AuthController::class, 'formDaftar'],          $tamu);
 $router->get('/formulir_pendaftaran.html',     [AuthController::class, 'formulirPendaftaran'], $tamu);
 $router->get('/halaman_berhasil_daftar.html',  [AuthController::class, 'berhasilDaftar'],      $tamu);
@@ -53,6 +50,10 @@ $router->get('/kebijakan-privasi',  [LegalController::class, 'privasi']);
 
 $router->get('/ketentuan_layanan.html', [LegalController::class, 'ketentuan']);   // alias lama
 $router->get('/kebijakan_privasi.html', [LegalController::class, 'privasi']);     // alias lama
+
+/* ---------- Halaman info pegawai: publik ---------- */
+$router->get('/kepegawaian',       [BerandaController::class, 'kepegawaian']);
+$router->get('/kepegawaian.html',  [BerandaController::class, 'kepegawaian']);   // alias lama
 
 /* ---------- Pelanggan (P1, P3, P4): harus login sebagai pelanggan ---------- */
 $router->get('/beranda',          [BerandaController::class, 'index'],          $pelanggan);
@@ -75,7 +76,3 @@ $router->get('/admin/dashboard', [Admin\DashboardController::class, 'index'], ['
 
 /* ---------- Petugas ---------- */
 $router->get('/petugas/tugas',   [Petugas\TugasController::class, 'index'],   ['auth', 'role:petugas']);
-
-/* ---------- Contoh latihan (boleh dihapus) ---------- */
-$router->get('/contoh',        [ContohController::class, 'index']);
-$router->get('/contoh/{id}',   [ContohController::class, 'detail']);

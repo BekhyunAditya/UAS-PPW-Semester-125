@@ -8,8 +8,9 @@ CREATE TABLE IF NOT EXISTS users (
     id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nama          VARCHAR(100) NOT NULL,
     email         VARCHAR(150) NOT NULL UNIQUE,
-    password_hash VARCHAR(255) NOT NULL,
+    password_hash VARCHAR(255) NULL,           -- NULL untuk akun yang hanya masuk lewat Google
     no_hp         VARCHAR(20)  NULL,
+    google_id     VARCHAR(64)  NULL UNIQUE,    -- 'sub' dari Google, diisi saat login Google
     role          ENUM('pelanggan','admin','petugas') NOT NULL DEFAULT 'pelanggan',
     created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;

@@ -18,6 +18,7 @@ $router->get('/api/ping', [PingController::class, 'index']);
 // Autentikasi
 $router->post('/api/auth/register', [AuthController::class, 'register']);
 $router->post('/api/auth/login',    [AuthController::class, 'login']);
+$router->post('/api/auth/google',   [AuthController::class, 'google'], ['guest']);
 $router->post('/api/auth/logout',   [AuthController::class, 'logout'], ['auth']);
 $router->get('/api/auth/me',        [AuthController::class, 'me'],     ['auth']);
 

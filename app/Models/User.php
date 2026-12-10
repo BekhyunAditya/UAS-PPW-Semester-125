@@ -30,9 +30,43 @@ class User extends Model
     public static function verifikasi(string $email, string $password): ?array
     {
         $user = self::cariEmail($email);
-        if ($user && password_verify($password, $user['password_hash'])) {
+        // Akun yang hanya dibuat lewat Google belum punya password (password_hash NULL)
+        if ($user && $user['password_hash'] !== null && password_verify($password, $user['password_hash'])) {
             return $user;
         }
         return null;
+    }
+
+    /**
+     * Masuk lewat Google (data $g sudah diverifikasi server, lihat GoogleAuth):
+     *  1. google_id sudah dikenal           -> akun itu
+     *  2. email sudah terdaftar tanpa Google -> hubungkan ke akun itu (email sudah terverifikasi Google)
+     *  3. belum ada                          -> buat akun pelanggan baru (tanpa password)
+     * Mengembalikan null jika email itu sudah terhubung ke akun Google yang lain.
+     */
+    public static function masukDenganGoogle(array $g): ?array
+    {
+        $baris = Database::kueri('SELECT * FROM users WHERE google_id = ?', [$g['google_id']])->fetch();
+        if ($baris) {
+            return $baris;
+        }
+
+        $user = self::cariEmail($g['email']);
+        if ($user) {
+            if (!empty($user['google_id'])) {
+                return null;
+            }
+            Database::kueri('UPDATE users SET google_id = ? WHERE id = ?', [$g['google_id'], $user['id']]);
+            $user['google_id'] = $g['google_id'];
+            return $user;
+        }
+
+        Database::kueri(
+            'INSERT INTO users (nama, email, password_hash, no_hp, role, google_id) VALUES (?, ?, NULL, NULL, ?, ?)',
+            [$g['nama'], $g['email'], 'pelanggan', $g['google_id']]
+        );
+        $id = (int) Database::koneksi()->lastInsertId();
+        $baru = Database::kueri('SELECT * FROM users WHERE id = ?', [$id])->fetch();
+        return $baru ?: null;
     }
 }

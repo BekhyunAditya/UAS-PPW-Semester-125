@@ -48,6 +48,8 @@ abstract class Controller
      * Mengisi penampung sederhana di file .html dari Tim Frontend:
      *   {{nama_pengguna}} -> nama pengguna yang login (sudah di-escape)
      *   {{csrf_token}}    -> token CSRF sesi (untuk form atau Fetch yang butuh)
+     *   {{base_url}}      -> folder dasar aplikasi ('' jika public/ adalah document root)
+     *   {{google_client_id}} -> Client ID Google dari config
      */
     private function isiPenampung(string $html): string
     {
@@ -57,8 +59,13 @@ abstract class Controller
 
         $pengguna = Auth::pengguna();
         return str_replace(
-            ['{{nama_pengguna}}', '{{csrf_token}}'],
-            [e($pengguna['nama'] ?? ''), e(Auth::tokenCsrf())],
+            ['{{nama_pengguna}}', '{{csrf_token}}', '{{base_url}}', '{{google_client_id}}'],
+            [
+                e($pengguna['nama'] ?? ''),
+                e(Auth::tokenCsrf()),
+                e(Request::basePath()),
+                e(config('google_client_id', '')),
+            ],
             $html
         );
     }

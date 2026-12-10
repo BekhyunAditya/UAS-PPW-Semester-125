@@ -3,31 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="css/Tampilan_Masuk_atau_daftar.css">
-    <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Masuk_atau_daftar.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
     <title>Masuk dan Register </title>
 </head>
 <body>
     <section class="pilihan py-4 d-flex flex-column align-items-center gap-3">
         <div class="Word-N-Logo py-1 ">
             <h>Sudah memiliki akun</h>
-            <img src="img/Logo_Kleanly.png" height="80">
+            <img src="/img/Logo_Kleanly.png" height="80">
             <p>?</p>
         </div>
         <div class="masuk-daftar-btn">
-            <button class="klik-masuk-daftar" onclick="window.location.href='index.php/Masuk.html'">
+            <button class="klik-masuk-daftar" onclick="window.location.href='{{base_url}}/masuk'">
             Masuk
             </button>
         </div>
         <br>
          <div class="Word-N-Logo py-1 ">
             <h>Belum memiliki akun</h>
-            <img src="img/Logo_Kleanly.png" height="80">
+            <img src="/img/Logo_Kleanly.png" height="80">
             <p>?</p>
         </div>
         <div class="masuk-daftar-btn">
-    <button class="klik-masuk-daftar" onclick="window.location.href='index.php/Daftar.html'">
+    <button class="klik-masuk-daftar" onclick="window.location.href='{{base_url}}/daftar'">
     Daftar
 </button>
         </div>

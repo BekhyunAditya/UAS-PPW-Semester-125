@@ -3,6 +3,7 @@ namespace App\Controllers\Api;
 
 use App\Core\Auth;
 use App\Core\Controller;
+use App\Core\GoogleAuth;
 use App\Models\User;
 
 class AuthController extends Controller
@@ -83,12 +84,56 @@ class AuthController extends Controller
             return;
         }
 
+        $this->responLogin($user, 'Login berhasil');
+    }
+
+    // POST /api/auth/google  -> 200  (daftar atau masuk sekaligus)
+    // Body: {"access_token": "..."}  — token dari Google Identity Services di browser.
+    // Server memverifikasi token ke Google; nama dan email diambil dari Google, bukan dari browser.
+    public function google(): void
+    {
+        if ($this->request->jsonRusak()) {
+            $this->gagal('Body JSON tidak valid', 400);
+            return;
+        }
+
+        $token = trim((string) $this->request->input('access_token', ''));
+        if ($token === '') {
+            $this->gagal('Validasi gagal', 422, ['access_token' => 'Token Google wajib dikirim']);
+            return;
+        }
+
+        try {
+            $google = GoogleAuth::verifikasi($token, (string) config('google_client_id', ''));
+        } catch (\RuntimeException $e) {
+            error_log('[Kleanly] ' . $e->getMessage());
+            $this->gagal('Server tidak dapat menghubungi Google. Periksa koneksi internet server lalu coba lagi.', 502);
+            return;
+        }
+
+        if ($google === null) {
+            $this->gagal('Token Google tidak valid atau email Google belum terverifikasi', 401);
+            return;
+        }
+
+        $user = User::masukDenganGoogle($google);
+        if ($user === null) {
+            $this->gagal('Email ini sudah terhubung ke akun Google yang lain', 409);
+            return;
+        }
+
+        $this->responLogin($user, 'Login dengan Google berhasil');
+    }
+
+    /** Buka sesi dan balas dengan tujuan halaman (ditentukan server berdasarkan peran). */
+    private function responLogin(array $user, string $pesan): void
+    {
         Auth::masuk($user);
-        $this->sukses('Login berhasil', [
+        $this->sukses($pesan, [
             'id'         => (int) $user['id'],
             'nama'       => $user['nama'],
             'role'       => $user['role'],
-            'redirect'   => url(Auth::halamanUtama($user['role'])),   // tujuan ditentukan server
+            'redirect'   => url(Auth::halamanUtama($user['role'])),
             'csrf_token' => Auth::tokenCsrf(),
         ]);
     }

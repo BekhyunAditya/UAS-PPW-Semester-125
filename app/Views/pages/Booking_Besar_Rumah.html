@@ -12,14 +12,14 @@
     <nav>
         <div class="Logo"><img src="/img/Logo_Kleanly.png" height="40"></div>
         <ul class="nav-links">
-            <li> <a href="#">Beranda</a></li>
-            <li> <a href="#">Layanan</a></li>
-            <li> <a href="#" style="background-color: yellow; border-radius: 20px; padding-left: 2pc; padding-right: 2pc;">Booking</a></li>
-            <li> <a href="#">Kepegawaian</a></li>
-            <li> <a href="#">Testimoni</a></li>
+            <li> <a href="/beranda">Beranda</a></li>
+            <li> <a href="/layanan">Layanan</a></li>
+            <li> <a href="/booking/rumah" style="background-color: yellow; border-radius: 20px; padding-left: 2pc; padding-right: 2pc;">Booking</a></li>
+            <li> <a href="/kepegawaian">Kepegawaian</a></li>
+            <li> <a href="/beranda#testimoni">Testimoni</a></li>
         </ul>
         <div class="Akun">
-            <p>Keya Ali Ar-Rafi</p>
+            <p>{{nama_pengguna}}</p>
             <button class="btn-akun"><img src="/img/Placeholder_face.jpeg"></button>
         </div>
     </nav>
@@ -28,23 +28,23 @@
         <h1>Booking Kleanly</h1>
         <div class="btn-for-chs gap-3">
             <p>Jasa apa yang anda butuhkan?</p>
-            <button class="btn-choose" onclick="window.location.href='/Booking_Kondisi_Rumah.html'">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/kondisi'">
                 <h2>A</h2>
                 <p>Kecil (Dibawah 250 M^2)</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='/Booking_Kondisi_Rumah.html'">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/kondisi'">
                 <h2>B</h2>
                 <p>Sedang (Dibawah 500 M^2)</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='/Booking_Kondisi_Rumah.html'">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/kondisi'">
                 <h2>C</h2>
                 <p>Besar (750 M^2 +)</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='/Booking_Milih_Rumah.html'">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/booking/rumah'">
                 <h2>D</h2>
                 <p>Kembali ke sebelumnya</p>
             </button>
-            <button class="btn-choose" onclick="window.location.href='/Beranda.html'">
+            <button class="btn-choose" onclick="window.location.href='{{base_url}}/beranda'">
                 <h2>E</h2>
                 <p>Kembali ke beranda</p>
             </button>
