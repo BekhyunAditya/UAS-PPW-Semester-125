@@ -69,8 +69,8 @@ class UserModel
     /**
      * Create a courier account and its courier profile as one transaction.
      *
-     * New self-registered couriers start as unavailable. They can sign in
-     * and set their availability from the courier dashboard when ready.
+     * New self-registered couriers start as unavailable and can change their
+     * availability from the courier dashboard when ready.
      */
     public function createCourierAccount(
         string $name,
