@@ -249,3 +249,15 @@ Failed responses use:
 ```
 
 The HTTP status code matches the `http_status` value. Unhandled server exceptions are logged by PHP and return a generic JSON error rather than exposing database details.
+
+
+## Courier registration and login
+
+- `POST /public/api/index.php?route=auth/register-courier`
+  - Public courier self-registration.
+  - JSON body: `full_name`, `email`, `phone`, `password`, and `confirm_password`.
+  - Creates a user with role `courier` and a linked courier profile in one transaction. New profiles start with availability `unavailable`.
+- `POST /public/api/index.php?route=auth/login`
+  - Optional JSON field `expected_role: "courier"` makes the courier portal reject non-courier accounts before starting a session.
+- Courier self-profile: `GET /public/api/index.php?route=courier/me`
+- Courier availability: `PATCH /public/api/index.php?route=couriers/{courier_id}/availability` with JSON body `{"status":"available"}`, `{"status":"unavailable"}`, or `{"status":"busy"}`.
