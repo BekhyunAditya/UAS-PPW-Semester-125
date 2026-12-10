@@ -138,3 +138,47 @@
 .register-card .form-group {
     margin-bottom: 16px;
 }
+
+
+/* Saved account shortcuts on the login page. */
+.saved-accounts {
+    margin: 0 0 22px;
+    padding: 14px;
+    border: 1px solid #dbe5f0;
+    border-radius: 10px;
+    background: #f8fbff;
+}
+.saved-accounts[hidden] { display: none; }
+.saved-accounts-heading {
+    margin: 0 0 4px;
+    color: #183153;
+    font-size: 14px;
+    font-weight: 700;
+}
+.saved-accounts-help {
+    margin: 0 0 10px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+.saved-account-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.saved-account-choice {
+    max-width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd9e8;
+    border-radius: 7px;
+    background: #fff;
+    color: #24466d;
+    font-size: 12px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.saved-account-choice:hover,
+.saved-account-choice:focus-visible {
+    border-color: #2864a5;
+    background: #eef5fc;
+}
