@@ -1,4 +1,62 @@
+<?php
+declare(strict_types=1);
 
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/RememberTokenModel.php';
+require_once __DIR__ . '/../includes/remember_auth.php';
+
+$userModel = new UserModel($pdo);
+$rememberTokenModel = new RememberTokenModel($pdo);
+petRideRestoreRememberedSession($userModel, $rememberTokenModel);
+
+$homeUser = null;
+$sessionUserId = filter_var($_SESSION['user']['id_user'] ?? null, FILTER_VALIDATE_INT);
+if ($sessionUserId !== false && $sessionUserId !== null && $sessionUserId > 0) {
+    $freshUser = $userModel->findById((int) $sessionUserId);
+    if ($freshUser !== null && in_array($freshUser['role'], ['admin', 'courier', 'customer'], true)) {
+        $homeUser = [
+            'id_user' => (int) $freshUser['id_user'],
+            'nama' => (string) $freshUser['nama'],
+            'email' => (string) $freshUser['email'],
+            'role' => (string) $freshUser['role'],
+        ];
+        $_SESSION['user'] = $homeUser;
+    } else {
+        $_SESSION = [];
+        session_destroy();
+    }
+}
+
+$homeDashboardByRole = [
+    'admin' => 'admin-dashboard.php',
+    'courier' => 'courier-dashboard.php',
+    'customer' => 'dashboard.php',
+];
+$homeDashboardUrl = $homeUser !== null
+    ? $homeDashboardByRole[$homeUser['role']]
+    : 'login.php';
+$homeRoleLabels = [
+    'admin' => 'Administrator',
+    'courier' => 'Courier',
+    'customer' => 'Customer',
+];
+$homeUserName = $homeUser !== null ? htmlspecialchars($homeUser['nama'], ENT_QUOTES, 'UTF-8') : '';
+$homeUserEmail = $homeUser !== null ? htmlspecialchars($homeUser['email'], ENT_QUOTES, 'UTF-8') : '';
+$homeUserRole = $homeUser !== null ? htmlspecialchars($homeUser['role'], ENT_QUOTES, 'UTF-8') : '';
+$homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,6 +75,9 @@
             <a href="#home" data-en="Home" data-id="Beranda">Home</a>
             <a href="#services" data-en="Our Services" data-id="Layanan Kami">Our Services</a>
             <a href="#how-it-works" data-en="How It Works" data-id="Cara Kerja">How It Works</a>
+            <?php if ($homeUser === null): ?>
+                <a href="login.php?role=courier" data-en="Courier Portal" data-id="Portal Kurir">Courier Portal</a>
+            <?php endif; ?>
         </nav>
 
         <div class="nav-actions">
@@ -24,8 +85,46 @@
                 🇬🇧 EN
             </button>
 
-            <a href="login.php" class="login-link" data-en="Login" data-id="Masuk">Login</a>
-            <a href="register.php" class="btn btn-primary" data-en="Create an Account" data-id="Buat Akun">Create an Account</a>
+            <?php if ($homeUser !== null): ?>
+                <div class="account-switcher" id="home-account-switcher"
+                    data-current-email="<?= $homeUserEmail ?>"
+                    data-current-role="<?= $homeUserRole ?>"
+                    data-dashboard-url="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>">
+                    <button class="account-switcher-trigger" id="home-account-toggle" type="button"
+                        aria-expanded="false" aria-controls="home-account-menu">
+                        <span class="account-switcher-avatar" aria-hidden="true">👤</span>
+                        <span class="account-switcher-trigger-copy">
+                            <strong><?= $homeUserName ?></strong>
+                            <small data-en="Account" data-id="Akun">Account</small>
+                        </span>
+                        <span class="account-switcher-chevron" aria-hidden="true">⌄</span>
+                    </button>
+
+                    <div class="account-switcher-menu" id="home-account-menu" hidden>
+                        <div class="account-switcher-current">
+                            <strong><?= $homeUserName ?></strong>
+                            <span><?= $homeUserEmail ?></span>
+                            <small><?= htmlspecialchars($homeUserRoleLabel, ENT_QUOTES, 'UTF-8') ?></small>
+                        </div>
+
+                        <p class="account-switcher-heading" data-en="Switch to another account" data-id="Beralih ke akun lain">Switch to another account</p>
+                        <div class="account-switcher-list" id="home-saved-account-list"></div>
+
+                        <button class="account-switcher-add" id="home-add-account" type="button">
+                            <span class="account-plus" aria-hidden="true">+</span>
+                            <span data-en="Add another account" data-id="Tambah akun lain">Add another account</span>
+                        </button>
+
+                        <a class="account-switcher-dashboard" href="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>"
+                            data-en="Open dashboard" data-id="Buka dasbor">Open dashboard</a>
+                        <button class="account-switcher-signout" id="home-sign-out" type="button"
+                            data-en="Sign out" data-id="Keluar">Sign out</button>
+                    </div>
+                </div>
+            <?php else: ?>
+                <a href="login.php" class="login-link" data-en="Login" data-id="Masuk">Login</a>
+                <a href="register.php" class="btn btn-primary" data-en="Create an Account" data-id="Buat Akun">Create an Account</a>
+            <?php endif; ?>
         </div>
     </header>
 
@@ -213,10 +312,16 @@
                 Make your pet's next journey easier with PetRide.
             </p>
 
-            <a href="register.php" class="btn btn-light"
-                data-en="Create an Account" data-id="Buat Akun">
-                Create an Account
-            </a>
+            <div class="hero-actions hero-actions-secondary">
+                <a href="register.php" class="btn btn-light"
+                    data-en="Create a Customer Account" data-id="Buat Akun Pelanggan">
+                    Create a Customer Account
+                </a>
+                <a href="courier-register.php" class="btn btn-outline"
+                    data-en="Become a Courier" data-id="Daftar sebagai Kurir">
+                    Become a Courier
+                </a>
+            </div>
         </section>
 
     </main>
@@ -239,6 +344,9 @@
     </footer>
 
     <script src="../../public/js/language.js"></script>
+    <?php if ($homeUser !== null): ?>
+        <script src="../../public/js/home.js"></script>
+    <?php endif; ?>
 
 </body>
 </html>
