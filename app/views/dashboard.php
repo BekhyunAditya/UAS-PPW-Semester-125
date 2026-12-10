@@ -135,7 +135,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/dashboard.js?v=20261211-orders2"></script>
+    <script src="../../public/js/dashboard.js?v=20261211-orders3"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
