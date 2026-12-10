@@ -32,11 +32,11 @@ function petRideRememberAccount(user) {
     }
 }
 
-function petRideRenderSavedAccounts() {
+function petRideRenderSavedAccounts(requiredRole = null) {
     const container = document.getElementById("saved-accounts");
     const list = document.getElementById("saved-account-list");
     if (!container || !list) return;
-    const accounts = petRideGetSavedAccounts();
+    const accounts = petRideGetSavedAccounts().filter(item => !requiredRole || item.role === requiredRole);
     list.replaceChildren();
     container.hidden = accounts.length === 0;
     accounts.forEach(account => {
@@ -59,11 +59,13 @@ const loginForm = document.getElementById("login-form");
 if (loginForm) {
     const loginMessage = document.getElementById("login-message");
     const query = new URLSearchParams(window.location.search);
-    petRideRenderSavedAccounts();
+    const courierPortalLogin = query.get("role") === "courier";
+    petRideRenderSavedAccounts(courierPortalLogin ? "courier" : null);
 
     const requestedEmail = query.get("email");
     if (requestedEmail && petRideGetSavedAccounts().some(item =>
         item.email.toLowerCase() === requestedEmail.toLowerCase()
+        && (!courierPortalLogin || item.role === "courier")
     )) {
         document.getElementById("email").value = requestedEmail;
         document.getElementById("password")?.focus();
