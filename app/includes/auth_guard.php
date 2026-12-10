@@ -46,8 +46,12 @@ if ($sessionUserId === false || $sessionUserId === null || $sessionUserId <= 0) 
 // a stale session to access a protected page.
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/RememberTokenModel.php';
+require_once __DIR__ . '/remember_auth.php';
 
 $userModel = new UserModel($pdo);
+$rememberTokenModel = new RememberTokenModel($pdo);
+petRideRestoreRememberedSession($userModel, $rememberTokenModel);
 $currentUser = $userModel->findById((int) $sessionUserId);
 
 if ($currentUser === null) {
