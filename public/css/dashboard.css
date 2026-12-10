@@ -1,8 +1,7 @@
 /* Customer Dashboard */
 
-/* TEMPORARY UPDATE CHECK: remove this green after confirming ZIP sync works. */
 .dashboard-page {
-    background: #39d98a;
+    background: #f5f8fc;
 }
 
 .dashboard-navbar {
