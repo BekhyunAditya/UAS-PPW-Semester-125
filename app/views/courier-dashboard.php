@@ -1,6 +1,7 @@
 <?php
 $requiredRole = 'courier';
 require_once __DIR__ . '/../includes/auth_guard.php';
+$courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courier'), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,12 +33,22 @@ require_once __DIR__ . '/../includes/auth_guard.php';
         <section class="courier-welcome" id="overview">
             <div>
                 <span class="eyebrow" data-en="COURIER WORKSPACE" data-id="RUANG KERJA KURIR">COURIER WORKSPACE</span>
-                <h1 data-en="Good day, Alex!" data-id="Selamat bekerja, Alex!">Good day, Alex!</h1>
+                <h1><?= $courierDisplayName ?></h1>
                 <p data-en="Here are your assigned pet journeys for today." data-id="Berikut daftar perjalanan hewan yang ditugaskan kepada Anda hari ini.">
                     Here are your assigned pet journeys for today.
                 </p>
             </div>
-            <span class="courier-shift-badge"><span class="shift-dot"></span><span data-en="On Duty" data-id="Sedang Bertugas">On Duty</span></span>
+            <div class="courier-availability-panel">
+                <label for="courier-availability" data-en="Availability" data-id="Ketersediaan">Availability</label>
+                <select id="courier-availability" disabled>
+                    <option value="unavailable" data-en="Unavailable" data-id="Tidak Tersedia">Unavailable</option>
+                    <option value="available" data-en="Available" data-id="Tersedia">Available</option>
+                    <option value="busy" data-en="Busy" data-id="Sibuk">Busy</option>
+                </select>
+                <p id="courier-availability-message" role="status" aria-live="polite"
+                    data-en="Loading your courier profile..."
+                    data-id="Memuat profil kurir Anda...">Loading your courier profile...</p>
+            </div>
         </section>
 
         <section class="courier-stats" aria-label="Task summary">
