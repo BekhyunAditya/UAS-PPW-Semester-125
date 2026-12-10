@@ -24,8 +24,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
 
         <div class="nav-actions">
             <button id="language-toggle" class="language-toggle" type="button">🇬🇧 EN</button>
-            <a href="login.php?switch=1" class="login-link" data-logout data-switch-account data-en="Switch Account" data-id="Ganti Akun">Switch Account</a>
-            <a href="home.php" class="login-link" data-logout data-en="Log Out" data-id="Keluar">Log Out</a>
+            <?php require __DIR__ . '/../includes/account_switcher.php'; ?>
         </div>
     </header>
 
@@ -215,6 +214,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
     </footer>
 
     <script src="../../public/js/language.js"></script>
+    <script src="../../public/js/account-switcher.js"></script>
     <script src="../../public/js/courier.js"></script>
     <script src="../../public/js/session.js"></script>
 </body>
