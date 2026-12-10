@@ -27,6 +27,45 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             <p data-en="Choose one of your registered pets, select a service, and tell us where to go." data-id="Pilih hewan terdaftar, layanan, dan alamat perjalanan.">Choose one of your registered pets, select a service, and tell us where to go.</p>
         </section>
 
+        <section id="quick-add-pet" class="booking-quick-add booking-pet-manager">
+            <div class="booking-pet-manager-heading">
+                <div>
+                    <span class="eyebrow" data-en="YOUR PET PROFILE" data-id="PROFIL HEWAN ANDA">YOUR PET PROFILE</span>
+                    <h2 data-en="Add a Pet" data-id="Tambah Hewan">Add a Pet</h2>
+                    <p data-en="Save your pet's details here, then select them in your booking below." data-id="Simpan detail hewan di sini, lalu pilih saat membuat pesanan di bawah.">Save your pet's details here, then select them in your booking below.</p>
+                </div>
+                <span class="booking-pet-manager-icon">🐾</span>
+            </div>
+            <form id="quick-add-pet-form" class="booking-fields">
+                <div class="form-group">
+                    <label for="new-pet-name" data-en="Pet Name" data-id="Nama Hewan">Pet Name</label>
+                    <input id="new-pet-name" name="pet_name" required maxlength="100" placeholder="e.g. Mochi">
+                </div>
+                <div class="form-group">
+                    <label for="new-pet-type" data-en="Pet Type" data-id="Jenis Hewan">Pet Type</label>
+                    <select id="new-pet-type" name="pet_type" required>
+                        <option value="">Select type</option><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="new-pet-breed" data-en="Breed (Optional)" data-id="Ras (Opsional)">Breed (Optional)</label>
+                    <input id="new-pet-breed" name="breed" maxlength="100" placeholder="e.g. Persian">
+                </div>
+                <div class="form-group">
+                    <label for="new-pet-age" data-en="Age in Years (Optional)" data-id="Usia dalam Tahun (Opsional)">Age in Years (Optional)</label>
+                    <input id="new-pet-age" name="age" type="number" min="0" max="100" step="1" inputmode="numeric" placeholder="e.g. 3">
+                </div>
+                <div class="form-group booking-field-full">
+                    <label for="new-pet-notes" data-en="Special Care Notes (Optional)" data-id="Catatan Perawatan Khusus (Opsional)">Special Care Notes (Optional)</label>
+                    <textarea id="new-pet-notes" name="notes" rows="2" maxlength="1000" placeholder="Allergies, behavior, or special instructions"></textarea>
+                </div>
+                <div class="form-group booking-field-full booking-pet-save-row">
+                    <button type="submit" class="btn btn-primary" id="save-pet-button" data-en="+ Save Pet" data-id="+ Simpan Hewan">+ Save Pet</button>
+                    <p id="pet-message" class="booking-form-message" aria-live="polite"></p>
+                </div>
+            </form>
+        </section>
+
         <div class="booking-layout">
             <section class="booking-card">
                 <form id="booking-form">
@@ -80,17 +119,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                     <p class="booking-form-message" id="booking-message" aria-live="polite"></p>
                 </form>
 
-                <section id="quick-add-pet" class="booking-quick-add" hidden>
-                    <h3 data-en="Add a pet to your account" data-id="Tambahkan hewan ke akun Anda">Add a pet to your account</h3>
-                    <p data-en="You need a registered pet before booking." data-id="Anda perlu mendaftarkan hewan sebelum memesan.">You need a registered pet before booking.</p>
-                    <form id="quick-add-pet-form" class="booking-fields">
-                        <div class="form-group"><label for="new-pet-name">Pet name</label><input id="new-pet-name" name="pet_name" required maxlength="100"></div>
-                        <div class="form-group"><label for="new-pet-type">Pet type</label><select id="new-pet-type" name="pet_type" required><option value="">Select type</option><option>Dog</option><option>Cat</option><option>Bird</option><option>Rabbit</option><option>Other</option></select></div>
-                        <div class="form-group booking-field-full"><label for="new-pet-breed">Breed (optional)</label><input id="new-pet-breed" name="breed" maxlength="100"></div>
-                        <button type="submit" class="btn btn-outline">Save Pet</button>
-                    </form>
-                    <p id="pet-message" class="booking-form-message" aria-live="polite"></p>
-                </section>
+
             </section>
 
             <aside class="booking-side-panel">
