@@ -79,3 +79,21 @@ CREATE TABLE IF NOT EXISTS pembayaran (
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );
+
+
+-- Remember-me credentials are revocable and expire automatically.
+-- Only a SHA-256 hash of each random validator is stored.
+CREATE TABLE IF NOT EXISTS remember_tokens (
+    id_token INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_user INTEGER NOT NULL,
+    selector TEXT NOT NULL UNIQUE,
+    token_hash TEXT NOT NULL,
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_user) REFERENCES users(id_user)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_remember_tokens_user
+    ON remember_tokens(id_user);
