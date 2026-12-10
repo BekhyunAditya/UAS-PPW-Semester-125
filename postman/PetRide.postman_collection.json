@@ -32,18 +32,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=auth/register",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "auth/register"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=auth/register"
           }
         },
         {
@@ -70,18 +59,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "auth/login"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=auth/login"
           }
         },
         {
@@ -95,18 +73,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=auth/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "auth/me"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=auth/me"
           }
         },
         {
@@ -120,18 +87,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=auth/logout",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "auth/logout"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=auth/logout"
           }
         }
       ]
@@ -150,18 +106,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=services",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "services"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=services"
           }
         },
         {
@@ -188,18 +133,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=services",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "services"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=services"
           }
         },
         {
@@ -226,18 +160,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=services/{{serviceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "services/{{serviceId}}"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=services/{{serviceId}}"
           }
         },
         {
@@ -251,18 +174,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=services/{{serviceId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "services/{{serviceId}}"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=services/{{serviceId}}"
           }
         }
       ]
@@ -281,18 +193,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=pets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "pets"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=pets"
           }
         },
         {
@@ -319,18 +220,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=pets",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "pets"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=pets"
           }
         },
         {
@@ -357,18 +247,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=pets/{{petId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "pets/{{petId}}"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=pets/{{petId}}"
           }
         },
         {
@@ -382,18 +261,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=pets/{{petId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "pets/{{petId}}"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=pets/{{petId}}"
           }
         }
       ]
@@ -412,18 +280,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=couriers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "couriers"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=couriers"
           }
         },
         {
@@ -450,18 +307,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=couriers",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "couriers"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=couriers"
           }
         },
         {
@@ -475,18 +321,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=courier/me",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "courier/me"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=courier/me"
           }
         },
         {
@@ -513,18 +348,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=couriers/{{courierId}}/availability",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "couriers/{{courierId}}/availability"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=couriers/{{courierId}}/availability"
           }
         },
         {
@@ -538,18 +362,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=couriers/{{courierId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "couriers/{{courierId}}"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=couriers/{{courierId}}"
           }
         }
       ]
@@ -581,18 +394,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=orders",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders"
           }
         },
         {
@@ -606,18 +408,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/mine",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/mine"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/mine"
           }
         },
         {
@@ -631,18 +422,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/assigned",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/assigned"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/assigned"
           }
         },
         {
@@ -656,18 +436,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=orders",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders"
           }
         },
         {
@@ -681,22 +450,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=orders&status=pending",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders"
-                },
-                {
-                  "key": "status",
-                  "value": "pending"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders&status=pending"
           }
         },
         {
@@ -723,18 +477,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/{{orderId}}/assign",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/{{orderId}}/assign"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/{{orderId}}/assign"
           }
         },
         {
@@ -761,18 +504,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/{{orderId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/{{orderId}}/status"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/{{orderId}}/status"
           }
         }
       ]
@@ -804,18 +536,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/{{orderId}}/payment",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/{{orderId}}/payment"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/{{orderId}}/payment"
           }
         },
         {
@@ -829,18 +550,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=orders/{{orderId}}/payment",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "orders/{{orderId}}/payment"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=orders/{{orderId}}/payment"
           }
         },
         {
@@ -854,18 +564,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=payments",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "payments"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=payments"
           }
         },
         {
@@ -892,18 +591,7 @@
                 }
               }
             },
-            "url": {
-              "raw": "{{baseUrl}}?route=payments/{{paymentId}}/status",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "payments/{{paymentId}}/status"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=payments/{{paymentId}}/status"
           }
         }
       ]
@@ -922,18 +610,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database"
           }
         },
         {
@@ -947,18 +624,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/users",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/users"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/users"
           }
         },
         {
@@ -972,18 +638,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/hewan",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/hewan"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/hewan"
           }
         },
         {
@@ -997,18 +652,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/kurir",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/kurir"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/kurir"
           }
         },
         {
@@ -1022,18 +666,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/layanan",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/layanan"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/layanan"
           }
         },
         {
@@ -1047,18 +680,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/pesanan",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/pesanan"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/pesanan"
           }
         },
         {
@@ -1072,18 +694,7 @@
                 "value": "application/json"
               }
             ],
-            "url": {
-              "raw": "{{baseUrl}}?route=database/pembayaran",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "query": [
-                {
-                  "key": "route",
-                  "value": "database/pembayaran"
-                }
-              ]
-            }
+            "url": "{{baseUrl}}?route=database/pembayaran"
           }
         }
       ]
