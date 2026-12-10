@@ -186,8 +186,6 @@ class DatabaseController extends BaseController
             return $denied;
         }
 
-        $recordId = $this->positiveInteger($recordId, 'Record ID');
-
         $deleteDefinitions = [
             'users' => ['primary_key' => 'id_user', 'message' => 'Account deleted successfully.'],
             'hewan' => ['primary_key' => 'id_hewan', 'message' => 'Pet deleted successfully.'],
@@ -200,6 +198,7 @@ class DatabaseController extends BaseController
         }
 
         try {
+            $recordId = $this->positiveInteger($recordId, 'Record ID');
             $definition = $deleteDefinitions[$tableName];
 
             if ($tableName === 'users') {
