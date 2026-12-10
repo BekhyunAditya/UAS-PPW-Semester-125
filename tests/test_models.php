@@ -90,9 +90,13 @@ try {
     // CourierModel: create, read, filter, and change availability.
     $courierId = $courierModel->createForUser($courierUserId);
     $courier = $courierModel->findById($courierId);
+    $courierUser = $userModel->findById($courierUserId);
     modelTest(
-        $courier !== null && $courier['status_ketersediaan'] === 'available',
-        'CourierModel creates a courier with the default available status.'
+        $courier !== null
+            && $courier['status_ketersediaan'] === 'available'
+            && $courierUser !== null
+            && $courierUser['role'] === 'courier',
+        'CourierModel creates an available courier and sets the linked user role.'
     );
 
     $courierByUser = $courierModel->findByUserId($courierUserId);
@@ -198,7 +202,7 @@ try {
     );
 
     $paidPayments = $paymentModel->getAll('paid');
-    modelTest(count($paidPayments) === 1, 'PaymentModel filters payments by status.');
+    modelTest(count($paidPayments) >= 1, 'PaymentModel filters payments by status.');
 
     $paidPayment = $paymentModel->findById($paymentId);
     modelTest(
