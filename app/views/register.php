@@ -139,6 +139,9 @@
                 data-en="Log In" data-id="Masuk">
                 Log In
             </a>
+            <p class="auth-role-links">
+                <a href="courier-register.php" data-en="Want to join as a courier?" data-id="Ingin bergabung sebagai kurir?">Want to join as a courier?</a>
+            </p>
         </section>
     </main>
 
