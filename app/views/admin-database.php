@@ -200,6 +200,7 @@ $recordIdColumn = $hasRecordActions ? $recordActionKeys[$tableData['table']] : n
                                 <textarea id="service-description" name="description" rows="2" maxlength="500" placeholder="What does this service include?"></textarea>
                                 <label for="service-price">Price (IDR)</label>
                                 <input id="service-price" name="price" type="number" min="0" step="1" required placeholder="e.g. 85000">
+                                <small class="database-security-note">Enter whole Rupiah without dots or commas. For example, enter 10000 to set Rp 10.000.</small>
                                 <div class="database-service-actions">
                                     <button class="database-action-button database-action-primary" id="service-submit" type="submit">Add service</button>
                                     <button class="database-action-button" id="service-reset" type="button" hidden>Cancel edit</button>
