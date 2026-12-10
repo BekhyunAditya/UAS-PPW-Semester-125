@@ -90,6 +90,6 @@ require_once __DIR__ . '/../includes/auth_guard.php';
         <p class="copyright">© 2026 PetRide. All rights reserved.</p>
     </footer>
     <script src="../../public/js/language.js"></script>
-    <script src="../../public/js/order-details.js"></script>
+    <script src="../../public/js/order-details.js?v=20261211-rupiah2"></script>
 </body>
 </html>
