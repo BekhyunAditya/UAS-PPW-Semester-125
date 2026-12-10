@@ -649,3 +649,14 @@ a {
         max-width: 105px;
     }
 }
+
+
+.cta-section .btn-outline {
+    border-color: #ffffff;
+    background: #eaf2fa;
+    color: var(--navy);
+}
+
+.cta-section .btn-outline:hover {
+    background: #ffffff;
+}
