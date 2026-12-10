@@ -88,6 +88,7 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
                 🇬🇧 EN
             </button>
 
+            <?php if ($homeUser !== null): ?>
             <?php
                 $accountSwitcherUser = $homeUser;
                 require __DIR__ . '/../includes/account_switcher.php';
