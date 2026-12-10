@@ -74,7 +74,11 @@ if (loginForm) {
     }
 
     if (query.get("registered") === "1") {
-        petRideMessage(loginMessage, "Your account has been created. Please log in.", "Akun Anda berhasil dibuat. Silakan masuk.");
+        if (query.get("role") === "courier") {
+            petRideMessage(loginMessage, "Your courier account has been created. Please log in.", "Akun kurir Anda berhasil dibuat. Silakan masuk.");
+        } else {
+            petRideMessage(loginMessage, "Your account has been created. Please log in.", "Akun Anda berhasil dibuat. Silakan masuk.");
+        }
     }
     if (query.get("switch") === "1") {
         petRideMessage(
