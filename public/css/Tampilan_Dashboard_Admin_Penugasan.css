@@ -1,0 +1,787 @@
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: black;
+    margin: 0;
+}
+
+/* ================= NAVBAR ================= */
+nav {
+    font-size: clamp(15px, 1.3vw, 20px);
+    width: 100%;
+    padding: 1rem clamp(1rem, 3vw, 2rem);
+    border-bottom: 1px solid #ddd;
+    backdrop-filter: blur(15px);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+}
+
+.Logo {
+    flex-shrink: 0;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    gap: clamp(0.75rem, 3.5vw, 6rem);
+    margin: 0 auto;
+    padding: 6px 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.nav-links a {
+    display: inline-block;
+    text-decoration: none;
+    color: black;
+    font-weight: bold;
+    padding: 8px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.nav-links a:hover {
+    background-color: rgb(55, 52, 52);
+    color: white;
+}
+
+.nav-links a.nav-active {
+    background-color: #fdf470;
+}
+
+.Akun {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.Akun p {
+    margin: 0;
+}
+
+.btn-akun {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+.btn-akun img {
+    height: 36px;
+    width: 36px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+/* ================= HERO KALENDER & SHIFT ================= */
+.hero-layanan-kleanly {
+    background: linear-gradient(
+        135deg,
+        #69D7FF 0%,
+        #6A97F1 42%,
+        #6A97F1 56%,
+        #69D7FF 100%
+    );
+    color: white;
+    padding: clamp(32px, 5vw, 72px) clamp(16px, 5vw, 80px);
+}
+
+.hero-layanan-kleanly .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 64px);
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 16px clamp(8px, 2vw, 24px);
+}
+
+.Gambar-kiri {
+    flex: 1.1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.Kata-hero {
+    flex: 1;
+    min-width: 0;
+    padding: clamp(12px, 2vw, 24px) clamp(12px, 3vw, 39px);
+    text-align: left;
+}
+
+.hero-subtitle {
+    font-size: clamp(22px, 2.2vw, 30px);
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.hero-label {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.jam-digital {
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: bold;
+    width: fit-content;
+    padding: 6px 16px;
+    color: #000000;
+    background-color: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* ================= KALENDER DASHBOARD ADMIN ================= */
+.kalender-card {
+    background-color: white;
+    color: #1E293B;
+    width: 100%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 40px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+
+.kalender-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 10px;
+}
+
+.kalender-header h3 {
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 800;
+    margin: 0;
+    color: #0E79C5;
+}
+
+.kalender-header button {
+    background-color: #EAF9FF;
+    color: #0E79C5;
+    border: none;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.kalender-header button:hover {
+    background-color: #69D7FF;
+    color: white;
+}
+
+.kalender-hari,
+.kalender-tanggal {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    text-align: center;
+    gap: clamp(4px, 1vw, 10px);
+}
+
+.kalender-hari span {
+    font-size: clamp(12px, 1.2vw, 15px);
+    font-weight: 700;
+    color: #64748B;
+    padding-bottom: 10px;
+}
+
+.kalender-tanggal div {
+    padding: clamp(8px, 1.2vw, 14px) 0;
+    font-size: clamp(13px, 1.2vw, 16px);
+    font-weight: 600;
+    border-radius: 10px;
+    color: #334155;
+}
+
+.kalender-tanggal div.hari-ini {
+    background-color: #0E79C5;
+    color: white;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(14, 121, 197, 0.35);
+}
+
+/* ================= MONITORING (KARYAWAN, ALAT, JADWAL) ================= */
+.monitoring-section {
+    background-color: #ffffff;
+    padding: 32px 24px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.lists-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.monitor-box {
+    background-color: #f1f5f9;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 16px 20px;
+    min-height: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.monitor-box--full {
+    min-height: 150px;
+}
+
+.monitor-box__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 2px solid #cbd5e1;
+    padding-bottom: 8px;
+}
+
+.monitor-box__header h2 {
+    font-size: clamp(18px, 1.8vw, 24px);
+    font-weight: 800;
+    margin: 0;
+}
+
+.badge-count {
+    background-color: #0E79C5;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+}
+
+.monitor-box__content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+.list-item-row {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.pill-ready {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.pill-empty {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.pill-active {
+    background-color: #dbeafe;
+    color: #1e40af;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.empty-msg {
+    color: #64748b;
+    font-size: 14px;
+    margin: 8px 0;
+}
+
+/* ================= PENUGASAN SECTION ================= */
+.DP-H {
+    margin-top: 12px;
+    padding: 20px 20px 8px;
+    font-weight: bold;
+    font-size: clamp(26px, 3vw, 40px);
+}
+
+.daftar-pesanan {
+    background-color: #EAF9FF;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding-bottom: 56px;
+}
+
+.Pesanan-card-fluid {
+    width: 100%;
+    align-items: stretch;
+}
+
+.penugasan-left-col {
+    flex: 4 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* Info Pelanggan (Reused) */
+.informasi-card-fluid {
+    background-color: #ffffff;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 3px solid black;
+    display: flex;
+    box-shadow: 4px 4px 10px rgba(14, 121, 197, 0.25);
+    align-items: stretch;
+}
+
+.profil-account {
+    border-right: 3px solid black;
+    padding: 20px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: clamp(15px, 1.3vw, 18px);
+}
+
+.profil-account p {
+    margin: 2px 0;
+}
+
+.profil-account img {
+    height: 92px;
+    width: 92px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin-bottom: 10px;
+    border: 3px solid #000000;
+}
+
+.Orders-account {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: break-word;
+}
+
+.top-orders-account {
+    flex: 1;
+    border-bottom: 3px solid black;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.order-label {
+    padding: 6px 8px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.right-top-orders-account {
+    width: 24%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.choosen-user {
+    padding: 7px;
+    width: 44%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.choosen-user p {
+    width: 100%;
+    background-color: #fefefe;
+    border: 1px solid black;
+    border-radius: 8px;
+    padding: 4px 8px;
+    margin: 0;
+    text-align: center;
+    font-size: 14px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.left-top-orders-account {
+    width: 32%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.bottom-orders-account {
+    font-size: 16px;
+    flex: 1;
+    padding: 16px 20px;
+}
+
+.bottom-orders-account p {
+    margin: 0;
+}
+
+/* Kotak Input Penugasan (Karyawan, Peralatan, Jadwal, Insentif, Kontribusi) */
+.penugasan-input-card {
+    background-color: #ffffff;
+    border: 3px solid black;
+    padding: 20px;
+    box-shadow: 4px 4px 10px rgba(14, 121, 197, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.penugasan-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.penugasan-field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-pill-title {
+    align-self: center;
+    border: 2px solid black;
+    padding: 4px 20px;
+    font-weight: 800;
+    font-size: 16px;
+    background-color: #ffffff;
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.18);
+    margin-bottom: 4px;
+}
+
+.sub-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.penugasan-select,
+.penugasan-text-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid #334155;
+    border-radius: 6px;
+    font-size: 14px;
+    background-color: #ffffff;
+}
+
+.penugasan-select:focus,
+.penugasan-text-input:focus {
+    outline: none;
+    border-color: #0E79C5;
+    box-shadow: 0 0 0 3px rgba(14, 121, 197, 0.2);
+}
+
+.checkbox-scroll-list {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 8px;
+    max-height: 150px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background-color: #f8fafc;
+}
+
+.check-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+}
+
+.check-option:hover {
+    background-color: #e2e8f0;
+}
+
+.check-option.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.helper-note {
+    font-size: 12px;
+    color: #64748b;
+    margin: 4px 0 0;
+}
+
+.penugasan-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 8px;
+    border-top: 2px dashed #cbd5e1;
+}
+
+.penugasan-money-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+}
+
+.penugasan-money-group label {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* SISI KANAN: STATUS & TOMBOL SIMPAN (Reused) */
+.confirm-card-fluid {
+    background-color: #ffffff;
+    flex: 1 1 0;
+    min-width: 190px;
+    border: 3px solid black;
+    box-shadow: 4px 4px 10px rgba(14, 121, 197, 0.25);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+}
+
+.status {
+    width: 100%;
+    flex: 1;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.status-title {
+    font-size: 26px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.status-badge {
+    font-size: 14px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin: 0;
+}
+
+.status-badge--waiting {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-badge--done {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.confirm-btn {
+    width: 100%;
+    flex: 1;
+    padding: 18px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cfm-btn {
+    width: 100%;
+    padding: 14px 16px;
+    background-color: #22c55e;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.cfm-btn:hover {
+    background-color: #16a34a;
+}
+
+.cfm-btn:active {
+    transform: scale(0.98);
+}
+
+/* ================= FOOTER (Reused) ================= */
+.footer-layanan {
+    background-color: #30557B;
+    width: 100%;
+    padding: 36px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+}
+
+.logo-footer img {
+    height: 100px;
+    width: auto;
+}
+
+.foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(1.25rem, 4vw, 5rem);
+    list-style: none;
+    padding: 0;
+}
+
+.foot-links a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.foot-links a:hover {
+    color: rgb(246, 255, 0);
+}
+
+.foot-logos {
+    display: flex;
+    gap: 1rem;
+}
+
+.foot-logos img {
+    height: 40px;
+    width: auto;
+}
+
+/* ================= RESPONSIVE BREAKPOINTS ================= */
+@media (max-width: 992px) {
+    .hero-layanan-kleanly .container-fluid {
+        flex-direction: column;
+        gap: 32px;
+        padding: 0;
+    }
+
+    .Gambar-kiri,
+    .Kata-hero {
+        width: 100%;
+        flex: none;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .jam-digital {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .lists-grid,
+    .penugasan-grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .Pesanan-card-fluid {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+
+    .penugasan-left-col,
+    .confirm-card-fluid {
+        width: 100%;
+        flex: none;
+    }
+}
+
+@media (max-width: 768px) {
+    nav {
+        justify-content: center;
+    }
+
+    .nav-links {
+        order: 3;
+        width: 100%;
+    }
+
+    .informasi-card-fluid {
+        flex-direction: column;
+    }
+
+    .profil-account {
+        width: 100%;
+        border-right: none;
+        border-bottom: 3px solid black;
+    }
+
+    .top-orders-account {
+        flex-direction: column;
+    }
+
+    .right-top-orders-account,
+    .choosen-user,
+    .left-top-orders-account {
+        width: 100%;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .penugasan-grid-2 {
+        grid-template-columns: 1fr;
+    }
+}

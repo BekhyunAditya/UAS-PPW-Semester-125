@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Penugasan</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Penugasan.css">
+    <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
+</head>
+<body>
+    <!-- NAVBAR (Reused) -->
+    <nav>
+        <div class="Logo">
+            <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+        </div>
+        <ul class="nav-links">
+            <li><a href="#">Karyawan</a></li>
+            <li><a href="#" class="nav-active">Penugasan</a></li>
+            <li><a href="#">Pesanan</a></li>
+            <li><a href="#">Gudang</a></li>
+        </ul>
+        <div class="Akun">
+            <p>Admin-1</p>
+            <button type="button" class="btn-akun">
+                <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+            </button>
+        </div>
+    </nav>
+
+    <!-- HERO KALENDER & SHIFT (Reused) -->
+    <section class="hero-layanan-kleanly py-1">
+        <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+            <div class="Gambar-kiri">
+                <div class="kalender-card">
+                    <div class="kalender-header">
+                        <button type="button" id="prevMonth">&#10094;</button>
+                        <h3 id="monthYear">Desember 2026</h3>
+                        <button type="button" id="nextMonth">&#10095;</button>
+                    </div>
+                    <div class="kalender-hari">
+                        <span>Min</span>
+                        <span>Sen</span>
+                        <span>Sel</span>
+                        <span>Rab</span>
+                        <span>Kam</span>
+                        <span>Jum</span>
+                        <span>Sab</span>
+                    </div>
+                    <div class="kalender-tanggal" id="calendarDays"></div>
+                </div>
+            </div>
+            <div class="Kata-hero">
+                <h2 class="hero-subtitle">Kalender &amp; Jadwal Kerja</h2>
+                <h1 id="tanggalHariIni" style="font-size: 36px;">Hari ini tanggal Selasa, 8 Desember 2026</h1>
+                <p class="hero-label">Jam</p>
+                <div class="jam-digital" id="jamSekarang">07:48:00</div>
+                <p class="hero-label">Shift Kerja mu</p>
+                <div class="jam-digital shift-box">07.00 - 15.00</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- YANG DITAMPILKAN (USER FLOW BIRU): DAFTAR KARYAWAN, ALAT, JADWAL -->
+    <section class="monitoring-section">
+        <div class="lists-grid">
+            <div class="monitor-box">
+                <div class="monitor-box__header">
+                    <h2>Daftar Karyawan</h2>
+                    <span class="badge-count" id="countKaryawan">0 Tersedia</span>
+                </div>
+                <div class="monitor-box__content" id="daftarKaryawan"></div>
+            </div>
+
+            <div class="monitor-box">
+                <div class="monitor-box__header">
+                    <h2>Daftar alat dan bahan</h2>
+                    <span class="badge-count" id="countPeralatan">0 Item</span>
+                </div>
+                <div class="monitor-box__content" id="daftarPeralatan"></div>
+            </div>
+        </div>
+
+        <div class="monitor-box monitor-box--full">
+            <div class="monitor-box__header">
+                <h2>Jadwal (Sedang Dikerjakan)</h2>
+                <span class="badge-count" id="countJadwal">0 Aktif</span>
+            </div>
+            <div class="monitor-box__content jadwal-list" id="daftarJadwal"></div>
+        </div>
+    </section>
+
+    <!-- PENUGASAN (REUSE STRUKTUR PESANAN + FORM INPUT PENUGASAN) -->
+    <section class="daftar-pesanan pt-1 pb-5">
+        <h1 class="DP-H">Penugasan</h1>
+
+        <form id="formPenugasan" class="Pesanan-card-fluid d-flex px-3 gap-4">
+            <!-- SISI KIRI: INFO PELANGGAN + INPUT PENUGASAN -->
+            <div class="penugasan-left-col">
+                <!-- Info Pelanggan (Reused) -->
+                <div class="informasi-card-fluid d-flex">
+                    <div class="profil-account">
+                        <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Pelanggan">
+                        <p><strong>Mas Jacob</strong></p>
+                        <p>08129099123</p>
+                    </div>
+                    <div class="Orders-account">
+                        <div class="top-orders-account">
+                            <div class="right-top-orders-account">
+                                <p class="order-label">Jasa :</p>
+                                <p class="order-label">Ukuran Rumah :</p>
+                                <p class="order-label">Tingkat Kotor :</p>
+                            </div>
+                            <div class="choosen-user">
+                                <p>Pembersih Event</p>
+                                <p>Besar (750m +)</p>
+                                <p>Sangat kotor</p>
+                            </div>
+                            <div class="left-top-orders-account">
+                                <p class="order-label">Waktu Pengerjaan</p>
+                                <p class="order-label">14.00 - 17.00 WIB</p>
+                                <p class="order-label">Tanggal Pengerjaan</p>
+                                <p class="order-label">17 - 08 - 2026</p>
+                            </div>
+                        </div>
+                        <div class="bottom-orders-account">
+                            <p>
+                                jl. panjang no 5 rt/rw 07/04, sukabumi selatan kebon jeruk jakarta barat
+                                (sebelah indomaret), KOTA JAKARTA BARAT - KEBON JERUK, DKI JAKARTA, ID 11560
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Input Penugasan (User Flow Input: Karyawan, Peralatan, Jadwal, Insentif, Kontribusi) -->
+                <div class="penugasan-input-card">
+                    <div class="penugasan-grid-3">
+                        <!-- Input 1: Karyawan & Ketua Tim -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Karyawan</div>
+                            <label for="ketuaTim" class="sub-label">Ketua Tim</label>
+                            <select id="ketuaTim" name="ketua_tim" class="penugasan-select" required>
+                                <option value="">-- Pilih Ketua Tim --</option>
+                            </select>
+
+                            <span class="sub-label">Anggota Ditugaskan</span>
+                            <div id="inputKaryawanList" class="checkbox-scroll-list"></div>
+                        </div>
+
+                        <!-- Input 2: Peralatan -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Peralatan</div>
+                            <span class="sub-label">Alat &amp; Bahan Digunakan</span>
+                            <div id="inputPeralatanList" class="checkbox-scroll-list"></div>
+                        </div>
+
+                        <!-- Input 3: Jadwal Kosong -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Jadwal</div>
+                            <label for="inputJadwal" class="sub-label">Pilih Jadwal Kosong</label>
+                            <select id="inputJadwal" name="jadwal_id" class="penugasan-select" required>
+                                <option value="">-- Pilih Jadwal Kosong --</option>
+                            </select>
+                            <p class="helper-note" id="estimasiNote">
+                                Perkiraan insentif otomatis dihitung dari jumlah tim, dan dapat diubah manual.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Input 4: Insentif & Kontribusi -->
+                    <div class="penugasan-grid-2">
+                        <div class="penugasan-money-group">
+                            <label for="inputInsentif">Insentif (Rp)</label>
+                            <input
+                                type="number"
+                                id="inputInsentif"
+                                name="insentif"
+                                class="penugasan-text-input"
+                                min="0"
+                                step="5000"
+                                value="150000"
+                                placeholder="Masukkan nominal insentif"
+                                required
+                            >
+                        </div>
+
+                        <div class="penugasan-money-group">
+                            <label for="inputKontribusi">Kontribusi</label>
+                            <input
+                                type="text"
+                                id="inputKontribusi"
+                                name="kontribusi"
+                                class="penugasan-text-input"
+                                value="20% Bonus Tim"
+                                placeholder="Contoh: 20% Bonus Tim"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SISI KANAN: STATUS & TOMBOL SIMPAN (Reused) -->
+            <div class="confirm-card-fluid d-flex">
+                <div class="status">
+                    <p class="status-title">Status</p>
+                    <p id="statusPenugasan" class="status-badge status-badge--waiting">Mencari karyawan</p>
+                </div>
+                <div class="confirm-btn">
+                    <button type="submit" id="btnSimpan" class="cfm-btn" title="Simpan Penugasan">
+                        &#10003; Simpan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- FOOTER (Reused) -->
+    <footer class="footer-layanan py-3">
+        <div class="logo-footer">
+            <img src="/img/Logo_Kleanly.png" alt="Logo Kleanly">
+        </div>
+        <ul class="foot-links">
+            <li><a href="#">Karyawan</a></li>
+            <li><a href="#">Penugasan</a></li>
+            <li><a href="#">Pesanan</a></li>
+            <li><a href="#">Gudang</a></li>
+        </ul>
+        <div class="foot-logos">
+            <img src="/img/Facebook.png" alt="Facebook">
+            <img src="/img/X.png" alt="X">
+            <img src="/img/Google.png" alt="Google">
+        </div>
+        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved</p>
+    </footer>
+
+    <script>
+        /* ================= KALENDER & JAM (REUSED) ================= */
+        const monthYearEl = document.getElementById("monthYear");
+        const calendarDaysEl = document.getElementById("calendarDays");
+        const prevBtn = document.getElementById("prevMonth");
+        const nextBtn = document.getElementById("nextMonth");
+        const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const tanggalEl = document.getElementById("tanggalHariIni");
+        const jamEl = document.getElementById("jamSekarang");
+
+        const namaBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        const tanggalSekarang = new Date();
+        let bulanTampil = tanggalSekarang.getMonth();
+        let tahunTampil = tanggalSekarang.getFullYear();
+
+        function renderKalender(bulan, tahun) {
+            calendarDaysEl.innerHTML = "";
+            monthYearEl.textContent = `${namaBulan[bulan]} ${tahun}`;
+
+            const hariPertama = new Date(tahun, bulan, 1).getDay();
+            const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+
+            for (let i = 0; i < hariPertama; i++) {
+                calendarDaysEl.appendChild(document.createElement("div"));
+            }
+
+            for (let tgl = 1; tgl <= jumlahHari; tgl++) {
+                const kotakTgl = document.createElement("div");
+                kotakTgl.textContent = tgl;
+
+                if (
+                    tgl === tanggalSekarang.getDate() &&
+                    bulan === tanggalSekarang.getMonth() &&
+                    tahun === tanggalSekarang.getFullYear()
+                ) {
+                    kotakTgl.classList.add("hari-ini");
+                }
+                calendarDaysEl.appendChild(kotakTgl);
+            }
+        }
+
+        function updateWaktu() {
+            const sekarang = new Date();
+            const hari = namaHari[sekarang.getDay()];
+            const tgl = sekarang.getDate();
+            const bln = namaBulan[sekarang.getMonth()];
+            const thn = sekarang.getFullYear();
+
+            const jam = String(sekarang.getHours()).padStart(2, "0");
+            const menit = String(sekarang.getMinutes()).padStart(2, "0");
+            const detik = String(sekarang.getSeconds()).padStart(2, "0");
+
+            tanggalEl.textContent = `Hari ini tanggal ${hari}, ${tgl} ${bln} ${thn}`;
+            jamEl.textContent = `${jam}:${menit}:${detik}`;
+        }
+
+        prevBtn.addEventListener("click", () => {
+            bulanTampil--;
+            if (bulanTampil < 0) {
+                bulanTampil = 11;
+                tahunTampil--;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            bulanTampil++;
+            if (bulanTampil > 11) {
+                bulanTampil = 0;
+                tahunTampil++;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        renderKalender(bulanTampil, tahunTampil);
+        updateWaktu();
+        setInterval(updateWaktu, 1000);
+
+        /* ================= DATA & USER FLOW PENUGASAN ================= */
+        // Contoh data awal (nanti bisa diambil dari fetch API Backend)
+        const karyawanData = [
+            { id: "K01", nama: "Budi Santoso", posisi: "Senior Cleaner", tersedia: true },
+            { id: "K02", nama: "Siti Rahma", posisi: "Cleaner", tersedia: true },
+            { id: "K03", nama: "Andi Wijaya", posisi: "Deep Cleaning", tersedia: true },
+            { id: "K04", nama: "Rina Lestari", posisi: "Cleaner", tersedia: true },
+            { id: "K05", nama: "Dedi Kurniawan", posisi: "Driver & Alat", tersedia: true }
+        ];
+
+        const peralatanData = [
+            { id: "P01", nama: "Vacuum Cleaner Industri", stok: 3 },
+            { id: "P02", nama: "Mop & Ember Set", stok: 5 },
+            { id: "P03", nama: "Cairan Disinfektan (5L)", stok: 4 },
+            { id: "P04", nama: "Tangga Lipat Aluminium", stok: 2 }
+        ];
+
+        const jadwalData = [
+            { id: "J01", waktu: "17 Agu 2026 | 08:00 - 11:00", status: "dikerjakan", info: "Pembersihan Rumah - Ibu Sari (Ketua: Bagas)" },
+            { id: "J02", waktu: "17 Agu 2026 | 11:00 - 14:00", status: "kosong", info: "" },
+            { id: "J03", waktu: "17 Agu 2026 | 14:00 - 17:00", status: "kosong", info: "" },
+            { id: "J04", waktu: "18 Agu 2026 | 09:00 - 12:00", status: "kosong", info: "" }
+        ];
+
+        const daftarKaryawanEl = document.getElementById("daftarKaryawan");
+        const daftarPeralatanEl = document.getElementById("daftarPeralatan");
+        const daftarJadwalEl = document.getElementById("daftarJadwal");
+        const ketuaTimEl = document.getElementById("ketuaTim");
+        const inputKaryawanListEl = document.getElementById("inputKaryawanList");
+        const inputPeralatanListEl = document.getElementById("inputPeralatanList");
+        const inputJadwalEl = document.getElementById("inputJadwal");
+        const inputInsentifEl = document.getElementById("inputInsentif");
+        const inputKontribusiEl = document.getElementById("inputKontribusi");
+        const statusPenugasanEl = document.getElementById("statusPenugasan");
+
+        function renderSemuaTampilan() {
+            // 1. Render Daftar Karyawan Tersedia (Tampilan + sinkron input)
+            const karyawanTersedia = karyawanData.filter(k => k.tersedia);
+            document.getElementById("countKaryawan").textContent = `${karyawanTersedia.length} Tersedia`;
+
+            daftarKaryawanEl.innerHTML = karyawanTersedia.length
+                ? karyawanTersedia.map(k => `
+                    <div class="list-item-row">
+                        <span><strong>${k.nama}</strong> (${k.posisi})</span>
+                        <span class="pill-ready">Tersedia</span>
+                    </div>
+                `).join("")
+                : `<p class="empty-msg">Semua karyawan sedang bertugas.</p>`;
+
+            // Dropdown Ketua Tim & Checkbox Anggota
+            ketuaTimEl.innerHTML = `<option value="">-- Pilih Ketua Tim --</option>` +
+                karyawanTersedia.map(k => `<option value="${k.id}">${k.nama}</option>`).join("");
+
+            inputKaryawanListEl.innerHTML = karyawanTersedia.map(k => `
+                <label class="check-option">
+                    <input type="checkbox" name="karyawan_ids" value="${k.id}">
+                    <span>${k.nama}</span>
+                </label>
+            `).join("");
+
+            // 2. Render Daftar Alat & Bahan Tersedia
+            const totalStok = peralatanData.reduce((sum, p) => sum + p.stok, 0);
+            document.getElementById("countPeralatan").textContent = `${totalStok} Unit Tersedia`;
+
+            daftarPeralatanEl.innerHTML = peralatanData.map(p => `
+                <div class="list-item-row">
+                    <span><strong>${p.nama}</strong></span>
+                    <span class="pill-ready ${p.stok === 0 ? "pill-empty" : ""}">Stok: ${p.stok}</span>
+                </div>
+            `).join("");
+
+            inputPeralatanListEl.innerHTML = peralatanData.map(p => `
+                <label class="check-option ${p.stok === 0 ? "is-disabled" : ""}">
+                    <input type="checkbox" name="peralatan_ids" value="${p.id}" ${p.stok === 0 ? "disabled" : ""}>
+                    <span>${p.nama} (Sisa ${p.stok})</span>
+                </label>
+            `).join("");
+
+            // 3. Render Daftar Jadwal Sedang Dikerjakan & Dropdown Jadwal Kosong
+            const jadwalAktif = jadwalData.filter(j => j.status === "dikerjakan");
+            const jadwalKosong = jadwalData.filter(j => j.status === "kosong");
+
+            document.getElementById("countJadwal").textContent = `${jadwalAktif.length} Sedang Dikerjakan`;
+
+            daftarJadwalEl.innerHTML = jadwalAktif.length
+                ? jadwalAktif.map(j => `
+                    <div class="list-item-row">
+                        <span><strong>${j.waktu}</strong> — ${j.info}</span>
+                        <span class="pill-active">Sedang Dikerjakan</span>
+                    </div>
+                `).join("")
+                : `<p class="empty-msg">Belum ada jadwal yang sedang dikerjakan.</p>`;
+
+            inputJadwalEl.innerHTML = `<option value="">-- Pilih Jadwal Kosong --</option>` +
+                jadwalKosong.map(j => `<option value="${j.id}">${j.waktu}</option>`).join("");
+        }
+
+        // Update perkiraan insentif otomatis saat memilih anggota
+        inputKaryawanListEl.addEventListener("change", () => {
+            const jumlahDipilih = inputKaryawanListEl.querySelectorAll("input:checked").length;
+            const ketuaDipilih = ketuaTimEl.value ? 1 : 0;
+            const totalOrang = Math.max(1, jumlahDipilih + ketuaDipilih);
+            inputInsentifEl.value = totalOrang * 75000;
+        });
+
+        // Submit Penugasan -> Mengirim ke BE & Memperbarui Output User Flow
+        document.getElementById("formPenugasan").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const ketuaId = ketuaTimEl.value;
+            const anggotaIds = Array.from(inputKaryawanListEl.querySelectorAll("input:checked")).map(el => el.value);
+            const alatIds = Array.from(inputPeralatanListEl.querySelectorAll("input:checked")).map(el => el.value);
+            const jadwalId = inputJadwalEl.value;
+            const insentif = Number(inputInsentifEl.value);
+            const kontribusi = inputKontribusiEl.value.trim();
+
+            const timIds = Array.from(new Set([ketuaId, ...anggotaIds].filter(Boolean)));
+
+            if (!ketuaId) {
+                alert("Silakan pilih Ketua Tim terlebih dahulu.");
+                return;
+            }
+            if (alatIds.length === 0) {
+                alert("Silakan pilih minimal 1 peralatan yang digunakan.");
+                return;
+            }
+            if (!jadwalId) {
+                alert("Silakan pilih jadwal yang masih kosong.");
+                return;
+            }
+
+            // Payload untuk dikirim ke Backend (aktifkan fetch saat BE sudah siap)
+            const payload = {
+                pelanggan: "Mas Jacob",
+                ketua_tim: ketuaId,
+                karyawan_ids: timIds,
+                peralatan_ids: alatIds,
+                jadwal_id: jadwalId,
+                insentif,
+                kontribusi
+            };
+            console.log("Payload dikirim ke BE:", payload);
+
+            /*
+            // Contoh integrasi ke Backend API:
+            const res = await fetch("/api/penugasan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) return alert("Gagal menyimpan penugasan ke server.");
+            */
+
+            // OUTPUT USER FLOW:
+            // 1. Daftar karyawan tersedia berkurang
+            timIds.forEach(id => {
+                const emp = karyawanData.find(k => k.id === id);
+                if (emp) emp.tersedia = false;
+            });
+
+            // 2. Daftar alat tersedia berkurang
+            alatIds.forEach(id => {
+                const alat = peralatanData.find(p => p.id === id);
+                if (alat && alat.stok > 0) alat.stok -= 1;
+            });
+
+            // 3. Daftar Jadwal diperbarui
+            const ketuaObj = karyawanData.find(k => k.id === ketuaId);
+            const jadwalObj = jadwalData.find(j => j.id === jadwalId);
+            if (jadwalObj) {
+                jadwalObj.status = "dikerjakan";
+                jadwalObj.info = `Pembersih Event - Mas Jacob (Ketua: ${ketuaObj ? ketuaObj.nama : ketuaId}, Tim: ${timIds.length} org, Insentif: Rp${insentif.toLocaleString("id-ID")}, Kontribusi: ${kontribusi})`;
+            }
+
+            // 4. Ubah status kartu penugasan
+            statusPenugasanEl.textContent = "Sudah Ditugaskan";
+            statusPenugasanEl.classList.remove("status-badge--waiting");
+            statusPenugasanEl.classList.add("status-badge--done");
+
+            renderSemuaTampilan();
+            alert("Penugasan berhasil disimpan! Daftar Jadwal, Karyawan, dan Peralatan telah diperbarui.");
+        });
+
+        renderSemuaTampilan();
+    </script>
+</body>
+</html>
