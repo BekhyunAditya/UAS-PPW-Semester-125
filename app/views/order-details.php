@@ -36,7 +36,7 @@
                 <p data-en="Dog · Pet grooming" data-id="Anjing · Perawatan hewan">Dog · Pet grooming</p>
             </div>
             <div class="tracking-current-status">
-                <span class="tracking-status-pill" data-en="In Transit" data-id="Dalam Perjalanan">In Transit</span>
+                <span class="tracking-status-pill" data-en="Pet Picked Up" data-id="Hewan Dijemput">Pet Picked Up</span>
                 <span data-en="Current Status" data-id="Status Saat Ini">Current Status</span>
             </div>
         </section>
@@ -63,11 +63,11 @@
                             <span class="timeline-marker">✓</span>
                             <div><strong data-en="Courier Assigned" data-id="Kurir Ditugaskan">Courier Assigned</strong><p data-en="Rendi has accepted this trip." data-id="Rendi telah menerima perjalanan ini.">Rendi has accepted this trip.</p><time>Dec 11, 2026 · 09:00 AM</time></div>
                         </li>
-                        <li class="timeline-step completed">
-                            <span class="timeline-marker">✓</span>
+                        <li class="timeline-step current">
+                            <span class="timeline-marker">3</span>
                             <div><strong data-en="Pet Picked Up" data-id="Hewan Telah Dijemput">Pet Picked Up</strong><p data-en="Bruno is safely with the courier." data-id="Bruno telah bersama kurir dengan aman.">Bruno is safely with the courier.</p><time>Dec 11, 2026 · 10:05 AM</time></div>
                         </li>
-                        <li class="timeline-step current">
+                        <li class="timeline-step upcoming">
                             <span class="timeline-marker">4</span>
                             <div><strong data-en="On the Way to Destination" data-id="Dalam Perjalanan ke Tujuan">On the Way to Destination</strong><p data-en="The courier is on the way to Happy Tails Grooming." data-id="Kurir sedang menuju Happy Tails Grooming.">The courier is on the way to Happy Tails Grooming.</p><span class="timeline-current-note" data-en="Current step" data-id="Tahap saat ini">Current step</span></div>
                         </li>
