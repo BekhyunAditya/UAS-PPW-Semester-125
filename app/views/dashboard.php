@@ -105,7 +105,7 @@
                             <h3>Bruno</h3>
                             <span data-en="Dog · Pet grooming" data-id="Anjing · Perawatan hewan">Dog · Pet grooming</span>
                         </div>
-                        <span class="booking-status status-assigned" data-en="Courier Assigned" data-id="Kurir Ditugaskan">Courier Assigned</span>
+                        <span class="booking-status status-progress" data-en="In Progress" data-id="Sedang Berjalan">In Progress</span>
                     </div>
                     <div class="dashboard-booking-details">
                         <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-003</strong></div>
