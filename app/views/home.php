@@ -88,42 +88,10 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
                 🇬🇧 EN
             </button>
 
-            <?php if ($homeUser !== null): ?>
-                <div class="account-switcher" id="home-account-switcher"
-                    data-current-email="<?= $homeUserEmail ?>"
-                    data-current-role="<?= $homeUserRole ?>"
-                    data-dashboard-url="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>">
-                    <button class="account-switcher-trigger" id="home-account-toggle" type="button"
-                        aria-expanded="false" aria-controls="home-account-menu">
-                        <span class="account-switcher-avatar" aria-hidden="true">👤</span>
-                        <span class="account-switcher-trigger-copy">
-                            <strong><?= $homeUserName ?></strong>
-                            <small data-en="Account" data-id="Akun">Account</small>
-                        </span>
-                        <span class="account-switcher-chevron" aria-hidden="true">⌄</span>
-                    </button>
-
-                    <div class="account-switcher-menu" id="home-account-menu" hidden>
-                        <div class="account-switcher-current">
-                            <strong><?= $homeUserName ?></strong>
-                            <span><?= $homeUserEmail ?></span>
-                            <small><?= htmlspecialchars($homeUserRoleLabel, ENT_QUOTES, 'UTF-8') ?></small>
-                        </div>
-
-                        <p class="account-switcher-heading" data-en="Switch to another account" data-id="Beralih ke akun lain">Switch to another account</p>
-                        <div class="account-switcher-list" id="home-saved-account-list"></div>
-
-                        <button class="account-switcher-add" id="home-add-account" type="button">
-                            <span class="account-plus" aria-hidden="true">+</span>
-                            <span data-en="Add another account" data-id="Tambah akun lain">Add another account</span>
-                        </button>
-
-                        <a class="account-switcher-dashboard" href="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>"
-                            data-en="Open dashboard" data-id="Buka dasbor">Open dashboard</a>
-                        <button class="account-switcher-signout" id="home-sign-out" type="button"
-                            data-en="Sign out" data-id="Keluar">Sign out</button>
-                    </div>
-                </div>
+            <?php
+                $accountSwitcherUser = $homeUser;
+                require __DIR__ . '/../includes/account_switcher.php';
+            ?>
             <?php else: ?>
                 <a href="login.php" class="login-link" data-en="Login" data-id="Masuk">Login</a>
                 <a href="register.php" class="btn btn-primary" data-en="Create an Account" data-id="Buat Akun">Create an Account</a>
@@ -356,7 +324,7 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
 
     <script src="../../public/js/language.js"></script>
     <?php if ($homeUser !== null): ?>
-        <script src="../../public/js/home.js"></script>
+        <script src="../../public/js/account-switcher.js"></script>
     <?php endif; ?>
 
 </body>
