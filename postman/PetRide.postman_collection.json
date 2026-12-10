@@ -36,6 +36,60 @@
           }
         },
         {
+          "name": "Register courier",
+          "request": {
+            "method": "POST",
+            "description": "Creates a courier user and linked courier profile. New courier profiles start as unavailable. Change the email before repeating.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example Courier\",\n  \"email\": \"courier@example.test\",\n  \"phone\": \"081234567891\",\n  \"password\": \"ExamplePass123\",\n  \"confirm_password\": \"ExamplePass123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}?route=auth/register-courier"
+          }
+        },
+        {
+          "name": "Courier portal login",
+          "request": {
+            "method": "POST",
+            "description": "Uses the shared login endpoint but rejects customer and admin accounts for the courier portal.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"courier@example.test\",\n  \"password\": \"ExamplePass123\",\n  \"expected_role\": \"courier\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}?route=auth/login"
+          }
+        },
+        {
           "name": "Login",
           "request": {
             "method": "POST",
