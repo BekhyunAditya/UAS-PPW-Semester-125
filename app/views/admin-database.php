@@ -249,7 +249,7 @@ $recordIdColumn = $hasRecordActions ? $recordActionKeys[$tableData['table']] : n
                                                             data-service-edit
                                                             data-id="<?= $recordId ?>"
                                                             data-name="<?= databaseViewerEscape($row['nama_layanan'] ?? '') ?>"
-                                                            data-description="<?= databaseViewerEscape($row['deskripsi'] ?? '') ?>"
+                                                            data-description="<?= htmlspecialchars((string) ($row['deskripsi'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
                                                             data-price="<?= databaseViewerEscape($row['harga'] ?? '') ?>"
                                                         >Edit</button>
                                                     <?php endif; ?>
