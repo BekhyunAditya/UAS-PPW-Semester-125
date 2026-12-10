@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS pesanan (
     lokasi_penjemputan TEXT NOT NULL,
     lokasi_tujuan TEXT NOT NULL,
     tanggal_penjemputan TEXT NOT NULL,
+    waktu_penjemputan TEXT,
+    catatan_pesanan TEXT,
     status_pesanan TEXT NOT NULL DEFAULT 'pending',
     total_harga REAL NOT NULL DEFAULT 0,
     FOREIGN KEY (id_user) REFERENCES users(id_user)
