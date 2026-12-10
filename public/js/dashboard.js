@@ -98,7 +98,15 @@ function createBookingCard(order) {
         createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan))
     );
 
-    card.append(top, details);
+    const actions = document.createElement("div");
+    actions.className = "dashboard-booking-actions";
+    const viewLink = document.createElement("a");
+    viewLink.className = "btn btn-outline";
+    viewLink.href = "order-details.php?order_id=" + encodeURIComponent(order.id_pesanan);
+    viewLink.textContent = currentLanguage() === "id" ? "Lihat Detail" : "View Details";
+    actions.append(viewLink);
+
+    card.append(top, details, actions);
     return card;
 }
 
