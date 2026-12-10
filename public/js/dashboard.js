@@ -40,13 +40,13 @@ function getPetIcon(petType) {
     return "🐾";
 }
 
-function formatPickupDate(value) {
+function formatPickupDate(value, time) {
     if (!value) return "—";
-    const date = new Date(String(value).replace(" ", "T"));
-    if (Number.isNaN(date.getTime())) return String(value);
+    const date = new Date(String(value) + "T" + (time || "00:00") + ":00");
+    if (Number.isNaN(date.getTime())) return [value, time].filter(Boolean).join(" ");
     return date.toLocaleString(currentLanguage() === "id" ? "id-ID" : "en-US", {
         dateStyle: "medium",
-        timeStyle: "short"
+        ...(time ? { timeStyle: "short" } : {})
     });
 }
 
@@ -95,7 +95,7 @@ function createBookingCard(order) {
         createBookingDetail("Booking ID", "ID Pesanan", "#" + String(order.id_pesanan ?? "")),
         createBookingDetail("Pickup", "Penjemputan", order.lokasi_penjemputan),
         createBookingDetail("Destination", "Tujuan", order.lokasi_tujuan),
-        createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan))
+        createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan, order.waktu_penjemputan))
     );
 
     const actions = document.createElement("div");
