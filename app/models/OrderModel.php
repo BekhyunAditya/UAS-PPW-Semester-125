@@ -65,7 +65,7 @@ class OrderModel
         if ($pickupTime !== null && $pickupTime !== '' && !preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $pickupTime)) {
             throw new InvalidArgumentException('Pickup time must be a valid 24-hour time.');
         }
-        if ($notes !== null && mb_strlen($notes) > 1000) {
+        if ($notes !== null && strlen($notes) > 1000) {
             throw new InvalidArgumentException('Booking notes cannot exceed 1000 characters.');
         }
 
