@@ -259,6 +259,7 @@ class OrderModel
                     p.total_harga,
                     u.nama AS nama_pelanggan,
                     h.nama_hewan,
+                    h.jenis_hewan,
                     k_user.nama AS nama_kurir,
                     l.nama_layanan,
                     l.deskripsi AS deskripsi_layanan
