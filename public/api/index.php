@@ -32,6 +32,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 }
 
 require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../app/includes/remember_auth.php';
 
 // Models
 require_once __DIR__ . '/../../app/models/UserModel.php';
@@ -123,10 +124,12 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $route = trim((string) ($_GET['route'] ?? ''), '/');
 $segments = $route === '' ? [] : explode('/', $route);
 $input = petRideApiInput();
-$actor = $_SESSION['user'] ?? [];
 
 // Build the application objects once for this request.
 $userModel = new UserModel($pdo);
+$rememberTokenModel = new RememberTokenModel($pdo);
+petRideRestoreRememberedSession($userModel, $rememberTokenModel);
+$actor = $_SESSION['user'] ?? [];
 $petModel = new PetModel($pdo);
 $courierModel = new CourierModel($pdo);
 $serviceModel = new ServiceModel($pdo);
@@ -148,10 +151,22 @@ try {
     }
 
     if ($segments === ['auth', 'login'] && $method === 'POST') {
-        petRideApiRespond($authController->login($input));
+        $loginResult = $authController->login($input);
+
+        if (!empty($loginResult['success'])) {
+            $userId = (int) ($loginResult['data']['user']['id_user'] ?? 0);
+            if (!empty($input['remember_me']) && $userId > 0) {
+                petRideIssueRememberCookie($rememberTokenModel, $userId);
+            } else {
+                petRideClearRememberCookie($rememberTokenModel);
+            }
+        }
+
+        petRideApiRespond($loginResult);
     }
 
     if ($segments === ['auth', 'logout'] && $method === 'POST') {
+        petRideClearRememberCookie($rememberTokenModel);
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
