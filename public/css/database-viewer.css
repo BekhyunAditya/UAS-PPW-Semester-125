@@ -396,3 +396,128 @@
         gap: 10px;
     }
 }
+
+
+/* Admin database management controls */
+.database-service-manager {
+    display: grid;
+    grid-template-columns: minmax(180px, 0.8fr) minmax(260px, 1.2fr);
+    gap: 22px;
+    margin: 0 0 20px;
+    padding: 19px;
+    border: 1px solid #dce7f3;
+    border-radius: 11px;
+    background: #f8fbff;
+}
+
+.database-service-manager h3 {
+    color: var(--navy);
+    font-size: 18px;
+    margin: 4px 0 7px;
+}
+
+.database-service-manager p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.database-service-form {
+    display: grid;
+    gap: 7px;
+}
+
+.database-service-form label {
+    color: #526174;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.database-service-form input,
+.database-service-form textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.database-service-form input:focus,
+.database-service-form textarea:focus {
+    outline: 2px solid rgba(48, 112, 190, 0.18);
+    border-color: var(--blue);
+}
+
+.database-service-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.database-action-button {
+    padding: 7px 10px;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #36516f;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.database-action-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.database-action-primary {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #ffffff;
+}
+
+.database-action-edit {
+    margin-right: 5px;
+    border-color: #cbdcf0;
+    background: #edf5ff;
+    color: #285b9b;
+}
+
+.database-action-danger {
+    border-color: #f0caca;
+    background: #fff5f5;
+    color: #a32d35;
+}
+
+.database-actions-cell {
+    min-width: 110px;
+    white-space: nowrap;
+}
+
+.database-protected-label {
+    color: #68788c;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.database-action-message {
+    min-height: 16px;
+}
+
+.database-action-message.is-error {
+    color: #a32d35;
+}
+
+.database-action-message.is-success {
+    color: #267247;
+}
+
+@media (max-width: 700px) {
+    .database-service-manager {
+        grid-template-columns: 1fr;
+    }
+}
