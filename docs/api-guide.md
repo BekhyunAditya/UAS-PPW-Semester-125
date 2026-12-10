@@ -204,14 +204,29 @@ Payment statuses: `pending`, `paid`, `failed`, `refunded`.
 
 The order total is read from the selected service record; the browser cannot submit or override a price. Pickup time and notes are optional order details stored with the booking.
 
-## Admin database viewer API
+## Admin database viewer and service setup
+
+Open `app/views/admin-database.php` while signed in as an administrator. The page lets admins browse the six tables, add or edit services in the Services table, and delete eligible accounts, pets, courier profiles, and services.
+
+The catalogue can also be managed through the API:
 
 | Method | Route | Access |
 |---|---|---|
 | GET | `?route=database` | Admin |
 | GET | `?route=database/{table_name}` | Admin |
+| DELETE | `?route=database/{table_name}/{record_id}` | Admin; supported tables only |
 
-The viewer API is read-only. It supports only the six known PetRide tables and deliberately omits the password hash from the `users` table.
+Deletion is intentionally limited to `users`, `hewan`, `kurir`, and `layanan`. Administrator accounts cannot be deleted from this screen. A customer account with booking history, a pet used by an order, or a service used by an order is protected by the database relationship rules. Removing a courier profile does not remove the linked user account. Orders and payments cannot be deleted through this viewer.
+
+### Set up the service catalogue
+
+1. Sign in with your admin account.
+2. Open **Database** from the admin dashboard.
+3. Select **Services** in the table list.
+4. Enter a service name, a short description, and its price in IDR, then choose **Add service**.
+5. Repeat for each service your group has agreed to offer. Use **Edit** on a row to change its name, description, or price later.
+
+Customers will automatically see the services stored in this table on the booking page. The booking API reads the price from the database; it does not trust a price submitted by the browser. Start with the real service names and prices agreed by your group rather than sample/demo prices.
 
 ## Create the first administrator
 
