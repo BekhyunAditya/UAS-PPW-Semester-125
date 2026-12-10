@@ -1,31 +1,187 @@
-// Filter the sample bookings shown on the customer dashboard.
+// Load the signed-in customer's real bookings from the PetRide REST API.
 const bookingFilterButtons = document.querySelectorAll(".booking-filter");
-const dashboardBookingCards = document.querySelectorAll(".dashboard-booking-card");
+const bookingList = document.getElementById("booking-list");
 const emptyBookingsMessage = document.getElementById("empty-bookings");
+const loadingBookingsMessage = document.getElementById("bookings-loading");
+const bookingsErrorMessage = document.getElementById("bookings-error");
 
-bookingFilterButtons.forEach((button) => {
+let allCustomerOrders = [];
+let selectedBookingFilter = "all";
+
+const currentLanguage = () => localStorage.getItem("petride-language") || "en";
+
+const bookingStatusLabels = {
+    pending: { en: "Pending", id: "Menunggu", css: "status-pending", period: "active" },
+    confirmed: { en: "Courier Assigned", id: "Kurir Ditugaskan", css: "status-assigned", period: "active" },
+    picked_up: { en: "Pet Picked Up", id: "Hewan Dijemput", css: "status-progress", period: "active" },
+    in_transit: { en: "In Transit", id: "Dalam Perjalanan", css: "status-progress", period: "active" },
+    completed: { en: "Completed", id: "Selesai", css: "status-completed", period: "completed" },
+    cancelled: { en: "Cancelled", id: "Dibatalkan", css: "status-cancelled", period: "cancelled" }
+};
+
+function createBookingDetail(labelEn, labelId, value) {
+    const wrapper = document.createElement("div");
+    const label = document.createElement("span");
+    const detail = document.createElement("strong");
+    label.textContent = currentLanguage() === "id" ? labelId : labelEn;
+    label.dataset.en = labelEn;
+    label.dataset.id = labelId;
+    detail.textContent = value || "—";
+    wrapper.append(label, detail);
+    return wrapper;
+}
+
+function getPetIcon(petType) {
+    const type = String(petType || "").toLowerCase();
+    if (type.includes("cat") || type.includes("kucing")) return "🐱";
+    if (type.includes("dog") || type.includes("anjing")) return "🐶";
+    if (type.includes("rabbit") || type.includes("kelinci")) return "🐰";
+    if (type.includes("bird") || type.includes("burung")) return "🐦";
+    return "🐾";
+}
+
+function formatPickupDate(value) {
+    if (!value) return "—";
+    const date = new Date(String(value).replace(" ", "T"));
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString(currentLanguage() === "id" ? "id-ID" : "en-US", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+function createBookingCard(order) {
+    const card = document.createElement("article");
+    card.className = "dashboard-booking-card";
+
+    const rawStatus = String(order.status_pesanan || "pending").toLowerCase();
+    const status = bookingStatusLabels[rawStatus] || {
+        en: rawStatus.replaceAll("_", " "),
+        id: rawStatus.replaceAll("_", " "),
+        css: "status-pending",
+        period: "active"
+    };
+    card.dataset.period = status.period;
+
+    const top = document.createElement("div");
+    top.className = "dashboard-booking-top";
+
+    const avatar = document.createElement("div");
+    avatar.className = "dashboard-pet-avatar";
+    avatar.textContent = getPetIcon(order.jenis_hewan);
+
+    const title = document.createElement("div");
+    title.className = "dashboard-booking-title";
+
+    const petName = document.createElement("h3");
+    petName.textContent = order.nama_hewan || "Pet";
+
+    const service = document.createElement("span");
+    service.textContent = [order.jenis_hewan, order.nama_layanan].filter(Boolean).join(" · ") || "Pet transportation";
+
+    title.append(petName, service);
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "booking-status " + status.css;
+    statusBadge.textContent = currentLanguage() === "id" ? status.id : status.en;
+    statusBadge.dataset.en = status.en;
+    statusBadge.dataset.id = status.id;
+
+    top.append(avatar, title, statusBadge);
+
+    const details = document.createElement("div");
+    details.className = "dashboard-booking-details";
+    details.append(
+        createBookingDetail("Booking ID", "ID Pesanan", "#" + String(order.id_pesanan ?? "")),
+        createBookingDetail("Pickup", "Penjemputan", order.lokasi_penjemputan),
+        createBookingDetail("Destination", "Tujuan", order.lokasi_tujuan),
+        createBookingDetail("Schedule", "Jadwal", formatPickupDate(order.tanggal_penjemputan))
+    );
+
+    card.append(top, details);
+    return card;
+}
+
+function applyBookingFilter() {
+    const cards = bookingList.querySelectorAll(".dashboard-booking-card");
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const visible = selectedBookingFilter === "all" || card.dataset.period === selectedBookingFilter;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+    });
+
+    emptyBookingsMessage.hidden = visibleCount > 0;
+    if (visibleCount === 0) {
+        emptyBookingsMessage.textContent = allCustomerOrders.length === 0
+            ? (currentLanguage() === "id"
+                ? "Anda belum memiliki pesanan. Pesan perjalanan pertama hewan Anda!"
+                : "You do not have any bookings yet. Book your pet's first ride!")
+            : (currentLanguage() === "id"
+                ? "Belum ada pesanan dalam kategori ini."
+                : "There are no bookings in this category yet.");
+    }
+}
+
+bookingFilterButtons.forEach(button => {
     button.addEventListener("click", () => {
-        const selectedFilter = button.dataset.filter;
-        let visibleCount = 0;
-
-        bookingFilterButtons.forEach((filterButton) => {
-            const isSelected = filterButton === button;
-            filterButton.classList.toggle("active", isSelected);
-            filterButton.setAttribute("aria-pressed", String(isSelected));
+        selectedBookingFilter = button.dataset.filter || "all";
+        bookingFilterButtons.forEach(filterButton => {
+            const active = filterButton === button;
+            filterButton.classList.toggle("active", active);
+            filterButton.setAttribute("aria-pressed", String(active));
         });
-
-        dashboardBookingCards.forEach((card) => {
-            const shouldShow =
-                selectedFilter === "all" ||
-                card.dataset.period === selectedFilter;
-
-            card.hidden = !shouldShow;
-
-            if (shouldShow) {
-                visibleCount += 1;
-            }
-        });
-
-        emptyBookingsMessage.hidden = visibleCount !== 0;
+        applyBookingFilter();
     });
 });
+
+async function loadCustomerBookings() {
+    try {
+        const response = await fetch("../../public/api/index.php?route=orders/mine", {
+            method: "GET",
+            credentials: "same-origin",
+            headers: { "Accept": "application/json" },
+            cache: "no-store"
+        });
+
+        let result;
+        try { result = await response.json(); }
+        catch (error) { throw new Error("The server returned an invalid response."); }
+
+        if (response.status === 401) {
+            window.location.replace("login.php?reason=auth_required");
+            return;
+        }
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load your bookings.");
+        }
+
+        allCustomerOrders = Array.isArray(result.data?.orders) ? result.data.orders : [];
+        const activeStatuses = ["pending", "confirmed", "picked_up", "in_transit"];
+        const activeCount = allCustomerOrders.filter(order =>
+            activeStatuses.includes(String(order.status_pesanan || "").toLowerCase())
+        ).length;
+        const completedCount = allCustomerOrders.filter(order =>
+            String(order.status_pesanan || "").toLowerCase() === "completed"
+        ).length;
+
+        document.getElementById("customer-total-bookings").textContent = String(allCustomerOrders.length);
+        document.getElementById("customer-active-bookings").textContent = String(activeCount);
+        document.getElementById("customer-completed-bookings").textContent = String(completedCount);
+
+        bookingList.replaceChildren();
+        allCustomerOrders.forEach(order => bookingList.appendChild(createBookingCard(order)));
+        loadingBookingsMessage.hidden = true;
+        applyBookingFilter();
+    } catch (error) {
+        console.error("PetRide customer dashboard error:", error);
+        loadingBookingsMessage.hidden = true;
+        bookingsErrorMessage.hidden = false;
+        bookingsErrorMessage.textContent = currentLanguage() === "id"
+            ? "Pesanan tidak dapat dimuat. Periksa koneksi server lalu muat ulang halaman."
+            : "Your bookings could not be loaded. Check the server connection and refresh the page.";
+    }
+}
+
+loadCustomerBookings();
