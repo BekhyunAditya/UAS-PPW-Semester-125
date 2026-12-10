@@ -74,8 +74,8 @@ try {
         throw new RuntimeException('Valid courier registration was not accepted.');
     }
 
-    $courierUser = $users = new UserModel($pdo);
-    $courierRecord = $courierUser->findByEmail($courierEmail);
+    $courierUserModel = new UserModel($pdo);
+    $courierRecord = $courierUserModel->findByEmail($courierEmail);
     $courierStatusStatement = $pdo->prepare(
         'SELECT status_ketersediaan FROM kurir WHERE id_user = :id_user'
     );
