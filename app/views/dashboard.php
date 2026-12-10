@@ -112,6 +112,9 @@
                         <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Dec 11, 2026 · 10:00 AM" data-id="11 Des 2026 · 10.00">Dec 11, 2026 · 10:00 AM</strong></div>
                         <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Happy Tails Grooming" data-id="Happy Tails Grooming">Happy Tails Grooming</strong></div>
                     </div>
+                    <div class="dashboard-booking-actions">
+                        <a href="order-details.php" class="dashboard-track-link" data-en="Track Booking →" data-id="Lacak Pesanan →">Track Booking →</a>
+                    </div>
                 </article>
 
                 <article class="dashboard-booking-card" data-period="active">
