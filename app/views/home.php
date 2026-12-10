@@ -24,8 +24,8 @@
                 🇬🇧 EN
             </button>
 
-            <a href="#" class="login-link" data-en="Login" data-id="Masuk">Login</a>
-            <a href="#" class="btn btn-primary" data-en="Get Started" data-id="Daftar Sekarang">Get Started</a>
+            <a href="login.php" class="login-link" data-en="Login" data-id="Masuk">Login</a>
+            <a href="register.php" class="btn btn-primary" data-en="Get Started" data-id="Daftar Sekarang">Get Started</a>
         </div>
     </header>
 
