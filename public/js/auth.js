@@ -61,6 +61,18 @@ if (loginForm) {
     const query = new URLSearchParams(window.location.search);
     petRideRenderSavedAccounts();
 
+    const requestedEmail = query.get("email");
+    if (requestedEmail && petRideGetSavedAccounts().some(item =>
+        item.email.toLowerCase() === requestedEmail.toLowerCase()
+    )) {
+        document.getElementById("email").value = requestedEmail;
+        document.getElementById("password")?.focus();
+    }
+    if (query.get("new") === "1") {
+        document.getElementById("email").value = "";
+        document.getElementById("email").focus();
+    }
+
     if (query.get("registered") === "1") {
         petRideMessage(loginMessage, "Your account has been created. Please log in.", "Akun Anda berhasil dibuat. Silakan masuk.");
     }
@@ -86,7 +98,12 @@ if (loginForm) {
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ email, password, remember_me: rememberMe })
+                body: JSON.stringify({
+                    email,
+                    password,
+                    remember_me: rememberMe,
+                    expected_role: query.get("role") === "courier" ? "courier" : undefined
+                })
             });
             const result = await petRideReadApiResponse(response);
             if (!response.ok || !result.success) {
@@ -184,6 +201,79 @@ if (registerForm) {
             petRideMessage(
                 message,
                 "Could not connect to PetRide. Make sure the PHP server is running.",
+                "Tidak dapat terhubung ke PetRide. Pastikan server PHP sedang berjalan."
+            );
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+    });
+}
+
+const courierRegisterForm = document.getElementById("courier-register-form");
+if (courierRegisterForm) {
+    courierRegisterForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        const message = document.getElementById("courier-register-message");
+        const submitButton = courierRegisterForm.querySelector('button[type="submit"]');
+        const fullName = document.getElementById("courier-full-name").value.trim();
+        const email = document.getElementById("courier-register-email").value.trim();
+        const phone = document.getElementById("courier-phone").value.trim();
+        const password = document.getElementById("courier-register-password").value;
+        const confirmPassword = document.getElementById("courier-confirm-password").value;
+
+        if (password !== confirmPassword) {
+            petRideMessage(message, "The passwords do not match.", "Kata sandi tidak cocok.");
+            return;
+        }
+        if (password.length < 8) {
+            petRideMessage(message, "Password must be at least 8 characters.", "Kata sandi minimal 8 karakter.");
+            return;
+        }
+
+        petRideMessage(message, "Creating your courier account...", "Sedang membuat akun kurir...");
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const response = await fetch("../../public/api/index.php?route=auth/register-courier", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({
+                    full_name: fullName,
+                    email,
+                    phone,
+                    password,
+                    confirm_password: confirmPassword
+                })
+            });
+            const result = await petRideReadApiResponse(response);
+            if (!response.ok || !result.success) {
+                if (message) message.textContent = result.message || (
+                    petRideLanguage() === "en"
+                        ? "Courier registration failed. Please try again."
+                        : "Pendaftaran kurir gagal. Silakan coba lagi."
+                );
+                return;
+            }
+
+            // A visitor may have opened courier signup while another account
+            // was active. Clear that session before opening the courier login.
+            const logoutResponse = await fetch("../../public/api/index.php?route=auth/logout", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Accept": "application/json" }
+            });
+            const logoutResult = await petRideReadApiResponse(logoutResponse);
+            if (!logoutResponse.ok || !logoutResult.success) {
+                throw new Error("Courier account created, but the current account could not be signed out. Please sign out and log in as a courier.");
+            }
+
+            window.location.assign("login.php?role=courier&registered=1");
+        } catch (error) {
+            console.error("PetRide courier registration error:", error);
+            petRideMessage(
+                message,
+                error.message || "Could not connect to PetRide. Make sure the PHP server is running.",
                 "Tidak dapat terhubung ke PetRide. Pastikan server PHP sedang berjalan."
             );
         } finally {
