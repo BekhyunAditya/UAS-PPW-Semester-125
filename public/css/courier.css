@@ -479,3 +479,50 @@
         text-align: center;
     }
 }
+
+
+/* Courier availability selector */
+.courier-availability-panel {
+    display: grid;
+    gap: 5px;
+    min-width: 190px;
+    padding: 12px 14px;
+    border: 1px solid #dce6f0;
+    border-radius: 11px;
+    background: #ffffff;
+}
+
+.courier-availability-panel label {
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.courier-availability-panel select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd9e8;
+    border-radius: 7px;
+    background: #f8fbff;
+    color: var(--navy);
+    font: inherit;
+    font-size: 13px;
+}
+
+.courier-availability-panel select:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
+.courier-availability-panel p {
+    min-height: 16px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+@media (max-width: 650px) {
+    .courier-availability-panel {
+        width: 100%;
+    }
+}
