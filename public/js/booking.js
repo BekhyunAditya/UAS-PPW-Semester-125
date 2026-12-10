@@ -1,65 +1,189 @@
-// Frontend booking preview only. This does not save or submit a booking.
 const bookingForm = document.getElementById("booking-form");
+const apiUrl = "../../public/api/index.php?route=";
+let customerPets = [];
+let availableServices = [];
+let pendingBooking = null;
 
-if (bookingForm) {
-    const bookingSummary = document.getElementById("booking-summary");
-    const bookingMessage = document.getElementById("booking-message");
-    const editBookingButton = document.getElementById("edit-booking");
+const byId = id => document.getElementById(id);
+const language = () => localStorage.getItem("petride-language") || "en";
+const setMessage = (element, message, isError = false) => {
+    element.textContent = message;
+    element.style.color = isError ? "#b42318" : "";
+};
+const formatRupiah = value => new Intl.NumberFormat("id-ID", {
+    style: "currency", currency: "IDR", maximumFractionDigits: 0
+}).format(Number(value || 0));
 
-    // Prevent customers from selecting a date in the past.
-    const pickupDate = document.getElementById("pickup-date");
-    const today = new Date();
-    const localToday = new Date(
-        today.getTime() - today.getTimezoneOffset() * 60000
-    ).toISOString().split("T")[0];
-
-    pickupDate.min = localToday;
-
-    bookingForm.addEventListener("submit", function (event) {
-        event.preventDefault();
-
-        const language = localStorage.getItem("petride-language") || "en";
-        const petType = document.getElementById("pet-type");
-        const serviceType = document.getElementById("service-type");
-        const breed = document.getElementById("pet-breed").value.trim();
-        const notes = document.getElementById("booking-notes").value.trim();
-
-        document.getElementById("summary-pet").textContent =
-            document.getElementById("pet-name").value.trim();
-
-        document.getElementById("summary-type").textContent =
-            petType.options[petType.selectedIndex].textContent;
-
-        document.getElementById("summary-breed").textContent =
-            breed || (language === "en" ? "Not provided" : "Tidak diisi");
-
-        document.getElementById("summary-service").textContent =
-            serviceType.options[serviceType.selectedIndex].textContent;
-
-        document.getElementById("summary-pickup").textContent =
-            document.getElementById("pickup-address").value.trim();
-
-        document.getElementById("summary-destination").textContent =
-            document.getElementById("destination-address").value.trim();
-
-        document.getElementById("summary-date").textContent = pickupDate.value;
-        document.getElementById("summary-time").textContent =
-            document.getElementById("pickup-time").value;
-
-        document.getElementById("summary-notes").textContent =
-            notes || (language === "en" ? "None" : "Tidak ada");
-
-        bookingSummary.hidden = false;
-        bookingMessage.textContent = language === "en"
-            ? "Your booking preview is ready below."
-            : "Pratinjau pesanan Anda sudah siap di bawah.";
-
-        bookingSummary.scrollIntoView({ behavior: "smooth", block: "start" });
+async function apiRequest(route, options = {}) {
+    const response = await fetch(apiUrl + route, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+        headers: {
+            Accept: "application/json",
+            ...(options.body ? { "Content-Type": "application/json" } : {}),
+            ...(options.headers || {})
+        }
     });
-
-    editBookingButton.addEventListener("click", function () {
-        bookingSummary.hidden = true;
-        bookingMessage.textContent = "";
-        bookingForm.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+        window.location.replace("login.php?reason=auth_required");
+        throw new Error("Please log in again.");
+    }
+    if (!response.ok || !result.success) {
+        throw new Error(result.message || "The request could not be completed.");
+    }
+    return result.data || {};
 }
+
+function populatePets() {
+    const select = byId("pet-id");
+    select.replaceChildren(new Option("Select your pet", ""));
+    customerPets.forEach(pet => {
+        const label = [pet.nama_hewan, pet.jenis_hewan, pet.ras].filter(Boolean).join(" · ");
+        select.add(new Option(label, pet.id_hewan));
+    });
+    select.disabled = customerPets.length === 0;
+    byId("quick-add-pet").hidden = customerPets.length > 0;
+    updateSubmitAvailability();
+}
+
+function populateServices() {
+    const select = byId("service-id");
+    select.replaceChildren(new Option("Select a service", ""));
+    availableServices.forEach(service => {
+        select.add(new Option(
+            service.nama_layanan + " — " + formatRupiah(service.harga),
+            service.id_layanan
+        ));
+    });
+    select.disabled = availableServices.length === 0;
+    if (availableServices.length === 0) {
+        setMessage(byId("booking-message"), "No services are available yet. Please contact the PetRide administrator.", true);
+    }
+    updateSubmitAvailability();
+}
+
+function updateSubmitAvailability() {
+    byId("review-booking").disabled =
+        customerPets.length === 0 || availableServices.length === 0;
+}
+
+function updateServiceSummary() {
+    const service = availableServices.find(item =>
+        String(item.id_layanan) === byId("service-id").value
+    );
+    byId("service-description-wrap").hidden = !service;
+    if (service) {
+        byId("service-description").textContent = service.deskripsi || "";
+        byId("service-price").textContent = formatRupiah(service.harga);
+    }
+}
+
+async function loadBookingOptions() {
+    try {
+        const [petData, serviceData] = await Promise.all([
+            apiRequest("pets"),
+            apiRequest("services")
+        ]);
+        customerPets = Array.isArray(petData.pets) ? petData.pets : [];
+        availableServices = Array.isArray(serviceData.services) ? serviceData.services : [];
+        populatePets();
+        populateServices();
+    } catch (error) {
+        setMessage(byId("booking-message"), error.message, true);
+    }
+}
+
+const dateInput = byId("pickup-date");
+const now = new Date();
+dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString().slice(0, 10);
+
+byId("service-id").addEventListener("change", updateServiceSummary);
+
+byId("quick-add-pet-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const message = byId("pet-message");
+    const payload = {
+        pet_name: byId("new-pet-name").value.trim(),
+        pet_type: byId("new-pet-type").value,
+        breed: byId("new-pet-breed").value.trim()
+    };
+    try {
+        const result = await apiRequest("pets", {
+            method: "POST",
+            body: JSON.stringify(payload)
+        });
+        const petData = await apiRequest("pets");
+        customerPets = Array.isArray(petData.pets) ? petData.pets : [];
+        populatePets();
+        byId("pet-id").value = String(result.pet_id);
+        byId("quick-add-pet-form").reset();
+        setMessage(message, "Pet saved. You can continue with your booking.");
+    } catch (error) {
+        setMessage(message, error.message, true);
+    }
+});
+
+bookingForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!bookingForm.reportValidity()) return;
+
+    const pet = customerPets.find(item => String(item.id_hewan) === byId("pet-id").value);
+    const service = availableServices.find(item => String(item.id_layanan) === byId("service-id").value);
+    if (!pet || !service) {
+        setMessage(byId("booking-message"), "Choose a registered pet and an available service.", true);
+        return;
+    }
+
+    pendingBooking = {
+        pet_id: Number(pet.id_hewan),
+        service_id: Number(service.id_layanan),
+        pickup_location: byId("pickup-location").value.trim(),
+        destination: byId("destination").value.trim(),
+        pickup_date: byId("pickup-date").value,
+        pickup_time: byId("pickup-time").value,
+        notes: byId("booking-notes").value.trim()
+    };
+
+    byId("summary-pet").textContent = [pet.nama_hewan, pet.jenis_hewan, pet.ras].filter(Boolean).join(" · ");
+    byId("summary-service").textContent = service.nama_layanan;
+    byId("summary-price").textContent = formatRupiah(service.harga);
+    byId("summary-pickup").textContent = pendingBooking.pickup_location;
+    byId("summary-destination").textContent = pendingBooking.destination;
+    byId("summary-date").textContent = pendingBooking.pickup_date;
+    byId("summary-time").textContent = pendingBooking.pickup_time;
+    byId("summary-notes").textContent = pendingBooking.notes || "—";
+
+    byId("booking-summary").hidden = false;
+    setMessage(byId("booking-message"), "Review your details, then confirm the booking.");
+    byId("booking-summary").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+byId("edit-booking").addEventListener("click", () => {
+    byId("booking-summary").hidden = true;
+    byId("booking-form").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+byId("confirm-booking").addEventListener("click", async () => {
+    if (!pendingBooking) return;
+    const button = byId("confirm-booking");
+    const message = byId("submit-message");
+    button.disabled = true;
+    button.textContent = "Submitting…";
+    try {
+        const result = await apiRequest("orders", {
+            method: "POST",
+            body: JSON.stringify(pendingBooking)
+        });
+        setMessage(message, "Booking submitted successfully! Your booking ID is #" + result.order_id + ".");
+        window.location.href = "dashboard.php?booking_created=" + encodeURIComponent(result.order_id);
+    } catch (error) {
+        setMessage(message, error.message, true);
+        button.disabled = false;
+        button.textContent = "Confirm Booking";
+    }
+});
+
+loadBookingOptions();
