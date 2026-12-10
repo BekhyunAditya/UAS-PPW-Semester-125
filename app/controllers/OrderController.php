@@ -171,7 +171,9 @@ class OrderController extends BaseController
                 return $this->failure('Order not found or it can no longer be assigned.', 409);
             }
 
-            $this->couriers->updateAvailability($courierId, 'busy');
+            if (!$this->couriers->updateAvailability($courierId, 'busy')) {
+                throw new RuntimeException('Courier availability could not be updated.');
+            }
 
             if ($ownsTransaction) {
                 $this->pdo->commit();
