@@ -28,7 +28,7 @@ try {
         $pdo->exec('ALTER TABLE pesanan ADD COLUMN catatan_pesanan TEXT');
     }
 
-    echo "PetRide database created or updated successfully!\\n";
+    echo "PetRide database created or updated successfully!\n";
     echo "Database location: {$databasePath}\n";
 } catch (PDOException $e) {
     exit("Database setup failed: " . $e->getMessage() . "\n");
