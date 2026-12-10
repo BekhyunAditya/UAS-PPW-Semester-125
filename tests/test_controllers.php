@@ -185,8 +185,10 @@ try {
     controllerTest(
         count($customerOrderList['data']['orders']) === 1
             && (int) $customerOrderList['data']['orders'][0]['id_pesanan'] === $orderId
-            && (float) $customerOrderList['data']['orders'][0]['total_harga'] === 85000.0,
-        'Customer order list returns only their booking and includes its saved price.'
+            && (float) $customerOrderList['data']['orders'][0]['total_harga'] === 85000.0
+            && (int) $customerOrderList['data']['customer_id'] === $customerId
+            && (int) $customerOrderList['data']['orders_count'] === 1,
+        'Customer order list returns the correct account ID, count, booking, and saved price.'
     );
 
     $secondCustomerId = $userModel->create(
