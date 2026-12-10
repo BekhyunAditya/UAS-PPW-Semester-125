@@ -146,7 +146,7 @@
 
                 <article class="courier-task-card" data-task data-status="completed" data-step="4">
                     <div class="courier-task-header">
-                        <div class="courier-pet-avatar">🐰</div>
+                        <div class="courier-pet-avatar">🐦</div>
                         <div class="courier-task-name">
                             <h3>Kiwi <span class="courier-task-id">PR-2026-001</span></h3>
                             <p data-en="Bird · Veterinary visit" data-id="Kelinci · Penitipan hewan">Rabbit · Pet daycare</p>
