@@ -1,0 +1,109 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/RememberTokenModel.php';
+
+const PETRIDE_REMEMBER_COOKIE = 'petride_remember';
+const PETRIDE_REMEMBER_DAYS = 30;
+
+function petRideRememberCookieOptions(int $expires): array
+{
+    return [
+        'expires' => $expires,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ];
+}
+
+function petRideReadRememberCookie(): ?array
+{
+    $value = $_COOKIE[PETRIDE_REMEMBER_COOKIE] ?? '';
+    if (!is_string($value) || substr_count($value, ':') !== 1) return null;
+
+    [$selector, $validator] = explode(':', $value, 2);
+    if (!preg_match('/^[a-f0-9]{24}$/', $selector)
+        || !preg_match('/^[a-f0-9]{64}$/', $validator)) return null;
+
+    return ['selector' => $selector, 'validator' => $validator];
+}
+
+function petRideClearRememberCookie(RememberTokenModel $tokens): void
+{
+    $remember = petRideReadRememberCookie();
+    if ($remember !== null) {
+        $record = $tokens->findBySelector($remember['selector']);
+        if ($record !== null
+            && hash_equals((string) $record['token_hash'], hash('sha256', $remember['validator']))) {
+            $tokens->deleteById((int) $record['id_token']);
+        }
+    }
+    setcookie(PETRIDE_REMEMBER_COOKIE, '', petRideRememberCookieOptions(time() - 3600));
+    unset($_COOKIE[PETRIDE_REMEMBER_COOKIE]);
+}
+
+function petRideIssueRememberCookie(RememberTokenModel $tokens, int $userId): void
+{
+    petRideClearRememberCookie($tokens);
+    $record = $tokens->createForUser($userId, PETRIDE_REMEMBER_DAYS);
+    $expires = strtotime($record['expires_at'] . ' UTC');
+    setcookie(
+        PETRIDE_REMEMBER_COOKIE,
+        $record['selector'] . ':' . $record['validator'],
+        petRideRememberCookieOptions($expires !== false ? $expires : time() + 2592000)
+    );
+    $_COOKIE[PETRIDE_REMEMBER_COOKIE] = $record['selector'] . ':' . $record['validator'];
+}
+
+function petRideRestoreRememberedSession(UserModel $users, RememberTokenModel $tokens): bool
+{
+    $currentUser = $_SESSION['user'] ?? null;
+    if (is_array($currentUser) && !empty($currentUser['id_user'])) return true;
+
+    $remember = petRideReadRememberCookie();
+    if ($remember === null) return false;
+
+    $record = $tokens->findBySelector($remember['selector']);
+    if ($record === null) {
+        petRideClearRememberCookie($tokens);
+        return false;
+    }
+
+    $expires = strtotime((string) $record['expires_at'] . ' UTC');
+    $valid = $expires !== false && $expires > time()
+        && hash_equals((string) $record['token_hash'], hash('sha256', $remember['validator']));
+    if (!$valid) {
+        $tokens->deleteById((int) $record['id_token']);
+        petRideClearRememberCookie($tokens);
+        return false;
+    }
+
+    $user = $users->findById((int) $record['id_user']);
+    if ($user === null) {
+        $tokens->deleteById((int) $record['id_token']);
+        petRideClearRememberCookie($tokens);
+        return false;
+    }
+
+    $validator = bin2hex(random_bytes(32));
+    $expiresAt = gmdate('Y-m-d H:i:s', time() + (PETRIDE_REMEMBER_DAYS * 86400));
+    $tokens->rotate((int) $record['id_token'], $validator, $expiresAt);
+    session_regenerate_id(true);
+    $_SESSION['user'] = [
+        'id_user' => (int) $user['id_user'],
+        'nama' => (string) $user['nama'],
+        'email' => (string) $user['email'],
+        'role' => (string) $user['role'],
+    ];
+
+    $cookieExpires = strtotime($expiresAt . ' UTC');
+    setcookie(
+        PETRIDE_REMEMBER_COOKIE,
+        $remember['selector'] . ':' . $validator,
+        petRideRememberCookieOptions($cookieExpires !== false ? $cookieExpires : time() + 2592000)
+    );
+    $_COOKIE[PETRIDE_REMEMBER_COOKIE] = $remember['selector'] . ':' . $validator;
+    return true;
+}
