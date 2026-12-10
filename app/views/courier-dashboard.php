@@ -91,7 +91,7 @@
                     </div>
 
                     <div class="courier-task-meta">
-                        <span>🕘 <strong data-en="Today, 09:30 AM" data-id="Hari ini, 09.30">Today, 09:30 AM</strong></span>
+                        <span>🕘 <strong data-en="Dec 12, 2026 · 09:30 AM" data-id="12 Des 2026 · 09.30">Today, 09:30 AM</strong></span>
                         <span>👤 <strong data-en="Customer: Nadia" data-id="Pelanggan: Nadia">Customer: Nadia</strong></span>
                     </div>
 
@@ -129,7 +129,7 @@
                     </div>
 
                     <div class="courier-task-meta">
-                        <span>🕙 <strong data-en="Today, 10:00 AM" data-id="Hari ini, 10.00">Today, 10:00 AM</strong></span>
+                        <span>🕙 <strong data-en="Dec 11, 2026 · 10:00 AM" data-id="11 Des 2026 · 10.00">Today, 10:00 AM</strong></span>
                         <span>👤 <strong data-en="Customer: Dimas" data-id="Pelanggan: Dimas">Customer: Dimas</strong></span>
                     </div>
 
@@ -148,8 +148,8 @@
                     <div class="courier-task-header">
                         <div class="courier-pet-avatar">🐰</div>
                         <div class="courier-task-name">
-                            <h3>Luna <span class="courier-task-id">PR-2026-002</span></h3>
-                            <p data-en="Rabbit · Pet daycare" data-id="Kelinci · Penitipan hewan">Rabbit · Pet daycare</p>
+                            <h3>Kiwi <span class="courier-task-id">PR-2026-001</span></h3>
+                            <p data-en="Bird · Veterinary visit" data-id="Kelinci · Penitipan hewan">Rabbit · Pet daycare</p>
                         </div>
                         <span class="courier-task-status status-completed" data-en="Delivered" data-id="Telah Diantar">Delivered</span>
                     </div>
@@ -162,12 +162,12 @@
                         <div class="route-line"></div>
                         <div class="route-point">
                             <span class="route-marker destination-marker"></span>
-                            <div><span data-en="DESTINATION" data-id="TUJUAN">DESTINATION</span><strong data-en="Little Paws Daycare" data-id="Little Paws Daycare">Little Paws Daycare</strong></div>
+                            <div><span data-en="DESTINATION" data-id="TUJUAN">DESTINATION</span><strong data-en="City Animal Hospital" data-id="Little Paws Daycare">Little Paws Daycare</strong></div>
                         </div>
                     </div>
 
                     <div class="courier-task-meta">
-                        <span>🕑 <strong data-en="Today, 08:00 AM" data-id="Hari ini, 08.00">Today, 08:00 AM</strong></span>
+                        <span>🕑 <strong data-en="Dec 08, 2026 · 08:30 AM" data-id="08 Des 2026 · 08.30">Today, 08:00 AM</strong></span>
                         <span>👤 <strong data-en="Customer: Raka" data-id="Pelanggan: Raka">Customer: Raka</strong></span>
                     </div>
 
@@ -178,7 +178,7 @@
 
                     <div class="courier-task-details" hidden>
                         <div><span data-en="Customer Phone" data-id="Telepon Pelanggan">Customer Phone</span><strong>0812-4440-0303</strong></div>
-                        <div><span data-en="Delivery Notes" data-id="Catatan Pengantaran">Delivery Notes</span><strong data-en="Luna was handed over safely to the daycare staff." data-id="Luna telah diserahkan dengan aman kepada staf penitipan.">Luna was handed over safely to the daycare staff.</strong></div>
+                        <div><span data-en="Delivery Notes" data-id="Catatan Pengantaran">Delivery Notes</span><strong data-en="Kiwi was handed over safely to the clinic staff." data-id="Kiwi telah diserahkan dengan aman kepada staf klinik.">Luna was handed over safely to the daycare staff.</strong></div>
                     </div>
                 </article>
             </div>
