@@ -87,7 +87,7 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`id_user`, `nama`, `email`, `password`, `no_telepon`, `nim_nip`, `instansi`, `role`, `created_at`) VALUES
 (1, 'Panitia SIPENA', 'panitia@sipena.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081234567890', NULL, 'FMIPA UNJ', 'penyelenggara', '2026-12-05 03:44:03'),
 (2, 'Anggun Dyah', 'anggun@sipena.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '089567835672', '1313625065', 'FMIPA UNJ', 'peserta', '2026-12-05 03:44:03'),
-(3, 'Nadine Nabilah Wachyu', 'nwnadine76@gmail.com', '$2y$10$znPvmZ5NI8nVeVixI..EculghLYIURSYYeEHvl8LusxajjKoJMo.O', '082120719388', NULL, 'Universitas Negeri Jakarta', 'peserta', '2026-12-05 05:03:21');
+(3, 'Peserta Contoh Tiga', 'peserta3@sipena.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081200000003', '1300000003', 'FMIPA UNJ', 'peserta', '2026-12-05 05:03:21');
 
 --
 -- Indexes for dumped tables

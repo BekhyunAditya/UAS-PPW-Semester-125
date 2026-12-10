@@ -122,19 +122,53 @@ class RegistrationController
             exit;
         }
 
-        $seminars = $this->seminarModel->getAll();
-        $idSeminar = isset($_GET['id_seminar']) && $_GET['id_seminar'] !== ''
+        $idUser = (int) $_SESSION['user']['id_user'];
+
+        $seminars = [];
+        foreach ($this->seminarModel->getAll() as $seminar) {
+            if ((int) $seminar['id_penyelenggara'] === $idUser) {
+                $seminars[] = $seminar;
+            }
+        }
+
+        $requestedSeminarId = isset($_GET['id_seminar']) && $_GET['id_seminar'] !== ''
             ? (int) $_GET['id_seminar']
-            : (!empty($seminars) ? (int) $seminars[0]['id_seminar'] : 0);
+            : 0;
+
+        $idSeminar = 0;
+        if ($requestedSeminarId > 0) {
+            foreach ($seminars as $seminar) {
+                if ((int) $seminar['id_seminar'] === $requestedSeminarId) {
+                    $idSeminar = $requestedSeminarId;
+                    break;
+                }
+            }
+
+            if ($idSeminar === 0) {
+                http_response_code(403);
+                echo "Anda tidak memiliki akses ke data seminar ini.";
+                return;
+            }
+        } elseif (!empty($seminars)) {
+            $idSeminar = (int) $seminars[0]['id_seminar'];
+        }
+
         $statusFilter = trim($_GET['status'] ?? '');
+        $allowedStatus = ['Menunggu', 'Terverifikasi', 'Ditolak'];
+
+        if ($statusFilter !== '' && !in_array($statusFilter, $allowedStatus, true)) {
+            http_response_code(400);
+            echo "Status pendaftaran tidak valid.";
+            return;
+        }
 
         $participants = $idSeminar > 0
             ? $this->registrationModel->getBySeminar($idSeminar, $statusFilter)
             : [];
 
         $candidates = [
-            __DIR__ . '/../Views/organizers/KelolaPendaftaran.php',
             __DIR__ . '/../Views/admin/data_peserta.php',
+            __DIR__ . '/../Views/organizers/KelolaPendaftaran.php',
         ];
 
         foreach ($candidates as $viewFile) {
@@ -177,8 +211,22 @@ class RegistrationController
             return;
         }
 
+        $registration = $this->registrationModel->findById($idPendaftaran);
+        if (!$registration) {
+            http_response_code(404);
+            echo "Pendaftaran tidak ditemukan.";
+            return;
+        }
+
+        $seminar = $this->seminarModel->findById((int) $registration['id_seminar']);
+        if (!$seminar || (int) $seminar['id_penyelenggara'] !== (int) $_SESSION['user']['id_user']) {
+            http_response_code(403);
+            echo "Anda tidak memiliki akses untuk mengubah status pendaftaran ini.";
+            return;
+        }
+
         $this->registrationModel->updateStatus($idPendaftaran, $status);
-        header('Location: index.php?page=kelola_pendaftaran&id=' . $idPendaftaran . '&updated=1');
+        header('Location: index.php?page=data_peserta&id_seminar=' . (int) $registration['id_seminar'] . '&updated=1');
         exit;
     }
 }

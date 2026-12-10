@@ -34,9 +34,7 @@ class AuthController
     }
 
     $user = $this->userModel->findByEmail($email);
-    $passwordValid = $user && (
-        password_verify($password, $user['password']) || hash_equals($user['password'], $password)
-    );
+    $passwordValid = $user && password_verify($password, $user['password']);
 
     if (!$user || !$passwordValid) {
         $error = 'Email atau password salah.';
@@ -51,6 +49,8 @@ class AuthController
         require __DIR__ . '/../Views/auth/login_peserta.php';
         return;
     }
+
+    session_regenerate_id(true);
 
     $_SESSION['user'] = array(
         'id_user' => (int) $user['id_user'],
