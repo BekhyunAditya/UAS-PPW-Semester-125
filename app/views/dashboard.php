@@ -35,7 +35,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
         <section class="dashboard-welcome" id="overview">
             <div>
                 <span class="eyebrow" data-en="CUSTOMER DASHBOARD" data-id="DASHBOARD PELANGGAN">CUSTOMER DASHBOARD</span>
-                <h1 data-en="Welcome back, Pet Parent!" data-id="Selamat datang kembali, Pemilik Hewan!">Welcome back, Pet Parent!</h1>
+                <h1 data-en="Welcome back, <?= htmlspecialchars((string) ($currentUser['nama'] ?? 'Pet Parent'), ENT_QUOTES, 'UTF-8') ?>!" data-id="Selamat datang kembali, <?= htmlspecialchars((string) ($currentUser['nama'] ?? 'Pemilik Hewan'), ENT_QUOTES, 'UTF-8') ?>!">Welcome back, <?= htmlspecialchars((string) ($currentUser['nama'] ?? 'Pet Parent'), ENT_QUOTES, 'UTF-8') ?>!</h1>
                 <p data-en="Here's what's happening with your pet's journeys." data-id="Berikut informasi terbaru tentang perjalanan hewan kesayangan Anda.">
                     Here's what's happening with your pet's journeys.
                 </p>
@@ -49,21 +49,21 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 <div class="dashboard-stat-icon">📋</div>
                 <div>
                     <span data-en="Total Bookings" data-id="Total Pesanan">Total Bookings</span>
-                    <strong>4</strong>
+                    <strong id="customer-total-bookings">0</strong>
                 </div>
             </article>
             <article class="dashboard-stat-card">
                 <div class="dashboard-stat-icon">🚗</div>
                 <div>
                     <span data-en="Active Bookings" data-id="Pesanan Aktif">Active Bookings</span>
-                    <strong>3</strong>
+                    <strong id="customer-active-bookings">0</strong>
                 </div>
             </article>
             <article class="dashboard-stat-card">
                 <div class="dashboard-stat-icon">✓</div>
                 <div>
                     <span data-en="Completed" data-id="Selesai">Completed</span>
-                    <strong>1</strong>
+                    <strong id="customer-completed-bookings">0</strong>
                 </div>
             </article>
         </section>
@@ -84,77 +84,16 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                         data-en="Active" data-id="Aktif" aria-pressed="false">Active</button>
                     <button type="button" class="booking-filter" data-filter="completed"
                         data-en="Completed" data-id="Selesai" aria-pressed="false">Completed</button>
+                    <button type="button" class="booking-filter" data-filter="cancelled"
+                        data-en="Cancelled" data-id="Dibatalkan" aria-pressed="false">Cancelled</button>
                 </div>
             </div>
 
-            <div class="dashboard-booking-list" id="booking-list">
-                <article class="dashboard-booking-card" data-period="active">
-                    <div class="dashboard-booking-top">
-                        <div class="dashboard-pet-avatar">🐱</div>
-                        <div class="dashboard-booking-title">
-                            <h3>Mochi</h3>
-                            <span data-en="Cat · Veterinary visit" data-id="Kucing · Kunjungan dokter hewan">Cat · Veterinary visit</span>
-                        </div>
-                        <span class="booking-status status-assigned" data-en="Courier Assigned" data-id="Kurir Ditugaskan">Courier Assigned</span>
-                    </div>
-                    <div class="dashboard-booking-details">
-                        <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-004</strong></div>
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Dec 12, 2026 · 09:30 AM" data-id="12 Des 2026 · 09.30">Dec 12, 2026 · 09:30 AM</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Paws Veterinary Clinic" data-id="Klinik Hewan Paws">Paws Veterinary Clinic</strong></div>
-                    </div>
-                </article>
-
-                <article class="dashboard-booking-card" data-period="active">
-                    <div class="dashboard-booking-top">
-                        <div class="dashboard-pet-avatar">🐶</div>
-                        <div class="dashboard-booking-title">
-                            <h3>Bruno</h3>
-                            <span data-en="Dog · Pet grooming" data-id="Anjing · Perawatan hewan">Dog · Pet grooming</span>
-                        </div>
-                        <span class="booking-status status-progress" data-en="In Progress" data-id="Sedang Berjalan">In Progress</span>
-                    </div>
-                    <div class="dashboard-booking-details">
-                        <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-003</strong></div>
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Dec 11, 2026 · 10:00 AM" data-id="11 Des 2026 · 10.00">Dec 11, 2026 · 10:00 AM</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Happy Tails Grooming" data-id="Happy Tails Grooming">Happy Tails Grooming</strong></div>
-                    </div>
-                    <div class="dashboard-booking-actions">
-                        <a href="order-details.php" class="dashboard-track-link" data-en="Track Booking →" data-id="Lacak Pesanan →">Track Booking →</a>
-                    </div>
-                </article>
-
-                <article class="dashboard-booking-card" data-period="active">
-                    <div class="dashboard-booking-top">
-                        <div class="dashboard-pet-avatar">🐰</div>
-                        <div class="dashboard-booking-title">
-                            <h3>Luna</h3>
-                            <span data-en="Rabbit · Pet daycare" data-id="Kelinci · Penitipan hewan">Rabbit · Pet daycare</span>
-                        </div>
-                        <span class="booking-status status-progress" data-en="In Progress" data-id="Sedang Berjalan">In Progress</span>
-                    </div>
-                    <div class="dashboard-booking-details">
-                        <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-002</strong></div>
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Dec 10, 2026 · 02:00 PM" data-id="10 Des 2026 · 14.00">Dec 10, 2026 · 02:00 PM</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Little Paws Daycare" data-id="Little Paws Daycare">Little Paws Daycare</strong></div>
-                    </div>
-                </article>
-
-                <article class="dashboard-booking-card" data-period="completed">
-                    <div class="dashboard-booking-top">
-                        <div class="dashboard-pet-avatar">🐦</div>
-                        <div class="dashboard-booking-title">
-                            <h3>Kiwi</h3>
-                            <span data-en="Bird · Veterinary visit" data-id="Burung · Kunjungan dokter hewan">Bird · Veterinary visit</span>
-                        </div>
-                        <span class="booking-status status-completed" data-en="Completed" data-id="Selesai">Completed</span>
-                    </div>
-                    <div class="dashboard-booking-details">
-                        <div><span data-en="Booking ID" data-id="ID Pesanan">Booking ID</span><strong>PR-2026-001</strong></div>
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Dec 08, 2026 · 08:30 AM" data-id="08 Des 2026 · 08.30">Dec 08, 2026 · 08:30 AM</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="City Animal Hospital" data-id="City Animal Hospital">City Animal Hospital</strong></div>
-                    </div>
-                </article>
-            </div>
+            <p id="bookings-loading" class="dashboard-empty-state"
+                data-en="Loading your bookings..."
+                data-id="Memuat pesanan Anda...">Loading your bookings...</p>
+            <p id="bookings-error" class="dashboard-empty-state" role="alert" hidden></p>
+            <div class="dashboard-booking-list" id="booking-list"></div>
 
             <p class="dashboard-empty-state" id="empty-bookings" hidden
                 data-en="There are no bookings in this category yet."
