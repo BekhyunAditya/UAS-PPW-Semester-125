@@ -25,7 +25,7 @@
             </button>
 
             <a href="login.php" class="login-link" data-en="Login" data-id="Masuk">Login</a>
-            <a href="register.php" class="btn btn-primary" data-en="Get Started" data-id="Daftar Sekarang">Get Started</a>
+            <a href="register.php" class="btn btn-primary" data-en="Create an Account" data-id="Buat Akun">Create an Account</a>
         </div>
     </header>
 
@@ -54,9 +54,9 @@
                 </p>
 
                 <div class="hero-actions">
-                    <a href="#" class="btn btn-primary"
-                        data-en="Book a Ride" data-id="Pesan Antar-Jemput">
-                        Book a Ride
+                    <a href="register.php" class="btn btn-primary"
+                        data-en="Create an Account" data-id="Buat Akun">
+                        Create an Account
                     </a>
 
                     <a href="#how-it-works" class="btn btn-outline"
@@ -213,9 +213,9 @@
                 Make your pet's next journey easier with PetRide.
             </p>
 
-            <a href="#" class="btn btn-light"
-                data-en="Get Started" data-id="Daftar Sekarang">
-                Get Started
+            <a href="register.php" class="btn btn-light"
+                data-en="Create an Account" data-id="Buat Akun">
+                Create an Account
             </a>
         </section>
 
