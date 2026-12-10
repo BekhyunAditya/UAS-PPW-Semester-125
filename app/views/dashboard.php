@@ -1,3 +1,7 @@
+<?php
+$requiredRole = 'customer';
+require_once __DIR__ . '/../includes/auth_guard.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,6 +26,7 @@
                 🇬🇧 EN
             </button>
             <a href="booking.php" class="btn btn-primary" data-en="Book a Ride" data-id="Pesan Antar-Jemput">Book a Ride</a>
+            <a href="home.php" class="login-link" data-logout data-en="Log Out" data-id="Keluar">Log Out</a>
         </div>
     </header>
 
@@ -181,5 +186,6 @@
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/dashboard.js"></script>
+    <script src="../../public/js/session.js"></script>
 </body>
 </html>
