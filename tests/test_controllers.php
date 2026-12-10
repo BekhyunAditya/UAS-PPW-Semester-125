@@ -110,6 +110,11 @@ try {
     controllerTest($petResult['http_status'] === 201, 'Customer can create a pet.');
 
     $petId = (int) $petResult['data']['pet_id'];
+    $savedPet = $petModel->findById($petId);
+    controllerTest(
+        $savedPet !== null && (int) $savedPet['umur'] === 2,
+        'Pet age is saved and returned from the database.'
+    );
     controllerTest(
         count($petController->listMine($customer)['data']['pets']) === 1,
         'Customer can list their own pets.'
