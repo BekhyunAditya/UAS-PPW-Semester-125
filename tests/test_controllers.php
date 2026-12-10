@@ -95,7 +95,7 @@ try {
 
     $serviceId = (int) $serviceResult['data']['service_id'];
     controllerTest(
-        count($serviceController->list()['data']['services']) >= 1,
+        count($serviceController->getAll()['data']['services']) >= 1,
         'Service catalogue can be read.'
     );
 
