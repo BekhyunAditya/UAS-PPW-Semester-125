@@ -689,7 +689,11 @@
               "query": [
                 {
                   "key": "route",
-                  "value": "orders&status=pending"
+                  "value": "orders"
+                },
+                {
+                  "key": "status",
+                  "value": "pending"
                 }
               ]
             }
