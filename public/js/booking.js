@@ -188,7 +188,11 @@ byId("confirm-booking").addEventListener("click", async () => {
             body: JSON.stringify(pendingBooking)
         });
         setMessage(message, "Booking submitted successfully! Your booking ID is #" + result.order_id + ".");
-        window.location.href = "dashboard.php?booking_created=" + encodeURIComponent(result.order_id);
+        const query = new URLSearchParams({
+            booking_created: String(result.order_id),
+            booking_user: String(result.customer_id || "")
+        });
+        window.location.href = "dashboard.php?" + query.toString();
     } catch (error) {
         setMessage(message, error.message, true);
         button.disabled = false;
