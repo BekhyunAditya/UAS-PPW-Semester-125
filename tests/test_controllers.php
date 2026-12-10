@@ -1,0 +1,265 @@
+<?php
+declare(strict_types=1);
+
+// Run from the project root:
+// C:\php\php.exe tests/test_controllers.php
+
+require_once __DIR__ . '/../config/database.php';
+
+require_once __DIR__ . '/../app/models/UserModel.php';
+require_once __DIR__ . '/../app/models/PetModel.php';
+require_once __DIR__ . '/../app/models/CourierModel.php';
+require_once __DIR__ . '/../app/models/ServiceModel.php';
+require_once __DIR__ . '/../app/models/OrderModel.php';
+require_once __DIR__ . '/../app/models/PaymentModel.php';
+
+require_once __DIR__ . '/../app/controllers/AuthController.php';
+require_once __DIR__ . '/../app/controllers/PetController.php';
+require_once __DIR__ . '/../app/controllers/CourierController.php';
+require_once __DIR__ . '/../app/controllers/ServiceController.php';
+require_once __DIR__ . '/../app/controllers/OrderController.php';
+require_once __DIR__ . '/../app/controllers/PaymentController.php';
+require_once __DIR__ . '/../app/controllers/DatabaseController.php';
+
+function controllerTest(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+
+    echo "[PASS] {$message}\n";
+}
+
+$userModel = new UserModel($pdo);
+$petModel = new PetModel($pdo);
+$courierModel = new CourierModel($pdo);
+$serviceModel = new ServiceModel($pdo);
+$orderModel = new OrderModel($pdo);
+$paymentModel = new PaymentModel($pdo);
+
+$petController = new PetController($petModel);
+$courierController = new CourierController($courierModel, $userModel);
+$serviceController = new ServiceController($serviceModel);
+$orderController = new OrderController($orderModel, $courierModel, $pdo);
+$paymentController = new PaymentController($paymentModel, $orderModel);
+$databaseController = new DatabaseController($pdo);
+
+$pdo->beginTransaction();
+
+try {
+    $unique = bin2hex(random_bytes(5));
+
+    // Set up test accounts. UserModel creates each account as a customer.
+    $adminId = $userModel->create(
+        'PetRide Test Admin',
+        'admin-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+
+    $customerId = $userModel->create(
+        'PetRide Test Customer',
+        'customer-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+
+    $courierUserId = $userModel->create(
+        'PetRide Test Courier',
+        'courier-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+
+    $roleUpdate = $pdo->prepare(
+        "UPDATE users SET role = 'admin' WHERE id_user = :id_user"
+    );
+    $roleUpdate->execute([':id_user' => $adminId]);
+
+    $admin = ['id_user' => $adminId, 'role' => 'admin'];
+    $customer = ['id_user' => $customerId, 'role' => 'customer'];
+
+    controllerTest(
+        $serviceController->create($customer, [
+            'name' => 'Not Allowed Service',
+            'description' => 'Should be rejected',
+            'price' => 10000,
+        ])['http_status'] === 403,
+        'Non-admin users cannot create services.'
+    );
+
+    // ServiceController.
+    $serviceResult = $serviceController->create($admin, [
+        'name' => 'Controller Test Transport',
+        'description' => 'Temporary service used by automated tests',
+        'price' => 85000,
+    ]);
+    controllerTest($serviceResult['http_status'] === 201, 'Admin can create a service.');
+
+    $serviceId = (int) $serviceResult['data']['service_id'];
+    controllerTest(
+        count($serviceController->list()['data']['services']) >= 1,
+        'Service catalogue can be read.'
+    );
+
+    // PetController.
+    $petResult = $petController->create($customer, [
+        'pet_name' => 'Controller Test Pet',
+        'pet_type' => 'Cat',
+        'breed' => 'Domestic Shorthair',
+        'age' => 2,
+        'notes' => 'Temporary test pet',
+    ]);
+    controllerTest($petResult['http_status'] === 201, 'Customer can create a pet.');
+
+    $petId = (int) $petResult['data']['pet_id'];
+    controllerTest(
+        count($petController->listMine($customer)['data']['pets']) === 1,
+        'Customer can list their own pets.'
+    );
+
+    $otherCustomer = ['id_user' => $courierUserId, 'role' => 'customer'];
+    controllerTest(
+        $petController->update($otherCustomer, $petId, [
+            'pet_name' => 'Attempted Update',
+            'pet_type' => 'Cat',
+        ])['http_status'] === 404,
+        'A customer cannot update another customer’s pet.'
+    );
+
+    // CourierController.
+    $courierResult = $courierController->create($admin, [
+        'user_id' => $courierUserId,
+    ]);
+    controllerTest($courierResult['http_status'] === 201, 'Admin can register an existing user as a courier.');
+
+    $courierId = (int) $courierResult['data']['courier_id'];
+    $courier = ['id_user' => $courierUserId, 'role' => 'courier'];
+
+    controllerTest(
+        $courierController->myProfile($courier)['success'],
+        'Courier can view their own courier profile.'
+    );
+
+    controllerTest(
+        $courierController->updateAvailability($courier, $courierId, [
+            'status' => 'busy',
+        ])['success'],
+        'Courier can update their own availability.'
+    );
+
+    controllerTest(
+        $courierController->updateAvailability($courier, $courierId + 9999, [
+            'status' => 'available',
+        ])['http_status'] === 403,
+        'Courier cannot update another courier profile.'
+    );
+
+    $courierController->updateAvailability($admin, $courierId, [
+        'status' => 'available',
+    ]);
+
+    // OrderController.
+    $orderResult = $orderController->create($customer, [
+        'pet_id' => $petId,
+        'service_id' => $serviceId,
+        'pickup_location' => 'Test pickup address',
+        'destination' => 'Test destination',
+        'pickup_date' => '2026-12-20 10:00:00',
+    ]);
+    controllerTest($orderResult['http_status'] === 201, 'Customer can create an order for their own pet.');
+
+    $orderId = (int) $orderResult['data']['order_id'];
+    controllerTest(
+        count($orderController->myOrders($customer)['data']['orders']) === 1,
+        'Customer can list their own orders.'
+    );
+
+    controllerTest(
+        $orderController->assignCourier($admin, $orderId, $courierId)['success'],
+        'Admin can assign an available courier to an order.'
+    );
+
+    $courierOrders = $orderController->assignedToMe($courier);
+    controllerTest(
+        $courierOrders['success'] && count($courierOrders['data']['orders']) === 1,
+        'Courier can view orders assigned to them.'
+    );
+
+    controllerTest(
+        $orderController->updateStatus($courier, $orderId, 'in_transit')['success'],
+        'Assigned courier can update order progress.'
+    );
+
+    controllerTest(
+        $orderController->updateStatus($courier, $orderId, 'completed')['success'],
+        'Assigned courier can complete an order.'
+    );
+
+    $courierAfterCompletion = $courierModel->findById($courierId);
+    controllerTest(
+        $courierAfterCompletion !== null
+            && $courierAfterCompletion['status_ketersediaan'] === 'available',
+        'Courier becomes available again after completing an order.'
+    );
+
+    // PaymentController.
+    $paymentResult = $paymentController->createForOrder($customer, $orderId, [
+        'payment_method' => 'Bank transfer',
+    ]);
+    controllerTest($paymentResult['http_status'] === 201, 'Customer can create a payment for their own order.');
+
+    $paymentId = (int) $paymentResult['data']['payment_id'];
+    controllerTest(
+        $paymentController->showForOrder($customer, $orderId)['success'],
+        'Customer can view the payment for their own order.'
+    );
+
+    controllerTest(
+        $paymentController->updateStatus($customer, $paymentId, 'paid')['http_status'] === 403,
+        'Customers cannot change payment status.'
+    );
+
+    controllerTest(
+        $paymentController->updateStatus($admin, $paymentId, 'paid')['success'],
+        'Admin can update payment status.'
+    );
+
+    controllerTest(
+        count($paymentController->listAll($admin, 'paid')['data']['payments']) === 1,
+        'Admin can list payments filtered by status.'
+    );
+
+    // DatabaseController.
+    $overview = $databaseController->getOverview($admin);
+    controllerTest(
+        $overview['success'] && $overview['data']['table_count'] === 6,
+        'Admin can view the six-table database overview.'
+    );
+
+    $usersTable = $databaseController->getTableData($admin, 'users');
+    controllerTest(
+        $usersTable['success']
+            && count($usersTable['data']['rows']) >= 3
+            && !in_array('password', $usersTable['data']['columns'], true),
+        'Database viewer returns user rows without password hashes.'
+    );
+
+    controllerTest(
+        $databaseController->getOverview($customer)['http_status'] === 403,
+        'Non-admin users cannot access the database viewer.'
+    );
+
+    controllerTest(
+        $databaseController->getTableData($admin, 'sqlite_master')['http_status'] === 404,
+        'Database viewer rejects tables outside its allowlist.'
+    );
+
+    $pdo->rollBack();
+
+    echo "\nAll controller tests passed. Test data was rolled back.\n";
+} catch (Throwable $error) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+
+    fwrite(STDERR, 'Controller test failed: ' . $error->getMessage() . PHP_EOL);
+    exit(1);
+}
