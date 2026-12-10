@@ -124,8 +124,8 @@ class OrderModel
             ':lokasi_penjemputan' => $pickupLocation,
             ':lokasi_tujuan' => $destination,
             ':tanggal_penjemputan' => $pickupDate,
-            ':waktu_penjemputan' => $pickupTime !== '' ? $pickupTime : null,
-            ':catatan_pesanan' => $notes !== '' ? $notes : null,
+            ':waktu_penjemputan' => ($pickupTime !== null && $pickupTime !== '') ? $pickupTime : null,
+            ':catatan_pesanan' => ($notes !== null && $notes !== '') ? $notes : null,
             ':total_harga' => (float) $servicePrice,
         ]);
 
