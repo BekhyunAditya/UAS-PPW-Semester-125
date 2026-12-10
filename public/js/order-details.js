@@ -25,10 +25,14 @@ function formatDate(dateValue, timeValue) {
     );
 }
 
+const rupiahNumberFormatter = new Intl.NumberFormat("id-ID", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+});
+
 function formatPrice(value) {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency", currency: "IDR", maximumFractionDigits: 0
-    }).format(Number(value || 0));
+    const amount = Number(value);
+    return Number.isFinite(amount) ? "Rp " + rupiahNumberFormatter.format(amount) : "—";
 }
 
 function renderTimeline(status) {
