@@ -58,7 +58,7 @@ $accountSwitcherDashboardUrl = $accountSwitcherDashboards[$accountSwitcherRole];
         <span class="account-switcher-chevron" aria-hidden="true">⌄</span>
     </button>
 
-    <div class="account-switcher-menu" data-account-menu hidden>
+    <div class="account-switcher-menu" id="account-switcher-menu" data-account-menu hidden>
         <div class="account-switcher-current">
             <strong><?= $accountSwitcherName ?></strong>
             <span><?= $accountSwitcherEmail ?></span>
