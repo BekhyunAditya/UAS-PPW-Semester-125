@@ -71,6 +71,15 @@ $tableResponse = $databaseController->getTableData(
 $tableData = !empty($tableResponse['success'])
     ? $tableResponse['data']
     : null;
+
+$recordActionKeys = [
+    'users' => 'id_user',
+    'hewan' => 'id_hewan',
+    'kurir' => 'id_kurir',
+    'layanan' => 'id_layanan',
+];
+$hasRecordActions = $tableData !== null && isset($recordActionKeys[$tableData['table']]);
+$recordIdColumn = $hasRecordActions ? $recordActionKeys[$tableData['table']] : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -98,9 +107,9 @@ $tableData = !empty($tableResponse['success'])
             <div>
                 <span class="eyebrow">ADMINISTRATION / DATABASE</span>
                 <h1>Database Viewer</h1>
-                <p>Browse the records currently stored in your local PetRide SQLite database.</p>
+                <p>Browse records, manage the service catalogue, and remove eligible accounts or records.</p>
             </div>
-            <span class="database-readonly-badge">Read only</span>
+            <span class="database-readonly-badge">Admin tools</span>
         </section>
 
         <section class="database-summary-grid" aria-label="Database summary">
@@ -164,8 +173,40 @@ $tableData = !empty($tableResponse['success'])
 
                     <?php if ($tableData['table'] === 'users'): ?>
                         <p class="database-security-note">
-                            🔒 Password hashes are intentionally hidden from this viewer.
+                            🔒 Password hashes are intentionally hidden. Admin accounts are protected.
                         </p>
+                    <?php elseif (in_array($tableData['table'], ['hewan', 'layanan'], true)): ?>
+                        <p class="database-security-note">
+                            Records used by existing bookings cannot be deleted, so booking history stays intact.
+                        </p>
+                    <?php elseif ($tableData['table'] === 'kurir'): ?>
+                        <p class="database-security-note">
+                            Removing a courier here removes only the courier profile. Their user account remains.
+                        </p>
+                    <?php endif; ?>
+
+                    <?php if ($tableData['table'] === 'layanan'): ?>
+                        <section class="database-service-manager" aria-labelledby="service-manager-title">
+                            <div>
+                                <span class="eyebrow">SERVICE CATALOGUE</span>
+                                <h3 id="service-manager-title">Add a service</h3>
+                                <p>Customers will see these services and prices when they make a booking.</p>
+                            </div>
+                            <form id="service-form" class="database-service-form">
+                                <input type="hidden" id="service-id" value="">
+                                <label for="service-name">Service name</label>
+                                <input id="service-name" name="name" type="text" maxlength="120" required placeholder="e.g. Standard Pet Transport">
+                                <label for="service-description">Description</label>
+                                <textarea id="service-description" name="description" rows="2" maxlength="500" placeholder="What does this service include?"></textarea>
+                                <label for="service-price">Price (IDR)</label>
+                                <input id="service-price" name="price" type="number" min="0" step="1" required placeholder="e.g. 85000">
+                                <div class="database-service-actions">
+                                    <button class="database-action-button database-action-primary" id="service-submit" type="submit">Add service</button>
+                                    <button class="database-action-button" id="service-reset" type="button" hidden>Cancel edit</button>
+                                </div>
+                                <p id="service-form-message" class="database-action-message" role="status" aria-live="polite"></p>
+                            </form>
+                        </section>
                     <?php endif; ?>
 
                     <div class="database-grid-wrap">
@@ -175,12 +216,15 @@ $tableData = !empty($tableResponse['success'])
                                     <?php foreach ($tableData['columns'] as $column): ?>
                                         <th><?= databaseViewerEscape($column) ?></th>
                                     <?php endforeach; ?>
+                                    <?php if ($hasRecordActions): ?>
+                                        <th>Actions</th>
+                                    <?php endif; ?>
                                 </tr>
                             </thead>
                             <tbody>
                                 <?php if (count($tableData['rows']) === 0): ?>
                                     <tr>
-                                        <td class="database-no-records" colspan="<?= count($tableData['columns']) ?>">
+                                        <td class="database-no-records" colspan="<?= count($tableData['columns']) + ($hasRecordActions ? 1 : 0) ?>">
                                             No records in this table yet.
                                         </td>
                                     </tr>
@@ -190,6 +234,39 @@ $tableData = !empty($tableResponse['success'])
                                             <?php foreach ($tableData['columns'] as $column): ?>
                                                 <td><?= databaseViewerEscape($row[$column] ?? null) ?></td>
                                             <?php endforeach; ?>
+                                            <?php if ($hasRecordActions): ?>
+                                                <?php
+                                                $recordId = (int) ($row[$recordIdColumn] ?? 0);
+                                                $recordLabel = (string) ($row['email'] ?? $row['nama_hewan'] ?? $row['nama_layanan'] ?? ('Record #' . $recordId));
+                                                $isProtectedAdmin = $tableData['table'] === 'users'
+                                                    && (($row['role'] ?? '') === 'admin');
+                                                ?>
+                                                <td class="database-actions-cell">
+                                                    <?php if ($tableData['table'] === 'layanan'): ?>
+                                                        <button
+                                                            class="database-action-button database-action-edit"
+                                                            type="button"
+                                                            data-service-edit
+                                                            data-id="<?= $recordId ?>"
+                                                            data-name="<?= databaseViewerEscape($row['nama_layanan'] ?? '') ?>"
+                                                            data-description="<?= databaseViewerEscape($row['deskripsi'] ?? '') ?>"
+                                                            data-price="<?= databaseViewerEscape($row['harga'] ?? '') ?>"
+                                                        >Edit</button>
+                                                    <?php endif; ?>
+                                                    <?php if ($isProtectedAdmin): ?>
+                                                        <span class="database-protected-label">Protected</span>
+                                                    <?php else: ?>
+                                                        <button
+                                                            class="database-action-button database-action-danger"
+                                                            type="button"
+                                                            data-record-delete
+                                                            data-table="<?= databaseViewerEscape($tableData['table']) ?>"
+                                                            data-record-id="<?= $recordId ?>"
+                                                            data-record-label="<?= databaseViewerEscape($recordLabel) ?>"
+                                                        ><?= $tableData['table'] === 'kurir' ? 'Remove profile' : 'Delete' ?></button>
+                                                    <?php endif; ?>
+                                                </td>
+                                            <?php endif; ?>
                                         </tr>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
@@ -215,11 +292,12 @@ $tableData = !empty($tableResponse['success'])
         </section>
 
         <p class="database-footer-note">
-            This page is a read-only view of the six PetRide tables. Changes must be made through the application.
+            Accounts, pets, courier profiles, and services have guarded management actions. Orders and payments are protected to preserve booking history.
         </p>
     </main>
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/session.js"></script>
+    <script src="../../public/js/admin-database.js"></script>
 </body>
 </html>
