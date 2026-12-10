@@ -1,54 +1,46 @@
+
 <?php
 
 class AuthController
 {
-    private $userModel;
+    private UserModel $userModel;
 
     public function __construct(UserModel $userModel)
     {
         $this->userModel = $userModel;
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
     }
 
-    public function showLogin()
+    // ==========================================
+    // MENAMPILKAN HALAMAN LOGIN
+    // ==========================================
+
+    public function showLogin(): void
     {
-        $error = '';
-        require __DIR__ . '/../Views/auth/login_peserta.php';
-    }
+        if (!empty($_SESSION['user'])) {
+            $role = $_SESSION['user']['role'] ?? '';
 
-    public function login()
-{
-    $error = '';
-    $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-    $password = isset($_POST['password']) ? $_POST['password'] : '';
-    $expectedRole = isset($_POST['jenis_akun'])
-        ? trim($_POST['jenis_akun'])
-        : (isset($_POST['role']) ? trim($_POST['role']) : '');
-
-    if ($email === '' || $password === '') {
-        $error = 'Email dan password wajib diisi.';
-        require __DIR__ . '/../Views/auth/login_peserta.php';
-        return;
-    }
+            if ($role === 'penyelenggara') {
+                header('Location: index.php?page=dashboard');
+            } else {
+                header('Location: index.php?page=beranda');
+            }
 
     $user = $this->userModel->findByEmail($email);
     $passwordValid = $user && password_verify($password, $user['password']);
 
-    if (!$user || !$passwordValid) {
-        $error = 'Email atau password salah.';
         require __DIR__ . '/../Views/auth/login_peserta.php';
-        return;
     }
 
-    if ($expectedRole !== '' && isset($user['role']) && $user['role'] !== $expectedRole) {
-        $error = $expectedRole === 'penyelenggara'
-            ? 'Akun ini bukan akun penyelenggara.'
-            : 'Akun ini bukan akun peserta.';
-        require __DIR__ . '/../Views/auth/login_peserta.php';
-        return;
-    }
+    // ==========================================
+    // MENAMPILKAN HALAMAN REGISTER
+    // ==========================================
+
+    public function showRegister(): void
+    {
+        if (!empty($_SESSION['user'])) {
+            header('Location: index.php?page=beranda');
+            exit;
+        }
 
     session_regenerate_id(true);
 
@@ -64,90 +56,266 @@ class AuthController
     } else {
         header('Location: index.php?page=beranda');
     }
-    exit;
-}
 
-    public function showRegister()
-    {
-        require __DIR__ . '/../Views/auth/daftar.php';
-    }
+    // ==========================================
+    // PROSES LOGIN
+    // ==========================================
 
-    public function register()
+    public function login(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Method tidak diizinkan.";
-            return;
+            header('Location: index.php?page=login');
+            exit;
         }
 
-        $nama = isset($_POST['nama']) ? trim($_POST['nama']) : '';
-        $email = isset($_POST['email']) ? trim($_POST['email']) : '';
-        $noTelepon = isset($_POST['no_telepon']) ? trim($_POST['no_telepon']) : '';
-        $nimNip = isset($_POST['nim_nip']) ? trim($_POST['nim_nip']) : '';
-        $instansi = isset($_POST['instansi']) ? trim($_POST['instansi']) : '';
-        $password = isset($_POST['password']) ? $_POST['password'] : '';
-        $confirmPassword = isset($_POST['confirm_password']) ? $_POST['confirm_password'] : '';
-        $inputRole = isset($_POST['role']) ? $_POST['role'] : '';
-        $role = in_array($inputRole, ['peserta', 'penyelenggara'], true)
-            ? $inputRole
-            : 'peserta';
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+        $role = $_POST['role'] ?? '';
 
-        if ($nama === '' || $email === '' || $noTelepon === '' || $password === '') {
-            $error = "Nama lengkap, email, nomor HP, dan password wajib diisi.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
+        if ($email === '' || $password === '') {
+            $_SESSION['error'] = 'Email dan password wajib diisi.';
+            header('Location: index.php?page=login');
+            exit;
         }
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $error = "Format email tidak valid.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
+        if (!in_array($role, ['peserta', 'penyelenggara'], true)) {
+            $_SESSION['error'] = 'Silakan pilih jenis akun.';
+            header('Location: index.php?page=login');
+            exit;
         }
 
-        if (strlen($password) < 8) {
-            $error = "Password minimal 8 karakter.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
+        $user = $this->userModel->authenticate($email, $password);
+
+        if (!$user) {
+            $_SESSION['error'] = 'Email atau password salah.';
+            header('Location: index.php?page=login');
+            exit;
         }
 
-        if ($confirmPassword !== '' && $password !== $confirmPassword) {
-            $error = "Konfirmasi password tidak cocok.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
+        if ($user['role'] !== $role) {
+            $_SESSION['error'] = 'Jenis akun tidak sesuai.';
+            header('Location: index.php?page=login');
+            exit;
         }
 
-        if ($this->userModel->findByEmail($email)) {
-            $error = "Email sudah terdaftar.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
+        session_regenerate_id(true);
+
+        $_SESSION['user'] = [
+            'id_user'    => (int) $user['id_user'],
+            'nama'       => $user['nama'],
+            'email'      => $user['email'],
+            'no_telepon' => $user['no_telepon'] ?? '',
+            'nim_nip'    => $user['nim_nip'] ?? '',
+            'instansi'   => $user['instansi'] ?? '',
+            'role'       => $user['role']
+        ];
+
+        unset($_SESSION['error']);
+
+        if ($user['role'] === 'penyelenggara') {
+            header('Location: index.php?page=dashboard');
+        } else {
+            header('Location: index.php?page=beranda');
         }
 
-        $userId = $this->userModel->create([
-            'nama'       => $nama,
-            'email'      => $email,
-            'no_telepon' => $noTelepon,
-            'nim_nip'    => $nimNip,
-            'instansi'   => $instansi,
-            'password'   => $password,
-            'role'       => $role,
-        ]);
-
-        if (!$userId) {
-            $error = "Gagal mendaftarkan akun. Silakan coba lagi.";
-            require __DIR__ . '/../Views/auth/daftar.php';
-            return;
-        }
-
-        header('Location: index.php?page=login&registered=1');
         exit;
     }
 
-    public function logout()
+    // ==========================================
+    // PROSES REGISTER
+    // ==========================================
+
+    public function register(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        $nama = trim($_POST['nama'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $password = $_POST['password'] ?? '';
+
+        $konfirmasiPassword =
+            $_POST['konfirmasi_password']
+            ?? $_POST['confirm_password']
+            ?? '';
+
+        $noTelepon = trim($_POST['no_telepon'] ?? '');
+        $nimNip = trim($_POST['nim_nip'] ?? '');
+        $instansi = trim($_POST['instansi'] ?? '');
+        $role = $_POST['role'] ?? 'peserta';
+
+        if (
+            $nama === '' ||
+            $email === '' ||
+            $password === '' ||
+            $noTelepon === ''
+        ) {
+            $_SESSION['error'] = 'Mohon lengkapi seluruh data wajib.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['error'] = 'Format email tidak valid.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        if ($password !== $konfirmasiPassword) {
+            $_SESSION['error'] = 'Konfirmasi password tidak sesuai.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        if (!in_array($role, ['peserta', 'penyelenggara'], true)) {
+            $_SESSION['error'] = 'Jenis akun tidak valid.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        if ($this->userModel->findByEmail($email)) {
+            $_SESSION['error'] = 'Email sudah terdaftar.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        $idUser = $this->userModel->create([
+            'nama'       => $nama,
+            'email'      => $email,
+            'password'   => $password,
+            'no_telepon' => $noTelepon,
+            'nim_nip'    => $nimNip,
+            'instansi'   => $instansi,
+            'role'       => $role
+        ]);
+
+        if (!$idUser) {
+            $_SESSION['error'] = 'Registrasi gagal. Silakan coba lagi.';
+            header('Location: index.php?page=register');
+            exit;
+        }
+
+        $_SESSION['success'] = 'Registrasi berhasil. Silakan login.';
+        header('Location: index.php?page=login');
+        exit;
+    }
+
+    // ==========================================
+    // UPDATE PROFIL
+    // ==========================================
+
+    public function updateProfile(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            header('Location: index.php?page=profile');
+            exit;
+        }
+
+        if (empty($_SESSION['user']['id_user'])) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        $idUser = (int) $_SESSION['user']['id_user'];
+
+        $nama = trim($_POST['nama'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $noTelepon = trim($_POST['no_telepon'] ?? ($_POST['no_hp'] ?? ''));
+        $nimNip = trim($_POST['nim_nip'] ?? ($_POST['nim'] ?? ''));
+        $instansi = trim($_POST['instansi'] ?? '');
+
+        if ($nama === '' || $email === '' || $noTelepon === '') {
+            $_SESSION['error'] = 'Nama, email, dan nomor telepon wajib diisi.';
+            header('Location: index.php?page=profile');
+            exit;
+        }
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $_SESSION['error'] = 'Format email tidak valid.';
+            header('Location: index.php?page=profile');
+            exit;
+        }
+
+        // Memeriksa apakah email sudah digunakan user lain
+        $existingUser = $this->userModel->findByEmail($email);
+
+        if (
+            $existingUser &&
+            (int) $existingUser['id_user'] !== $idUser
+        ) {
+            $_SESSION['error'] = 'Email sudah digunakan akun lain.';
+            header('Location: index.php?page=profile');
+            exit;
+        }
+
+        // Proses upload foto profil jika user memilih file baru
+        $fotoBaru = $_SESSION['user']['foto'] ?? '';
+        if (!empty($_FILES['foto']['name']) && ($_FILES['foto']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
+            $ext = strtolower(pathinfo($_FILES['foto']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+                $uploadDir = __DIR__ . '/../../public/uploads/';
+                if (!is_dir($uploadDir)) {
+                    mkdir($uploadDir, 0775, true);
+                }
+                $namaFile = 'profile_' . $idUser . '_' . time() . '.' . $ext;
+                if (move_uploaded_file($_FILES['foto']['tmp_name'], $uploadDir . $namaFile)) {
+                    $fotoBaru = $namaFile;
+                }
+            } else {
+                $_SESSION['error'] = 'Format foto harus JPG, PNG, atau WEBP.';
+                header('Location: index.php?page=profile');
+                exit;
+            }
+        }
+
+        try {
+            $updated = $this->userModel->updateProfile($idUser, [
+                'nama'       => $nama,
+                'email'      => $email,
+                'no_telepon' => $noTelepon,
+                'nim_nip'    => $nimNip,
+                'instansi'   => $instansi
+            ]);
+
+            if (!$updated) {
+                $_SESSION['error'] = 'Profil gagal diperbarui.';
+                header('Location: index.php?page=profile');
+                exit;
+            }
+
+            // Memperbarui data session setelah berhasil disimpan
+            $_SESSION['user']['nama'] = $nama;
+            $_SESSION['user']['email'] = $email;
+            $_SESSION['user']['no_telepon'] = $noTelepon;
+            $_SESSION['user']['nim_nip'] = $nimNip;
+            $_SESSION['user']['instansi'] = $instansi;
+            if ($fotoBaru !== '') {
+                $_SESSION['user']['foto'] = $fotoBaru;
+            }
+
+            $_SESSION['success'] = 'Profil berhasil diperbarui.';
+
+        } catch (PDOException $e) {
+            $_SESSION['error'] = 'Gagal memperbarui profil. Silakan coba lagi.';
+        }
+
+        header('Location: index.php?page=profile');
+        exit;
+    }
+
+    // ==========================================
+    // PROSES LOGOUT
+    // ==========================================
+
+    public function logout(): void
     {
         $_SESSION = [];
 
         if (ini_get('session.use_cookies')) {
             $params = session_get_cookie_params();
+
             setcookie(
                 session_name(),
                 '',
@@ -160,7 +328,43 @@ class AuthController
         }
 
         session_destroy();
+
         header('Location: index.php?page=login');
         exit;
+    }
+
+    public function showRecovery()
+    {
+        $error = '';
+        require __DIR__ . '/../Views/auth/lupa_password.php';
+    }
+
+    public function sendRecovery()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo "Method tidak diizinkan.";
+            return;
+        }
+
+        $error = '';
+        $email = isset($_POST['email']) ? trim($_POST['email']) : '';
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $error = 'Masukkan alamat email yang valid.';
+            require __DIR__ . '/../Views/auth/lupa_password.php';
+            return;
+        }
+
+        $_SESSION['recovery_email'] = $email;
+
+        header('Location: index.php?page=link_pemulihan_terkirim');
+        exit;
+    }
+
+    public function showRecoverySent()
+    {
+        $recoveryEmail = isset($_SESSION['recovery_email']) ? $_SESSION['recovery_email'] : '';
+        require __DIR__ . '/../Views/auth/link_pemulihan_terkirim.php';
     }
 }

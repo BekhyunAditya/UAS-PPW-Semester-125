@@ -1,0 +1,578 @@
+/* ========== FONT ========== */
+@font-face {
+  font-family: 'Open Sauce';
+  src: url('assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
+       url('assets/fonts/OpenSauceOne-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Open Sauce';
+  src: url('assets/fonts/OpenSauceOne-SemiBold.woff2') format('woff2'),
+       url('assets/fonts/OpenSauceOne-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Open Sauce';
+  src: url('assets/fonts/OpenSauceOne-Bold.woff2') format('woff2'),
+       url('assets/fonts/OpenSauceOne-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ========== RESET ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Open Sauce', 'Mulish', sans-serif;
+  background: #f5f7fb url('assets/BGKelolaP.png') no-repeat top right / cover;
+  background-attachment: fixed;
+  color: #17386d;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+ul {
+  list-style: none;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 100vh;
+  background: #dcebfa;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 28px 32px;
+  z-index: 50;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  margin-bottom: 36px;
+}
+
+.logo {
+  height: 60px;
+  width: auto;
+  display: block;
+}
+
+.logo-sidebar {
+  height: 130px;
+  margin: -35px 0 -35px -22px;
+}
+
+.btn-close {
+  font-size: 30px;
+  line-height: 1;
+  color: #17386d;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.btn-close:hover {
+  background: rgba(23, 56, 109, 0.1);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 18px;
+  color: #17386d;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.menu-item img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%);
+}
+
+.menu-item:hover {
+  background: #2563a6;
+  color: #ffffff;
+}
+
+.menu-item:hover img,
+.menu-item.active img {
+  filter: brightness(0) invert(1);
+}
+
+.menu-item.active {
+  background: #2563a6;
+  color: #ffffff;
+}
+
+.menu-exit {
+  margin-top: auto;
+}
+
+/* ========== MAIN ========== */
+.main {
+  margin-left: 300px;
+  min-height: 100vh;
+  transition: margin-left 0.3s ease;
+}
+
+/* ========== TOPBAR ========== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 84px;
+  background: #ffffff;
+  border-bottom: 2px solid #17386d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 40px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  visibility: hidden;
+}
+
+.logo-topbar {
+  height: 90px;
+  margin: -10px 0 -10px -20px;
+}
+
+.btn-burger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+}
+
+.btn-burger span {
+  display: block;
+  width: 34px;
+  height: 5px;
+  background: #17386d;
+  border-radius: 3px;
+}
+
+/* Kondisi menu tertutup */
+body.collapsed .sidebar {
+  transform: translateX(-100%);
+}
+
+body.collapsed .main {
+  margin-left: 0;
+}
+
+body.collapsed .topbar-left {
+  visibility: visible;
+}
+
+/* ========== PROFIL & DROPDOWN TOPBAR ========== */
+.profile {
+  position: relative;
+}
+
+.profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: #17386d;
+}
+
+.profile-btn:hover {
+  background: #eef2f8;
+}
+
+.profile-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.profile-name {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.chevron {
+  width: 20px;
+  height: 12px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+}
+
+.profile.open .chevron {
+  transform: rotate(180deg);
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 210px;
+  background: #ffffff;
+  border: 1px solid #dde4ee;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(23, 56, 109, 0.15);
+  padding: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition: all 0.2s ease;
+}
+
+.profile.open .dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.dropdown a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.dropdown a:hover {
+  background: #eef2f8;
+}
+
+.dropdown a.danger {
+  color: #c0392b;
+}
+
+.dropdown .divider {
+  height: 1px;
+  background: #dde4ee;
+  margin: 6px 0;
+}
+
+/* ========== ISI HALAMAN PROFIL ========== */
+.content {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px 32px 60px;
+}
+
+.page-header {
+  margin-bottom: 28px;
+}
+
+.page-header h1 {
+  font-family: 'Bevan', serif;
+  font-weight: 400;
+  font-size: 44px;
+  color: #17386d;
+  line-height: 1.15;
+}
+
+/* Alert notifikasi */
+.alert {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.alert-success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.alert-error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+/* Grid 2 kartu profil */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.card {
+  background: #ffffff;
+  border-radius: 28px;
+  padding: 32px 28px;
+  box-shadow: 0 4px 20px rgba(23, 56, 109, 0.05);
+}
+
+/* ========== KARTU KIRI (AVATAR) ========== */
+.card-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 24px 32px;
+}
+
+.avatar-circle {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: #dcebfa;
+  border: 2.5px solid #17386d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 700;
+  color: #17386d;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #17386d;
+  margin-bottom: 6px;
+}
+
+.avatar-sub {
+  font-size: 14px;
+  color: #4a5d7a;
+  margin-bottom: 22px;
+}
+
+.btn-outline {
+  border: 1.5px solid #17386d;
+  background: #ffffff;
+  color: #17386d;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 20px;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-outline:hover {
+  background: #17386d;
+  color: #ffffff;
+}
+
+.btn-photo {
+  margin-bottom: 36px;
+}
+
+.logout-text {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c0392b;
+  transition: opacity 0.2s ease;
+}
+
+.logout-text:hover {
+  opacity: 0.75;
+}
+
+/* ========== KARTU KANAN (INFORMASI PRIBADI) ========== */
+.card-info {
+  padding: 32px 34px 36px;
+}
+
+.card-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.card-info-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+  color: #17386d;
+}
+
+/* Grid Mode Tampil */
+.info-grid-view {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.info-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a5d7a;
+}
+
+.info-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #17386d;
+  word-break: break-word;
+}
+
+/* Grid Mode Edit */
+.info-grid-edit {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.form-group-full {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #17386d;
+}
+
+.form-group input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #dde4ee;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #17386d;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: #2563a6;
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-cancel {
+  background: #2563a6;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.btn-cancel:hover {
+  background: #17386d;
+}
+
+.btn-save {
+  border: 1.5px solid #17386d;
+  background: #ffffff;
+  color: #17386d;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.btn-save:hover {
+  background: #17386d;
+  color: #ffffff;
+}
+
+/* ========== RESPONSIF ========== */
+@media (max-width: 900px) {
+  .main {
+    margin-left: 0;
+  }
+
+  .topbar-left {
+    visibility: visible;
+  }
+
+  .sidebar {
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .page-header h1 {
+    font-size: 32px;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .info-grid-view,
+  .info-grid-edit {
+    grid-template-columns: 1fr;
+  }
+}

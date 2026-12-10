@@ -1,78 +1,398 @@
-.container {max-width: 1220px;margin: 0 auto;padding: 0 24px;}
-*{margin: 0;padding:0;box-sizing: border-box;}
-body {font-family: 'Open Sauce Sans', sans-serif;color: #193F75;background-color: #FFFFFF;}
-/*Navbar*/
-.navbar {height: 80px;display: flex;align-items: center;justify-content: space-between;padding: 0 36px 0 20px;border-bottom: 1.5px solid #193f75;background-color: #ffffff;}
-.logo{font-family: 'Bevan', serif;}
-.logo img{width: 190px;margin-top: 18px;height: auto;object-fit: contain;}.nav-menu {display: flex;align-items: center;gap: 50px;margin-left: auto;margin-right: 200px;}
-.nav-menu a {text-decoration: none;color: #193f75;font-size: 20px;font-weight: 600;position: relative;padding: 12px 5px;}
-/* Garis kuning default */
-.nav-menu a::after {content: "";position: absolute;width: 0;height: 4px;background-color: #ffc333;border-radius: 10px;bottom: 0;left: 0;}
-/* Hover: langsung muncul, lebih tipis */
-.nav-menu a:hover:not(.active)::after {width: 100%;height: 3px;}
-/* Menu aktif: tetap terlihat dan lebih tebal */
-.nav-menu a.active::after {width: 100%;height: 6px;}
-/*Account*/
-.account-menu {position: relative;}
-.account-checkbox {display: none;}
-.account-trigger {display: flex;align-items: center;gap: 5px;cursor: pointer;padding: 4px 6px;border-radius: 8px;user-select: none;}
-.account-trigger:hover {background-color: #F4F8FC;}
-.account-avatar {width: 50px;height: 50px;object-fit: contain;display: block;}
-.account-chevron {width: 18px;height: 18px;object-fit: contain;display: block;transition: transform 0.2s ease;}
-.account-checkbox:checked + .account-trigger .account-chevron {transform: rotate(180deg);}
-.account-dropdown {display: none;position: absolute;top: calc(100% + 8px);right: 0;min-width: 190px;background-color: #FFFFFF;border: 1.2px solid #CBD5E1;border-radius: 10px;box-shadow: 0 10px 25px rgba(23, 59, 108, 0.12);padding: 6px 0;z-index: 30;}
-.account-checkbox:checked ~ .account-dropdown {display: block;}
-.account-dropdown a {display: block;padding: 10px 16px;text-decoration: none;color: #173b6c;font-size: 14px;font-weight: 600;transition: background-color 0.2s ease;}
-.account-dropdown a:hover {background-color: #F4F8FC;}
-.account-dropdown .logout-link {color: #B91C1C;border-top: 1px solid #E2E8F0;margin-top: 4px;}
-/*Hero*/
-.hero-banner {position: relative;overflow: hidden;padding: 28px 0 32px;background-color: #F2F7FC;}
-.hero-bg-img {position: absolute;top: 0;left: 0;width: 100%;height: 100%;object-fit: cover;pointer-events: none;z-index: 0;}
-.hero-grid {position: relative;z-index: 1;display: flex;align-items: center;justify-content: space-between;gap: 32px;}
-.hero-text {max-width: 560px;}
-.hero-text h1 {font-size: 32px;font-weight: 700;line-height: 1.25;color: #173b6c;margin-bottom: 10px;}
-.hero-text p {font-size: 16px;line-height: 1.5;color: #173b6c;margin-bottom: 22px;}
-.btn-lihat-seminar {display: inline-flex;align-items: center;gap: 10px;padding: 12px 22px;background-color: #173b6c;color: #FFFFFF;text-decoration: none;font-size: 15px;font-weight: 700;border-radius: 8px;transition: background-color 0.2s ease;}
-.btn-lihat-seminar:hover {background-color: #102849;}
-.btn-arrow {width: 18px;height: 18px;object-fit: contain;display: block;}
-.hero-illustration img {width: 310px;max-width: 100%;height: auto;display: block;}
-/*Main Content*/
-.main-content {position: relative;padding: 26px 0 56px;overflow: hidden;}
-.main-bg-img {position: absolute;top: 0;left: 0;width: 100%;height: auto;object-fit: cover;pointer-events: none;z-index: 0;}
-.main-content .container {position: relative;z-index: 1;}
-/*Stats*/
-.stats-grid {display: grid;grid-template-columns: repeat(4, 1fr);gap: 20px;margin-bottom: 28px;}
-.stat-card {display: flex;align-items: center;gap: 14px;padding: 14px 18px;background-color: #FFFFFF;border: 1.5px solid #ffc83d;border-radius: 12px;}
-.stat-icon {width: 38px;height: 38px;object-fit: contain;flex-shrink: 0;}
-.stat-info {display: flex;flex-direction: column;}
-.stat-info strong {font-size: 20px;font-weight: 700;line-height: 1.2;color: #173b6c;}
-.stat-info span {font-size: 13px;font-weight: 500;color: #173b6c;}
-/*Panels*/
-.panels-grid {display: grid;grid-template-columns: 1fr 1fr;gap: 24px;}
-.panel-box {background-color: #FFFFFF;border: 1px solid #94A3B8;border-radius: 14px;padding: 20px;}
-.panel-header {display: flex;align-items: center;justify-content: space-between;margin-bottom: 16px;}
-.panel-title {display: flex;align-items: center;gap: 10px;}
-.panel-icon {width: 24px;height: 24px;object-fit: contain;}
-.panel-title h2 {font-size: 18px;font-weight: 700;color: #173b6c;}
-.see-all-link {display: inline-flex;align-items: center;gap: 5px;text-decoration: none;font-size: 13px;font-weight: 600;color: #1D5BB8;}
-.see-all-link:hover {text-decoration: underline;}
-.small-arrow {width: 14px;height: 14px;object-fit: contain;}
-/*Seminar Card*/
-.seminar-card {display: flex;align-items: center;gap: 16px;padding: 12px;border: 1px solid #CBD5E1;border-radius: 12px;background-color: #FFFFFF;}
-.seminar-thumb {width: 175px;height: 125px;object-fit: cover;border-radius: 10px;flex-shrink: 0;}
-.seminar-body {flex: 1;min-width: 0;}
-.seminar-top {display: flex;align-items: flex-start;justify-content: space-between;gap: 10px;margin-bottom: 10px;}
-.seminar-top h3 {font-size: 15px;font-weight: 700;line-height: 1.35;color: #173b6c;}
-.badge {font-size: 11.5px;font-weight: 700;padding: 3px 10px;border-radius: 999px;flex-shrink: 0;}
-.badge-terdaftar {background-color: #ffc83d;color: #173b6c;}
-.badge-tersedia {background-color: #ffc83d;color: #173b6c;}
-.seminar-meta {display: flex;flex-direction: column;gap: 5px;margin-bottom: 12px;}
-.meta-row {display: flex;align-items: center;gap: 8px;font-size: 12.5px;color: #173b6c;}
-.meta-icon {width: 14px;height: 14px;object-fit: contain;flex-shrink: 0;}
-.seminar-action {display: flex;justify-content: flex-end;}
-.btn-detail {display: inline-flex;align-items: center;gap: 6px;padding: 6px 14px;background-color: #173b6c;color: #FFFFFF;text-decoration: none;font-size: 12.5px;font-weight: 700;border-radius: 8px;transition: background-color 0.2s ease;}
-.btn-detail:hover {background-color: #102849;}
-.btn-arrow-sm {width: 14px;height: 14px;object-fit: contain;}
-/*Responsive*/
-@media (max-width: 1080px) {.stats-grid {grid-template-columns: repeat(2, 1fr);}.panels-grid {grid-template-columns: 1fr;}}
-@media (max-width: 720px) {.navbar {padding: 12px 20px;}.nav-menu {display: none;}.hero-grid {flex-direction: column;text-align: center;}.hero-illustration img {width: 240px;}.stats-grid {grid-template-columns: 1fr;}.seminar-card {flex-direction: column;align-items: stretch;}.seminar-thumb {width: 100%;height: 170px;}}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif;
+  color: #193f75;
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== HERO BERANDA ========== */
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 34px 7.5%;
+  gap: 32px;
+  background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
+}
+
+.hero-content {
+  max-width: 560px;
+  width: 52%;
+}
+
+.hero-content h1 {
+  font-family: 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #193f75;
+  margin-bottom: 10px;
+}
+
+.hero-content p {
+  font-size: 16px;
+  line-height: 1.45;
+  color: #193f75;
+  margin-bottom: 20px;
+}
+
+.btn-seminar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 22px;
+  background-color: #2866a8;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 10px;
+  transition: background-color 0.3s ease;
+}
+
+.btn-seminar:hover {
+  background-color: #193f75;
+}
+
+.btn-seminar span {
+  font-size: 19px;
+}
+
+.hero-image {
+  width: 44%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hero-image img {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* ========== MAIN CONTENT ========== */
+.main-content {
+  padding: 28px 0 52px;
+  background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
+}
+
+/* Stats */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background-color: #ffffff;
+  border: 1.5px solid #ffc333;
+  border-radius: 12px;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-info strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #193f75;
+}
+
+.stat-info span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #193f75;
+}
+
+/* Panels */
+.panels-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.panel-box {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.panel-title h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #193f75;
+}
+
+.see-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2866a8;
+  white-space: nowrap;
+}
+
+.see-all-link:hover {
+  text-decoration: underline;
+}
+
+.small-arrow {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* Seminar Card */
+.seminar-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.seminar-card-empty {
+  background-color: #f8fafc;
+  min-height: 148px;
+}
+
+.seminar-card-empty h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #193f75;
+  margin-bottom: 6px;
+}
+
+.seminar-card-empty p {
+  font-size: 13.5px;
+  color: #334155;
+}
+
+.seminar-thumb {
+  width: 175px;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.seminar-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.seminar-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.seminar-top h3 {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #193f75;
+}
+
+.badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.badge-terdaftar,
+.badge-tersedia {
+  background-color: #ffc333;
+  color: #193f75;
+}
+
+.seminar-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #193f75;
+}
+
+.meta-icon {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.seminar-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background-color: #2866a8;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-detail:hover {
+  background-color: #193f75;
+}
+
+.btn-arrow-sm {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1080px) {
+  .nav-menu {
+    gap: 32px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .panels-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    height: auto;
+    padding: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .logo img {
+    width: 140px;
+  }
+
+  .nav-menu {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .nav-menu a {
+    font-size: 15px;
+  }
+
+  .hero {
+    flex-direction: column;
+    padding: 32px 20px;
+    text-align: center;
+  }
+
+  .hero-content,
+  .hero-image {
+    width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: 26px;
+  }
+
+  .btn-seminar {
+    margin: 0 auto;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .seminar-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .seminar-thumb {
+    width: 100%;
+    height: 170px;
+  }
+}
+
+@media (max-width: 768px) {
+  .account-menu {
+    min-width: auto;
+  }
+}

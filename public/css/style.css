@@ -17,7 +17,7 @@ body {font-family: 'Open Sauce Sans', sans-serif;color: #193F75;background-color
 .account-checkbox {display: none;}
 .account-trigger {display: flex;align-items: center;gap: 5px;cursor: pointer;padding: 4px 6px;border-radius: 8px;user-select: none;}
 .account-trigger:hover {background-color: #F4F8FC;}
-.account-avatar {width: 50px;height: 50px;object-fit: contain;display: block;}
+.account-avatar {width: 36px;height: 36px;object-fit: contain;display: block;}
 .account-chevron {width: 18px;height: 18px;object-fit: contain;display: block;transition: transform 0.2s ease;}
 .account-checkbox:checked + .account-trigger .account-chevron {transform: rotate(180deg);}
 .account-dropdown {display: none;position: absolute;top: calc(100% + 8px);right: 0;min-width: 190px;background-color: #FFFFFF;border: 1.2px solid #CBD5E1;border-radius: 10px;box-shadow: 0 10px 25px rgba(23, 59, 108, 0.12);padding: 6px 0;z-index: 30;}

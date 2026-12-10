@@ -9,9 +9,22 @@ class SeminarController
         $this->seminarModel = $seminarModel;
     }
 
+    private function getOrganizerId(): int
+    {
+        if (
+            empty($_SESSION['user']) ||
+            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
+        ) {
+            header('Location: index.php?page=login');
+            exit;
+        }
+
+        return (int) ($_SESSION['user']['id_user'] ?? 0);
+    }
+
     public function index(): void
     {
-        $search = trim($_GET['q'] ?? '');
+        $search = trim($_GET['search'] ?? '');
         $status = trim($_GET['status'] ?? '');
         $seminars = $this->seminarModel->getAll($search, $status);
 
@@ -21,31 +34,21 @@ class SeminarController
     public function detail(): void
     {
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
-        if ($id <= 0) {
-            http_response_code(400);
-            echo "ID seminar tidak valid.";
-            return;
-        }
-
-        $seminar = $this->seminarModel->findById($id);
-
-        if (!$seminar) {
-            http_response_code(404);
-            echo "Seminar tidak ditemukan.";
-            return;
-        }
+        $seminar = $id > 0 ? $this->seminarModel->findById($id) : null;
 
         require __DIR__ . '/../Views/seminars/detail_seminar.php';
     }
 
+    public function create(): void
+    {
+        $this->getOrganizerId();
+        $seminar = [];
+        require __DIR__ . '/../Views/organizers/tambah_seminar.php';
+    }
+
     public function store(): void
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            http_response_code(405);
-            echo "Method tidak diizinkan.";
-            return;
-        }
+        $organizerId = $this->getOrganizerId();
 
         $this->requireOrganizer();
         $data = $this->buildData('Aktif');

@@ -1,165 +1,24 @@
-*{
-	margin: 0;
-	padding:0;
-	box-sizing: border-box;
+/* ========== RESET & UMUM ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 body {
-	font-family: 'Open Sauce Sans', sans-serif;
-	color: #193F75;
-	background-color: #FFFFFF;
+  font-family: 'Open Sauce Sans', sans-serif;
+  color: #193f75;
+  background-color: #ffffff;
+  min-height: 100vh;
 }
 
-/*Navbar*/
-.navbar {
-	height: 80px;
-	display: flex;
-	align-items: center;
-    justify-content: space-between;
-    padding: 0 36px 0 20px;
-    border-bottom: 1.5px solid #193f75;
-    background-color: #ffffff;
-}
-
-.logo{
-	font-family: 'Bevan', serif;
-}
-
-.logo img{
-	width: 190px;
-  margin-top: 18px;
-    height: auto;
-    object-fit: contain;
-}
-
-.nav-menu {
-    display: flex;
-    align-items: center;
-    gap: 50px;
-    margin-left: auto;
-    margin-right: 200px;
-}
-
-.nav-menu a {
-    text-decoration: none;
-    color: #193f75;
-    font-size: 20px;
-    font-weight: 600;
-    position: relative;
-    padding: 12px 5px;
-}
-
-/* Garis kuning default */
-.nav-menu a::after {
-    content: "";
-    position: absolute;
-    width: 0;
-    height: 4px;
-    background-color: #ffc333;
-    border-radius: 10px;
-    bottom: 0;
-    left: 0;
-}
-
-/* Hover: langsung muncul, lebih tipis */
-.nav-menu a:hover:not(.active)::after {
-    width: 100%;
-    height: 3px;
-}
-
-/* Menu aktif: tetap terlihat dan lebih tebal */
-.nav-menu a.active::after {
-    width: 100%;
-    height: 6px;
-}
-
-/*Account*/
-.account-menu {
-  position: relative;
-}
-
-.account-checkbox {
-  display: none;
-}
-
-.account-trigger {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  padding: 4px 6px;
-  border-radius: 8px;
-  user-select: none;
-}
-
-.account-trigger:hover {
-  background-color: #F4F8FC;
-}
-
-.account-avatar {
-  width: 50px;
-  height: 50px;
-  object-fit: contain;
-  display: block;
-}
-
-.account-chevron {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  display: block;
-  transition: transform 0.2s ease;
-}
-
-.account-checkbox:checked + .account-trigger .account-chevron {
-  transform: rotate(180deg);
-}
-
-.account-dropdown {
-  display: none;
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 190px;
-  background-color: #FFFFFF;
-  border: 1.2px solid #CBD5E1;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(23, 59, 108, 0.12);
-  padding: 6px 0;
-  z-index: 30;
-}
-
-.account-checkbox:checked ~ .account-dropdown {
-  display: block;
-}
-
-.account-dropdown a {
-  display: block;
-  padding: 10px 16px;
-  text-decoration: none;
-  color: #173b6c;
-  font-size: 14px;
-  font-weight: 600;
-  transition: background-color 0.2s ease;
-}
-
-.account-dropdown a:hover {
-  background-color: #F4F8FC;
-}
-
-.account-dropdown .logout-link {
-  color: #B91C1C;
-  border-top: 1px solid #E2E8F0;
-  margin-top: 4px;
-}
-
-/*Main Wrapper*/
+/* ========== MAIN WRAPPER ========== */
 .main-wrapper {
   position: relative;
   padding: 28px 0 64px;
+  min-height: calc(100vh - 80px);
 }
 
-/*Background Image*/
 .bg-image {
   position: absolute;
   top: 0;
@@ -174,56 +33,57 @@ body {
 .container {
   position: relative;
   z-index: 1;
-  max-width: 1180px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 0 24px;
 }
 
-/*Breadcrumb*/
+/* ========== BREADCRUMB ========== */
 .breadcrumb {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 24px;
   font-size: 14px;
-  color: #3B5982;
+  color: #3b5982;
 }
 
 .breadcrumb a {
   text-decoration: none;
-  color: #3B5982;
+  color: #3b5982;
   font-weight: 500;
 }
 
 .breadcrumb a:hover {
-  color: #173b6c;
+  color: #193f75;
   text-decoration: underline;
 }
 
 .breadcrumb a.current {
-  color: #173b6c;
-  font-weight: 600;
+  color: #193f75;
+  font-weight: 700;
 }
 
 .breadcrumb span {
-  color: #64748B;
+  color: #64748b;
 }
 
-/*Content Grid*/
+/* ========== CONTENT GRID ========== */
 .detail-grid {
   display: grid;
   grid-template-columns: 1.45fr 0.85fr;
-  gap: 44px;
+  gap: 40px;
   align-items: start;
 }
 
-/*Banner*/
+/* Banner */
 .banner-box {
   width: 100%;
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
-  background-color: #DCEBFA;
-  margin-bottom: 28px;
+  background-color: #dcebfa;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(25, 63, 117, 0.08);
 }
 
 .banner-img {
@@ -233,58 +93,65 @@ body {
   display: block;
 }
 
-/*Seminar Info*/
+/* Seminar Info */
 .seminar-heading h1 {
   font-size: 27px;
   font-weight: 700;
   line-height: 1.3;
-  color: #173b6c;
+  color: #193f75;
   margin-bottom: 8px;
 }
 
 .organizer {
   font-size: 15px;
-  font-weight: 500;
-  color: #173b6c;
-  margin-bottom: 28px;
+  font-weight: 600;
+  color: #3b5982;
+  margin-bottom: 24px;
+}
+
+.about-section {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 22px 24px;
 }
 
 .about-section h2 {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
-  color: #173b6c;
+  color: #193f75;
   margin-bottom: 10px;
 }
 
 .about-section p {
   font-size: 15px;
   line-height: 1.65;
-  color: #173b6c;
-  max-width: 600px;
+  color: #193f75;
 }
 
-/*Right Column*/
+/* Right Column */
 .info-card {
-  background-color: #FFFFFF;
-  border-radius: 24px;
-  padding: 32px 28px;
-  box-shadow: 0 10px 30px rgba(23, 59, 108, 0.12);
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 22px;
+  padding: 28px 26px;
+  box-shadow: 0 10px 30px rgba(25, 63, 117, 0.1);
 }
 
 .info-card h2 {
-  font-size: 22px;
+  font-size: 21px;
   font-weight: 700;
-  color: #173b6c;
-  margin-bottom: 22px;
+  color: #193f75;
+  margin-bottom: 18px;
 }
 
 .info-list {
-  margin-bottom: 26px;
+  margin-bottom: 24px;
 }
 
 .info-item {
   padding: 12px 0;
-  border-bottom: 1px solid #CBD5E1;
+  border-bottom: 1px solid #cbd5e1;
 }
 
 .info-item:last-child {
@@ -295,7 +162,7 @@ body {
   display: block;
   font-size: 13.5px;
   font-weight: 500;
-  color: #3B5982;
+  color: #3b5982;
   margin-bottom: 4px;
 }
 
@@ -303,7 +170,7 @@ body {
   display: block;
   font-size: 15.5px;
   font-weight: 700;
-  color: #173b6c;
+  color: #193f75;
 }
 
 .btn-daftar-sekarang {
@@ -312,24 +179,30 @@ body {
   justify-content: center;
   width: 100%;
   height: 46px;
-  background-color: #ffc83d;
-  color: #173b6c;
+  background-color: #ffc333;
+  color: #193f75;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
-  border-radius: 8px;
+  border-radius: 10px;
   transition: background-color 0.2s ease;
 }
 
 .btn-daftar-sekarang:hover {
-  background-color: #dcb31d;
+  background-color: #dcae37;
 }
 
-/*Responsive*/
+.btn-daftar-sekarang.disabled {
+  background-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* ========== RESPONSIVE ========== */
 @media (max-width: 960px) {
   .detail-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
 
   .banner-img {
@@ -338,14 +211,6 @@ body {
 }
 
 @media (max-width: 680px) {
-  .navbar {
-    padding: 12px 20px;
-  }
-
-  .nav-menu {
-    display: none;
-  }
-
   .info-card {
     padding: 24px 20px;
   }

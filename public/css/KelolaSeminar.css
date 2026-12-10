@@ -73,7 +73,7 @@ ul { list-style: none; }
 }
 
 .logo { height: 60px; width: auto; display: block; }
-.logo-sidebar { height: 130px; margin: -35px 0 -35px -22px; }  /* diperbesar; margin negatif tup ruang kosong di gambar */
+.logo-sidebar { height: 130px; margin: -35px 0 -35px -22px; }  /* diperbesar; margin negatif menutup ruang kosong di gambar */
 
 .btn-close {
   font-size: 30px;
@@ -104,17 +104,26 @@ ul { list-style: none; }
   width: 44px; height: 44px;
   object-fit: contain;
   flex-shrink: 0;
-  filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%);
+  filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%)
 }
 
 /* saat di-hover: latar biru tua, teks & ikon putih */
 .menu-item:hover { background: var(--blue); color: #fff; }
 .menu-item:hover img,
 .menu-item.active img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(1);   /* putih saat hover/aktif */
 }
+.menu-item.active { background: var(--blue); color: #fff; }
+
 
 .menu-exit { margin-top: auto; }
+
+/* ========== MAIN ========== */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  transition: margin-left .3s ease;
+}
 
 /* ========== MAIN ========== */
 .main {

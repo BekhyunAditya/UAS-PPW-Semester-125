@@ -2,6 +2,9 @@
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
+$baseUrl = '/seminar-information-website/SIPENA/index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
 $isEdit = isset($seminar) && is_array($seminar) && !empty($seminar);
 $idSem = $isEdit && isset($seminar['id_seminar']) ? (int) $seminar['id_seminar'] : 0;
 
@@ -17,72 +20,100 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SIPENA - <?= $isEdit ? 'Edit Seminar' : 'Tambah Seminar' ?></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bevan&display=swap" rel="stylesheet">
-  <link href="https://fonts.cdnfonts.com/css/open-sauce-one" rel="stylesheet">
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/tambah_seminar.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bevan&family=Mulish:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/dashboard_panitia.css" />
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/tambah_seminar.css" />
 </head>
-<body>
-  <div class="app">
-    <aside class="sidebar" id="sidebar">
-      <div class="brand" id="brandToggle" title="Klik logo untuk menutup sidebar">
-        <img src="/seminar-information-website/SIPENA/public/assets/logo_sipena.png" alt="Logo SIPENA">
+<body class="collapsed">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-header">
+      <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+        <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-sidebar" />
+      </a>
+      <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
+    </div>
+
+    <nav class="menu">
+      <a href="<?= $baseUrl ?>?page=dashboard" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="" aria-hidden="true" />
+        <span>Dashboard</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item active">
+        <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="" aria-hidden="true" />
+        <span>Kelola Seminar</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="" aria-hidden="true" />
+        <span>Data Peserta</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/logoDaftar.png" alt="" aria-hidden="true" />
+        <span>Pendaftaran</span>
+      </a>
+
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/user-white.png" alt="" aria-hidden="true" />
+        <span>Profil Saya</span>
+      </a>
+    </nav>
+
+    <a href="<?= $baseUrl ?>?page=logout" class="menu-item menu-exit">
+      <img src="<?= $assetUrl ?>/assets/exit.png" alt="" aria-hidden="true" />
+      <span>Keluar</span>
+    </a>
+  </aside>
+
+  <!-- ================= KONTEN UTAMA ================= -->
+  <div class="main" id="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+          <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-topbar" />
+        </a>
       </div>
 
-      <nav class="navigation" aria-label="Navigasi utama">
-        <a class="nav-link" href="index.php?page=dashboard">
-          <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
-          <span>Dashboard</span>
-        </a>
-        <a class="nav-link active" href="index.php?page=kelola_seminar" aria-current="page">
-          <img src="/seminar-information-website/SIPENA/public/assets/kelola_seminar.png" alt="">
-          <span>Kelola Seminar</span>
-        </a>
-        <a class="nav-link" href="index.php?page=kelola_pendaftaran">
-          <img src="/seminar-information-website/SIPENA/public/assets/data_peserta.png" alt="">
-          <span>Data Peserta</span>
-        </a>
-        <a class="nav-link" href="index.php?page=kelola_pendaftaran">
-          <img src="/seminar-information-website/SIPENA/public/assets/pendaftaran.png" alt="">
-          <span>Pendaftaran</span>
-        </a>
-        <a class="nav-link" href="index.php?page=profile">
-          <img src="/seminar-information-website/SIPENA/public/assets/settings.png" alt="">
-          <span>Pengaturan</span>
-        </a>
-      </nav>
+      <!-- PROFIL + DROPDOWN -->
+      <div class="profile" id="profile">
+        <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
+          <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon" />
+          <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
+          <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron" />
+        </button>
 
-      <a class="nav-link logout" href="index.php?page=logout">
-        <img src="/seminar-information-website/SIPENA/public/assets/keluar.png" alt="">
-        <span>Keluar</span>
-      </a>
-    </aside>
+        <ul class="dropdown" id="dropdown">
+          <li><a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a></li>
+          <li class="divider"></li>
+          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
+        </ul>
+      </div>
+    </header>
 
-    <main class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-button" id="menuButton" type="button"
-                  aria-label="Buka atau tutup navigasi" aria-expanded="true">
-            <img src="/seminar-information-website/SIPENA/public/assets/menu.png" alt="">
-          </button>
-          <img class="top-logo" src="/seminar-information-website/SIPENA/public/assets/logo_sipena.png" alt="SIPENA">
-        </div>
-        <a href="index.php?page=profile" class="profile-button" style="text-decoration:none;">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile.png" alt="">
-          <span><?= htmlspecialchars($namaPanitia) ?></span>
-          <span class="chevron"></span>
-        </a>
-      </header>
-
-      <section class="content">
-        <div class="page-heading">
-          <h1><?= $isEdit ? 'Edit Seminar' : 'Tambah Seminar' ?></h1>
-          <p>Isi detail kegiatan yang akan ditampilkan kepada peserta.</p>
-        </div>
+    <!-- ISI HALAMAN -->
+    <main class="content">
+      <section class="page-header">
+        <h1><?= $isEdit ? 'Edit Seminar' : 'Tambah Seminar' ?></h1>
+        <p class="subtitle">Isi detail kegiatan yang akan ditampilkan kepada peserta.</p>
+      </section>
 
         <?php if ($error !== ''): ?>
           <div style="color: #b91c1c; background: #fee2e2; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px;">
@@ -136,30 +167,45 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
             <button class="button button-primary" type="submit"><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Seminar' ?></button>
           </div>
         </form>
-      </section>
     </main>
   </div>
 
   <script>
-    const menuButton = document.getElementById('menuButton');
-    const sidebar = document.getElementById('sidebar');
+    const body = document.body;
+    const btnBurger = document.getElementById('btnBurger');
+    const btnClose = document.getElementById('btnClose');
 
-    if (window.innerWidth <= 760) {
-      sidebar.classList.add('collapsed');
-      menuButton.setAttribute('aria-expanded', 'false');
+    function setSidebarState(isOpen) {
+      body.classList.toggle('collapsed', !isOpen);
+      btnBurger.setAttribute('aria-expanded', isOpen);
     }
 
-    function toggleSidebar() {
-      sidebar.classList.toggle('collapsed');
-      const isOpen = !sidebar.classList.contains('collapsed');
-      menuButton.setAttribute('aria-expanded', isOpen);
-    }
+    btnBurger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSidebarState(body.classList.contains('collapsed'));
+    });
 
-    menuButton.addEventListener('click', toggleSidebar);
+    btnClose.addEventListener('click', () => setSidebarState(false));
 
-    document.getElementById('brandToggle').addEventListener('click', function () {
-      if (!sidebar.classList.contains('collapsed')) {
-        toggleSidebar();
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !body.classList.contains('collapsed')) {
+        setSidebarState(false);
+      }
+    });
+
+    const profile = document.getElementById('profile');
+    const profileBtn = document.getElementById('profileBtn');
+
+    profileBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = profile.classList.toggle('open');
+      profileBtn.setAttribute('aria-expanded', open);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!profile.contains(e.target)) {
+        profile.classList.remove('open');
+        profileBtn.setAttribute('aria-expanded', 'false');
       }
     });
   </script>

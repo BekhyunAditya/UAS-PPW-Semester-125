@@ -1,76 +1,16 @@
-*{
-	margin: 0;
-	padding:0;
-	box-sizing: border-box;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
 }
 
 body {
-	font-family: 'Open Sauce Sans', sans-serif;
-	color: #193F75;
-	background-image: url(/seminar-information-website/SIPENA/public/assets/background-gradient.png);
-}
-
-/*Navbar*/
-.navbar {
-	height: 80px;
-	display: flex;
-	align-items: center;
-    justify-content: space-between;
-    padding: 0 36px 0 20px;
-    border-bottom: 1.5px solid #193f75;
-    background-color: #ffffff;
-}
-
-.logo{
-	font-family: 'Bevan', serif;
-}
-
-.logo img{
-	width: 190px;
-  margin-top: 18px;
-    height: auto;
-    object-fit: contain;
-}
-
-.nav-menu {
-    display: flex;
-    align-items: center;
-    gap: 50px;
-    margin-left: auto;
-    margin-right: 200px;
-}
-
-.nav-menu a {
-    text-decoration: none;
+    font-family: 'Open Sauce Sans', sans-serif;
     color: #193f75;
-    font-size: 20px;
-    font-weight: 600;
-    position: relative;
-    padding: 12px 5px;
-}
-
-/* Garis kuning default */
-.nav-menu a::after {
-    content: "";
-    position: absolute;
-    width: 0;
-    height: 4px;
-    background-color: #ffc333;
-    border-radius: 10px;
-    bottom: 0;
-    left: 0;
-}
-
-/* Hover: langsung muncul, lebih tipis */
-.nav-menu a:hover:not(.active)::after {
-    width: 100%;
-    height: 3px;
-}
-
-/* Menu aktif: tetap terlihat dan lebih tebal */
-.nav-menu a.active::after {
-    width: 100%;
-    height: 6px;
+    background-color: #ffffff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .btn-masuk,
@@ -84,6 +24,7 @@ body {
     font-weight: 600;
     font-size: 15px;
     transition: 0.3s ease;
+    white-space: nowrap;
 }
 
 .btn-masuk {
@@ -109,26 +50,15 @@ body {
     color: #193f75;
 }
 
-/*Hero*/
+/* Hero (Gradasi Biru Lembut) */
 .hero {
     min-height: 438px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 35px 0 30px 7.5%;
-}
-
-.hero {
-    min-height: 438px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 35px 0 30px 7.5%;
-
-    background-image: url("images/background-gradient.png");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    padding: 35px 7.5% 30px;
+    gap: 32px;
+    background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
 }
 
 .hero-content {
@@ -138,24 +68,25 @@ body {
 
 .hero-content h1 {
     font-family: 'Bevan', serif;
-    font-size: 62px;
+    font-size: 58px;
     font-weight: 400;
+    line-height: 1.1;
     color: #193f75;
-    margin-bottom: 0;
+    margin-bottom: 4px;
 }
 
 .hero-content h2 {
     font-family: 'Bevan', serif;
-    font-size: 34px;
-    line-height: 1.3;
-    font-weight: 200;
+    font-size: 32px;
+    line-height: 1.25;
+    font-weight: 400;
     color: #193f75;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
 }
 
 .hero-content p {
-    font-size: 24px;
-    line-height: 1.3;
+    font-size: 20px;
+    line-height: 1.35;
     margin-bottom: 22px;
     color: #193f75;
 }
@@ -163,15 +94,15 @@ body {
 .btn-seminar {
     display: inline-flex;
     align-items: center;
-    gap: 15px;
+    gap: 14px;
     padding: 12px 24px;
     background-color: #2866a8;
-    color: white;
+    color: #ffffff;
     text-decoration: none;
-    font-size: 19px;
-    font-weight: bold;
-    border-radius: 12px;
-    transition: 0.3s;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 10px;
+    transition: background-color 0.3s ease;
 }
 
 .btn-seminar:hover {
@@ -179,10 +110,9 @@ body {
 }
 
 .btn-seminar span {
-    font-size: 23px;
+    font-size: 21px;
 }
 
-/*Hero Image*/
 .hero-image {
     width: 55%;
     display: flex;
@@ -192,19 +122,20 @@ body {
 
 .hero-image img {
     width: 100%;
-    max-width: 550px;
+    max-width: 520px;
     height: auto;
     object-fit: contain;
+    display: block;
 }
 
-/*Features*/
+/* Features */
 .features {
+    flex: 1;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: space-around;
-    min-height: 150px;
     background-color: #ffffff;
-    padding: 15px 30px;
+    padding: 28px 30px 0;
 }
 
 .feature-item {
@@ -214,28 +145,40 @@ body {
     align-items: center;
     justify-content: center;
     text-align: center;
-    min-height: 120px;
+    gap: 10px;
+    padding: 0 20px 28px;
 }
 
 .feature-item:not(:last-child) {
-    border-right: 2px solid #c5cbd3;
+    border-right: 1.5px solid #c5cbd3;
 }
 
 .feature-item img {
-    width: 65px;
-    height: 65px;
+    width: 54px;
+    height: 54px;
     object-fit: contain;
-    margin-bottom: 5px;
+    display: block;
 }
 
 .feature-item p {
-    font-size: 20px;
-    line-height: 1.3;
+    font-size: 18px;
+    line-height: 1.35;
+    font-weight: 600;
     color: #193f75;
 }
 
-/*Responsive*/
+/* Responsive */
+@media (max-width: 992px) {
+    .nav-menu {
+        gap: 28px;
+    }
+}
+
 @media (max-width: 768px) {
+    body {
+        min-height: auto;
+        display: block;
+    }
 
     .navbar {
         height: auto;
@@ -260,9 +203,10 @@ body {
         font-size: 15px;
     }
 
-    .nav-button a {
+    .btn-masuk,
+    .btn-daftar {
         font-size: 13px;
-        padding: 10px 12px;
+        padding: 8px 14px;
     }
 
     .hero {
@@ -276,38 +220,41 @@ body {
     }
 
     .hero-content h1 {
-        font-size: 48px;
+        font-size: 44px;
     }
 
     .hero-content h2 {
-        font-size: 27px;
+        font-size: 24px;
     }
 
     .hero-content p {
-        font-size: 18px;
+        font-size: 17px;
     }
 
     .hero-image {
         width: 100%;
-        margin-top: 25px;
+        margin-top: 15px;
     }
 
     .hero-image img {
-        max-width: 400px;
+        max-width: 380px;
     }
 
     .features {
         flex-direction: column;
-        gap: 15px;
+        align-items: center;
+        gap: 18px;
+        padding: 24px 30px;
     }
 
     .feature-item {
         width: 100%;
-        padding: 15px;
+        padding: 12px;
     }
 
     .feature-item:not(:last-child) {
         border-right: none;
-        border-bottom: 2px solid #c5cbd3;
+        border-bottom: 1.5px solid #c5cbd3;
+        padding-bottom: 18px;
     }
 }
