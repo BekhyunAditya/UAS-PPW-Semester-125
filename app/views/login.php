@@ -20,6 +20,8 @@ $userModel = new UserModel($pdo);
 $rememberTokenModel = new RememberTokenModel($pdo);
 petRideRestoreRememberedSession($userModel, $rememberTokenModel);
 
+$courierLoginMode = (($_GET['role'] ?? '') === 'courier');
+
 $loggedInUser = $_SESSION['user'] ?? null;
 if (is_array($loggedInUser)) {
     $dashboardByRole = [
@@ -39,7 +41,7 @@ if (is_array($loggedInUser)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | PetRide</title>
+    <title><?= $courierLoginMode ? 'Courier Login' : 'Login' ?> | PetRide</title>
     <link rel="stylesheet" href="../../public/css/style.css">
     <link rel="stylesheet" href="../../public/css/auth.css">
 </head>
@@ -67,15 +69,19 @@ if (is_array($loggedInUser)) {
             <div class="auth-heading">
                 <span class="auth-icon">🐾</span>
 
-                <h1 data-en="Welcome Back!" data-id="Selamat Datang Kembali!">
-                    Welcome Back!
-                </h1>
-
-                <p
-                    data-en="Log in to continue your PetRide journey."
-                    data-id="Masuk untuk melanjutkan perjalanan Anda bersama PetRide.">
-                    Log in to continue your PetRide journey.
-                </p>
+                <?php if ($courierLoginMode): ?>
+                    <h1 data-en="Courier Login" data-id="Masuk Kurir">Courier Login</h1>
+                    <p data-en="Sign in to manage your assigned pet journeys."
+                        data-id="Masuk untuk mengelola perjalanan hewan yang ditugaskan kepada Anda.">
+                        Sign in to manage your assigned pet journeys.
+                    </p>
+                <?php else: ?>
+                    <h1 data-en="Welcome Back!" data-id="Selamat Datang Kembali!">Welcome Back!</h1>
+                    <p data-en="Log in to continue your PetRide journey."
+                        data-id="Masuk untuk melanjutkan perjalanan Anda bersama PetRide.">
+                        Log in to continue your PetRide journey.
+                    </p>
+                <?php endif; ?>
             </div>
 
             <div id="saved-accounts" class="saved-accounts" hidden>
@@ -146,18 +152,35 @@ if (is_array($loggedInUser)) {
 
             </form>
 
-            <div class="auth-divider">
-                <span data-en="Don't have an account?"
-                    data-id="Belum memiliki akun?">
-                    Don't have an account?
-                </span>
-            </div>
-
-            <a href="register.php" class="register-link"
-                data-en="Create an Account"
-                data-id="Buat Akun">
-                Create an Account
-            </a>
+            <?php if ($courierLoginMode): ?>
+                <div class="auth-divider">
+                    <span data-en="New to PetRide as a courier?" data-id="Baru bergabung sebagai kurir?">
+                        New to PetRide as a courier?
+                    </span>
+                </div>
+                <a href="courier-register.php" class="register-link"
+                    data-en="Create a Courier Account" data-id="Buat Akun Kurir">
+                    Create a Courier Account
+                </a>
+                <p class="auth-role-links">
+                    <a href="login.php" data-en="Customer / Admin Login" data-id="Masuk Pelanggan / Admin">Customer / Admin Login</a>
+                </p>
+            <?php else: ?>
+                <div class="auth-divider">
+                    <span data-en="Don't have an account?" data-id="Belum memiliki akun?">
+                        Don't have an account?
+                    </span>
+                </div>
+                <a href="register.php" class="register-link"
+                    data-en="Create an Account" data-id="Buat Akun">
+                    Create an Account
+                </a>
+                <p class="auth-role-links">
+                    <a href="login.php?role=courier" data-en="Courier Login" data-id="Masuk Kurir">Courier Login</a>
+                    <span> · </span>
+                    <a href="courier-register.php" data-en="Become a Courier" data-id="Daftar sebagai Kurir">Become a Courier</a>
+                </p>
+            <?php endif; ?>
 
         </section>
 
