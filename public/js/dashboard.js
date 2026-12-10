@@ -136,8 +136,8 @@ function applyBookingFilter() {
     if (visibleCount === 0) {
         emptyBookingsMessage.textContent = allCustomerOrders.length === 0
             ? (currentLanguage() === "id"
-                ? "Anda belum memiliki pesanan. Pesan perjalanan pertama hewan Anda!"
-                : "You do not have any bookings yet. Book your pet's first ride!")
+                ? "Belum ada pesanan untuk akun " + (accountContext?.dataset.userEmail || "ini") + " (akun #" + (accountContext?.dataset.userId || "—") + "). Pastikan Anda masuk menggunakan akun yang dipakai saat membuat pesanan."
+                : "No bookings are linked to " + (accountContext?.dataset.userEmail || "this account") + " (account #" + (accountContext?.dataset.userId || "—") + "). Make sure you are signed in with the same customer account used to book.")
             : (currentLanguage() === "id"
                 ? "Belum ada pesanan dalam kategori ini."
                 : "There are no bookings in this category yet.");
