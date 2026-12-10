@@ -37,11 +37,15 @@ class OrderModel
         int $serviceId,
         string $pickupLocation,
         string $destination,
-        string $pickupDate
+        string $pickupDate,
+        ?string $pickupTime = null,
+        ?string $notes = null
     ): int {
         $pickupLocation = trim($pickupLocation);
         $destination = trim($destination);
         $pickupDate = trim($pickupDate);
+        $pickupTime = $pickupTime !== null ? trim($pickupTime) : null;
+        $notes = $notes !== null ? trim($notes) : null;
 
         if ($userId <= 0 || $petId <= 0 || $serviceId <= 0) {
             throw new InvalidArgumentException('Valid customer, pet, and service IDs are required.');
@@ -49,6 +53,20 @@ class OrderModel
 
         if ($pickupLocation === '' || $destination === '' || $pickupDate === '') {
             throw new InvalidArgumentException('Pickup location, destination, and pickup date are required.');
+        }
+
+        $date = DateTime::createFromFormat('!Y-m-d', $pickupDate);
+        if (!$date || $date->format('Y-m-d') !== $pickupDate) {
+            throw new InvalidArgumentException('Pickup date must be a valid date.');
+        }
+        if ($date < new DateTime('today')) {
+            throw new InvalidArgumentException('Pickup date cannot be in the past.');
+        }
+        if ($pickupTime !== null && $pickupTime !== '' && !preg_match('/^(?:[01]\\d|2[0-3]):[0-5]\\d$/', $pickupTime)) {
+            throw new InvalidArgumentException('Pickup time must be a valid 24-hour time.');
+        }
+        if ($notes !== null && mb_strlen($notes) > 1000) {
+            throw new InvalidArgumentException('Booking notes cannot exceed 1000 characters.');
         }
 
         $petCheck = $this->pdo->prepare(
@@ -84,6 +102,8 @@ class OrderModel
                 lokasi_penjemputan,
                 lokasi_tujuan,
                 tanggal_penjemputan,
+                waktu_penjemputan,
+                catatan_pesanan,
                 total_harga
              ) VALUES (
                 :id_user,
@@ -92,6 +112,8 @@ class OrderModel
                 :lokasi_penjemputan,
                 :lokasi_tujuan,
                 :tanggal_penjemputan,
+                :waktu_penjemputan,
+                :catatan_pesanan,
                 :total_harga
              )'
         );
@@ -102,6 +124,8 @@ class OrderModel
             ':lokasi_penjemputan' => $pickupLocation,
             ':lokasi_tujuan' => $destination,
             ':tanggal_penjemputan' => $pickupDate,
+            ':waktu_penjemputan' => $pickupTime !== '' ? $pickupTime : null,
+            ':catatan_pesanan' => $notes !== '' ? $notes : null,
             ':total_harga' => (float) $servicePrice,
         ]);
 
@@ -255,6 +279,8 @@ class OrderModel
                     p.lokasi_penjemputan,
                     p.lokasi_tujuan,
                     p.tanggal_penjemputan,
+                    p.waktu_penjemputan,
+                    p.catatan_pesanan,
                     p.status_pesanan,
                     p.total_harga,
                     u.nama AS nama_pelanggan,
