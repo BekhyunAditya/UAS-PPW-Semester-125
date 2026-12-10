@@ -406,3 +406,38 @@
     background: #fff0f0;
     color: #9b3434;
 }
+
+
+.dashboard-account-context {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-account-context strong {
+    color: var(--navy);
+    font-weight: 700;
+}
+
+.dashboard-booking-notice {
+    margin: 0 0 16px;
+    padding: 13px 15px;
+    border: 1px solid #cfe1d6;
+    border-radius: 9px;
+    background: #f2faf5;
+    color: #285b3f;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.dashboard-booking-notice.is-warning {
+    border-color: #efd9a9;
+    background: #fff9eb;
+    color: #77520b;
+}
+
+.dashboard-booking-notice[hidden] {
+    display: none;
+}
