@@ -23,7 +23,7 @@ const formatRupiah = value => {
 let allCustomerOrders = [];
 let selectedBookingFilter = "all";
 
-const currentLanguage = () => localStorage.getItem("petride-language") || "en";
+const dashboardLanguage = () => localStorage.getItem("petride-language") || "en";
 
 const bookingStatusLabels = {
     pending: { en: "Pending", id: "Menunggu", css: "status-pending", period: "active" },
