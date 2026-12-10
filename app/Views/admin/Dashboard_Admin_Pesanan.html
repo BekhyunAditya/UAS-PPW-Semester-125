@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Pesanan</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Pesanan.css">
+    <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
+</head>
+<body>
+    <nav>
+        <div class="Logo">
+            <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+        </div>
+        <ul class="nav-links">
+            <li><a href="#">Karyawan</a></li>
+            <li><a href="#">Penugasan</a></li>
+            <li><a href="#">Pesanan</a></li>
+            <li><a href="#">Gudang</a></li>
+        </ul>
+        <div class="Akun">
+            <p>Admin-1</p>
+            <button class="btn-akun">
+                <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+            </button>
+        </div>
+    </nav>
+
+    <section class="hero-layanan-kleanly py-1">
+        <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+            <div class="Gambar-kiri">
+                <div class="kalender-card">
+                    <div class="kalender-header">
+                        <button type="button" id="prevMonth">&#10094;</button>
+                        <h3 id="monthYear">Desember 2026</h3>
+                        <button type="button" id="nextMonth">&#10095;</button>
+                    </div>
+                    <div class="kalender-hari">
+                        <span>Min</span>
+                        <span>Sen</span>
+                        <span>Sel</span>
+                        <span>Rab</span>
+                        <span>Kam</span>
+                        <span>Jum</span>
+                        <span>Sab</span>
+                    </div>
+                    <div class="kalender-tanggal" id="calendarDays"></div>
+                </div>
+            </div>
+            <div class="Kata-hero">
+                <h1 id="tanggalHariIni" style="font-size: 36px;">Hari ini tanggal Selasa, 8 Desember 2026</h1>
+                <div class="jam-digital" id="jamSekarang">15:07:00</div>
+                <p style="font-size: 20px;">Selamat bekerja</p>
+            </div>
+        </div>
+    </section>
+    <section class="daftar-pesanan">
+        <h1 class="DP-H">Daftar Pesanan</h1>
+        <div class="Pesanan-card-fluid d-flex px-3 gap-5">
+            <div class="informasi-card-fluid d-flex ">
+                <div class="profil-account">
+                    <img src="img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+                    <p>Mas Mufti</p>
+                    <p>0812984396242</p>
+                </div>
+                <div class="Orders-account">
+                    <div class="top-orders-account">
+                        <div class="right-top-orders-account">
+                            <h> Jasa          : </h>
+                            <h> Ukuran Rumah  : </h>
+                            <h> Tingkat kotor : </h>
+                        </div>
+                        <div class="choosen-user">
+                            <p>Pembersih Event</p>
+                            <p>Besar (750 M+)</p>
+                            <p>Sangat Kotor</p>
+                        </div>
+                        <div class="left-top-orders-account">
+                            <h> Waktu Pengerjaan </h>
+                            <h> 12.00 - 15.00 </h>
+                            <h> Tanggal Pengerjaan </h>
+                            <h> 17 - 08 - 2026 </h>
+
+                        </div>
+                    </div>
+                    <div class="bottom-orders-account">
+                        <div class="right-bottom-orders-account">
+                            <p>
+                                jl. panjang no 5 rt/rw 07/04, sukabumi selatan kebon jeruk jakarta barat (sebelah indomaret), KOTA JAKARTA BARAT - KEBON JERUK, DKI JAKARTA, ID 11560
+                                
+                            </p>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="confirm-card-fluid d-flex ">
+                <div class="status">
+                    <h>Status</h>
+                    <p>Menunggu Konfirmasi</p>
+                    
+                </div>
+                <div class="confirm-btn">
+                    <button class="cfm-btn">Konfirmasi</button>
+
+                </div>
+            
+                
+            </div>
+
+        </div>
+        <br>
+        <br>
+        <br>
+        <div class="Pesanan-card-fluid d-flex px-3 gap-5">
+            <div class="informasi-card-fluid d-flex ">
+                <div class="profil-account">
+                    <img src="img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+                    <p>Mas Mufti</p>
+                    <p>0812984396242</p>
+                </div>
+                <div class="Orders-account">
+                    <div class="top-orders-account">
+                        <div class="right-top-orders-account">
+                            <h> Jasa          : </h>
+                            <h> Ukuran Rumah  : </h>
+                            <h> Tingkat kotor : </h>
+                        </div>
+                        <div class="choosen-user">
+                            <p>Pembersih Event</p>
+                            <p>Besar (750 M+)</p>
+                            <p>Sangat Kotor</p>
+                        </div>
+                        <div class="left-top-orders-account">
+                            <h> Waktu Pengerjaan </h>
+                            <h> 12.00 - 15.00 </h>
+                            <h> Tanggal Pengerjaan </h>
+                            <h> 17 - 08 - 2026 </h>
+
+                        </div>
+                    </div>
+                    <div class="bottom-orders-account">
+                        <div class="right-bottom-orders-account">
+                            <p>
+                                jl. panjang no 5 rt/rw 07/04, sukabumi selatan kebon jeruk jakarta barat (sebelah indomaret), KOTA JAKARTA BARAT - KEBON JERUK, DKI JAKARTA, ID 11560
+                                
+                            </p>
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="confirm-card-fluid d-flex ">
+                <div class="status">
+                    <h>Status</h>
+                    <p>Menunggu Konfirmasi</p>
+                    
+                </div>
+                <div class="confirm-btn">
+                    <button class="cfm-btn">Konfirmasi</button>
+
+                </div>
+            
+                
+            </div>
+
+        </div>
+    </section>
+    <footer class="footer-layanan py-3">
+        <div class="logo-footer">
+            <img src="/img/Logo_Kleanly.png">
+            
+        </div>
+        <ul class="foot-links">
+            <li> <a href="#">Karyawan</a></li>
+            <li> <a href="#">Penugasan</a></li>
+            <li> <a href="#">Pesanan</a></li>
+            <li> <a href="#">Gudang</a></li>
+        </ul>
+        <div class="foot-logos">
+            <img src="/img/Facebook.png">
+            <img src="/img/X.png">
+            <img src="/img/Google.png">
+        </div>
+        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved  </p>
+    </footer>
+
+    <script>
+        const monthYearEl = document.getElementById("monthYear");
+        const calendarDaysEl = document.getElementById("calendarDays");
+        const prevBtn = document.getElementById("prevMonth");
+        const nextBtn = document.getElementById("nextMonth");
+        const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const tanggalEl = document.getElementById("tanggalHariIni");
+        const jamEl = document.getElementById("jamSekarang");
+
+
+        const namaBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        let tanggalSekarang = new Date();
+        let bulanTampil = tanggalSekarang.getMonth();
+        let tahunTampil = tanggalSekarang.getFullYear();
+
+        function renderKalender(bulan, tahun) {
+            calendarDaysEl.innerHTML = "";
+            monthYearEl.textContent = `${namaBulan[bulan]} ${tahun}`;
+
+            const hariPertama = new Date(tahun, bulan, 1).getDay();
+            const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+
+            for (let i = 0; i < hariPertama; i++) {
+                const kosong = document.createElement("div");
+                calendarDaysEl.appendChild(kosong);
+            }
+
+            for (let tgl = 1; tgl <= jumlahHari; tgl++) {
+                const kotakTgl = document.createElement("div");
+                kotakTgl.textContent = tgl;
+
+                if (
+                    tgl === tanggalSekarang.getDate() &&
+                    bulan === tanggalSekarang.getMonth() &&
+                    tahun === tanggalSekarang.getFullYear()
+                ) {
+                    kotakTgl.classList.add("hari-ini");
+                }
+
+                calendarDaysEl.appendChild(kotakTgl);
+            }
+        }
+        function updateWaktu() {
+            const sekarang = new Date();
+            const hari = namaHari[sekarang.getDay()];
+            const tgl = sekarang.getDate();
+            const bln = namaBulan[sekarang.getMonth()];
+            const thn = sekarang.getFullYear();
+
+            const jam = String(sekarang.getHours()).padStart(2, "0");
+            const menit = String(sekarang.getMinutes()).padStart(2, "0");
+            const detik = String(sekarang.getSeconds()).padStart(2, "0");
+
+            tanggalEl.textContent = `Hari ini tanggal ${hari}, ${tgl} ${bln} ${thn}`;
+            jamEl.textContent = `${jam}:${menit}:${detik} `;
+        }  
+
+        prevBtn.addEventListener("click", () => {
+            bulanTampil--;
+            if (bulanTampil < 0) {
+                bulanTampil = 11;
+                tahunTampil--;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            bulanTampil++;
+            if (bulanTampil > 11) {
+                bulanTampil = 0;
+                tahunTampil++;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        renderKalender(bulanTampil, tahunTampil);
+        updateWaktu();
+        setInterval(updateWaktu, 1000);
+
+
+
+
+    </script>
+
+</body>
+</html>
