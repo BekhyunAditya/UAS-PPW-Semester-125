@@ -271,6 +271,59 @@ try {
         'Database viewer rejects tables outside its allowlist.'
     );
 
+    controllerTest(
+        $databaseController->deleteRecord($customer, 'hewan', $petId)['http_status'] === 403,
+        'Non-admin users cannot delete records through the database viewer.'
+    );
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'users', $adminId)['http_status'] === 403,
+        'Administrator accounts are protected from deletion.'
+    );
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'hewan', $petId)['http_status'] === 409,
+        'A pet used by an order cannot be deleted.'
+    );
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'layanan', $serviceId)['http_status'] === 409,
+        'A service used by an order cannot be deleted.'
+    );
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'users', $customerId)['http_status'] === 409,
+        'An account with booking history cannot be deleted.'
+    );
+
+    $unusedPetId = $petModel->create($customerId, 'Unused Test Pet', 'Cat');
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'hewan', $unusedPetId)['success']
+            && $petModel->findById($unusedPetId) === null,
+        'Admin can delete an unused pet.'
+    );
+
+    $unusedServiceId = $serviceModel->create('Unused Test Service', 'Safe to remove', 25000);
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'layanan', $unusedServiceId)['success']
+            && $serviceModel->findById($unusedServiceId) === null,
+        'Admin can delete a service that no order uses.'
+    );
+
+    $temporaryUserId = $userModel->create(
+        'Temporary Delete Test',
+        'delete-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+    $temporaryPetId = $petModel->create($temporaryUserId, 'Temporary Pet', 'Dog');
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'users', $temporaryUserId)['success']
+            && $userModel->findById($temporaryUserId) === null
+            && $petModel->findById($temporaryPetId) === null,
+        'Admin can delete an unused account and its linked pets.'
+    );
+
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'payments', 1)['http_status'] === 403,
+        'Payment records cannot be deleted through the database viewer.'
+    );
+
     $pdo->rollBack();
 
     echo "\nAll controller tests passed. Test data was rolled back.\n";
