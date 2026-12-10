@@ -345,7 +345,7 @@ try {
         petRideApiRespond($paymentController->updateStatus($actor, $paymentId, $status));
     }
 
-    // Read-only database viewer. DatabaseController enforces admin access.
+    // Admin database viewer and guarded record deletion. DatabaseController enforces access and table allowlists.
     if ($segments === ['database'] && $method === 'GET') {
         petRideApiRespond($databaseController->getOverview($actor));
     }
@@ -354,6 +354,11 @@ try {
         $page = filter_var($_GET['page'] ?? 1, FILTER_VALIDATE_INT);
         $page = $page === false ? 1 : max(1, $page);
         petRideApiRespond($databaseController->getTableData($actor, $segments[1], $page));
+    }
+
+    if (count($segments) === 3 && $segments[0] === 'database' && $method === 'DELETE') {
+        $recordId = petRideApiId($segments[2]);
+        petRideApiRespond($databaseController->deleteRecord($actor, $segments[1], $recordId));
     }
 
     petRideApiRespond([
