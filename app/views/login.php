@@ -1,4 +1,40 @@
 
+<?php
+declare(strict_types=1);
+
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
+}
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/RememberTokenModel.php';
+require_once __DIR__ . '/../includes/remember_auth.php';
+
+$userModel = new UserModel($pdo);
+$rememberTokenModel = new RememberTokenModel($pdo);
+petRideRestoreRememberedSession($userModel, $rememberTokenModel);
+
+$loggedInUser = $_SESSION['user'] ?? null;
+if (is_array($loggedInUser)) {
+    $dashboardByRole = [
+        'admin' => 'admin-dashboard.php',
+        'courier' => 'courier-dashboard.php',
+        'customer' => 'dashboard.php',
+    ];
+    $role = (string) ($loggedInUser['role'] ?? '');
+    if (isset($dashboardByRole[$role])) {
+        header('Location: ' . $dashboardByRole[$role]);
+        exit;
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,6 +79,12 @@
                 </p>
             </div>
 
+            <div id="saved-accounts" class="saved-accounts" hidden>
+                <p class="saved-accounts-heading" data-en="Quick switch · Saved accounts" data-id="Ganti cepat · Akun tersimpan">Quick switch · Saved accounts</p>
+                <p class="saved-accounts-help" data-en="Choose an email below, then enter its password." data-id="Pilih email di bawah, lalu masukkan kata sandinya.">Choose an email below, then enter its password.</p>
+                <div id="saved-account-list" class="saved-account-list"></div>
+            </div>
+
             <form id="login-form">
 
                 <div class="form-group">
@@ -83,7 +125,7 @@
 
                 <div class="form-options">
                     <label class="remember-option">
-                        <input type="checkbox" name="remember">
+                        <input type="checkbox" id="remember-me" name="remember_me" value="1">
                         <span data-en="Remember me" data-id="Ingat saya">
                             Remember me
                         </span>
