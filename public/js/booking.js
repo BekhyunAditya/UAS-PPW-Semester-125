@@ -40,11 +40,11 @@ function populatePets() {
     const select = byId("pet-id");
     select.replaceChildren(new Option("Select your pet", ""));
     customerPets.forEach(pet => {
-        const label = [pet.nama_hewan, pet.jenis_hewan, pet.ras].filter(Boolean).join(" · ");
+        const ageLabel = pet.umur !== null && pet.umur !== "" ? pet.umur + " yr" : "";
+        const label = [pet.nama_hewan, pet.jenis_hewan, pet.ras, ageLabel].filter(Boolean).join(" · ");
         select.add(new Option(label, pet.id_hewan));
     });
     select.disabled = customerPets.length === 0;
-    byId("quick-add-pet").hidden = customerPets.length > 0;
     updateSubmitAvailability();
 }
 
@@ -108,8 +108,12 @@ byId("quick-add-pet-form").addEventListener("submit", async event => {
     const payload = {
         pet_name: byId("new-pet-name").value.trim(),
         pet_type: byId("new-pet-type").value,
-        breed: byId("new-pet-breed").value.trim()
+        breed: byId("new-pet-breed").value.trim(),
+        age: byId("new-pet-age").value === "" ? null : Number(byId("new-pet-age").value),
+        notes: byId("new-pet-notes").value.trim()
     };
+    const saveButton = byId("save-pet-button");
+    saveButton.disabled = true;
     try {
         const result = await apiRequest("pets", {
             method: "POST",
@@ -120,9 +124,11 @@ byId("quick-add-pet-form").addEventListener("submit", async event => {
         populatePets();
         byId("pet-id").value = String(result.pet_id);
         byId("quick-add-pet-form").reset();
-        setMessage(message, "Pet saved. You can continue with your booking.");
+        setMessage(message, "Pet saved. You can select it in your booking below.");
     } catch (error) {
         setMessage(message, error.message, true);
+    } finally {
+        saveButton.disabled = false;
     }
 });
 
