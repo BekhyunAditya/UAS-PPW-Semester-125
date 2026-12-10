@@ -59,7 +59,7 @@ try {
     $router->dispatch($request);
 } catch (Throwable $e) {
     // Error tak terduga (termasuk kesalahan saat memuat file di atas) berakhir di sini
-    error_log($e);
+    error_log((string)$e);
     ob_clean();
 
     $pesan = !empty($config['debug'])
