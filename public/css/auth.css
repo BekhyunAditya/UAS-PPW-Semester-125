@@ -124,3 +124,17 @@
         flex-wrap: wrap;
     }
 }
+
+
+/* Registration Page */
+.register-card {
+    max-width: 500px;
+}
+
+.register-card .auth-heading {
+    margin-bottom: 25px;
+}
+
+.register-card .form-group {
+    margin-bottom: 16px;
+}
