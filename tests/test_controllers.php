@@ -324,6 +324,19 @@ try {
         'Payment records cannot be deleted through the database viewer.'
     );
 
+    $temporaryCourierUserId = $userModel->create(
+        'Temporary Courier Profile Test',
+        'courier-delete-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+    $temporaryCourierId = $courierModel->createForUser($temporaryCourierUserId);
+    controllerTest(
+        $databaseController->deleteRecord($admin, 'kurir', $temporaryCourierId)['success']
+            && $courierModel->findById($temporaryCourierId) === null
+            && $userModel->findById($temporaryCourierUserId) !== null,
+        'Admin can remove a courier profile without deleting the user account.'
+    );
+
     $pdo->rollBack();
 
     echo "\nAll controller tests passed. Test data was rolled back.\n";
