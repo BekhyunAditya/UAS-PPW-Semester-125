@@ -123,7 +123,7 @@
                 layanan: " Services used by existing bookings are protected."
             };
             const prompt = "Delete " + label + " from " + table + "?"
-                + (warnings[table] || " This action cannot be undone());
+                + (warnings[table] || " This action cannot be undone.");
 
             if (!window.confirm(prompt)) {
                 return;
