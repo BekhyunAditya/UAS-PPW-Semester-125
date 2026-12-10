@@ -7,13 +7,12 @@ const bookingsErrorMessage = document.getElementById("bookings-error");
 const bookingNotice = document.getElementById("booking-notice");
 const accountContext = document.getElementById("customer-account-context");
 
-const rupiahNumberFormatter = new Intl.NumberFormat("id-ID", {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-});
 const formatRupiah = value => {
     const amount = Number(value);
-    return Number.isFinite(amount) ? "Rp " + rupiahNumberFormatter.format(amount) : "—";
+    if (!Number.isFinite(amount)) return "—";
+    const wholeRupiah = String(Math.round(amount));
+    const groupedRupiah = wholeRupiah.replace(/\\B(?=(\\d{3})+(?!\\d))/g, ".");
+    return "Rp " + groupedRupiah;
 };
 
 let allCustomerOrders = [];
