@@ -20,6 +20,10 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+// Prevent protected pages from being restored from a browser cache after logout.
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
 $requiredRole = isset($requiredRole) ? (string) $requiredRole : '';
 $validRoles = ['admin', 'courier', 'customer'];
 
