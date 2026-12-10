@@ -1,3 +1,7 @@
+<?php
+$requiredRole = 'courier';
+require_once __DIR__ . '/../includes/auth_guard.php';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +23,7 @@
 
         <div class="nav-actions">
             <button id="language-toggle" class="language-toggle" type="button">🇬🇧 EN</button>
-            <a href="home.php" class="login-link" data-en="Log Out" data-id="Keluar">Log Out</a>
+            <a href="home.php" class="login-link" data-logout data-en="Log Out" data-id="Keluar">Log Out</a>
         </div>
     </header>
 
@@ -200,5 +204,6 @@
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/courier.js"></script>
+    <script src="../../public/js/session.js"></script>
 </body>
 </html>
