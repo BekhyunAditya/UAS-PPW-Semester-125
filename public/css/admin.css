@@ -470,3 +470,23 @@
         flex-direction: column;
     }
 }
+
+
+/* Database viewer shortcut in the admin welcome area */
+.admin-welcome-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-database-button {
+    white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+    .admin-welcome-actions {
+        justify-content: flex-start;
+    }
+}
