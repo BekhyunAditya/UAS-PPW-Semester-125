@@ -207,6 +207,13 @@ async function loadCustomerBookings() {
                 + ". Sign out completely, then sign back into the customer account.",
                 true
             );
+        } else if (allCustomerOrders.length === 0 && !requestedBookingId) {
+            showBookingNotice(
+                "The orders API checked customer account #" + (apiCustomerId || accountId)
+                + " and returned " + (Number(result.data.orders_count) || 0)
+                + " bookings. Compare this account ID with the id_user value on your booking in the admin database.",
+                true
+            );
         }
 
         if (requestedBookingId && /^\d+$/.test(requestedBookingId)) {
