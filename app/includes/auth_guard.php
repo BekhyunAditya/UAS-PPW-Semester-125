@@ -32,6 +32,16 @@ if (!in_array($requiredRole, $validRoles, true)) {
     exit('PetRide page access was not configured correctly.');
 }
 
+// Restore a remembered login before deciding whether this page is public.
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/RememberTokenModel.php';
+require_once __DIR__ . '/remember_auth.php';
+
+$userModel = new UserModel($pdo);
+$rememberTokenModel = new RememberTokenModel($pdo);
+petRideRestoreRememberedSession($userModel, $rememberTokenModel);
+
 $sessionUser = $_SESSION['user'] ?? null;
 $sessionUserId = is_array($sessionUser)
     ? filter_var($sessionUser['id_user'] ?? null, FILTER_VALIDATE_INT)
@@ -44,14 +54,6 @@ if ($sessionUserId === false || $sessionUserId === null || $sessionUserId <= 0) 
 
 // Re-read the account so deleted accounts or changed roles cannot keep using
 // a stale session to access a protected page.
-require_once __DIR__ . '/../../config/database.php';
-require_once __DIR__ . '/../models/UserModel.php';
-require_once __DIR__ . '/../models/RememberTokenModel.php';
-require_once __DIR__ . '/remember_auth.php';
-
-$userModel = new UserModel($pdo);
-$rememberTokenModel = new RememberTokenModel($pdo);
-petRideRestoreRememberedSession($userModel, $rememberTokenModel);
 $currentUser = $userModel->findById((int) $sessionUserId);
 
 if ($currentUser === null) {
