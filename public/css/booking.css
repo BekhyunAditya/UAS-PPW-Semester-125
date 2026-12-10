@@ -355,3 +355,85 @@
         padding: 18px;
     }
 }
+
+
+/* Pet profile form sits above the booking workflow */
+.booking-pet-manager {
+    margin: 0 0 28px;
+    padding: 28px 32px;
+    border: 1px solid #dce8f4;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(24, 49, 83, 0.05);
+}
+
+.booking-pet-manager-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.booking-pet-manager-heading .eyebrow {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.booking-pet-manager-heading h2 {
+    color: var(--navy);
+    font-size: 22px;
+    margin-bottom: 5px;
+}
+
+.booking-pet-manager-heading p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.booking-pet-manager-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: #edf4fb;
+    font-size: 26px;
+}
+
+.booking-pet-save-row {
+    margin-bottom: 0 !important;
+}
+
+.booking-pet-save-row .btn {
+    min-width: 150px;
+    cursor: pointer;
+}
+
+.booking-pet-save-row .booking-form-message {
+    margin: 8px 0 0;
+    text-align: left;
+}
+
+#save-pet-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+@media (max-width: 600px) {
+    .booking-pet-manager {
+        padding: 22px 18px;
+    }
+
+    .booking-pet-manager-heading {
+        align-items: flex-start;
+    }
+
+    .booking-pet-manager-icon {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+        font-size: 21px;
+    }
+}
