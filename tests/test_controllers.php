@@ -181,9 +181,34 @@ try {
             && $createdOrder['catatan_pesanan'] === 'Please handle gently.',
         'Booking saves pickup time and additional notes.'
     );
+    $customerOrderList = $orderController->myOrders($customer);
     controllerTest(
-        count($orderController->myOrders($customer)['data']['orders']) === 1,
-        'Customer can list their own orders.'
+        count($customerOrderList['data']['orders']) === 1
+            && (int) $customerOrderList['data']['orders'][0]['id_pesanan'] === $orderId
+            && (float) $customerOrderList['data']['orders'][0]['total_harga'] === 85000.0,
+        'Customer order list returns only their booking and includes its saved price.'
+    );
+
+    $secondCustomerId = $userModel->create(
+        'Second Test Customer',
+        'second-customer-' . $unique . '@example.test',
+        'PetRideTest123!'
+    );
+    $secondPetId = $petModel->create($secondCustomerId, 'Second Customer Pet', 'Dog');
+    $orderModel->create(
+        $secondCustomerId,
+        $secondPetId,
+        $serviceId,
+        'Second customer pickup',
+        'Second customer destination',
+        '2026-12-21',
+        '11:30'
+    );
+    $secondCustomer = ['id_user' => $secondCustomerId, 'role' => 'customer'];
+    controllerTest(
+        count($orderController->myOrders($customer)['data']['orders']) === 1
+            && count($orderController->myOrders($secondCustomer)['data']['orders']) === 1,
+        'Each customer dashboard receives only orders belonging to its own account.'
     );
 
     controllerTest(
