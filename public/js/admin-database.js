@@ -116,10 +116,14 @@
             const id = button.dataset.recordId;
             const label = button.dataset.recordLabel || ("record #" + id);
 
-            const extra = table === "kurir"
-                ? " This removes only the courier profile; the user account remains."
-                : " This action cannot be undone.";
-            const prompt = "Delete " + label + " from " + table + "?" + extra;
+            const warnings = {
+                users: " This also removes the account's linked pets and courier profile. Accounts tied to booking history are protected.",
+                hewan: " Pets used by existing bookings are protected.",
+                kurir: " This removes only the courier profile; the linked user account remains.",
+                layanan: " Services used by existing bookings are protected."
+            };
+            const prompt = "Delete " + label + " from " + table + "?"
+                + (warnings[table] || " This action cannot be undone());
 
             if (!window.confirm(prompt)) {
                 return;
