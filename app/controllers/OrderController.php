@@ -35,7 +35,7 @@ class OrderController extends BaseController
      * Create a booking for a customer's own pet.
      *
      * Expected input: pet_id, service_id, pickup_location, destination,
-     * pickup_date.
+     * pickup_date, with optional pickup_time and notes.
      *
      * @param array<string, mixed> $actor
      * @param array<string, mixed> $input
