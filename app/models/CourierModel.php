@@ -31,12 +31,40 @@ class CourierModel
             throw new InvalidArgumentException('A valid user ID is required.');
         }
 
-        $statement = $this->pdo->prepare(
-            'INSERT INTO kurir (id_user) VALUES (:id_user)'
-        );
-        $statement->execute([':id_user' => $userId]);
+        $ownsTransaction = !$this->pdo->inTransaction();
 
-        return (int) $this->pdo->lastInsertId();
+        if ($ownsTransaction) {
+            $this->pdo->beginTransaction();
+        }
+
+        try {
+            $statement = $this->pdo->prepare(
+                'INSERT INTO kurir (id_user) VALUES (:id_user)'
+            );
+            $statement->execute([':id_user' => $userId]);
+            $courierId = (int) $this->pdo->lastInsertId();
+
+            // Keep the linked account's role consistent with its courier profile.
+            $roleStatement = $this->pdo->prepare(
+                'UPDATE users SET role = :role WHERE id_user = :id_user'
+            );
+            $roleStatement->execute([
+                ':role' => 'courier',
+                ':id_user' => $userId,
+            ]);
+
+            if ($ownsTransaction) {
+                $this->pdo->commit();
+            }
+
+            return $courierId;
+        } catch (Throwable $error) {
+            if ($ownsTransaction && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $error;
+        }
     }
 
     /**
@@ -143,7 +171,8 @@ class CourierModel
                     k.status_ketersediaan,
                     u.nama,
                     u.email,
-                    u.no_telepon
+                    u.no_telepon,
+                    u.role
                 FROM kurir k
                 INNER JOIN users u ON u.id_user = k.id_user';
     }
