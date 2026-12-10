@@ -61,6 +61,42 @@ try {
     }
     $passed[] = '[PASS] Password confirmation is checked.';
 
+    // Courier registration creates a courier role and a linked profile.
+    $courierEmail = 'courier-auth-test-' . bin2hex(random_bytes(4)) . '@example.test';
+    $courierRegistration = $controller->registerCourier([
+        'full_name' => 'PetRide Courier Test',
+        'email' => $courierEmail,
+        'phone' => '081234567893',
+        'password' => $password,
+        'confirm_password' => $password,
+    ]);
+    if (($courierRegistration['http_status'] ?? 0) !== 201 || empty($courierRegistration['success'])) {
+        throw new RuntimeException('Valid courier registration was not accepted.');
+    }
+
+    $courierUser = $users = new UserModel($pdo);
+    $courierRecord = $courierUser->findByEmail($courierEmail);
+    $courierStatusStatement = $pdo->prepare(
+        'SELECT status_ketersediaan FROM kurir WHERE id_user = :id_user'
+    );
+    $courierStatusStatement->execute([':id_user' => (int) ($courierRecord['id_user'] ?? 0)]);
+    $courierStatus = $courierStatusStatement->fetchColumn();
+    if ($courierRecord === null || $courierRecord['role'] !== 'courier' || $courierStatus !== 'unavailable') {
+        throw new RuntimeException('Courier user and unavailable courier profile were not created together.');
+    }
+    $passed[] = '[PASS] Courier registration creates a linked unavailable courier profile.';
+
+    // The courier portal must reject customer credentials before creating a session.
+    $blockedCourierLogin = $controller->login([
+        'email' => $email,
+        'password' => $password,
+        'expected_role' => 'courier',
+    ]);
+    if (($blockedCourierLogin['http_status'] ?? 0) !== 403 || isset($_SESSION['user'])) {
+        throw new RuntimeException('The courier portal did not reject a customer account.');
+    }
+    $passed[] = '[PASS] Courier login rejects non-courier accounts.';
+
     // Valid credentials should establish a login session.
     $login = $controller->login([
         'email' => $email,
