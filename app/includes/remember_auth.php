@@ -46,7 +46,17 @@ function petRideClearRememberCookie(RememberTokenModel $tokens): void
 
 function petRideIssueRememberCookie(RememberTokenModel $tokens, int $userId): void
 {
-    petRideClearRememberCookie($tokens);
+    // Revoke any prior remembered account without sending two competing
+    // Set-Cookie headers for the same cookie name in this response.
+    $previous = petRideReadRememberCookie();
+    if ($previous !== null) {
+        $oldRecord = $tokens->findBySelector($previous['selector']);
+        if ($oldRecord !== null
+            && hash_equals((string) $oldRecord['token_hash'], hash('sha256', $previous['validator']))) {
+            $tokens->deleteById((int) $oldRecord['id_token']);
+        }
+    }
+
     $record = $tokens->createForUser($userId, PETRIDE_REMEMBER_DAYS);
     $expires = strtotime($record['expires_at'] . ' UTC');
     setcookie(
