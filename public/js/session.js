@@ -24,7 +24,10 @@ document.querySelectorAll("[data-logout]").forEach((control) => {
                 throw new Error(result.message || "Logout failed.");
             }
 
-            window.location.replace("home.php?logged_out=1");
+            const destination = control.hasAttribute("data-switch-account")
+                ? "login.php?switch=1"
+                : "home.php?logged_out=1";
+            window.location.replace(destination);
         } catch (error) {
             console.error("PetRide logout error:", error);
             window.alert(language === "en"
