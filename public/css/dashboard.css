@@ -383,3 +383,20 @@
         text-align: center;
     }
 }
+
+
+.dashboard-booking-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 15px;
+}
+
+.dashboard-track-link {
+    color: var(--blue);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.dashboard-track-link:hover {
+    text-decoration: underline;
+}
