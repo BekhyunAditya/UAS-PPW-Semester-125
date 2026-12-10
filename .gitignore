@@ -6,3 +6,5 @@ node_modules/
 
 # Pengaturan lokal (Client ID sendiri, dll.)
 config/app.local.php
+config/database.local.php
+config/database.local.php
