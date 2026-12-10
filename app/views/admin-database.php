@@ -1,12 +1,11 @@
 <?php
 declare(strict_types=1);
 
-session_start();
-
-require_once __DIR__ . '/../../config/database.php';
+$requiredRole = 'admin';
+require_once __DIR__ . '/../includes/auth_guard.php';
 require_once __DIR__ . '/../controllers/DatabaseController.php';
 
-$actor = $_SESSION['user'] ?? [];
+$actor = $currentUser;
 $databaseController = new DatabaseController($pdo);
 $overviewResponse = $databaseController->getOverview($actor);
 
@@ -89,6 +88,7 @@ $tableData = !empty($tableResponse['success'])
         <div class="database-nav-actions">
             <a href="admin-dashboard.php" class="database-back-link">← Back to Admin</a>
             <button id="language-toggle" class="language-toggle" type="button">🇬🇧 EN</button>
+            <a href="home.php" class="login-link" data-logout>Log Out</a>
         </div>
     </header>
 
@@ -219,5 +219,6 @@ $tableData = !empty($tableResponse['success'])
     </main>
 
     <script src="../../public/js/language.js"></script>
+    <script src="../../public/js/session.js"></script>
 </body>
 </html>
