@@ -12,6 +12,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
+
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../models/UserModel.php';
 require_once __DIR__ . '/../models/RememberTokenModel.php';
@@ -153,10 +156,13 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
                 </p>
 
                 <div class="hero-actions">
-                    <a href="register.php" class="btn btn-primary"
-                        data-en="Create an Account" data-id="Buat Akun">
-                        Create an Account
-                    </a>
+                    <?php if ($homeUser !== null): ?>
+                        <a href="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary"
+                            data-en="Open Dashboard" data-id="Buka Dasbor">Open Dashboard</a>
+                    <?php else: ?>
+                        <a href="register.php" class="btn btn-primary"
+                            data-en="Create an Account" data-id="Buat Akun">Create an Account</a>
+                    <?php endif; ?>
 
                     <a href="#how-it-works" class="btn btn-outline"
                         data-en="Learn More" data-id="Pelajari Lebih Lanjut">
@@ -313,10 +319,15 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
             </p>
 
             <div class="hero-actions hero-actions-secondary">
-                <a href="register.php" class="btn btn-light"
-                    data-en="Create a Customer Account" data-id="Buat Akun Pelanggan">
-                    Create a Customer Account
-                </a>
+                <?php if ($homeUser !== null): ?>
+                    <a href="<?= htmlspecialchars($homeDashboardUrl, ENT_QUOTES, 'UTF-8') ?>" class="btn btn-light"
+                        data-en="Open Your Dashboard" data-id="Buka Dasbor Anda">Open Your Dashboard</a>
+                <?php else: ?>
+                    <a href="register.php" class="btn btn-light"
+                        data-en="Create a Customer Account" data-id="Buat Akun Pelanggan">
+                        Create a Customer Account
+                    </a>
+                <?php endif; ?>
                 <a href="courier-register.php" class="btn btn-outline"
                     data-en="Become a Courier" data-id="Daftar sebagai Kurir">
                     Become a Courier
