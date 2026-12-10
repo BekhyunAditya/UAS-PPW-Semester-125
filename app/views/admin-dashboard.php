@@ -33,7 +33,11 @@
                     Monitor PetRide bookings, couriers, customers and payments.
                 </p>
             </div>
-            <span class="admin-demo-badge" data-en="Demo Data" data-id="Data Demo">Demo Data</span>
+            <div class="admin-welcome-actions">
+                <a href="admin-database.php" class="btn btn-primary admin-database-button"
+                    data-en="View Database" data-id="Lihat Database">View Database</a>
+                <span class="admin-demo-badge" data-en="Demo Data" data-id="Data Demo">Demo Data</span>
+            </div>
         </section>
 
         <section class="admin-stats" aria-label="System overview">
