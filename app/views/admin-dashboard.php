@@ -81,9 +81,8 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 </div>
             </div>
 
-            <div class="admin-order-list" id="admin-order-list">
-                <p class="admin-empty-state" id="admin-orders-loading">Loading live orders...</p>
-            </div>
+            <p class="admin-empty-state" id="admin-orders-loading">Loading live orders...</p>
+            <div class="admin-order-list" id="admin-order-list"></div>
             <p class="admin-empty-state" id="admin-orders-error" role="alert" hidden></p>
             <p class="admin-empty-state" id="admin-empty-orders" hidden
                 data-en="No orders match this filter."
