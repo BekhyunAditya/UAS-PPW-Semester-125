@@ -126,7 +126,7 @@ Availability JSON:
 }
 ```
 
-Availability values: `available`, `unavailable`, `busy`.
+Availability values: `available`, `unavailable`, and `busy`. Couriers can choose Available or Unavailable only when they have no active delivery. Busy is set automatically when an admin assigns an order and is cleared after the order is completed or cancelled. An active courier cannot manually change availability.
 
 ## Orders
 
@@ -172,7 +172,7 @@ Update status JSON:
 
 Order statuses: `pending`, `confirmed`, `picked_up`, `in_transit`, `completed`, `cancelled`.
 
-Customers can cancel only their own pending orders. Admins can cancel any unfinished order (pending, confirmed, picked up, or in transit), including overriding a courier assignment or a trip that has started. Completed and already-cancelled orders cannot be cancelled again. When an assigned order is cancelled, its courier is marked available again. Couriers can update progress only on orders assigned to them.
+Admins can assign an available courier to a pending order. Assignment changes the order to `confirmed` and the courier to `busy`. The admin dashboard displays live orders and available couriers. Customers can cancel only their own pending orders. Admins can cancel any unfinished order (pending, confirmed, picked up, or in transit), including overriding a courier assignment or a trip that has started. Completed and already-cancelled orders cannot be cancelled again. When an assigned order is cancelled, its courier is marked available again. Couriers can view only their own assigned orders and must update them in sequence: `confirmed → picked_up → in_transit → completed`. The courier dashboard also displays completed and cancelled assignment history. A courier becomes available again after completing a delivery.
 
 ## Payments
 
