@@ -206,7 +206,7 @@ try {
     );
 
     // PaymentModel: create, read, list, and update status.
-    $paymentId = $paymentModel->createForOrder($orderId, 'Bank transfer');
+    $paymentId = $paymentModel->createForOrder($orderId, 'Bank transfer (demo)');
     $payment = $paymentModel->findById($paymentId);
 
     modelTest(
