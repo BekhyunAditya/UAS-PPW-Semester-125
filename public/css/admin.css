@@ -536,3 +536,72 @@
         justify-content: flex-start;
     }
 }
+
+
+/* Demo payment status administration */
+.payment-failed {
+    color: #9b3434;
+    background: #fff0f0;
+}
+
+.payment-refunded {
+    color: #285b9b;
+    background: #eaf2ff;
+}
+
+.admin-payment-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.admin-payment-status-select {
+    min-width: 105px;
+    padding: 7px 8px;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 11px;
+}
+
+.admin-payment-update-button {
+    padding: 7px 9px;
+    border: 1px solid #d5dfeb;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--blue);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-payment-update-button:hover:not(:disabled) {
+    background: var(--light-blue);
+}
+
+.admin-payment-update-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.admin-payment-demo-note {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+@media (max-width: 700px) {
+    .admin-payment-controls {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .admin-payment-status-select,
+    .admin-payment-update-button {
+        width: 100%;
+    }
+}
