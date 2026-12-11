@@ -226,6 +226,15 @@ try {
         $orderController->assignCourier($admin, $orderId, $courierId)['success'],
         'Admin can assign an available courier to an order.'
     );
+    controllerTest(
+        $orderController->assignCourier($admin, $secondCustomerOrderId, $courierId)['http_status'] === 422
+            && $orderModel->findById($secondCustomerOrderId)['status_pesanan'] === 'pending',
+        'A courier with an unfinished delivery cannot be assigned another active order.'
+    );
+    controllerTest(
+        $courierModel->findById($courierId)['status_ketersediaan'] === 'busy',
+        'An assigned courier is automatically marked busy.'
+    );
 
     $courierOrders = $orderController->assignedToMe($courier);
     controllerTest(
