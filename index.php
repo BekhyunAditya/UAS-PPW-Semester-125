@@ -47,6 +47,7 @@ $registrationModel = new RegistrationModel($pdo);
 
 $authController = new AuthController($userModel);
 $seminarController = new SeminarController($seminarModel);
+$registrationController = new RegistrationController($registrationModel, $seminarModel);
 
 // 4. Tangkap parameter route
 $page = isset($_GET['page']) ? trim($_GET['page']) : 'landing_page';
