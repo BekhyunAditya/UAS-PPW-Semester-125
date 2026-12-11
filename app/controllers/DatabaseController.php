@@ -106,6 +106,46 @@ class DatabaseController extends BaseController
     }
 
     /**
+     * Return registered customer accounts with their booking counts.
+     *
+     * Password hashes, addresses, admins, and courier accounts are not included.
+     *
+     * @param array<string, mixed> $actor
+     * @return array<string, mixed>
+     */
+    public function getCustomerDirectory(array $actor): array
+    {
+        $denied = $this->authorize($actor, ['admin']);
+        if ($denied !== null) {
+            return $denied;
+        }
+
+        try {
+            $statement = $this->pdo->query(
+                "SELECT
+                    u.id_user,
+                    u.nama,
+                    u.email,
+                    u.no_telepon,
+                    COUNT(DISTINCT p.id_pesanan) AS booking_count
+                 FROM users u
+                 LEFT JOIN pesanan p ON p.id_user = u.id_user
+                 WHERE u.role = 'customer'
+                 GROUP BY u.id_user, u.nama, u.email, u.no_telepon
+                 ORDER BY u.id_user DESC"
+            );
+            $customers = $statement->fetchAll(PDO::FETCH_ASSOC);
+
+            return $this->success('Customer directory retrieved successfully.', [
+                'customers' => $customers,
+                'customer_count' => count($customers),
+            ]);
+        } catch (Throwable $error) {
+            return $this->handleException($error, 'customer directory');
+        }
+    }
+
+    /**
      * Return one page of rows from an allowlisted table.
      *
      * The users table deliberately omits its password hash.
