@@ -216,11 +216,17 @@ class OrderModel
     public function assignCourier(int $orderId, int $courierId): bool
     {
         $courierCheck = $this->pdo->prepare(
-            'SELECT 1
-             FROM kurir
-             WHERE id_kurir = :id_kurir
-               AND status_ketersediaan = :status
-             LIMIT 1'
+            "SELECT 1
+             FROM kurir k
+             WHERE k.id_kurir = :id_kurir
+               AND k.status_ketersediaan = :status
+               AND NOT EXISTS (
+                   SELECT 1
+                   FROM pesanan active_order
+                   WHERE active_order.id_kurir = k.id_kurir
+                     AND active_order.status_pesanan IN ('confirmed', 'picked_up', 'in_transit')
+               )
+             LIMIT 1"
         );
         $courierCheck->execute([
             ':id_kurir' => $courierId,
