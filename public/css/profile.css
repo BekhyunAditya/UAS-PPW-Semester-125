@@ -52,7 +52,6 @@ button {
 .profile-card {
   width: 100%;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
   border-radius: 22px;
   height: fit-content;
   display: flex;
@@ -157,7 +156,6 @@ button {
 .info-card {
   width: 100%;
   background: #ffffff;
-  border: 1px solid #cbd5e1;
   border-radius: 22px;
   padding: 26px 32px 32px;
   box-shadow: 0 6px 22px rgba(25, 63, 117, 0.06);
