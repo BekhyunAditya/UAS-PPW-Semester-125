@@ -270,11 +270,6 @@ async function createDemoPayment(orderId, select, button) {
         }
 
         await loadCustomerBookings();
-
-document.getElementById("language-toggle")?.addEventListener("click", () => {
-    bookingList.replaceChildren(...allCustomerOrders.map(createBookingCard));
-    applyBookingFilter();
-});
         showBookingNotice(isIndonesian
             ? "Pembayaran demo untuk pesanan #" + orderId + " berhasil dibuat dan menunggu verifikasi admin."
             : "Demo payment for booking #" + orderId + " was created and is waiting for admin review.");
@@ -473,3 +468,8 @@ async function loadCustomerBookings() {
 }
 
 loadCustomerBookings();
+document.getElementById("language-toggle")?.addEventListener("click", () => {
+    bookingList.replaceChildren(...allCustomerOrders.map(createBookingCard));
+    applyBookingFilter();
+});
+
