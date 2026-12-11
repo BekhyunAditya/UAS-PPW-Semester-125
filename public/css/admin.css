@@ -385,6 +385,22 @@
     color: #64748b;
 }
 
+
+.courier-availability.busy {
+    background: #fff4dc;
+    color: #8a5b09;
+}
+
+.admin-availability-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.admin-assign-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
 .admin-availability-button {
     padding: 7px 10px;
     border: 1px solid #d5dfeb;
