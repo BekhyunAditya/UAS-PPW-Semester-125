@@ -32,6 +32,9 @@ class Request
      */
     public static function basePath(): string
     {
+        if (PHP_SAPI === 'cli-server') {
+            return '';
+        }
         return rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
     }
 

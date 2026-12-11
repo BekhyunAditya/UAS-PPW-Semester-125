@@ -11,7 +11,7 @@
 </head>
 <body>
     <nav>
-        <div class="Logo"><img src="/img/Logo_Kleanly.png" height="40"></div>
+        <div class="Logo"><a href="/beranda"><img src="/img/Logo_Kleanly.png" height="40" alt="Kleanly"></a></div>
         <ul class="nav-links">
             <li> <a href="/beranda">Beranda</a></li>
             <li> <a href="/layanan">Layanan</a></li>
@@ -44,17 +44,17 @@
     <section class="hero-layanan-kleanly-kartu-pilihan py-4">
         <div class="layanan-button d-flex justify-content-center align-items-center gap-4 flex-wrap">
             <div class="layanan-button">
-                <button class="klik-gambar-layanan">
+                <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','rumah','Rumah','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Kiri.png"><br><br>
                     <p style="font-size: 20px;font-weight: bold;">Rumah</p>
        
                 </button>
         
-                <button class="klik-gambar-layanan">
+                <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','kantor','Kantor','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Tengah.png"><br><br>
                     <p style="font-size: 20px;font-weight: bold;">Kantor</p>   
                 </button>
-                <button class="klik-gambar-layanan">
+                <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','acara','Event','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Kanan.png"><br><br>
                     <p style="font-size: 20px;font-weight: bold;">Event</p>
                 </button>
@@ -87,7 +87,7 @@
                     <p style="font-size: 40px;font-weight: 800;">Untuk Bersih?</p>
                     <p style="font-size: 20px;">Langsung booking pegawai kami</p>
                     <br>
-                    <button class="btn-book">Booking</button>
+                    <button class="btn-book" onclick="window.location.href='{{base_url}}/booking/rumah'">Booking</button>
                 </div>
 
             </div>
@@ -114,5 +114,6 @@
 
 
 
+    <script src="/js/booking.js"></script>
 </body>
 </html>

@@ -186,20 +186,30 @@ mysql -u root -p kleanly < database/seed.sql
 
 ## Menjalankan aplikasi
 
-> Belum tersedia di tahap perancangan. Langkah di bawah adalah rencana dan akan diperbarui setelah `public/index.php` dan Router dibuat.
+Kebutuhan: PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL / MariaDB.
 
-Kebutuhan: PHP 8.2 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL.
-
+**Windows & Linux:**
 ```bash
-git clone <url-repo> kleanly
 cd kleanly
-cp config/config.example.php config/config.php    # isi koneksi database lokal
-php -S localhost:8000 -t public                   # buka http://localhost:8000
+php -S localhost:8000 -t public
+```
+Atau jalankan `run.bat` (Windows) / `bash run.sh` (Linux/macOS), lalu buka `http://localhost:8000`.
+
+Jika database lokal menggunakan user/password/port khusus, buat `config/database.local.php` (tidak di-commit ke Git):
+```php
+<?php
+return [
+    'host' => '127.0.0.1',
+    'port' => 3306,
+    'nama' => 'kleanly',
+    'user' => 'root',
+    'pass' => '',
+];
 ```
 
 Alternatif: taruh folder proyek di `htdocs` (XAMPP) atau `www` (Laragon) dan akses folder `public/`. Berkas `.htaccess` di `public/` mengarahkan semua URL ke `index.php`.
 
-File `config/config.php` tidak boleh masuk repositori. Jangan memasukkan kredensial atau data pribadi nyata ke dalam repositori.
+File `config/database.local.php` dan `config/app.local.php` masuk `.gitignore`. Jangan memasukkan kredensial atau data pribadi nyata ke dalam repositori.
 
 ## REST API
 

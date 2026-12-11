@@ -9,12 +9,49 @@
 declare(strict_types=1);
 
 // Server bawaan PHP (php -S) tidak membaca .htaccess. Jika yang diminta file nyata
-// (css, js, gambar), biarkan server melayaninya langsung, bukan lewat Router.
+// (css, js, gambar), layani langsung agar berfungsi baik di Windows maupun Linux,
+// baik dijalankan dengan `php -S localhost:8000 -t public` maupun `php -S localhost:8000 public/index.php`.
 if (PHP_SAPI === 'cli-server') {
-    $jalur = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
-    $file  = __DIR__ . $jalur;
-    if ($jalur !== '/' && is_file($file) && basename($file) !== 'index.php') {
-        return false;
+    $jalur  = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH));
+    $jalur  = '/' . ltrim(str_replace('\\', '/', $jalur), '/');
+    $public = realpath(__DIR__);
+    $file   = $public !== false ? realpath(__DIR__ . $jalur) : false;
+
+    if (
+        $jalur !== '/'
+        && $public !== false
+        && $file !== false
+        && strpos($file, $public . DIRECTORY_SEPARATOR) === 0
+        && is_file($file)
+        && basename($file) !== 'index.php'
+    ) {
+        $docRoot = realpath((string) ($_SERVER['DOCUMENT_ROOT'] ?? ''));
+        if ($docRoot === $public) {
+            return false;
+        }
+
+        $ext  = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $mime = [
+            'css'   => 'text/css; charset=UTF-8',
+            'js'    => 'application/javascript; charset=UTF-8',
+            'json'  => 'application/json; charset=UTF-8',
+            'map'   => 'application/json; charset=UTF-8',
+            'png'   => 'image/png',
+            'jpg'   => 'image/jpeg',
+            'jpeg'  => 'image/jpeg',
+            'gif'   => 'image/gif',
+            'svg'   => 'image/svg+xml',
+            'webp'  => 'image/webp',
+            'ico'   => 'image/x-icon',
+            'woff'  => 'font/woff',
+            'woff2' => 'font/woff2',
+        ];
+        if (isset($mime[$ext])) {
+            header('Content-Type: ' . $mime[$ext]);
+        }
+        header('Content-Length: ' . filesize($file));
+        readfile($file);
+        exit;
     }
 }
 

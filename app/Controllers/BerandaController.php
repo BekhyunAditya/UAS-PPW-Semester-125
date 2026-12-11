@@ -9,6 +9,7 @@ class BerandaController extends Controller
     private const VIEW_BERANDA     = 'pages/main';
     private const VIEW_LAYANAN     = 'pages/Beranda_Layanan';
     private const VIEW_KEPEGAWAIAN = 'pages/kepegawaian';
+    private const VIEW_LOKASI      = 'pages/lokasi';
 
     // GET /beranda (P1): tujuan setelah pelanggan login
     public function index(): void
@@ -32,5 +33,11 @@ class BerandaController extends Controller
     public function layanan(): void
     {
         $this->view(self::VIEW_LAYANAN);
+    }
+
+    // GET /lokasi: halaman jangkauan lokasi & kantor pusat (publik)
+    public function lokasi(): void
+    {
+        $this->view(self::VIEW_LOKASI);
     }
 }

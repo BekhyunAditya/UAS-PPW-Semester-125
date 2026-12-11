@@ -51,9 +51,11 @@ $router->get('/kebijakan-privasi',  [LegalController::class, 'privasi']);
 $router->get('/ketentuan_layanan.html', [LegalController::class, 'ketentuan']);   // alias lama
 $router->get('/kebijakan_privasi.html', [LegalController::class, 'privasi']);     // alias lama
 
-/* ---------- Halaman info pegawai: publik ---------- */
+/* ---------- Halaman info pegawai & lokasi: publik ---------- */
 $router->get('/kepegawaian',       [BerandaController::class, 'kepegawaian']);
 $router->get('/kepegawaian.html',  [BerandaController::class, 'kepegawaian']);   // alias lama
+$router->get('/lokasi',            [BerandaController::class, 'lokasi']);
+$router->get('/lokasi.html',       [BerandaController::class, 'lokasi']);        // alias lama
 
 /* ---------- Pelanggan (P1, P3, P4): harus login sebagai pelanggan ---------- */
 $router->get('/beranda',          [BerandaController::class, 'index'],          $pelanggan);

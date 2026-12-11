@@ -62,12 +62,14 @@
         if (tersimpan.tanggal) { tgl.value = tersimpan.tanggal; }
         if (tersimpan.waktu) { el('waktu_pembersihan').value = tersimpan.waktu; }
 
-        // Isi nomor telepon dari profil jika belum ada
-        if (!el('no_telepon').value && window.fetch) {
+        // Isi nomor telepon & alamat dari profil jika belum ada
+        if ((!el('no_telepon').value || !el('alamat_lengkap').value) && window.fetch) {
             fetch(BASE + '/api/profil', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
                 .then(function (r) { return r.json(); })
                 .then(function (b) {
-                    if (b && b.data && b.data.no_hp && !el('no_telepon').value) { el('no_telepon').value = b.data.no_hp; }
+                    if (!b || !b.data) { return; }
+                    if (b.data.no_hp && !el('no_telepon').value) { el('no_telepon').value = b.data.no_hp; }
+                    if (b.data.alamat && !el('alamat_lengkap').value) { el('alamat_lengkap').value = b.data.alamat; }
                 }).catch(function () {});
         }
 

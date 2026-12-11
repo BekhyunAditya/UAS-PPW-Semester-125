@@ -390,6 +390,7 @@ CREATE TABLE `users` (
   `nama` varchar(64) NOT NULL,
   `password_hash` varchar(255) DEFAULT NULL,
   `no_hp` varchar(32) DEFAULT NULL,
+  `alamat` varchar(255) DEFAULT NULL,
   `google_id` varchar(64) DEFAULT NULL,
   `role` enum('pelanggan','admin','petugas') DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
