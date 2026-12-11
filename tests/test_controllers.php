@@ -340,12 +340,37 @@ try {
     );
 
     // PaymentController.
+    controllerTest(
+        $paymentController->createForOrder($customer, $orderId, [
+            'payment_method' => 'Card payment',
+        ])['http_status'] === 422,
+        'Payment creation rejects unsupported demo payment methods.'
+    );
+    controllerTest(
+        $paymentController->createForOrder($customer, $secondCustomerOrderId, [
+            'payment_method' => 'Bank transfer (demo)',
+        ])['http_status'] === 403,
+        'Customers cannot create payments for another customer’s booking.'
+    );
+    controllerTest(
+        $paymentController->createForOrder($customer, $customerCancelOrderId, [
+            'payment_method' => 'Bank transfer (demo)',
+        ])['http_status'] === 409,
+        'Cancelled bookings cannot receive payment records.'
+    );
+
     $paymentResult = $paymentController->createForOrder($customer, $orderId, [
-        'payment_method' => 'Bank transfer',
+        'payment_method' => 'Bank transfer (demo)',
     ]);
     controllerTest($paymentResult['http_status'] === 201, 'Customer can create a payment for their own order.');
 
     $paymentId = (int) $paymentResult['data']['payment_id'];
+    controllerTest(
+        $paymentController->createForOrder($customer, $orderId, [
+            'payment_method' => 'Cash on delivery',
+        ])['http_status'] === 409,
+        'Each booking can have only one payment record.'
+    );
     controllerTest(
         $paymentController->showForOrder($customer, $orderId)['success'],
         'Customer can view the payment for their own order.'
@@ -367,8 +392,9 @@ try {
         array_column($paidPayments, 'id_pembayaran')
     );
     controllerTest(
-        in_array((string) $paymentId, $paidPaymentIds, true),
-        'Admin can list payments filtered by status.'
+        in_array((string) $paymentId, $paidPaymentIds, true)
+            && $paidPayments[0]['nama_pelanggan'] === 'PetRide Test Customer',
+        'Admin can list payments filtered by status with the associated customer name.'
     );
 
     // DatabaseController.
