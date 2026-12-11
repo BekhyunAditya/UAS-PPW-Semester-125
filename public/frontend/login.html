@@ -44,7 +44,7 @@
         </nav>
 
         <div class="header-buttons">
-            <a href="/frontend/login.html" class="btn-login">Login</a>
+            <a href="/login" class="btn-login">Login</a>
             <a href="/frontend/open-recruitment.html" class="btn-recruitment">Open Recruitment</a>
         </div>
 
@@ -56,7 +56,7 @@
 
         <!-- FOTO KAMPUS -->
         <div class="login-image">
-            <img src="assets/gedung-fmipa.jpg" alt="Gedung FMIPA Universitas Negeri Jakarta">
+            <img src="/frontend/assets/gedung-fmipa.jpg" alt="Gedung FMIPA Universitas Negeri Jakarta">
             <div class="login-image-overlay"></div>
         </div>
 
@@ -67,13 +67,15 @@
 
                 <div class="login-heading">
                     <h1>Login ke BEMP Ilmu Komputer</h1>
-                    <p>Silahkan masukkan username dan password yang diberikan admin</p>
+                    <p>Silakan masukkan NIM dan password akun yang diberikan admin.</p>
                 </div>
 
-                <form action="#" method="post">
+                <p id="login-error" class="login-error" role="alert" aria-live="polite" hidden></p>
+
+                <form id="login-form">
 
                     <div class="login-form-group">
-                        <label for="username">Username</label>
+                        <label for="nim">NIM</label>
 
                         <div class="login-input-wrapper">
                             <svg class="login-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -81,8 +83,8 @@
                                 <circle cx="12" cy="8" r="4" />
                                 <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
                             </svg>
-                            <input type="text" id="username" name="username" placeholder="Masukkan username anda"
-                                autocomplete="username" required>
+                            <input type="text" id="nim" name="nim" placeholder="Masukkan NIM"
+                                autocomplete="username" maxlength="20" required>
                         </div>
                     </div>
 
@@ -120,7 +122,7 @@
                 </form>
 
                 <div class="forgot-password">
-                    <a href="#">Lupa username atau password?</a>
+                    <a href="#">Lupa password? Hubungi admin.</a>
                 </div>
 
             </div>
@@ -181,15 +183,77 @@
 
 
     <script>
-        // Tombol lihat / sembunyikan password
-        const toggle = document.querySelector('.toggle-password');
+        const form = document.getElementById('login-form');
+        const errorMessage = document.getElementById('login-error');
         const password = document.getElementById('password');
+        const toggle = document.querySelector('.toggle-password');
+
+        function readCookie(name) {
+            const cookie = document.cookie.split('; ').find((value) => value.startsWith(`${name}=`));
+
+            return cookie ? decodeURIComponent(cookie.substring(name.length + 1)) : null;
+        }
 
         toggle.addEventListener('click', () => {
             const show = password.type === 'password';
             password.type = show ? 'text' : 'password';
             toggle.classList.toggle('showing', show);
             toggle.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Lihat password');
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            errorMessage.hidden = true;
+
+            const submitButton = form.querySelector('[type="submit"]');
+            submitButton.disabled = true;
+
+            try {
+                const csrfResponse = await fetch('/sanctum/csrf-cookie', {
+                    credentials: 'same-origin',
+                });
+
+                if (!csrfResponse.ok) {
+                    throw new Error('Tidak dapat menyiapkan perlindungan login. Coba muat ulang halaman.');
+                }
+
+                const csrfToken = readCookie('XSRF-TOKEN');
+
+                if (!csrfToken) {
+                    throw new Error('Token keamanan tidak ditemukan. Coba muat ulang halaman.');
+                }
+
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-XSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        nim: form.elements.nim.value,
+                        password: form.elements.password.value,
+                    }),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    errorMessage.textContent = result.message || 'Login gagal. Periksa kembali data akun.';
+                    errorMessage.hidden = false;
+
+                    return;
+                }
+
+                window.location.assign('/');
+            } catch (error) {
+                errorMessage.textContent = error instanceof Error
+                    ? error.message
+                    : 'Tidak dapat terhubung ke server. Coba lagi.';
+                errorMessage.hidden = false;
+            } finally {
+                submitButton.disabled = false;
+            }
         });
     </script>
 
