@@ -168,10 +168,19 @@ async function cancelCustomerOrder(orderId, button) {
             throw new Error(result.message || "The booking could not be cancelled.");
         }
 
+        // Move away from All so the cancelled card disappears from the
+        // current customer view while remaining available in Cancelled history.
+        selectedBookingFilter = "active";
+        bookingFilterButtons.forEach(filterButton => {
+            const active = filterButton.dataset.filter === "active";
+            filterButton.classList.toggle("active", active);
+            filterButton.setAttribute("aria-pressed", String(active));
+        });
+
         await loadCustomerBookings();
         showBookingNotice(isIndonesian
-            ? "Pesanan #" + orderId + " berhasil dibatalkan."
-            : "Booking #" + orderId + " was cancelled successfully.");
+            ? "Pesanan #" + orderId + " berhasil dibatalkan. Anda dapat melihatnya di filter Dibatalkan."
+            : "Booking #" + orderId + " was cancelled. You can still find it in the Cancelled filter.");
     } catch (error) {
         button.disabled = false;
         button.textContent = isIndonesian ? "Batalkan pesanan" : "Cancel booking";
