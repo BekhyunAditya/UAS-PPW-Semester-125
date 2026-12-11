@@ -197,7 +197,7 @@ try {
         'PetRideTest123!'
     );
     $secondPetId = $petModel->create($secondCustomerId, 'Second Customer Pet', 'Dog');
-    $orderModel->create(
+    $secondCustomerOrderId = $orderModel->create(
         $secondCustomerId,
         $secondPetId,
         $serviceId,
@@ -239,6 +239,71 @@ try {
         $courierAfterCompletion !== null
             && $courierAfterCompletion['status_ketersediaan'] === 'available',
         'Courier becomes available again after completing an order.'
+    );
+
+    controllerTest(
+        $orderController->updateStatus($admin, $orderId, 'cancelled')['http_status'] === 409
+            && $orderModel->findById($orderId)['status_pesanan'] === 'completed',
+        'Admins cannot cancel an order after it has been completed.'
+    );
+
+    controllerTest(
+        $orderController->updateStatus($customer, $secondCustomerOrderId, 'cancelled')['http_status'] === 403
+            && $orderModel->findById($secondCustomerOrderId)['status_pesanan'] === 'pending',
+        'Customers cannot cancel another customer’s booking.'
+    );
+
+    $customerCancelOrderId = $orderModel->create(
+        $customerId,
+        $petId,
+        $serviceId,
+        'Customer cancel pickup',
+        'Customer cancel destination',
+        '2026-12-22',
+        '12:00'
+    );
+    controllerTest(
+        $orderController->updateStatus($customer, $customerCancelOrderId, 'cancelled')['success']
+            && $orderModel->findById($customerCancelOrderId)['status_pesanan'] === 'cancelled',
+        'Customers can cancel their own pending bookings.'
+    );
+
+    $adminOverrideOrderId = $orderModel->create(
+        $customerId,
+        $petId,
+        $serviceId,
+        'Admin override pickup',
+        'Admin override destination',
+        '2026-12-23',
+        '13:00'
+    );
+    controllerTest(
+        $orderController->assignCourier($admin, $adminOverrideOrderId, $courierId)['success'],
+        'Admin can assign a courier before testing an override cancellation.'
+    );
+    controllerTest(
+        $orderController->updateStatus($customer, $adminOverrideOrderId, 'cancelled')['http_status'] === 403,
+        'Customers cannot cancel a booking after a courier has been assigned.'
+    );
+    controllerTest(
+        $orderController->updateStatus($courier, $adminOverrideOrderId, 'in_transit')['success'],
+        'Assigned courier can start the admin-override test trip.'
+    );
+    controllerTest(
+        $orderController->updateStatus($admin, $adminOverrideOrderId, 'cancelled')['success']
+            && $orderModel->findById($adminOverrideOrderId)['status_pesanan'] === 'cancelled',
+        'Admin can override-cancel an unfinished trip after it has started.'
+    );
+    $courierAfterAdminCancellation = $courierModel->findById($courierId);
+    controllerTest(
+        $courierAfterAdminCancellation !== null
+            && $courierAfterAdminCancellation['status_ketersediaan'] === 'available',
+        'Assigned courier is released after an admin cancellation.'
+    );
+
+    controllerTest(
+        $orderController->updateStatus($admin, $adminOverrideOrderId, 'cancelled')['http_status'] === 409,
+        'An already-cancelled order cannot be cancelled a second time.'
     );
 
     // PaymentController.
