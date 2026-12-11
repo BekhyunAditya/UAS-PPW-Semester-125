@@ -122,8 +122,61 @@ function createBookingCard(order) {
     viewLink.textContent = dashboardLanguage() === "id" ? "Lihat Detail" : "View Details";
     actions.append(viewLink);
 
+    // Customers may cancel their own bookings only while the order is pending.
+    if (rawStatus === "pending") {
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "btn btn-outline dashboard-cancel-button";
+        cancelButton.dataset.en = "Cancel booking";
+        cancelButton.dataset.id = "Batalkan pesanan";
+        cancelButton.textContent = dashboardLanguage() === "id"
+            ? cancelButton.dataset.id
+            : cancelButton.dataset.en;
+        cancelButton.addEventListener("click", () => cancelCustomerOrder(order.id_pesanan, cancelButton));
+        actions.append(cancelButton);
+    }
+
     card.append(top, details, actions);
     return card;
+}
+
+async function cancelCustomerOrder(orderId, button) {
+    const isIndonesian = dashboardLanguage() === "id";
+    const confirmed = window.confirm(isIndonesian
+        ? "Batalkan pesanan #" + orderId + "? Pesanan yang sudah ditugaskan ke kurir atau mulai dijemput tidak dapat dibatalkan dari akun pelanggan."
+        : "Cancel booking #" + orderId + "? Customers can only cancel bookings that are still pending.");
+    if (!confirmed) return;
+
+    button.disabled = true;
+    button.textContent = isIndonesian ? "Membatalkan..." : "Cancelling...";
+
+    try {
+        const response = await fetch("../../public/api/index.php?route=orders/"
+            + encodeURIComponent(orderId) + "/status", {
+            method: "PATCH",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ status: "cancelled" })
+        });
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "The booking could not be cancelled.");
+        }
+
+        await loadCustomerBookings();
+        showBookingNotice(isIndonesian
+            ? "Pesanan #" + orderId + " berhasil dibatalkan."
+            : "Booking #" + orderId + " was cancelled successfully.");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = isIndonesian ? "Batalkan pesanan" : "Cancel booking";
+        showBookingNotice(error.message, true);
+    }
 }
 
 function applyBookingFilter() {
