@@ -415,6 +415,44 @@ try {
     );
 
     // DatabaseController.
+    $customerDirectory = $databaseController->getCustomerDirectory($admin);
+    controllerTest(
+        $customerDirectory['success']
+            && $customerDirectory['data']['customer_count'] >= 2,
+        'Admin can view the live customer directory.'
+    );
+
+    $directoryRows = $customerDirectory['data']['customers'];
+    $directoryCustomer = null;
+    foreach ($directoryRows as $directoryRow) {
+        if ((int) $directoryRow['id_user'] === $customerId) {
+            $directoryCustomer = $directoryRow;
+            break;
+        }
+    }
+    controllerTest(
+        $directoryCustomer !== null
+            && $directoryCustomer['nama'] === 'PetRide Test Customer'
+            && $directoryCustomer['email'] === 'customer-' . $unique . '@example.test'
+            && (int) $directoryCustomer['booking_count'] === 3
+            && !array_key_exists('password', $directoryCustomer)
+            && !array_key_exists('alamat', $directoryCustomer),
+        'Customer directory shows contact details and booking count without private account fields.'
+    );
+
+    $courierInDirectory = array_filter(
+        $directoryRows,
+        static fn (array $row): bool => (int) $row['id_user'] === $courierUserId
+    );
+    controllerTest(
+        count($courierInDirectory) === 0,
+        'Admin customer directory excludes courier accounts.'
+    );
+    controllerTest(
+        $databaseController->getCustomerDirectory($customer)['http_status'] === 403,
+        'Non-admin users cannot view the customer directory.'
+    );
+
     $overview = $databaseController->getOverview($admin);
     controllerTest(
         $overview['success'] && $overview['data']['table_count'] === 6,
