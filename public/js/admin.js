@@ -196,7 +196,7 @@ async function cancelAdminOrder(orderId, currentStatus, button) {
             + " Kurir yang ditugaskan akan ditandai tersedia kembali."
         : "Cancel booking #" + orderId + " as an administrator? This override can cancel any unfinished order"
             + (started ? ", including a trip that has already started." : ".")
-            + " Any assigned courier will be marked available again.";
+            + " Any assigned courier will be marked available again. Payments are not automatically refunded.";
     if (!window.confirm(message)) return;
 
     button.disabled = true;
