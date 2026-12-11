@@ -17,6 +17,12 @@ class PaymentModel
         'refunded',
     ];
 
+    private const ALLOWED_METHODS = [
+        'Cash on delivery',
+        'Bank transfer (demo)',
+        'E-wallet (demo)',
+    ];
+
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
@@ -36,8 +42,8 @@ class PaymentModel
             throw new InvalidArgumentException('A valid order ID is required.');
         }
 
-        if ($paymentMethod === '') {
-            throw new InvalidArgumentException('Payment method is required.');
+        if (!in_array($paymentMethod, self::ALLOWED_METHODS, true)) {
+            throw new InvalidArgumentException('Choose one of the available demo payment methods.');
         }
 
         $orderCheck = $this->pdo->prepare(
@@ -176,10 +182,12 @@ class PaymentModel
                     py.jumlah_pembayaran,
                     py.status_pembayaran,
                     p.id_user,
+                    u.nama AS nama_pelanggan,
                     p.total_harga,
                     p.status_pesanan
                 FROM pembayaran py
-                INNER JOIN pesanan p ON p.id_pesanan = py.id_pesanan';
+                INNER JOIN pesanan p ON p.id_pesanan = py.id_pesanan
+                INNER JOIN users u ON u.id_user = p.id_user';
     }
 
     private function validateStatus(string $status): void
