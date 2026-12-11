@@ -144,7 +144,7 @@ async function cancelCustomerOrder(orderId, button) {
     const isIndonesian = dashboardLanguage() === "id";
     const confirmed = window.confirm(isIndonesian
         ? "Batalkan pesanan #" + orderId + "? Pesanan yang sudah ditugaskan ke kurir atau mulai dijemput tidak dapat dibatalkan dari akun pelanggan."
-        : "Cancel booking #" + orderId + "? Customers can only cancel bookings that are still pending.");
+        : "Cancel booking #" + orderId + "? Customers can only cancel bookings that are still pending. Any existing payment is not automatically refunded.");
     if (!confirmed) return;
 
     button.disabled = true;
