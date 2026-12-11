@@ -258,7 +258,11 @@ body.collapsed .topbar-left {
   border: 1px solid #dde4ee;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(23, 56, 109, 0.15);
-  padding: 8px;
+  padding: 4px 0;
+  margin: 0;
+  list-style: none;
+  box-sizing: border-box;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px);
@@ -271,9 +275,16 @@ body.collapsed .topbar-left {
   transform: translateY(0);
 }
 
+.dropdown li.dropdown-item-first {
+  border-bottom: 1px solid #dde4ee;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
 .dropdown a {
   display: block;
-  padding: 10px 14px;
+  padding: 10px 16px;
+  margin: 0 6px;
   border-radius: 8px;
   font-weight: 600;
   font-size: 15px;
@@ -285,12 +296,6 @@ body.collapsed .topbar-left {
 
 .dropdown a.danger {
   color: #c0392b;
-}
-
-.dropdown .divider {
-  height: 1px;
-  background: #dde4ee;
-  margin: 6px 0;
 }
 
 /* ========== ISI HALAMAN PROFIL ========== */

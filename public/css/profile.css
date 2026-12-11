@@ -225,15 +225,15 @@ button {
 }
 
 .info-label {
-  color: #52647a;
-  font-size: 13.5px;
-  font-weight: 700;
+  color: #4a5d7a;
+  font-size: 14px;
+  font-weight: 600;
   margin-bottom: 6px;
 }
 
 .info-value {
-  color: #193f75;
-  font-size: 15.5px;
+  color: #17386d;
+  font-size: 16px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
@@ -413,4 +413,30 @@ button {
   .status-badge {
     width: fit-content;
   }
+}
+
+.profile-dropdown a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #52647A;
+  font-family: 'Open Sauce', sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.profile-dropdown a:hover {
+  background: #eef2f8;
+}
+
+.profile-dropdown a.logout-link {
+  color: #A85C58;
+  font-weight: 400;
+}
+
+.profile-dropdown .divider {
+  height: 1px;
+  background: #dde4ee;
+  margin: 6px 10px;
 }

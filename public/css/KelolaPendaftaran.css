@@ -191,7 +191,8 @@ body.collapsed .topbar-left { visibility: visible; }
   border: 1px solid var(--line);
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(23, 56, 109, .15);
-  padding: 8px;
+  padding: 6px 0;
+  overflow: hidden;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-6px);
@@ -202,6 +203,7 @@ body.collapsed .topbar-left { visibility: visible; }
 .dropdown a {
   display: block;
   padding: 10px 14px;
+  margin: 0 8px;
   border-radius: 8px;
   font-weight: 600;
   font-size: 15px;
@@ -209,7 +211,6 @@ body.collapsed .topbar-left { visibility: visible; }
 .dropdown a:hover { background: #eef2f8; }
 .dropdown a.danger { color: #c0392b; }
 .dropdown .divider { height: 1px; background: var(--line); margin: 6px 0; }
-
 /* ========== ISI HALAMAN ========== */
 .content {
   max-width: 1000px;
