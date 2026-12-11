@@ -65,6 +65,103 @@ function formatPickupDate(value, time) {
     });
 }
 
+
+const paymentStatusLabels = {
+    pending: { en: "Pending", id: "Menunggu", css: "pending" },
+    paid: { en: "Paid", id: "Dibayar", css: "paid" },
+    failed: { en: "Failed", id: "Gagal", css: "failed" },
+    refunded: { en: "Refunded", id: "Dikembalikan", css: "refunded" }
+};
+
+function createPaymentPanel(order) {
+    const panel = document.createElement("section");
+    panel.className = "dashboard-payment-panel";
+
+    const heading = document.createElement("div");
+    heading.className = "dashboard-payment-heading";
+
+    const title = document.createElement("strong");
+    title.textContent = dashboardLanguage() === "id" ? "Pembayaran (Demo)" : "Payment (Demo)";
+    heading.append(title);
+
+    const paymentId = Number(order.id_pembayaran || 0);
+    const statusValue = String(order.status_pembayaran || "").toLowerCase();
+    const status = paymentStatusLabels[statusValue];
+
+    if (paymentId > 0) {
+        const badge = document.createElement("span");
+        badge.className = "dashboard-payment-status " + (status?.css || "pending");
+        badge.textContent = status
+            ? (dashboardLanguage() === "id" ? status.id : status.en)
+            : statusValue.replaceAll("_", " ");
+        heading.append(badge);
+
+        const method = document.createElement("p");
+        method.textContent = (dashboardLanguage() === "id" ? "Metode: " : "Method: ")
+            + (order.metode_pembayaran || "—");
+        panel.append(heading, method);
+    } else {
+        const badge = document.createElement("span");
+        badge.className = "dashboard-payment-status not-created";
+        badge.textContent = dashboardLanguage() === "id" ? "Belum dibuat" : "Not created";
+        heading.append(badge);
+        panel.append(heading);
+
+        if (String(order.status_pesanan || "").toLowerCase() !== "cancelled") {
+            const controls = document.createElement("div");
+            controls.className = "dashboard-payment-controls";
+
+            const select = document.createElement("select");
+            select.className = "dashboard-payment-method";
+            select.setAttribute("aria-label", dashboardLanguage() === "id"
+                ? "Pilih metode pembayaran demo"
+                : "Choose a demo payment method");
+
+            const placeholder = document.createElement("option");
+            placeholder.value = "";
+            placeholder.disabled = true;
+            placeholder.selected = true;
+            placeholder.textContent = dashboardLanguage() === "id"
+                ? "Pilih metode pembayaran"
+                : "Choose a payment method";
+            select.append(placeholder);
+
+            [
+                ["Cash on delivery", "Cash on delivery", "Bayar saat penjemputan"],
+                ["Bank transfer (demo)", "Bank transfer (demo)", "Transfer bank (demo)"],
+                ["E-wallet (demo)", "E-wallet (demo)", "E-wallet (demo)"]
+            ].forEach(([value, english, indonesian]) => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = dashboardLanguage() === "id" ? indonesian : english;
+                select.append(option);
+            });
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "btn btn-primary dashboard-payment-create";
+            button.textContent = dashboardLanguage() === "id" ? "Buat Pembayaran Demo" : "Create Demo Payment";
+            button.addEventListener("click", () => createDemoPayment(order.id_pesanan, select, button));
+            controls.append(select, button);
+            panel.append(controls);
+        } else {
+            const cancelledNote = document.createElement("p");
+            cancelledNote.textContent = dashboardLanguage() === "id"
+                ? "Pesanan yang dibatalkan tidak dapat menerima pembayaran."
+                : "Cancelled bookings cannot receive a payment record.";
+            panel.append(cancelledNote);
+        }
+    }
+
+    const note = document.createElement("small");
+    note.textContent = dashboardLanguage() === "id"
+        ? "Simulasi tugas kuliah: tidak ada uang yang ditagihkan atau ditransfer. Admin memperbarui status secara manual."
+        : "Class project simulation only: no money is charged or transferred. An admin updates the status manually.";
+    panel.append(note);
+
+    return panel;
+}
+
 function createBookingCard(order) {
     const card = document.createElement("article");
     card.className = "dashboard-booking-card";
@@ -139,8 +236,55 @@ function createBookingCard(order) {
     card.append(top, details, actions);
     return card;
 }
+    card.insertBefore(createPaymentPanel(order), actions);
 
 async function cancelCustomerOrder(orderId, button) {
+async function createDemoPayment(orderId, select, button) {
+    const isIndonesian = dashboardLanguage() === "id";
+    const paymentMethod = select.value;
+
+    if (!paymentMethod) {
+        window.alert(isIndonesian ? "Pilih metode pembayaran terlebih dahulu." : "Choose a payment method first.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = isIndonesian ? "Membuat..." : "Creating...";
+
+    try {
+        const response = await fetch("../../public/api/index.php?route=orders/"
+            + encodeURIComponent(orderId) + "/payment", {
+            method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ payment_method: paymentMethod })
+        });
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "The demo payment could not be created.");
+        }
+
+        await loadCustomerBookings();
+
+document.getElementById("language-toggle")?.addEventListener("click", () => {
+    bookingList.replaceChildren(...allCustomerOrders.map(createBookingCard));
+    applyBookingFilter();
+});
+        showBookingNotice(isIndonesian
+            ? "Pembayaran demo untuk pesanan #" + orderId + " berhasil dibuat dan menunggu verifikasi admin."
+            : "Demo payment for booking #" + orderId + " was created and is waiting for admin review.");
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = isIndonesian ? "Buat Pembayaran Demo" : "Create Demo Payment";
+        showBookingNotice(error.message || "The demo payment could not be created.", true);
+    }
+}
+
     const isIndonesian = dashboardLanguage() === "id";
     const confirmed = window.confirm(isIndonesian
         ? "Batalkan pesanan #" + orderId + "? Pesanan yang sudah ditugaskan ke kurir atau mulai dijemput tidak dapat dibatalkan dari akun pelanggan."
