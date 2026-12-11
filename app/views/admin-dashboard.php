@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetRide | Admin Dashboard</title>
     <link rel="stylesheet" href="../../public/css/style.css">
-    <link rel="stylesheet" href="../../public/css/admin.css">
+    <link rel="stylesheet" href="../../public/css/admin.css?v=20261211-cancel1">
 </head>
 <body class="admin-page">
 
@@ -189,7 +189,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             </div>
         </section>
 
-        <p class="admin-demo-note" data-en="Demo dashboard: orders, customers, couriers and payment records are sample data. Changes are temporary and will reset when the page is refreshed." data-id="Dashboard demo: data pesanan, pelanggan, kurir, dan pembayaran adalah contoh. Perubahan hanya sementara dan akan kembali seperti semula saat halaman dimuat ulang.">
+        <p class="admin-demo-note" data-en="Order management and order counts are connected to the database. Courier availability, customer directory and payment overview still use demo data." data-id="Manajemen dan jumlah pesanan terhubung ke database. Ketersediaan kurir, daftar pelanggan, dan ringkasan pembayaran masih menggunakan data demo.">
             Demo dashboard: orders, customers, couriers and payment records are sample data. Changes are temporary and will reset when the page is refreshed.
         </p>
     </main>
@@ -202,7 +202,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/admin.js?v=20261211-cancel1"></script>
+    <script src="../../public/js/admin.js?v=20261211-cancel2"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
