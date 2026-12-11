@@ -87,7 +87,7 @@ try {
 
     fwrite(STDOUT, "\nAdministrator account created successfully.\n");
     fwrite(STDOUT, "User ID: " . $userId . "\n");
-    fwrite(STDOUT, "You can now log in through the PetRide login page after frontend authentication is connected.\n");
+    fwrite(STDOUT, "You can now sign in through the PetRide login page.\n");
 } catch (Throwable $error) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
