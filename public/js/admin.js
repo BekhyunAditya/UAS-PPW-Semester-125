@@ -384,5 +384,10 @@
         });
     });
 
+    document.getElementById("language-toggle")?.addEventListener("click", () => {
+        applyOrderFilter();
+        renderCouriers();
+    });
+
     loadAdminWorkspace();
 })();
