@@ -202,6 +202,8 @@ Update payment status JSON:
 
 Payment statuses: `pending`, `paid`, `failed`, `refunded`.
 
+Supported classroom-demo methods are `Cash on delivery`, `Bank transfer (demo)`, and `E-wallet (demo)`. Creating a payment only adds a pending record to the local SQLite database. There is no bank, card, QRIS, or e-wallet connection and no money is charged or transferred. An administrator manually changes the status to Paid, Failed, or Refunded through the admin dashboard. Customers cannot create payment records for cancelled bookings, and each booking can have at most one payment record.
+
 The order total is read from the selected service record; the browser cannot submit or override a price. Pickup time and notes are optional order details stored with the booking.
 
 ## Admin database viewer and service setup
