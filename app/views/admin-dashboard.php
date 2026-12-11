@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetRide | Admin Dashboard</title>
     <link rel="stylesheet" href="../../public/css/style.css">
-    <link rel="stylesheet" href="../../public/css/admin.css?v=20261211-cancel1">
+    <link rel="stylesheet" href="../../public/css/admin.css?v=20261211-live1">
 </head>
 <body class="admin-page">
 
@@ -100,6 +100,9 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 </div>
             </div>
 
+            <p class="admin-empty-state" id="admin-couriers-loading">Loading live courier profiles...</p>
+            <p class="admin-empty-state" id="admin-couriers-error" role="alert" hidden></p>
+
             <div class="admin-table-wrap">
                 <table class="admin-table">
                     <thead><tr>
@@ -108,25 +111,8 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                         <th data-en="Availability" data-id="Ketersediaan">Availability</th>
                         <th data-en="Action" data-id="Aksi">Action</th>
                     </tr></thead>
-                    <tbody>
-                        <tr data-courier-row>
-                            <td><strong>Alya</strong><span class="admin-person-subtitle">CR-001</span></td>
-                            <td>1</td>
-                            <td><span class="courier-availability available" data-en="Available" data-id="Tersedia">Available</span></td>
-                            <td><button type="button" class="admin-availability-button" data-en="Set Off Duty" data-id="Nonaktifkan">Set Off Duty</button></td>
-                        </tr>
-                        <tr data-courier-row>
-                            <td><strong>Rendi</strong><span class="admin-person-subtitle">CR-002</span></td>
-                            <td>1</td>
-                            <td><span class="courier-availability available" data-en="Available" data-id="Tersedia">Available</span></td>
-                            <td><button type="button" class="admin-availability-button" data-en="Set Off Duty" data-id="Nonaktifkan">Set Off Duty</button></td>
-                        </tr>
-                        <tr data-courier-row>
-                            <td><strong>Dewi</strong><span class="admin-person-subtitle">CR-003</span></td>
-                            <td>0</td>
-                            <td><span class="courier-availability off-duty" data-en="Off Duty" data-id="Tidak Bertugas">Off Duty</span></td>
-                            <td><button type="button" class="admin-availability-button" data-en="Set On Duty" data-id="Aktifkan">Set On Duty</button></td>
-                        </tr>
+                    <tbody id="admin-courier-list">
+                        <tr><td colspan="4">Loading courier profiles...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -202,7 +188,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/admin.js?v=20261211-cancel2"></script>
+    <script src="../../public/js/admin.js?v=20261211-live2"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
