@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peminjaman saya · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="member">
+    <header class="top">
+      <a class="brand" href="beranda.html">PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Peminjaman saya</span
+      ><span class="role" id="role">ANGGOTA</span>
+    </header>
+    <nav>
+      <a href="beranda.html">Beranda</a><a href="katalog.html">Katalog buku</a
+      ><a href="peminjaman.html" class="on">Peminjaman saya</a
+      ><a href="notifikasi.html">Notifikasi</a><a href="denda.html">Denda</a
+      ><a href="profil.html">Profil</a><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <h1>Peminjaman saya</h1>
+      <p class="sub">Pantau status pengajuan dan batas waktu setiap buku.</p>
+      <div class="tabs">
+        <button data-filter="all" class="on">Semua (4)</button
+        ><button data-filter="Aktif">Aktif (2)</button
+        ><button data-filter="Menunggu">Menunggu (1)</button
+        ><button data-filter="Dikembalikan">Selesai (1)</button>
+      </div>
+      <div style="overflow-x: auto">
+        <table>
+          <tr>
+            <th>ID / buku</th>
+            <th>Jatuh tempo</th>
+            <th>Status</th>
+            <th>Tindakan</th>
+          </tr>
+          <tr data-status="Aktif">
+            <td><strong>Laskar Pelangi</strong><br />PJM-026</td>
+            <td>24 Nov 2026</td>
+            <td>Aktif</td>
+            <td>
+              <a href="pengembalian.html">Kembalikan</a> /
+              <a href="perpanjang.html">Perpanjang</a>
+            </td>
+          </tr>
+          <tr data-status="Aktif">
+            <td><strong>Bumi Manusia</strong><br />PJM-025</td>
+            <td>28 Nov 2026</td>
+            <td>Aktif</td>
+            <td>
+              <a href="pengembalian.html">Kembalikan</a> /
+              <a href="perpanjang.html">Perpanjang</a>
+            </td>
+          </tr>
+          <tr data-status="Menunggu">
+            <td><strong>Filosofi Teras</strong><br />PJM-027</td>
+            <td>Belum ditentukan</td>
+            <td>Menunggu</td>
+            <td>
+              <a
+                href="#"
+                data-toast="Pengajuan PJM-027 menunggu pemeriksaan petugas."
+                >Lihat pengajuan</a
+              >
+            </td>
+          </tr>
+          <tr data-status="Dikembalikan">
+            <td><strong>Negeri 5 Menara</strong><br />PJM-020</td>
+            <td>12 Nov 2026</td>
+            <td>Dikembalikan</td>
+            <td><a href="status-pengembalian.html">Lihat pengembalian</a></td>
+          </tr>
+        </table>
+      </div>
+      <div class="note">
+        Pengajuan PJM-027 sudah terkirim dan menunggu pemeriksaan petugas. Cek
+        <a href="notifikasi.html">notifikasi</a> untuk pembaruan.
+      </div>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

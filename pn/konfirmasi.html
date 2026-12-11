@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Konfirmasi peminjaman · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="member">
+    <header class="top">
+      <a class="brand" href="beranda.html">PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Konfirmasi peminjaman</span
+      ><span class="role" id="role">ANGGOTA</span>
+    </header>
+    <nav>
+      <a href="beranda.html">Beranda</a
+      ><a href="katalog.html" class="on">Katalog buku</a
+      ><a href="peminjaman.html">Peminjaman saya</a
+      ><a href="notifikasi.html">Notifikasi</a><a href="denda.html">Denda</a
+      ><a href="profil.html">Profil</a><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <h1>Periksa pengajuan peminjaman</h1>
+      <p class="sub">Pastikan buku dan identitas anggota sudah benar.</p>
+      <div class="card">
+        <div class="kv">
+          <span>Nama anggota</span><strong>Rani Putri · AGT-024</strong
+          ><span>Buku dipilih</span><strong><span id="bukuPilih"></span></strong
+          ><span>Jumlah</span><strong>1 eksemplar</strong
+          ><span>Jadwal pengambilan</span
+          ><strong>Setelah petugas menyetujui pengajuan</strong
+          ><span>Jatuh tempo</span
+          ><strong>Mengikuti ketentuan perpustakaan saat disetujui</strong>
+        </div>
+      </div>
+      <div class="note">
+        Pengajuan belum berarti buku dipinjam. Tunggu persetujuan petugas
+        sebelum mengambil buku.
+      </div>
+      <p>Dengan mengajukan, saya bersedia menaati ketentuan peminjaman.</p>
+      <div class="row">
+        <a class="btn o" id="back" href="detail.html">Kembali ke detail</a
+        ><button class="btn" id="ajukan">Ajukan peminjaman</button>
+      </div>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

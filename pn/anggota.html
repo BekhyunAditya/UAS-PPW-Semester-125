@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kelola anggota · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="staff">
+    <header class="top">
+      <a class="brand" href="dashboard-petugas.html"
+        >PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Kelola anggota</span
+      ><span class="role" id="role">ADMIN / PETUGAS</span>
+    </header>
+    <nav>
+      <a href="dashboard-petugas.html">Dashboard</a
+      ><a href="kelola-buku.html">Buku</a><a href="kategori.html">Kategori</a
+      ><a href="anggota.html" class="on">Anggota</a
+      ><a href="persetujuan.html">Peminjaman</a
+      ><a href="catat-pengembalian.html">Pengembalian</a
+      ><a href="kelola-denda.html">Denda</a><a href="laporan.html">Laporan</a
+      ><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <h1>Data anggota</h1>
+      <p class="sub">Daftar anggota dan formulir tambah / ubah data.</p>
+      <div class="grid g2">
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>ID anggota</th>
+              <th>Nama</th>
+              <th>Tindakan</th>
+            </tr>
+            <tr>
+              <td>AGT-024</td>
+              <td>Rani Putri</td>
+              <td>
+                <a href="#" data-toast="Detail Rani Putri">Detail</a> /
+                <a href="#" data-toast="Mode ubah: Rani Putri">Ubah</a> /
+                <a href="#" data-confirm="Hapus anggota Rani Putri?">Hapus</a>
+              </td>
+            </tr>
+            <tr>
+              <td>AGT-025</td>
+              <td>Dimas Saputra</td>
+              <td>
+                <a href="#" data-toast="Detail Dimas Saputra">Detail</a> /
+                <a href="#" data-toast="Mode ubah: Dimas Saputra">Ubah</a> /
+                <a href="#" data-confirm="Hapus anggota Dimas Saputra?"
+                  >Hapus</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>AGT-026</td>
+              <td>Sinta Laras</td>
+              <td>
+                <a href="#" data-toast="Detail Sinta Laras">Detail</a> /
+                <a href="#" data-toast="Mode ubah: Sinta Laras">Ubah</a> /
+                <a href="#" data-confirm="Hapus anggota Sinta Laras?">Hapus</a>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <form class="card soft" data-demo="Data anggota disimpan.">
+          <h2>Tambah / ubah anggota</h2>
+          <div>
+            <label for="an">Nama lengkap</label
+            ><input id="an" type="text" placeholder="" value="Rani Putri" />
+          </div>
+          <div>
+            <label for="ae">Email</label
+            ><input
+              id="ae"
+              type="email"
+              placeholder=""
+              value="rani.putri@email.com"
+            />
+          </div>
+          <div>
+            <label for="at">Nomor telepon</label
+            ><input id="at" type="tel" placeholder="" value="081234567890" />
+          </div>
+          <div>
+            <label for="aa">Alamat</label
+            ><input
+              id="aa"
+              type="text"
+              placeholder=""
+              value="Jl. Merdeka No. 12, Bandung"
+            />
+          </div>
+          <p><button class="btn">Simpan anggota</button></p>
+        </form>
+      </div>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kelola buku · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="staff">
+    <header class="top">
+      <a class="brand" href="dashboard-petugas.html"
+        >PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Kelola buku</span
+      ><span class="role" id="role">ADMIN / PETUGAS</span>
+    </header>
+    <nav>
+      <a href="dashboard-petugas.html">Dashboard</a
+      ><a href="kelola-buku.html" class="on">Buku</a
+      ><a href="kategori.html">Kategori</a><a href="anggota.html">Anggota</a
+      ><a href="persetujuan.html">Peminjaman</a
+      ><a href="catat-pengembalian.html">Pengembalian</a
+      ><a href="kelola-denda.html">Denda</a><a href="laporan.html">Laporan</a
+      ><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <div class="row">
+        <h1>Data buku</h1>
+        <a class="btn" href="form-buku.html">+ Tambah buku</a>
+      </div>
+      <div style="overflow-x: auto">
+        <table>
+          <tr>
+            <th>Judul buku</th>
+            <th>Penulis</th>
+            <th>Kategori</th>
+            <th>Stok</th>
+            <th>Tindakan</th>
+          </tr>
+          <tr>
+            <td>Laskar Pelangi</td>
+            <td>Andrea Hirata</td>
+            <td>Fiksi</td>
+            <td>5</td>
+            <td>
+              <a href="form-buku.html">Ubah</a
+              ><span data-admin>
+                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Bumi Manusia</td>
+            <td>Pramoedya A. Toer</td>
+            <td>Sejarah</td>
+            <td>3</td>
+            <td>
+              <a href="form-buku.html">Ubah</a
+              ><span data-admin>
+                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Filosofi Teras</td>
+            <td>Henry Manampiring</td>
+            <td>Pengembangan diri</td>
+            <td>7</td>
+            <td>
+              <a href="form-buku.html">Ubah</a
+              ><span data-admin>
+                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
+              >
+            </td>
+          </tr>
+          <tr>
+            <td>Negeri 5 Menara</td>
+            <td>Ahmad Fuadi</td>
+            <td>Fiksi</td>
+            <td>4</td>
+            <td>
+              <a href="form-buku.html">Ubah</a
+              ><span data-admin>
+                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
+              >
+            </td>
+          </tr>
+        </table>
+      </div>
+      <p class="sub" data-petugas>Petugas tidak dapat menghapus buku.</p>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
