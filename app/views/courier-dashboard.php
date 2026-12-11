@@ -10,7 +10,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetRide | Courier Dashboard</title>
     <link rel="stylesheet" href="../../public/css/style.css">
-    <link rel="stylesheet" href="../../public/css/courier.css?v=20261211-live1">
+    <link rel="stylesheet" href="../../public/css/courier.css?v=20261211-live2">
 </head>
 <body class="courier-page">
 
@@ -104,7 +104,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/courier.js?v=20261211-live1"></script>
+    <script src="../../public/js/courier.js?v=20261211-live2"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
