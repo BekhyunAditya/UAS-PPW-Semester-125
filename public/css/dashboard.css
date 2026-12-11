@@ -438,6 +438,26 @@
     color: #77520b;
 }
 
+.dashboard-booking-actions {
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.dashboard-cancel-button {
+    border-color: #ebcaca !important;
+    background: #fffafa !important;
+    color: #9b3434 !important;
+}
+
+.dashboard-cancel-button:hover:not(:disabled) {
+    background: #fff0f0 !important;
+}
+
+.dashboard-cancel-button:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+
 .dashboard-booking-notice[hidden] {
     display: none;
 }
