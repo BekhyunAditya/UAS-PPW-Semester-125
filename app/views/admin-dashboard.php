@@ -151,11 +151,15 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 <div>
                     <span class="eyebrow" data-en="PAYMENT MONITORING" data-id="PEMANTAUAN PEMBAYARAN">PAYMENT MONITORING</span>
                     <h2 data-en="Recent Payments" data-id="Pembayaran Terbaru">Recent Payments</h2>
-                    <p data-en="Review the demo payment records and their current status." data-id="Periksa data pembayaran demo dan status terkininya.">
-                        Review the demo payment records and their current status.
+                    <p data-en="Review simulated customer payments and update their status for the project demo."
+                        data-id="Tinjau pembayaran simulasi pelanggan dan perbarui statusnya untuk demo proyek.">
+                        Review simulated customer payments and update their status for the project demo.
                     </p>
                 </div>
             </div>
+
+            <p class="admin-empty-state" id="admin-payments-loading">Loading payment records...</p>
+            <p class="admin-empty-state" id="admin-payments-error" role="alert" hidden></p>
 
             <div class="admin-table-wrap">
                 <table class="admin-table">
@@ -163,20 +167,28 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                         <th data-en="Payment ID" data-id="ID Pembayaran">Payment ID</th>
                         <th data-en="Booking" data-id="Pesanan">Booking</th>
                         <th data-en="Customer" data-id="Pelanggan">Customer</th>
+                        <th data-en="Method" data-id="Metode">Method</th>
                         <th data-en="Amount" data-id="Jumlah">Amount</th>
                         <th data-en="Status" data-id="Status">Status</th>
+                        <th data-en="Action" data-id="Aksi">Action</th>
                     </tr></thead>
-                    <tbody>
-                        <tr><td>PAY-006</td><td>PR-2026-004</td><td>Nadia</td><td>Rp150.000</td><td><span class="payment-status payment-pending" data-en="Pending" data-id="Menunggu">Pending</span></td></tr>
-                        <tr><td>PAY-005</td><td>PR-2026-003</td><td>Dimas</td><td>Rp125.000</td><td><span class="payment-status payment-paid" data-en="Paid" data-id="Dibayar">Paid</span></td></tr>
-                        <tr><td>PAY-004</td><td>PR-2026-001</td><td>Raka</td><td>Rp100.000</td><td><span class="payment-status payment-paid" data-en="Paid" data-id="Dibayar">Paid</span></td></tr>
+                    <tbody id="admin-payment-list">
+                        <tr><td colspan="7">Loading payment records...</td></tr>
                     </tbody>
                 </table>
             </div>
-        </section>
+            <p class="admin-empty-state" id="admin-empty-payments" hidden
+                data-en="No customer payment records yet."
+                data-id="Belum ada catatan pembayaran pelanggan.">No customer payment records yet.</p>
+            <p class="admin-payment-demo-note"
+                data-en="Demo only. Selecting Paid, Failed, or Refunded changes the local project record; it does not process a real transaction."
+                data-id="Hanya demo. Memilih Dibayar, Gagal, atau Dikembalikan mengubah catatan proyek lokal; tidak memproses transaksi sungguhan.">
+                Demo only. Selecting Paid, Failed, or Refunded changes the local project record; it does not process a real transaction.
+            </p>
+        </section>section>
 
-        <p class="admin-demo-note" data-en="Order management and order counts are connected to the database. Courier availability, customer directory and payment overview still use demo data." data-id="Manajemen dan jumlah pesanan terhubung ke database. Ketersediaan kurir, daftar pelanggan, dan ringkasan pembayaran masih menggunakan data demo.">
-            Demo dashboard: orders, customers, couriers and payment records are sample data. Changes are temporary and will reset when the page is refreshed.
+        <p class="admin-demo-note" data-en="Orders, courier availability and payments are connected to the local database. The customer directory is still sample data." data-id="Pesanan, ketersediaan kurir, dan pembayaran terhubung ke database lokal. Daftar pelanggan masih menggunakan data contoh.">
+            Orders, courier availability and payments are connected to the local database. The customer directory is still sample data.
         </p>
     </main>
 
@@ -188,7 +200,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/admin.js?v=20261211-live4"></script>
+    <script src="../../public/js/admin.js?v=20261211-payment1"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
