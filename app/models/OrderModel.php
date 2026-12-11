@@ -330,6 +330,11 @@ class OrderModel
                     p.catatan_pesanan,
                     p.status_pesanan,
                     p.total_harga,
+                    py.id_pembayaran,
+                    py.metode_pembayaran,
+                    py.tanggal_pembayaran,
+                    py.jumlah_pembayaran,
+                    py.status_pembayaran,
                     u.nama AS nama_pelanggan,
                     u.no_telepon AS telepon_pelanggan,
                     h.nama_hewan,
@@ -343,7 +348,8 @@ class OrderModel
                 LEFT JOIN hewan h ON h.id_hewan = p.id_hewan
                 LEFT JOIN kurir k ON k.id_kurir = p.id_kurir
                 LEFT JOIN users k_user ON k_user.id_user = k.id_user
-                LEFT JOIN layanan l ON l.id_layanan = p.id_layanan';
+                LEFT JOIN layanan l ON l.id_layanan = p.id_layanan
+                LEFT JOIN pembayaran py ON py.id_pesanan = p.id_pesanan';
     }
 
     private function validateStatus(string $status): void
