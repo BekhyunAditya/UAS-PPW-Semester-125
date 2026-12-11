@@ -188,7 +188,7 @@ Create payment JSON:
 
 ```json
 {
-  "payment_method": "Bank transfer"
+  "payment_method": "Bank transfer (demo)"
 }
 ```
 
