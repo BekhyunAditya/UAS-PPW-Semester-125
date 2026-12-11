@@ -386,6 +386,15 @@ try {
         'Admin can update payment status.'
     );
 
+    $customerOrderAfterPayment = $orderController->myOrders($customer)['data']['orders'][0];
+    controllerTest(
+        (int) $customerOrderAfterPayment['id_pembayaran'] === $paymentId
+            && $customerOrderAfterPayment['metode_pembayaran'] === 'Bank transfer (demo)'
+            && $customerOrderAfterPayment['status_pembayaran'] === 'paid'
+            && (float) $customerOrderAfterPayment['jumlah_pembayaran'] === 85000.0,
+        'Customer booking list includes payment method, status, and amount.'
+    );
+
     $paidPayments = $paymentController->listAll($admin, 'paid')['data']['payments'];
     $paidPaymentIds = array_map(
         'strval',
