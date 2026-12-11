@@ -11,9 +11,14 @@
     const courierList = document.getElementById("admin-courier-list");
     const couriersLoading = document.getElementById("admin-couriers-loading");
     const couriersError = document.getElementById("admin-couriers-error");
+    const paymentList = document.getElementById("admin-payment-list");
+    const paymentsLoading = document.getElementById("admin-payments-loading");
+    const paymentsError = document.getElementById("admin-payments-error");
+    const emptyPayments = document.getElementById("admin-empty-payments");
 
     let liveAdminOrders = [];
     let liveCouriers = [];
+    let livePayments = [];
     let selectedAdminFilter = "all";
 
     const language = () => localStorage.getItem("petride-language") || "en";
@@ -202,6 +207,9 @@
         document.getElementById("admin-total-orders").textContent = String(liveAdminOrders.length);
         document.getElementById("admin-pending-orders").textContent = String(pending);
         document.getElementById("admin-active-orders").textContent = String(active);
+        document.getElementById("admin-pending-payments").textContent = String(
+            livePayments.filter(payment => String(payment.status_pembayaran).toLowerCase() === "pending").length
+        );
     }
 
     function applyOrderFilter() {
@@ -276,34 +284,166 @@
         liveCouriers.forEach(courier => courierList.append(createCourierRow(courier)));
     }
 
+    function paymentStatusInfo(statusValue) {
+        const status = String(statusValue || "pending").toLowerCase();
+        const map = {
+            pending: { en: "Pending", id: "Menunggu", css: "payment-pending" },
+            paid: { en: "Paid", id: "Dibayar", css: "payment-paid" },
+            failed: { en: "Failed", id: "Gagal", css: "payment-failed" },
+            refunded: { en: "Refunded", id: "Dikembalikan", css: "payment-refunded" }
+        };
+        return map[status] || {
+            en: status.replaceAll("_", " "),
+            id: status.replaceAll("_", " "),
+            css: "payment-pending"
+        };
+    }
+
+    function createPaymentRow(payment) {
+        const row = document.createElement("tr");
+        const paymentId = Number(payment.id_pembayaran);
+        const currentStatus = String(payment.status_pembayaran || "pending").toLowerCase();
+
+        const idCell = document.createElement("td");
+        idCell.textContent = "PAY-" + String(paymentId).padStart(3, "0");
+
+        const bookingCell = document.createElement("td");
+        bookingCell.textContent = "#" + String(payment.id_pesanan);
+
+        const customerCell = document.createElement("td");
+        customerCell.textContent = payment.nama_pelanggan || "—";
+
+        const methodCell = document.createElement("td");
+        methodCell.textContent = payment.metode_pembayaran || "—";
+
+        const amountCell = document.createElement("td");
+        amountCell.textContent = formatAdminRupiah(payment.jumlah_pembayaran ?? payment.total_harga);
+
+        const statusCell = document.createElement("td");
+        const statusBadge = document.createElement("span");
+        const status = paymentStatusInfo(currentStatus);
+        statusBadge.className = "payment-status " + status.css;
+        statusBadge.textContent = isIndonesian() ? status.id : status.en;
+        statusCell.append(statusBadge);
+
+        const actionCell = document.createElement("td");
+        const controls = document.createElement("div");
+        controls.className = "admin-payment-controls";
+
+        const select = document.createElement("select");
+        select.className = "admin-payment-status-select";
+        select.setAttribute("aria-label", isIndonesian()
+            ? "Ubah status pembayaran"
+            : "Change payment status");
+
+        [
+            ["pending", "Pending", "Menunggu"],
+            ["paid", "Paid", "Dibayar"],
+            ["failed", "Failed", "Gagal"],
+            ["refunded", "Refunded", "Dikembalikan"]
+        ].forEach(([value, english, indonesian]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = isIndonesian() ? indonesian : english;
+            select.append(option);
+        });
+        select.value = currentStatus;
+
+        const updateButton = document.createElement("button");
+        updateButton.type = "button";
+        updateButton.className = "admin-payment-update-button";
+        updateButton.textContent = isIndonesian() ? "Perbarui" : "Update";
+        updateButton.disabled = true;
+        select.addEventListener("change", () => {
+            updateButton.disabled = select.value === currentStatus;
+        });
+        updateButton.addEventListener("click", () => {
+            updatePaymentStatus(paymentId, select, updateButton);
+        });
+
+        controls.append(select, updateButton);
+        actionCell.append(controls);
+        row.append(idCell, bookingCell, customerCell, methodCell, amountCell, statusCell, actionCell);
+        return row;
+    }
+
+    function renderPayments() {
+        paymentList.replaceChildren();
+        emptyPayments.hidden = livePayments.length > 0;
+
+        if (livePayments.length === 0) {
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
+            cell.colSpan = 7;
+            cell.textContent = isIndonesian()
+                ? "Belum ada pembayaran demo yang dibuat pelanggan."
+                : "No demo payments have been created by customers yet.";
+            row.append(cell);
+            paymentList.append(row);
+            return;
+        }
+
+        livePayments.forEach(payment => paymentList.append(createPaymentRow(payment)));
+    }
+
+    async function updatePaymentStatus(paymentId, select, button) {
+        const nextStatus = select.value;
+        button.disabled = true;
+        button.textContent = isIndonesian() ? "Menyimpan..." : "Saving...";
+
+        try {
+            await request("payments/" + encodeURIComponent(paymentId) + "/status", {
+                method: "PATCH",
+                body: JSON.stringify({ status: nextStatus })
+            });
+            await loadAdminWorkspace();
+        } catch (error) {
+            button.disabled = false;
+            button.textContent = isIndonesian() ? "Coba Lagi" : "Try Again";
+            paymentsError.hidden = false;
+            paymentsError.textContent = error.message || "The payment status could not be updated.";
+        }
+    }
+
     async function loadAdminWorkspace() {
         adminOrdersLoading.hidden = false;
         adminOrdersError.hidden = true;
         couriersLoading.hidden = false;
         couriersError.hidden = true;
+        paymentsLoading.hidden = false;
+        paymentsError.hidden = true;
 
         try {
-            const [orderData, courierData] = await Promise.all([
+            const [orderData, courierData, paymentData] = await Promise.all([
                 request("orders"),
-                request("couriers")
+                request("couriers"),
+                request("payments")
             ]);
-            if (!Array.isArray(orderData.orders) || !Array.isArray(courierData.couriers)) {
-                throw new Error("The API returned an unexpected order or courier list.");
+            if (!Array.isArray(orderData.orders)
+                || !Array.isArray(courierData.couriers)
+                || !Array.isArray(paymentData.payments)) {
+                throw new Error("The API returned an unexpected order, courier, or payment list.");
             }
             liveAdminOrders = orderData.orders;
             liveCouriers = courierData.couriers;
+            livePayments = paymentData.payments;
             updateOrderCounts();
             applyOrderFilter();
             renderCouriers();
+            renderPayments();
             adminOrdersLoading.hidden = true;
             couriersLoading.hidden = true;
+            paymentsLoading.hidden = true;
         } catch (error) {
             adminOrdersLoading.hidden = true;
             couriersLoading.hidden = true;
+            paymentsLoading.hidden = true;
             adminOrdersError.hidden = false;
             adminOrdersError.textContent = error.message || "Orders could not be loaded.";
             couriersError.hidden = false;
             couriersError.textContent = error.message || "Couriers could not be loaded.";
+            paymentsError.hidden = false;
+            paymentsError.textContent = error.message || "Payments could not be loaded.";
             console.error("PetRide admin workspace error:", error);
         }
     }
@@ -387,6 +527,7 @@
     document.getElementById("language-toggle")?.addEventListener("click", () => {
         applyOrderFilter();
         renderCouriers();
+        renderPayments();
     });
 
     loadAdminWorkspace();
