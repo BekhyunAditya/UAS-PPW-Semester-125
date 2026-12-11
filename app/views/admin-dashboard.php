@@ -40,7 +40,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             <div class="admin-welcome-actions">
                 <a href="admin-database.php" class="btn btn-primary admin-database-button"
                     data-en="View Database" data-id="Lihat Database">View Database</a>
-                <span class="admin-demo-badge" data-en="Demo Data" data-id="Data Demo">Demo Data</span>
+                <span class="admin-demo-badge" data-en="Live Order Controls" data-id="Kontrol Pesanan Aktif">Live Order Controls</span>
             </div>
         </section>
 
@@ -68,7 +68,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 <div>
                     <span class="eyebrow" data-en="BOOKING MANAGEMENT" data-id="MANAJEMEN PESANAN">BOOKING MANAGEMENT</span>
                     <h2 data-en="Recent Orders" data-id="Pesanan Terbaru">Recent Orders</h2>
-                    <p data-en="Review incoming bookings and assign an available courier." data-id="Tinjau pesanan masuk dan tugaskan kurir yang tersedia.">
+                    <p data-en="Review live bookings and cancel an unfinished order when necessary." data-id="Tinjau pesanan aktual dan batalkan pesanan yang belum selesai bila diperlukan.">
                         Review incoming bookings and assign an available courier.
                     </p>
                 </div>
@@ -77,71 +77,17 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                     <button type="button" class="admin-filter" data-filter="pending" data-en="Pending" data-id="Menunggu" aria-pressed="false">Pending</button>
                     <button type="button" class="admin-filter" data-filter="active" data-en="Active" data-id="Aktif" aria-pressed="false">Active</button>
                     <button type="button" class="admin-filter" data-filter="completed" data-en="Completed" data-id="Selesai" aria-pressed="false">Completed</button>
+                    <button type="button" class="admin-filter" data-filter="cancelled" data-en="Cancelled" data-id="Dibatalkan" aria-pressed="false">Cancelled</button>
                 </div>
             </div>
 
             <div class="admin-order-list" id="admin-order-list">
-                <article class="admin-order-card" data-order data-status="pending">
-                    <div class="admin-order-top">
-                        <div><span class="admin-order-id">PR-2026-005</span><h3>Milo <span data-en="· Cat" data-id="· Kucing">· Cat</span></h3><p data-en="Customer: Sinta · Veterinary visit" data-id="Pelanggan: Sinta · Kunjungan dokter hewan">Customer: Sinta · Veterinary visit</p></div>
-                        <span class="admin-order-status status-pending" data-en="Pending" data-id="Menunggu">Pending</span>
-                    </div>
-                    <div class="admin-order-info">
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Jl. Anggrek No. 15, Jakarta" data-id="Jl. Anggrek No. 15, Jakarta">Jl. Anggrek No. 15, Jakarta</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Sehat Pet Clinic" data-id="Klinik Sehat Pet">Sehat Pet Clinic</strong></div>
-                        <div><span data-en="Schedule" data-id="Jadwal">Schedule</span><strong data-en="Dec 13, 2026 · 09:00 AM" data-id="13 Des 2026 · 09.00">Dec 13, 2026 · 09:00 AM</strong></div>
-                    </div>
-                    <div class="admin-assignment">
-                        <label for="courier-pr005" data-en="Assign Courier" data-id="Tugaskan Kurir">Assign Courier</label>
-                        <select id="courier-pr005" class="admin-courier-select">
-                            <option value="" data-en="Choose an available courier" data-id="Pilih kurir yang tersedia">Choose an available courier</option>
-                            <option value="Alya">Alya</option>
-                            <option value="Rendi">Rendi</option>
-                            <option value="Dewi">Dewi</option>
-                        </select>
-                        <button type="button" class="btn btn-primary admin-assign-button" data-en="Assign" data-id="Tugaskan">Assign</button>
-                    </div>
-                    <p class="admin-assignment-message" aria-live="polite"></p>
-                </article>
-
-                <article class="admin-order-card" data-order data-status="active">
-                    <div class="admin-order-top">
-                        <div><span class="admin-order-id">PR-2026-004</span><h3>Mochi <span data-en="· Cat" data-id="· Kucing">· Cat</span></h3><p data-en="Customer: Nadia · Veterinary visit" data-id="Pelanggan: Nadia · Kunjungan dokter hewan">Customer: Nadia · Veterinary visit</p></div>
-                        <span class="admin-order-status status-assigned" data-en="Courier Assigned" data-id="Kurir Ditugaskan">Courier Assigned</span>
-                    </div>
-                    <div class="admin-order-info">
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Jl. Melati No. 12, Jakarta" data-id="Jl. Melati No. 12, Jakarta">Jl. Melati No. 12, Jakarta</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Paws Veterinary Clinic" data-id="Klinik Hewan Paws">Paws Veterinary Clinic</strong></div>
-                        <div><span data-en="Assigned Courier" data-id="Kurir Ditugaskan">Assigned Courier</span><strong class="admin-assigned-name">Alya</strong></div>
-                    </div>
-                    <p class="admin-order-note" data-en="Courier assignment confirmed. Waiting for pickup." data-id="Penugasan kurir dikonfirmasi. Menunggu penjemputan.">Courier assignment confirmed. Waiting for pickup.</p>
-                </article>
-
-                <article class="admin-order-card" data-order data-status="active">
-                    <div class="admin-order-top">
-                        <div><span class="admin-order-id">PR-2026-003</span><h3>Bruno <span data-en="· Dog" data-id="· Anjing">· Dog</span></h3><p data-en="Customer: Dimas · Pet grooming" data-id="Pelanggan: Dimas · Perawatan hewan">Customer: Dimas · Pet grooming</p></div>
-                        <span class="admin-order-status status-progress" data-en="In Progress" data-id="Sedang Berjalan">In Progress</span>
-                    </div>
-                    <div class="admin-order-info">
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Jl. Kenanga No. 8, Jakarta" data-id="Jl. Kenanga No. 8, Jakarta">Jl. Kenanga No. 8, Jakarta</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="Happy Tails Grooming" data-id="Happy Tails Grooming">Happy Tails Grooming</strong></div>
-                        <div><span data-en="Assigned Courier" data-id="Kurir Ditugaskan">Assigned Courier</span><strong class="admin-assigned-name">Rendi</strong></div>
-                    </div>
-                </article>
-
-                <article class="admin-order-card" data-order data-status="completed">
-                    <div class="admin-order-top">
-                        <div><span class="admin-order-id">PR-2026-001</span><h3>Kiwi <span data-en="· Bird" data-id="· Burung">· Bird</span></h3><p data-en="Customer: Raka · Veterinary visit" data-id="Pelanggan: Raka · Kunjungan dokter hewan">Customer: Raka · Veterinary visit</p></div>
-                        <span class="admin-order-status status-completed" data-en="Completed" data-id="Selesai">Completed</span>
-                    </div>
-                    <div class="admin-order-info">
-                        <div><span data-en="Pickup" data-id="Penjemputan">Pickup</span><strong data-en="Jl. Mawar No. 5, Jakarta" data-id="Jl. Mawar No. 5, Jakarta">Jl. Mawar No. 5, Jakarta</strong></div>
-                        <div><span data-en="Destination" data-id="Tujuan">Destination</span><strong data-en="City Animal Hospital" data-id="City Animal Hospital">City Animal Hospital</strong></div>
-                        <div><span data-en="Assigned Courier" data-id="Kurir Ditugaskan">Assigned Courier</span><strong class="admin-assigned-name">Dewi</strong></div>
-                    </div>
-                </article>
+                <p class="admin-empty-state" id="admin-orders-loading">Loading live orders...</p>
             </div>
-            <p class="admin-empty-state" id="admin-empty-orders" hidden data-en="No orders match this filter." data-id="Tidak ada pesanan yang sesuai dengan filter ini.">No orders match this filter.</p>
+            <p class="admin-empty-state" id="admin-orders-error" role="alert" hidden></p>
+            <p class="admin-empty-state" id="admin-empty-orders" hidden
+                data-en="No orders match this filter."
+                data-id="Tidak ada pesanan yang sesuai dengan filter ini.">No orders match this filter.</p>
         </section>
 
         <section class="admin-section" id="couriers">
@@ -257,7 +203,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/admin.js"></script>
+    <script src="../../public/js/admin.js?v=20261211-cancel1"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
