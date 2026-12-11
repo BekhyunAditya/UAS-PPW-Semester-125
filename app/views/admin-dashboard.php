@@ -9,7 +9,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PetRide | Admin Dashboard</title>
     <link rel="stylesheet" href="../../public/css/style.css">
-    <link rel="stylesheet" href="../../public/css/admin.css?v=20261211-payment1?v=20261211-live2">
+    <link rel="stylesheet" href="../../public/css/admin.css?v=20261211-customers1">
 </head>
 <body class="admin-page">
 
@@ -47,19 +47,23 @@ require_once __DIR__ . '/../includes/auth_guard.php';
         <section class="admin-stats" aria-label="System overview">
             <article class="admin-stat-card">
                 <div class="admin-stat-icon">📦</div>
-                <div><span data-en="Total Orders" data-id="Total Pesanan">Total Orders</span><strong id="admin-total-orders">4</strong></div>
+                <div><span data-en="Total Orders" data-id="Total Pesanan">Total Orders</span><strong id="admin-total-orders">0</strong></div>
             </article>
             <article class="admin-stat-card">
                 <div class="admin-stat-icon">⏳</div>
-                <div><span data-en="Pending Orders" data-id="Pesanan Menunggu">Pending Orders</span><strong id="admin-pending-orders">1</strong></div>
+                <div><span data-en="Pending Orders" data-id="Pesanan Menunggu">Pending Orders</span><strong id="admin-pending-orders">0</strong></div>
             </article>
             <article class="admin-stat-card">
                 <div class="admin-stat-icon">🚗</div>
-                <div><span data-en="Active Trips" data-id="Perjalanan Aktif">Active Trips</span><strong id="admin-active-orders">2</strong></div>
+                <div><span data-en="Active Trips" data-id="Perjalanan Aktif">Active Trips</span><strong id="admin-active-orders">0</strong></div>
             </article>
             <article class="admin-stat-card">
                 <div class="admin-stat-icon">💳</div>
-                <div><span data-en="Payments Pending" data-id="Pembayaran Menunggu">Payments Pending</span><strong id="admin-pending-payments">1</strong></div>
+                <div><span data-en="Payments Pending" data-id="Pembayaran Menunggu">Payments Pending</span><strong id="admin-pending-payments">0</strong></div>
+            </article>
+            <article class="admin-stat-card">
+                <div class="admin-stat-icon">👥</div>
+                <div><span data-en="Total Customers" data-id="Total Pelanggan">Total Customers</span><strong id="admin-total-customers">0</strong></div>
             </article>
         </section>
 
@@ -122,12 +126,16 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             <div class="admin-section-heading">
                 <div>
                     <span class="eyebrow" data-en="CUSTOMER DIRECTORY" data-id="DAFTAR PELANGGAN">CUSTOMER DIRECTORY</span>
-                    <h2 data-en="Recent Customers" data-id="Pelanggan Terbaru">Recent Customers</h2>
-                    <p data-en="A quick view of registered customer accounts." data-id="Ringkasan akun pelanggan yang terdaftar.">
-                        A quick view of registered customer accounts.
+                    <h2 data-en="Registered Customers" data-id="Pelanggan Terdaftar">Registered Customers</h2>
+                    <p data-en="Live customer accounts and the number of bookings linked to each account."
+                        data-id="Akun pelanggan aktif dan jumlah pesanan yang terhubung ke setiap akun.">
+                        Live customer accounts and the number of bookings linked to each account.
                     </p>
                 </div>
             </div>
+
+            <p class="admin-empty-state" id="admin-customers-loading">Loading registered customers...</p>
+            <p class="admin-empty-state" id="admin-customers-error" role="alert" hidden></p>
 
             <div class="admin-table-wrap">
                 <table class="admin-table">
@@ -137,14 +145,17 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                         <th data-en="Phone" data-id="Telepon">Phone</th>
                         <th data-en="Bookings" data-id="Pesanan">Bookings</th>
                     </tr></thead>
-                    <tbody>
-                        <tr><td><strong>Nadia Putri</strong></td><td>nadia@example.com</td><td>0812-5550-0101</td><td>2</td></tr>
-                        <tr><td><strong>Dimas Pratama</strong></td><td>dimas@example.com</td><td>0813-7770-0202</td><td>3</td></tr>
-                        <tr><td><strong>Raka Wijaya</strong></td><td>raka@example.com</td><td>0812-4440-0303</td><td>1</td></tr>
+                    <tbody id="admin-customer-list">
+                        <tr><td colspan="4">Loading registered customers...</td></tr>
                     </tbody>
                 </table>
             </div>
-        </section>
+            <p class="admin-empty-state" id="admin-empty-customers" hidden
+                data-en="No customer accounts have been registered yet."
+                data-id="Belum ada akun pelanggan yang terdaftar.">
+                No customer accounts have been registered yet.
+            </p>
+        </section>section>
 
         <section class="admin-section" id="payments">
             <div class="admin-section-heading">
@@ -187,8 +198,8 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             </p>
         </section>
 
-        <p class="admin-demo-note" data-en="Orders, courier availability and payments are connected to the local database. The customer directory is still sample data." data-id="Pesanan, ketersediaan kurir, dan pembayaran terhubung ke database lokal. Daftar pelanggan masih menggunakan data contoh.">
-            Orders, courier availability and payments are connected to the local database. The customer directory is still sample data.
+        <p class="admin-demo-note" data-en="Orders, couriers, customers and payment records are loaded from the local database. Payment statuses are manually simulated for this university project." data-id="Pesanan, kurir, pelanggan, dan pembayaran dimuat dari database lokal. Status pembayaran disimulasikan secara manual untuk proyek kuliah ini.">
+            Orders, couriers, customers and payment records are loaded from the local database. Payment statuses are manually simulated for this university project.
         </p>
     </main>
 
@@ -200,7 +211,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/admin.js?v=20261211-payment2"></script>
+    <script src="../../public/js/admin.js?v=20261211-customers1"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
