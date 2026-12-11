@@ -372,14 +372,6 @@
         emptyPayments.hidden = livePayments.length > 0;
 
         if (livePayments.length === 0) {
-            const row = document.createElement("tr");
-            const cell = document.createElement("td");
-            cell.colSpan = 7;
-            cell.textContent = isIndonesian()
-                ? "Belum ada pembayaran demo yang dibuat pelanggan."
-                : "No demo payments have been created by customers yet.";
-            row.append(cell);
-            paymentList.append(row);
             return;
         }
 
