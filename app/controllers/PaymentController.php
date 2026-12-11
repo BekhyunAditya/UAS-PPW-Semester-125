@@ -47,6 +47,10 @@ class PaymentController extends BaseController
                 return $this->failure('You can only create payments for your own orders.', 403);
             }
 
+            if (($order['status_pesanan'] ?? '') === 'cancelled') {
+                return $this->failure('A cancelled booking cannot receive a payment record.', 409);
+            }
+
             $paymentId = $this->payments->createForOrder(
                 $orderId,
                 trim((string) ($input['payment_method'] ?? ''))
