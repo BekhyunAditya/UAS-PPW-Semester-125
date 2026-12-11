@@ -241,6 +241,16 @@ class OrderController extends BaseController
                 if (!in_array($status, self::COURIER_STATUSES, true)) {
                     return $this->failure('Couriers cannot set that order status.', 403);
                 }
+
+                $nextCourierStatus = [
+                    'confirmed' => 'picked_up',
+                    'picked_up' => 'in_transit',
+                    'in_transit' => 'completed',
+                ][$order['status_pesanan']] ?? null;
+
+                if ($status !== $nextCourierStatus) {
+                    return $this->failure('Update the delivery in order: confirm pickup, start delivery, then mark it completed.', 409);
+                }
             }
 
             $allowedCancellationStates = [];
