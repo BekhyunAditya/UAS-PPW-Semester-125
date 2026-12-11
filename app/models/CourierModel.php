@@ -128,6 +128,23 @@ class CourierModel
     }
 
     /**
+     * Check whether a courier currently has an unfinished assigned order.
+     */
+    public function hasActiveAssignments(int $courierId): bool
+    {
+        $statement = $this->pdo->prepare(
+            "SELECT 1
+             FROM pesanan
+             WHERE id_kurir = :id_kurir
+               AND status_pesanan IN ('confirmed', 'picked_up', 'in_transit')
+             LIMIT 1"
+        );
+        $statement->execute([':id_kurir' => $courierId]);
+
+        return $statement->fetchColumn() !== false;
+    }
+
+    /**
      * Change a courier's availability.
      */
     public function updateAvailability(int $courierId, string $status): bool
