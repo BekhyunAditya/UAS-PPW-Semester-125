@@ -25,8 +25,8 @@ class AuthController
                 header('Location: index.php?page=beranda');
             }
 
-    $user = $this->userModel->findByEmail($email);
-    $passwordValid = $user && password_verify($password, $user['password']);
+            exit;
+        }
 
         require __DIR__ . '/../Views/auth/login_peserta.php';
     }
@@ -42,19 +42,7 @@ class AuthController
             exit;
         }
 
-    session_regenerate_id(true);
-
-    $_SESSION['user'] = array(
-        'id_user' => (int) $user['id_user'],
-        'nama'    => $user['nama'],
-        'email'   => $user['email'],
-        'role'    => $user['role'],
-    );
-
-    if ($user['role'] === 'penyelenggara') {
-        header('Location: index.php?page=dashboard');
-    } else {
-        header('Location: index.php?page=beranda');
+        require __DIR__ . '/../Views/auth/daftar.php';
     }
 
     // ==========================================
