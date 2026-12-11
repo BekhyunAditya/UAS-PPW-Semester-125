@@ -391,9 +391,17 @@ try {
         'strval',
         array_column($paidPayments, 'id_pembayaran')
     );
+    $listedPayment = null;
+    foreach ($paidPayments as $listedRow) {
+        if ((int) $listedRow['id_pembayaran'] === $paymentId) {
+            $listedPayment = $listedRow;
+            break;
+        }
+    }
     controllerTest(
         in_array((string) $paymentId, $paidPaymentIds, true)
-            && $paidPayments[0]['nama_pelanggan'] === 'PetRide Test Customer',
+            && $listedPayment !== null
+            && $listedPayment['nama_pelanggan'] === 'PetRide Test Customer',
         'Admin can list payments filtered by status with the associated customer name.'
     );
 
