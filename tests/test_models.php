@@ -165,6 +165,10 @@ try {
         $orderModel->assignCourier($orderId, $courierId),
         'OrderModel assigns an available courier to a pending order.'
     );
+    modelTest(
+        $courierModel->hasActiveAssignments($courierId),
+        'CourierModel detects an unfinished assigned delivery.'
+    );
 
     modelTest(
         count($orderModel->findByCourierId($courierId)) === 1,
@@ -195,6 +199,10 @@ try {
         !$orderModel->cancel($orderId, ['pending', 'confirmed'])
             && $orderModel->findById($orderId)['status_pesanan'] === 'cancelled',
         'OrderModel does not overwrite a terminal status during a later cancellation attempt.'
+    );
+    modelTest(
+        !$courierModel->hasActiveAssignments($courierId),
+        'CourierModel no longer counts a completed or cancelled order as active.'
     );
 
     // PaymentModel: create, read, list, and update status.
