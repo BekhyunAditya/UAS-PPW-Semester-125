@@ -1,4 +1,7 @@
 <?php
+$baseUrl = '/seminar-information-website/SIPENA/index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
+
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
@@ -147,35 +150,35 @@ if ($selectedId > 0) {
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
+      <img src="<?=$assetUrl?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
       <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
     </div>
 
     <nav class="menu">
       <a href="index.php?page=dashboard" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
+        <img src="<?=$assetUrl?>/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
       <a href="index.php?page=kelola_seminar" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
+        <img src="<?=$assetUrl?>/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
       <a href="index.php?page=data_peserta" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
+        <img src="<?=$assetUrl?>/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
       <a href="index.php?page=kelola_pendaftaran" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
+        <img src="<?=$assetUrl?>/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
       </a>
       <a href="index.php?page=profile" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/user-white.png" alt="">
+        <img src="<?=$assetUrl?>/assets/user-white.png" alt="">
         <span>Profil Saya</span>
       </a>
     </nav>
 
     <a href="index.php?page=logout" class="menu-item menu-exit">
-      <img src="/seminar-information-website/SIPENA/public/assets/exit.png" alt="">
+      <img src="<?=$assetUrl?>/assets/exit.png" alt="">
       <span>Keluar</span>
     </a>
   </aside>
@@ -189,15 +192,15 @@ if ($selectedId > 0) {
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
           <span></span><span></span><span></span>
         </button>
-        <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
+        <img src="<?=$assetUrl?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg" alt="" class="profile-icon">
+          <img src="<?=$assetUrl?>/assets/profile-icon.jpeg" alt="" class="profile-icon">
           <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
-          <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
+          <img src="<?=$assetUrl?>/assets/dropDown.png" alt="" class="chevron">
         </button>
 
         <ul class="dropdown" id="dropdown">
@@ -237,7 +240,7 @@ if ($selectedId > 0) {
           </select>
           <input type="text" name="q" value="<?= htmlspecialchars($keyword) ?>" placeholder="Cari nama atau NIM..." aria-label="Cari peserta">
           <button type="submit" class="btn-search" aria-label="Cari">
-            <img src="/seminar-information-website/SIPENA/public/assets/lihat.png" alt="Cari">
+            <img src="<?=$assetUrl?>/assets/lihat.png" alt="Cari">
           </button>
         </div>
       </form>

@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 $baseUrl = 'index.php';
+$assetUrl = '/seminar-information-website/SIPENA/public';
 
 $user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
@@ -18,15 +19,15 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-sans@5.3.0/400.css" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/landing.css?v=1">
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/navbar.css?v=1">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/landing.css?v=1">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/navbar.css?v=1">
 </head>
 <body>
   <!-- Navbar -->
   <header class="navbar">
     <div class="logo">
       <a href="<?= $baseUrl ?>?page=landing_page">
-        <img src="/seminar-information-website/SIPENA/public/assets/sipena.png" alt="Logo SIPENA">
+        <img src="<?= $assetUrl ?>/assets/sipena.png" alt="Logo SIPENA">
       </a>
     </div>
 
@@ -58,24 +59,24 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
     </div>
 
     <div class="hero-image">
-      <img src="/seminar-information-website/SIPENA/public/assets/hero-sipena.png" alt="Ilustrasi SIPENA">
+      <img src="<?= $assetUrl ?>/assets/hero-sipena.png" alt="Ilustrasi SIPENA">
     </div>
   </section>
 
   <!-- Features -->
   <section class="features">
     <div class="feature-item">
-      <img src="/seminar-information-website/SIPENA/public/assets/icon-calendar.png" alt="Kalender Seminar">
+      <img src="<?= $assetUrl ?>/assets/icon-calendar.png" alt="Kalender Seminar">
       <p>Informasi Seminar<br>Lengkap &amp; Terbaru</p>
     </div>
 
     <div class="feature-item">
-      <img src="/seminar-information-website/SIPENA/public/assets/data_peserta.png" alt="Pendaftaran Online">
+      <img src="<?= $assetUrl ?>/assets/data_peserta.png" alt="Pendaftaran Online">
       <p>Pendaftaran Online<br>yang Mudah</p>
     </div>
 
     <div class="feature-item">
-      <img src="/seminar-information-website/SIPENA/public/assets/icon-check-circle.png" alt="Status Pendaftaran">
+      <img src="<?= $assetUrl ?>/assets/icon-check-circle.png" alt="Status Pendaftaran">
       <p>Pantau Status<br>Pendaftaran</p>
     </div>
   </section>
