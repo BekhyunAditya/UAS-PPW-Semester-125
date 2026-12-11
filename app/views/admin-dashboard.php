@@ -69,7 +69,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                     <span class="eyebrow" data-en="BOOKING MANAGEMENT" data-id="MANAJEMEN PESANAN">BOOKING MANAGEMENT</span>
                     <h2 data-en="Recent Orders" data-id="Pesanan Terbaru">Recent Orders</h2>
                     <p data-en="Review live bookings and cancel an unfinished order when necessary." data-id="Tinjau pesanan aktual dan batalkan pesanan yang belum selesai bila diperlukan.">
-                        Review incoming bookings and assign an available courier.
+                        Review live bookings, assign available couriers, and manage delivery cancellations.
                     </p>
                 </div>
                 <div class="admin-filters" role="group" aria-label="Filter orders">
