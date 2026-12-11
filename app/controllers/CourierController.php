@@ -132,12 +132,26 @@ class CourierController extends BaseController
             $courierId = $this->positiveInteger($courierId, 'Courier ID');
             $status = trim((string) ($input['status'] ?? ''));
 
+            if (!in_array($status, ['available', 'unavailable', 'busy'], true)) {
+                return $this->failure('Invalid courier availability status.', 422);
+            }
+
             if (($actor['role'] ?? '') === 'courier') {
                 $ownCourier = $this->couriers->findByUserId((int) $actor['id_user']);
 
                 if ($ownCourier === null || (int) $ownCourier['id_kurir'] !== $courierId) {
                     return $this->failure('You can only update your own courier profile.', 403);
                 }
+
+                if ($status === 'busy') {
+                    return $this->failure('Busy status is managed automatically when an order is assigned.', 422);
+                }
+
+                if ($this->couriers->hasActiveAssignments($courierId)) {
+                    return $this->failure('Your availability cannot be changed while you have an active delivery. Complete or have the order cancelled first.', 409);
+                }
+            } elseif ($this->couriers->hasActiveAssignments($courierId) && $status !== 'busy') {
+                return $this->failure('This courier has an active delivery and must remain busy.', 409);
             }
 
             if (!$this->couriers->updateAvailability($courierId, $status)) {
