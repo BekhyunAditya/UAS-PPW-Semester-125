@@ -146,8 +146,17 @@ try {
     controllerTest(
         $courierController->updateAvailability($courier, $courierId, [
             'status' => 'busy',
+        ])['http_status'] === 422,
+        'Couriers cannot manually set their status to busy.'
+    );
+    controllerTest(
+        $courierController->updateAvailability($courier, $courierId, [
+            'status' => 'unavailable',
+        ])['success']
+        && $courierController->updateAvailability($courier, $courierId, [
+            'status' => 'available',
         ])['success'],
-        'Courier can update their own availability.'
+        'Couriers can set their own availability while they have no active deliveries.'
     );
 
     controllerTest(
@@ -225,13 +234,27 @@ try {
     );
 
     controllerTest(
-        $orderController->updateStatus($courier, $orderId, 'in_transit')['success'],
-        'Assigned courier can update order progress.'
+        $courierController->updateAvailability($courier, $courierId, [
+            'status' => 'available',
+        ])['http_status'] === 409,
+        'A courier cannot change availability while an order is active.'
     );
 
     controllerTest(
+        $orderController->updateStatus($courier, $orderId, 'in_transit')['http_status'] === 409,
+        'Couriers cannot skip pickup and delivery progression steps.'
+    );
+    controllerTest(
+        $orderController->updateStatus($courier, $orderId, 'picked_up')['success'],
+        'Assigned courier can confirm pet pickup.'
+    );
+    controllerTest(
+        $orderController->updateStatus($courier, $orderId, 'in_transit')['success'],
+        'Assigned courier can start delivery after pickup.'
+    );
+    controllerTest(
         $orderController->updateStatus($courier, $orderId, 'completed')['success'],
-        'Assigned courier can complete an order.'
+        'Assigned courier can complete an order after delivery starts.'
     );
 
     $courierAfterCompletion = $courierModel->findById($courierId);
@@ -286,8 +309,9 @@ try {
         'Customers cannot cancel a booking after a courier has been assigned.'
     );
     controllerTest(
-        $orderController->updateStatus($courier, $adminOverrideOrderId, 'in_transit')['success'],
-        'Assigned courier can start the admin-override test trip.'
+        $orderController->updateStatus($courier, $adminOverrideOrderId, 'picked_up')['success']
+        && $orderController->updateStatus($courier, $adminOverrideOrderId, 'in_transit')['success'],
+        'Assigned courier can progress the admin-override test trip.'
     );
     controllerTest(
         $orderController->updateStatus($admin, $adminOverrideOrderId, 'cancelled')['success']
