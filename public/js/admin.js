@@ -1,116 +1,253 @@
-// Admin dashboard demo interactions. Changes are temporary only.
+// Admin order management uses live records from the PetRide API.
 const adminFilters = document.querySelectorAll(".admin-filter");
-const adminOrderCards = document.querySelectorAll("[data-order]");
+const adminOrderList = document.getElementById("admin-order-list");
+const adminOrdersLoading = document.getElementById("admin-orders-loading");
+const adminOrdersError = document.getElementById("admin-orders-error");
 const adminEmptyOrders = document.getElementById("admin-empty-orders");
+
+let liveAdminOrders = [];
+let selectedAdminFilter = "all";
 
 function adminLanguage() {
     return localStorage.getItem("petride-language") || "en";
 }
 
+function formatAdminRupiah(value) {
+    const amount = Number(value);
+    if (!Number.isFinite(amount)) return "—";
+
+    const wholeRupiah = String(Math.round(amount));
+    const groups = [];
+    for (let end = wholeRupiah.length; end > 0; end -= 3) {
+        groups.unshift(wholeRupiah.slice(Math.max(0, end - 3), end));
+    }
+    return "Rp " + groups.join(".");
+}
+
+function formatAdminSchedule(dateValue, timeValue) {
+    if (!dateValue) return "—";
+    const date = new Date(String(dateValue) + "T" + (timeValue || "00:00") + ":00");
+    if (Number.isNaN(date.getTime())) {
+        return [dateValue, timeValue].filter(Boolean).join(" ");
+    }
+    return date.toLocaleString(adminLanguage() === "id" ? "id-ID" : "en-US", {
+        dateStyle: "medium",
+        ...(timeValue ? { timeStyle: "short" } : {})
+    });
+}
+
+function getAdminStatus(statusValue) {
+    const status = String(statusValue || "pending").toLowerCase();
+    const labels = {
+        pending: { en: "Pending", id: "Menunggu", css: "status-pending", period: "pending" },
+        confirmed: { en: "Courier Assigned", id: "Kurir Ditugaskan", css: "status-assigned", period: "active" },
+        picked_up: { en: "Pet Picked Up", id: "Hewan Dijemput", css: "status-progress", period: "active" },
+        in_transit: { en: "In Transit", id: "Dalam Perjalanan", css: "status-progress", period: "active" },
+        completed: { en: "Completed", id: "Selesai", css: "status-completed", period: "completed" },
+        cancelled: { en: "Cancelled", id: "Dibatalkan", css: "status-cancelled", period: "cancelled" }
+    };
+    return labels[status] || {
+        en: status.replaceAll("_", " "),
+        id: status.replaceAll("_", " "),
+        css: "status-pending",
+        period: "active"
+    };
+}
+
+function createAdminOrderDetail(label, value) {
+    const wrapper = document.createElement("div");
+    const caption = document.createElement("span");
+    const detail = document.createElement("strong");
+    caption.textContent = label;
+    detail.textContent = value || "—";
+    wrapper.append(caption, detail);
+    return wrapper;
+}
+
+function createAdminOrderCard(order) {
+    const statusKey = String(order.status_pesanan || "pending").toLowerCase();
+    const status = getAdminStatus(statusKey);
+    const card = document.createElement("article");
+    card.className = "admin-order-card";
+    card.dataset.orderId = String(order.id_pesanan);
+    card.dataset.status = status.period;
+
+    const top = document.createElement("div");
+    top.className = "admin-order-top";
+
+    const titleGroup = document.createElement("div");
+    const orderId = document.createElement("span");
+    orderId.className = "admin-order-id";
+    orderId.textContent = "Booking #" + String(order.id_pesanan);
+
+    const title = document.createElement("h3");
+    title.textContent = order.nama_hewan || "Pet";
+
+    const petType = document.createElement("span");
+    petType.textContent = order.jenis_hewan ? " · " + order.jenis_hewan : "";
+    title.append(petType);
+
+    const subtitle = document.createElement("p");
+    subtitle.textContent = (adminLanguage() === "id" ? "Pelanggan: " : "Customer: ")
+        + (order.nama_pelanggan || "—")
+        + " · " + (order.nama_layanan || "Pet transport");
+
+    titleGroup.append(orderId, title, subtitle);
+
+    const statusBadge = document.createElement("span");
+    statusBadge.className = "admin-order-status " + status.css;
+    statusBadge.textContent = adminLanguage() === "id" ? status.id : status.en;
+    top.append(titleGroup, statusBadge);
+
+    const details = document.createElement("div");
+    details.className = "admin-order-info";
+    details.append(
+        createAdminOrderDetail(adminLanguage() === "id" ? "Penjemputan" : "Pickup", order.lokasi_penjemputan),
+        createAdminOrderDetail(adminLanguage() === "id" ? "Tujuan" : "Destination", order.lokasi_tujuan),
+        createAdminOrderDetail(adminLanguage() === "id" ? "Jadwal" : "Schedule",
+            formatAdminSchedule(order.tanggal_penjemputan, order.waktu_penjemputan)),
+        createAdminOrderDetail(adminLanguage() === "id" ? "Kurir" : "Courier", order.nama_kurir || "—"),
+        createAdminOrderDetail(adminLanguage() === "id" ? "Harga" : "Price", formatAdminRupiah(order.total_harga))
+    );
+
+    card.append(top, details);
+
+    if (!["completed", "cancelled"].includes(statusKey)) {
+        const actions = document.createElement("div");
+        actions.className = "admin-order-actions";
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "btn admin-cancel-button";
+        cancelButton.textContent = adminLanguage() === "id" ? "Batalkan pesanan" : "Cancel order";
+        cancelButton.addEventListener("click", () => cancelAdminOrder(order.id_pesanan, statusKey, cancelButton));
+        actions.append(cancelButton);
+        card.append(actions);
+    }
+
+    return card;
+}
+
 function updateAdminOrderCounts() {
-    let pending = 0;
-    let active = 0;
+    const pending = liveAdminOrders.filter(order =>
+        String(order.status_pesanan).toLowerCase() === "pending"
+    ).length;
+    const active = liveAdminOrders.filter(order =>
+        ["confirmed", "picked_up", "in_transit"].includes(String(order.status_pesanan).toLowerCase())
+    ).length;
 
-    adminOrderCards.forEach((card) => {
-        if (card.dataset.status === "pending") pending += 1;
-        if (card.dataset.status === "active") active += 1;
-    });
-
-    document.getElementById("admin-pending-orders").textContent = pending;
-    document.getElementById("admin-active-orders").textContent = active;
+    document.getElementById("admin-total-orders").textContent = String(liveAdminOrders.length);
+    document.getElementById("admin-pending-orders").textContent = String(pending);
+    document.getElementById("admin-active-orders").textContent = String(active);
 }
 
-function filterAdminOrders(filter) {
-    let visible = 0;
-
-    adminOrderCards.forEach((card) => {
-        const matches =
-            filter === "all" ||
-            card.dataset.status === filter;
-
-        card.hidden = !matches;
-        if (matches) visible += 1;
+function applyAdminOrderFilter() {
+    const visibleOrders = liveAdminOrders.filter(order => {
+        const period = getAdminStatus(order.status_pesanan).period;
+        return selectedAdminFilter === "all" || period === selectedAdminFilter;
     });
 
-    adminEmptyOrders.hidden = visible !== 0;
+    adminOrderList.replaceChildren(...visibleOrders.map(createAdminOrderCard));
+    adminEmptyOrders.hidden = visibleOrders.length > 0;
 }
 
-adminFilters.forEach((button) => {
+async function loadAdminOrders() {
+    adminOrdersLoading.hidden = false;
+    adminOrdersError.hidden = true;
+    adminEmptyOrders.hidden = true;
+    adminOrderList.replaceChildren();
+
+    try {
+        const response = await fetch("../../public/api/index.php?route=orders", {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { "Accept": "application/json" }
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (response.status === 401) {
+            window.location.replace("login.php?reason=auth_required");
+            return;
+        }
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Could not load orders.");
+        }
+        if (!Array.isArray(result.data?.orders)) {
+            throw new Error("The orders API returned an unexpected response.");
+        }
+
+        liveAdminOrders = result.data.orders;
+        updateAdminOrderCounts();
+        adminOrdersLoading.hidden = true;
+        applyAdminOrderFilter();
+    } catch (error) {
+        adminOrdersLoading.hidden = true;
+        adminOrdersError.hidden = false;
+        adminOrdersError.textContent = error.message || "Orders could not be loaded.";
+    }
+}
+
+async function cancelAdminOrder(orderId, currentStatus, button) {
+    const isIndonesian = adminLanguage() === "id";
+    const started = ["picked_up", "in_transit"].includes(currentStatus);
+    const message = isIndonesian
+        ? "Batalkan pesanan #" + orderId + " sebagai admin? Pembatalan admin dapat mengesampingkan status pesanan yang belum selesai"
+            + (started ? ", termasuk perjalanan yang sudah dimulai." : ".")
+            + " Kurir yang ditugaskan akan ditandai tersedia kembali."
+        : "Cancel booking #" + orderId + " as an administrator? This override can cancel any unfinished order"
+            + (started ? ", including a trip that has already started." : ".")
+            + " Any assigned courier will be marked available again.";
+    if (!window.confirm(message)) return;
+
+    button.disabled = true;
+    button.textContent = isIndonesian ? "Membatalkan..." : "Cancelling...";
+
+    try {
+        const response = await fetch("../../public/api/index.php?route=orders/"
+            + encodeURIComponent(orderId) + "/status", {
+            method: "PATCH",
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: {
+                "Accept": "application/json",
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ status: "cancelled" })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "The order could not be cancelled.");
+        }
+
+        await loadAdminOrders();
+    } catch (error) {
+        adminOrdersError.hidden = false;
+        adminOrdersError.textContent = error.message || "The order could not be cancelled.";
+        button.disabled = false;
+        button.textContent = isIndonesian ? "Batalkan pesanan" : "Cancel order";
+    }
+}
+
+adminFilters.forEach(button => {
     button.addEventListener("click", () => {
-        adminFilters.forEach((filterButton) => {
+        adminFilters.forEach(filterButton => {
             const selected = filterButton === button;
             filterButton.classList.toggle("active", selected);
             filterButton.setAttribute("aria-pressed", String(selected));
         });
-
-        filterAdminOrders(button.dataset.filter);
+        selectedAdminFilter = button.dataset.filter || "all";
+        applyAdminOrderFilter();
     });
 });
 
-// Assign the selected courier to a pending sample order.
-document.querySelectorAll(".admin-assign-button").forEach((button) => {
-    button.addEventListener("click", () => {
-        const card = button.closest("[data-order]");
-        const select = card.querySelector(".admin-courier-select");
-        const message = card.querySelector(".admin-assignment-message");
-        const status = card.querySelector(".admin-order-status");
-        const courierName = select.value;
-
-        if (!courierName) {
-            message.style.color = "#a33b36";
-            message.textContent = adminLanguage() === "en"
-                ? "Please choose a courier first."
-                : "Silakan pilih kurir terlebih dahulu.";
-            return;
-        }
-
-        card.dataset.status = "active";
-        status.className = "admin-order-status status-assigned";
-        status.setAttribute("data-en", "Courier Assigned");
-        status.setAttribute("data-id", "Kurir Ditugaskan");
-        status.textContent = adminLanguage() === "en"
-            ? "Courier Assigned"
-            : "Kurir Ditugaskan";
-
-        const assignedLabel = adminLanguage() === "en"
-            ? "Assigned courier"
-            : "Kurir ditugaskan";
-        const info = document.createElement("div");
-        const label = document.createElement("span");
-        const value = document.createElement("strong");
-        label.textContent = assignedLabel;
-        value.textContent = courierName;
-        info.append(label, value);
-
-        const infoGrid = card.querySelector(".admin-order-info");
-        const existingCourier = infoGrid.querySelector(".admin-assigned-name");
-        if (existingCourier) {
-            existingCourier.textContent = courierName;
-        } else {
-            infoGrid.appendChild(info);
-        }
-
-        const assignment = card.querySelector(".admin-assignment");
-        assignment.remove();
-        message.style.color = "#23734e";
-        message.textContent = adminLanguage() === "en"
-            ? "Courier assigned successfully (demo only)."
-            : "Kurir berhasil ditugaskan (hanya demo).";
-
-        updateAdminOrderCounts();
-        const activeFilter = document.querySelector(".admin-filter.active");
-        if (activeFilter) filterAdminOrders(activeFilter.dataset.filter);
-    });
-});
-
-// Toggle a courier's demo availability.
-document.querySelectorAll("[data-courier-row]").forEach((row) => {
+// The courier availability table remains a demo until its management workflow is connected.
+document.querySelectorAll("[data-courier-row]").forEach(row => {
     const availability = row.querySelector(".courier-availability");
     const button = row.querySelector(".admin-availability-button");
+    if (!availability || !button) return;
 
     button.addEventListener("click", () => {
         const isAvailable = availability.classList.contains("available");
-
         if (isAvailable) {
             availability.className = "courier-availability off-duty";
             availability.setAttribute("data-en", "Off Duty");
@@ -134,4 +271,4 @@ document.querySelectorAll("[data-courier-row]").forEach((row) => {
     });
 });
 
-updateAdminOrderCounts();
+loadAdminOrders();
