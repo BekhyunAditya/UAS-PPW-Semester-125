@@ -104,7 +104,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/courier.js?v=20261211-live2"></script>
+    <script src="../../public/js/courier.js?v=20261211-live3"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
