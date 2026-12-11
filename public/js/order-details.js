@@ -82,7 +82,7 @@ function renderTimeline(status) {
 
 async function loadOrderDetails() {
     const orderId = new URLSearchParams(window.location.search).get("order_id");
-    if (!orderId || !/^\\d+$/.test(orderId)) {
+    if (!orderId || !/^\d+$/.test(orderId)) {
         showError("Choose a booking from your customer dashboard to view its details.");
         return;
     }
