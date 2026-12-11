@@ -172,7 +172,7 @@ Update status JSON:
 
 Order statuses: `pending`, `confirmed`, `picked_up`, `in_transit`, `completed`, `cancelled`.
 
-Customers can only cancel their own pending orders. Couriers can update only orders assigned to them. Admins can manage all orders.
+Customers can cancel only their own pending orders. Admins can cancel any unfinished order (pending, confirmed, picked up, or in transit), including overriding a courier assignment or a trip that has started. Completed and already-cancelled orders cannot be cancelled again. When an assigned order is cancelled, its courier is marked available again. Couriers can update progress only on orders assigned to them.
 
 ## Payments
 
