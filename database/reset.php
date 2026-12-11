@@ -1,6 +1,6 @@
 <?php
 // Permanently reset the local PetRide SQLite database.
-// Run from the project root: C:\\php\\php.exe database\\reset.php
+// Run from the project root: C:\php\php.exe database\reset.php
 
 if (PHP_SAPI !== 'cli') {
     fwrite(STDERR, "Error: This reset script can only be run from the command line.\n");
@@ -9,9 +9,9 @@ if (PHP_SAPI !== 'cli') {
 
 $databasePath = __DIR__ . '/petride.sqlite';
 $filesToRemove = [
-    $databasePath,
     $databasePath . '-wal',
     $databasePath . '-shm',
+    $databasePath,
 ];
 
 echo "WARNING: This will permanently delete ALL data in the PetRide database.\n";
