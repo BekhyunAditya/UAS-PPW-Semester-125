@@ -250,7 +250,7 @@ C:\php\php.exe database/create_admin.php
 
 The script asks for a name, email, and password. Password input is visible in the terminal, so keep the terminal private. The script is CLI-only and refuses to create another administrator if one already exists.
 
-After the frontend login form is connected in the next integration batch, use these credentials to sign in.
+After the script reports success, use these credentials to sign in through the PetRide login page.
 
 ## Response format
 
