@@ -243,6 +243,8 @@ class OrderController extends BaseController
                 }
             }
 
+            $allowedCancellationStates = [];
+
             if ($role === 'customer') {
                 if ((int) $order['id_user'] !== (int) $actor['id_user']) {
                     return $this->failure('You can only update your own orders.', 403);
@@ -250,19 +252,33 @@ class OrderController extends BaseController
 
                 if (!in_array($status, self::CUSTOMER_STATUSES, true)
                     || $order['status_pesanan'] !== 'pending') {
-                    return $this->failure('Customers can only cancel pending orders.', 403);
+                    return $this->failure('Customers can only cancel their own pending orders.', 403);
                 }
+
+                $allowedCancellationStates = ['pending'];
+            }
+
+            if ($role === 'admin' && $status === 'cancelled') {
+                // Admin override: cancel any order that has not been completed.
+                $allowedCancellationStates = ['pending', 'confirmed', 'picked_up', 'in_transit'];
             }
 
             if ($ownsTransaction) {
                 $this->pdo->beginTransaction();
             }
 
-            if (!$this->orders->updateStatus($orderId, $status)) {
+            $updated = $status === 'cancelled'
+                ? $this->orders->cancel($orderId, $allowedCancellationStates)
+                : $this->orders->updateStatus($orderId, $status);
+
+            if (!$updated) {
                 if ($ownsTransaction && $this->pdo->inTransaction()) {
                     $this->pdo->rollBack();
                 }
-                return $this->failure('Order status could not be changed.', 409);
+                return $this->failure(
+                    'This order has already been completed or cancelled, or its status changed. Refresh the order list and try again.',
+                    409
+                );
             }
 
             // Release a courier after an order is completed or cancelled.
