@@ -11,6 +11,10 @@
     const courierList = document.getElementById("admin-courier-list");
     const couriersLoading = document.getElementById("admin-couriers-loading");
     const couriersError = document.getElementById("admin-couriers-error");
+    const customerList = document.getElementById("admin-customer-list");
+    const customersLoading = document.getElementById("admin-customers-loading");
+    const customersError = document.getElementById("admin-customers-error");
+    const emptyCustomers = document.getElementById("admin-empty-customers");
     const paymentList = document.getElementById("admin-payment-list");
     const paymentsLoading = document.getElementById("admin-payments-loading");
     const paymentsError = document.getElementById("admin-payments-error");
@@ -18,6 +22,7 @@
 
     let liveAdminOrders = [];
     let liveCouriers = [];
+    let liveCustomers = [];
     let livePayments = [];
     let selectedAdminFilter = "all";
 
@@ -205,6 +210,7 @@
         ).length;
 
         document.getElementById("admin-total-orders").textContent = String(liveAdminOrders.length);
+        document.getElementById("admin-total-customers").textContent = String(liveCustomers.length);
         document.getElementById("admin-pending-orders").textContent = String(pending);
         document.getElementById("admin-active-orders").textContent = String(active);
         document.getElementById("admin-pending-payments").textContent = String(
@@ -282,6 +288,41 @@
             return;
         }
         liveCouriers.forEach(courier => courierList.append(createCourierRow(courier)));
+    }
+
+    function createCustomerRow(customer) {
+        const row = document.createElement("tr");
+
+        const nameCell = document.createElement("td");
+        const name = document.createElement("strong");
+        name.textContent = customer.nama || "Customer";
+        const id = document.createElement("span");
+        id.className = "admin-person-subtitle";
+        id.textContent = "Customer #" + String(customer.id_user);
+        nameCell.append(name, id);
+
+        const emailCell = document.createElement("td");
+        emailCell.textContent = customer.email || "—";
+
+        const phoneCell = document.createElement("td");
+        phoneCell.textContent = customer.no_telepon || (isIndonesian() ? "Tidak tersedia" : "Not provided");
+
+        const bookingsCell = document.createElement("td");
+        bookingsCell.textContent = String(Number(customer.booking_count) || 0);
+
+        row.append(nameCell, emailCell, phoneCell, bookingsCell);
+        return row;
+    }
+
+    function renderCustomers() {
+        customerList.replaceChildren();
+        emptyCustomers.hidden = liveCustomers.length > 0;
+
+        if (liveCustomers.length === 0) {
+            return;
+        }
+
+        liveCustomers.forEach(customer => customerList.append(createCustomerRow(customer)));
     }
 
     function paymentStatusInfo(statusValue) {
@@ -404,36 +445,46 @@
         couriersError.hidden = true;
         paymentsLoading.hidden = false;
         paymentsError.hidden = true;
+        customersLoading.hidden = false;
+        customersError.hidden = true;
 
         try {
-            const [orderData, courierData, paymentData] = await Promise.all([
+            const [orderData, courierData, customerData, paymentData] = await Promise.all([
                 request("orders"),
                 request("couriers"),
+                request("customers"),
                 request("payments")
             ]);
             if (!Array.isArray(orderData.orders)
                 || !Array.isArray(courierData.couriers)
+                || !Array.isArray(customerData.customers)
                 || !Array.isArray(paymentData.payments)) {
-                throw new Error("The API returned an unexpected order, courier, or payment list.");
+                throw new Error("The API returned an unexpected order, courier, customer, or payment list.");
             }
             liveAdminOrders = orderData.orders;
             liveCouriers = courierData.couriers;
+            liveCustomers = customerData.customers;
             livePayments = paymentData.payments;
             updateOrderCounts();
             applyOrderFilter();
             renderCouriers();
+            renderCustomers();
             renderPayments();
             adminOrdersLoading.hidden = true;
             couriersLoading.hidden = true;
+            customersLoading.hidden = true;
             paymentsLoading.hidden = true;
         } catch (error) {
             adminOrdersLoading.hidden = true;
             couriersLoading.hidden = true;
+            customersLoading.hidden = true;
             paymentsLoading.hidden = true;
             adminOrdersError.hidden = false;
             adminOrdersError.textContent = error.message || "Orders could not be loaded.";
             couriersError.hidden = false;
             couriersError.textContent = error.message || "Couriers could not be loaded.";
+            customersError.hidden = false;
+            customersError.textContent = error.message || "Customers could not be loaded.";
             paymentsError.hidden = false;
             paymentsError.textContent = error.message || "Payments could not be loaded.";
             console.error("PetRide admin workspace error:", error);
@@ -519,6 +570,7 @@
     document.getElementById("language-toggle")?.addEventListener("click", () => {
         applyOrderFilter();
         renderCouriers();
+        renderCustomers();
         renderPayments();
     });
 
