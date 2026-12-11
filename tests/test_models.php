@@ -144,7 +144,8 @@ try {
         $serviceId,
         'Test pickup address',
         'Test destination',
-        '2026-12-20 10:00:00'
+        '2026-12-20',
+        '10:00'
     );
 
     $order = $orderModel->findById($orderId);
