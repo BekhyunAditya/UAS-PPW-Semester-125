@@ -206,6 +206,14 @@ Supported classroom-demo methods are `Cash on delivery`, `Bank transfer (demo)`,
 
 The order total is read from the selected service record; the browser cannot submit or override a price. Pickup time and notes are optional order details stored with the booking.
 
+## Admin customer directory
+
+| Method | Route | Access |
+|---|---|---|
+| GET | `?route=customers` | Admin |
+
+The admin customer directory returns registered accounts with the `customer` role only. Each row includes the customer ID, name, email, phone number, and total booking count. Password hashes and addresses are not returned. Courier and administrator accounts are excluded.
+
 ## Admin database viewer and service setup
 
 Open `app/views/admin-database.php` while signed in as an administrator. The page lets admins browse the six tables, add or edit services in the Services table, and delete eligible accounts, pets, courier profiles, and services.
