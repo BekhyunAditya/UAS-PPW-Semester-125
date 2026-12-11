@@ -185,7 +185,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
                 data-id="Hanya demo. Memilih Dibayar, Gagal, atau Dikembalikan mengubah catatan proyek lokal; tidak memproses transaksi sungguhan.">
                 Demo only. Selecting Paid, Failed, or Refunded changes the local project record; it does not process a real transaction.
             </p>
-        </section>section>
+        </section>
 
         <p class="admin-demo-note" data-en="Orders, courier availability and payments are connected to the local database. The customer directory is still sample data." data-id="Pesanan, ketersediaan kurir, dan pembayaran terhubung ke database lokal. Daftar pelanggan masih menggunakan data contoh.">
             Orders, courier availability and payments are connected to the local database. The customer directory is still sample data.
