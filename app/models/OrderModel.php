@@ -269,6 +269,47 @@ class OrderModel
         return $statement->rowCount() > 0;
     }
 
+    /**
+     * Cancel an order only while it is in one of the explicitly allowed states.
+     * The status check is part of the UPDATE so a concurrent status change
+     * cannot be overwritten by a stale controller read.
+     *
+     * @param array<int, string> $allowedCurrentStatuses
+     */
+    public function cancel(int $orderId, array $allowedCurrentStatuses): bool
+    {
+        $allowedCurrentStatuses = array_values(array_intersect(
+            $allowedCurrentStatuses,
+            self::ALLOWED_STATUSES
+        ));
+
+        if ($orderId <= 0 || $allowedCurrentStatuses === []) {
+            return false;
+        }
+
+        $placeholders = [];
+        $parameters = [
+            ':new_status' => 'cancelled',
+            ':id_pesanan' => $orderId,
+        ];
+
+        foreach ($allowedCurrentStatuses as $index => $allowedStatus) {
+            $placeholder = ':allowed_status_' . $index;
+            $placeholders[] = $placeholder;
+            $parameters[$placeholder] = $allowedStatus;
+        }
+
+        $statement = $this->pdo->prepare(
+            'UPDATE pesanan
+             SET status_pesanan = :new_status
+             WHERE id_pesanan = :id_pesanan
+               AND status_pesanan IN (' . implode(', ', $placeholders) . ')'
+        );
+        $statement->execute($parameters);
+
+        return $statement->rowCount() > 0;
+    }
+
     private function selectWithDetails(): string
     {
         return 'SELECT
