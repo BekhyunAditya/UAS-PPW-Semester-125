@@ -98,6 +98,11 @@ require_once __DIR__ . '/../includes/auth_guard.php';
             </div>
 
             <p id="booking-notice" class="dashboard-booking-notice" role="status" hidden></p>
+            <p class="dashboard-demo-note"
+                data-en="Class project demo: payment records are simulated. No actual money is charged or transferred."
+                data-id="Demo tugas kuliah: pembayaran hanya simulasi. Tidak ada uang sungguhan yang ditagihkan atau ditransfer.">
+                Class project demo: payment records are simulated. No actual money is charged or transferred.
+            </p>
             <p id="bookings-loading" class="dashboard-empty-state"
                 data-en="Loading your bookings..."
                 data-id="Memuat pesanan Anda...">Loading your bookings...</p>
@@ -135,7 +140,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
 
     <script src="../../public/js/language.js"></script>
     <script src="../../public/js/account-switcher.js"></script>
-    <script src="../../public/js/dashboard.js?v=20261211-orders8"></script>
+    <script src="../../public/js/dashboard.js?v=20261211-payment1"></script>
     <script src="../../public/js/session.js"></script>
 </body>
 </html>
