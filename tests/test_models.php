@@ -185,6 +185,17 @@ try {
         'OrderModel filters orders by status.'
     );
 
+    modelTest(
+        $orderModel->cancel($orderId, ['in_transit'])
+            && $orderModel->findById($orderId)['status_pesanan'] === 'cancelled',
+        'OrderModel atomically cancels an order only from an allowed current status.'
+    );
+    modelTest(
+        !$orderModel->cancel($orderId, ['pending', 'confirmed'])
+            && $orderModel->findById($orderId)['status_pesanan'] === 'cancelled',
+        'OrderModel does not overwrite a terminal status during a later cancellation attempt.'
+    );
+
     // PaymentModel: create, read, list, and update status.
     $paymentId = $paymentModel->createForOrder($orderId, 'Bank transfer');
     $payment = $paymentModel->findById($paymentId);
