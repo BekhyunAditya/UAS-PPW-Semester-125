@@ -268,6 +268,11 @@ try {
         }
     }
 
+    // Administrator customer directory.
+    if ($segments === ['customers'] && $method === 'GET') {
+        petRideApiRespond($databaseController->getCustomerDirectory($actor));
+    }
+
     // Courier profiles and availability.
     if ($segments === ['couriers'] && $method === 'GET') {
         petRideApiRespond($courierController->listAll($actor));
