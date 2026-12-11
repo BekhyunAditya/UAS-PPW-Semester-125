@@ -384,5 +384,10 @@
         });
     }
 
+    document.getElementById("language-toggle")?.addEventListener("click", () => {
+        renderTasks();
+        syncAvailability();
+    });
+
     loadCourierWorkspace();
 })();
