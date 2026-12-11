@@ -233,12 +233,10 @@ function createBookingCard(order) {
         actions.append(cancelButton);
     }
 
-    card.append(top, details, actions);
+    card.append(top, details, createPaymentPanel(order), actions);
     return card;
 }
-    card.insertBefore(createPaymentPanel(order), actions);
 
-async function cancelCustomerOrder(orderId, button) {
 async function createDemoPayment(orderId, select, button) {
     const isIndonesian = dashboardLanguage() === "id";
     const paymentMethod = select.value;
@@ -280,6 +278,7 @@ async function createDemoPayment(orderId, select, button) {
     }
 }
 
+async function cancelCustomerOrder(orderId, button) {
     const isIndonesian = dashboardLanguage() === "id";
     const confirmed = window.confirm(isIndonesian
         ? "Batalkan pesanan #" + orderId + "? Pesanan yang sudah ditugaskan ke kurir atau mulai dijemput tidak dapat dibatalkan dari akun pelanggan."
