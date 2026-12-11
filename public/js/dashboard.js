@@ -88,6 +88,12 @@ function createPaymentPanel(order) {
     const statusValue = String(order.status_pembayaran || "").toLowerCase();
     const status = paymentStatusLabels[statusValue];
 
+    panel.append(heading);
+    const amount = document.createElement("p");
+    amount.textContent = (dashboardLanguage() === "id" ? "Jumlah: " : "Amount: ")
+        + formatRupiah(order.jumlah_pembayaran ?? order.total_harga);
+    panel.append(amount);
+
     if (paymentId > 0) {
         const badge = document.createElement("span");
         badge.className = "dashboard-payment-status " + (status?.css || "pending");
@@ -99,14 +105,12 @@ function createPaymentPanel(order) {
         const method = document.createElement("p");
         method.textContent = (dashboardLanguage() === "id" ? "Metode: " : "Method: ")
             + (order.metode_pembayaran || "—");
-        panel.append(heading, method);
+        panel.append(method);
     } else {
         const badge = document.createElement("span");
         badge.className = "dashboard-payment-status not-created";
         badge.textContent = dashboardLanguage() === "id" ? "Belum dibuat" : "Not created";
         heading.append(badge);
-        panel.append(heading);
-
         if (String(order.status_pesanan || "").toLowerCase() !== "cancelled") {
             const controls = document.createElement("div");
             controls.className = "dashboard-payment-controls";
