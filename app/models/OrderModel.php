@@ -236,14 +236,13 @@ class OrderModel
              SET id_kurir = :id_kurir,
                  status_pesanan = :confirmed
              WHERE id_pesanan = :id_pesanan
-               AND status_pesanan IN (:pending, :confirmed_current)'
+               AND status_pesanan = :pending'
         );
         $statement->execute([
             ':id_kurir' => $courierId,
             ':confirmed' => 'confirmed',
             ':id_pesanan' => $orderId,
             ':pending' => 'pending',
-            ':confirmed_current' => 'confirmed',
         ]);
 
         return $statement->rowCount() > 0;
@@ -326,8 +325,10 @@ class OrderModel
                     p.status_pesanan,
                     p.total_harga,
                     u.nama AS nama_pelanggan,
+                    u.no_telepon AS telepon_pelanggan,
                     h.nama_hewan,
                     h.jenis_hewan,
+                    h.catatan_khusus AS catatan_hewan,
                     k_user.nama AS nama_kurir,
                     l.nama_layanan,
                     l.deskripsi AS deskripsi_layanan
