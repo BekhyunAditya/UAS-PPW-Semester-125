@@ -128,15 +128,51 @@ export async function aktifkanNotifikasi(): Promise<StatusPush> {
   // `subscribe()` butuh service worker yang sudah aktif.
   const registrasi = await navigator.serviceWorker.ready;
 
-  const langganan =
-    (await registrasi.pushManager.getSubscription()) ??
-    (await registrasi.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: keUint8Array(kunciPublik),
-    }));
+  let langganan: PushSubscription;
+  try {
+    langganan =
+      (await registrasi.pushManager.getSubscription()) ??
+      (await registrasi.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: keUint8Array(kunciPublik),
+      }));
+  } catch (galat) {
+    console.error("pushManager.subscribe gagal:", galat);
+    throw new Error(await pesanGagalBerlangganan(galat));
+  }
 
   await simpanLangganan(langganan);
   return "aktif";
+}
+
+/** Brave menyediakan `navigator.brave.isBrave()`; browser lain tidak punya. */
+async function browserBrave(): Promise<boolean> {
+  const brave = (navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }).brave;
+  try {
+    return Boolean(await brave?.isBrave?.());
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Pesan untuk galat `pushManager.subscribe()`. Galat ini terjadi di browser, sebelum
+ * apa pun dikirim ke server, jadi penyebabnya hampir selalu pengaturan browser.
+ */
+async function pesanGagalBerlangganan(galat: unknown): Promise<string> {
+  const nama = galat instanceof DOMException ? galat.name : "";
+
+  if (nama === "AbortError" || nama === "NotAllowedError") {
+    // Chromium memakai layanan push Google. Brave mematikannya secara bawaan.
+    if (await browserBrave()) {
+      return 'Brave mematikan layanan push. Buka brave://settings/privacy, aktifkan "Use Google services for push messaging", muat ulang halaman, lalu coba lagi.';
+    }
+    return "Layanan push browser ini tidak tersedia. Coba Chrome, Edge, Firefox, atau Safari terbaru.";
+  }
+  if (nama === "InvalidStateError" || nama === "InvalidAccessError") {
+    return "Langganan lama di browser ini tidak cocok dengan server. Hapus data situs Klass di pengaturan browser, lalu coba lagi.";
+  }
+  return "Notifikasi gagal diaktifkan di browser ini. Coba lagi atau pakai browser lain.";
 }
 
 /** Berhenti menerima notifikasi di perangkat ini. Dipanggil juga sebelum logout. */

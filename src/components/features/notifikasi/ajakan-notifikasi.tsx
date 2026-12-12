@@ -106,7 +106,7 @@ export function AjakanNotifikasi() {
       setGalat(
         e instanceof ApiError && e.code === "CONFLICT"
           ? "Perangkat ini masih terdaftar di akun lain. Matikan notifikasi di akun itu, lalu coba lagi."
-          : e instanceof ApiError
+          : e instanceof Error
             ? e.message
             : "Notifikasi gagal diaktifkan. Coba lagi dari halaman Profil.",
       );

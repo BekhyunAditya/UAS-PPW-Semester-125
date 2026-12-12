@@ -52,7 +52,7 @@ export function NotifikasiPengingat() {
           "Perangkat ini masih terdaftar di akun lain. Matikan notifikasi di akun itu, lalu coba lagi.",
         );
       } else {
-        setGalat(e instanceof ApiError ? e.message : "Notifikasi gagal diatur. Coba lagi.");
+        setGalat(e instanceof Error ? e.message : "Notifikasi gagal diatur. Coba lagi.");
       }
     } finally {
       setSedangProses(false);
