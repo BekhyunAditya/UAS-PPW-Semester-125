@@ -21,7 +21,7 @@ export const LoginPage: React.FC = () => {
     }
     setSubmitting(true);
     try {
-      const user = await login(email, password);
+      const user = await login(email, password, remember);
       if (user) {
         navigate(user.role === 'admin' ? '/admin' : '/');
       }
@@ -149,7 +149,7 @@ export const LoginPage: React.FC = () => {
               type="button"
               disabled={submitting}
               onClick={() => handleDemoLogin('admin')}
-              className="py-2.5 px-3 rounded-lg bg-[#FDF0EC] hover:bg-[#D9381E]/15 disabled:opacity-60 text-xs font-semibold text-[#D9381E] transition-colors"
+              className="py-2.5 px-3 rounded-lg bg-[#FDF0EC] hover:bg-[#D9381E]/15 disabled:opacity-60 text-xs font-semibold text-[#C22D15] transition-colors"
             >
               Masuk Admin
             </button>

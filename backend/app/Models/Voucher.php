@@ -73,6 +73,6 @@ class Voucher extends Model
             $discount = (float) $this->discount;
         }
 
-        return round(min($discount, $subtotal), 2);
+        return round(min($discount, $subtotal), 0);
     }
 }

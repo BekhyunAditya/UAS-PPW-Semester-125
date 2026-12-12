@@ -54,19 +54,33 @@ class ReviewController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'booking_id' => 'required|integer|exists:bookings,id|unique:reviews,booking_id',
+            'booking_id' => 'required|integer',
             'rating' => 'required|integer|min:1|max:5',
             'comment' => 'nullable|string|max:1000',
         ]);
 
-        $booking = Booking::findOrFail((int) $data['booking_id']);
+        $booking = Booking::find((int) $data['booking_id']);
         $user = $request->user();
 
-        if (!$user->isAdmin() && (!$user->customer || (int) $booking->customer_id !== (int) $user->customer->id)) {
+        if (!$booking) {
             return response()->json([
                 'success' => false,
-                'message' => 'Hanya dapat memberi ulasan untuk reservasi milik sendiri.',
+                'message' => 'Reservasi tidak ditemukan.',
+            ], 404);
+        }
+
+        if (!$user->customer || (int) $booking->customer_id !== (int) $user->customer->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya pemilik reservasi yang dapat memberi ulasan.',
             ], 403);
+        }
+
+        if (Review::where('booking_id', $booking->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reservasi ini sudah memiliki ulasan.',
+            ], 422);
         }
 
         if (!in_array($booking->status, ['paid', 'confirmed', 'checked_in', 'completed'], true)) {

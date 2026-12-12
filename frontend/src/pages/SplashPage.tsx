@@ -72,13 +72,16 @@ export const SplashPage: React.FC = () => {
       >
         <img
           src="/images/villa-sunset.jpg"
-          alt="Lanskap pegunungan dan villa Trip&Stay"
+          alt="Lanskap pegunungan dan villa TripStay"
+          width={960}
+          height={448}
+          fetchPriority="high"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#161616]/70 via-transparent to-transparent flex items-end justify-between p-5 text-white">
+        <div className="absolute inset-0 bg-gradient-to-t from-[#171717]/75 via-transparent to-transparent flex items-end justify-between p-5 text-white">
           <div className="text-left">
-            <p className="text-[10px] uppercase tracking-widest text-white/75 font-semibold">
-              TRIP&amp;STAY INDONESIA
+            <p className="text-[10px] uppercase tracking-widest text-white/80 font-semibold">
+              TRIPSTAY INDONESIA
             </p>
             <p className="font-display text-lg font-bold">Villa Sunset View &amp; Destinasi Pilihan</p>
           </div>

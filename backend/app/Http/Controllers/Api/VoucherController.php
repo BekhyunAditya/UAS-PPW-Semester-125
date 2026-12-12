@@ -10,13 +10,16 @@ class VoucherController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Voucher::query();
-
-        if (!$request->boolean('all')) {
-            $query->where('status', 'active');
-        }
-
-        $vouchers = $query->orderByDesc('id')->get();
+        $today = \Carbon\Carbon::today()->toDateString();
+        $vouchers = Voucher::where('status', 'active')
+            ->where(function ($q) use ($today) {
+                $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
+            })
+            ->orderByDesc('id')
+            ->get();
 
         return response()->json([
             'success' => true,
@@ -25,9 +28,28 @@ class VoucherController extends Controller
         ]);
     }
 
+    public function adminIndex()
+    {
+        $vouchers = Voucher::orderByDesc('id')->get();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Seluruh data voucher admin berhasil diambil.',
+            'data' => $vouchers,
+        ]);
+    }
+
     public function show($id)
     {
-        $voucher = Voucher::find($id);
+        $today = \Carbon\Carbon::today()->toDateString();
+        $voucher = Voucher::where('status', 'active')
+            ->where(function ($q) use ($today) {
+                $q->whereNull('start_date')->orWhereDate('start_date', '<=', $today);
+            })
+            ->where(function ($q) use ($today) {
+                $q->whereNull('end_date')->orWhereDate('end_date', '>=', $today);
+            })
+            ->find($id);
         if (!$voucher) {
             return response()->json([
                 'success' => false,
@@ -96,6 +118,13 @@ class VoucherController extends Controller
             'status' => 'sometimes|in:active,draft,inactive',
         ]);
 
+        if ($data['discount_type'] === 'percent' && (float) $data['discount'] > 100) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Diskon persentase tidak boleh lebih dari 100%.',
+            ], 422);
+        }
+
         $data['code'] = strtoupper(trim($data['code']));
         $data['min_booking'] = $data['min_booking'] ?? 0;
         $data['status'] = $data['status'] ?? 'active';
@@ -123,9 +152,18 @@ class VoucherController extends Controller
             'max_discount' => 'nullable|numeric|min:0',
             'min_booking' => 'nullable|numeric|min:0',
             'start_date' => 'sometimes|date',
-            'end_date' => 'sometimes|date',
+            'end_date' => 'sometimes|date|after_or_equal:start_date',
             'status' => 'sometimes|in:active,draft,inactive',
         ]);
+
+        $effectiveType = $data['discount_type'] ?? $voucher->discount_type;
+        $effectiveDiscount = (float) ($data['discount'] ?? $voucher->discount);
+        if ($effectiveType === 'percent' && $effectiveDiscount > 100) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Diskon persentase tidak boleh lebih dari 100%.',
+            ], 422);
+        }
 
         if (isset($data['code'])) {
             $data['code'] = strtoupper(trim($data['code']));

@@ -15,6 +15,9 @@ export const SearchPage: React.FC = () => {
 
   const initialTab = (searchParams.get('type') as FilterTab) || 'all';
   const initialQuery = searchParams.get('q') || '';
+  const paramGuests = Number(searchParams.get('guests') || 0);
+  const paramCheckIn = searchParams.get('checkIn') || '';
+  const paramCheckOut = searchParams.get('checkOut') || '';
 
   const [query, setQuery] = useState(initialQuery);
   const [tab, setTab] = useState<FilterTab>(initialTab);
@@ -44,6 +47,8 @@ export const SearchPage: React.FC = () => {
       rating: v.rating,
       image: v.image,
       description: v.description,
+      maxGuests: v.maxGuests,
+      bookedDates: v.bookedDates,
     }));
     const wisataItems = wisataList.map((w) => ({
       id: w.id,
@@ -56,6 +61,8 @@ export const SearchPage: React.FC = () => {
       rating: w.rating,
       image: w.image,
       description: w.description,
+      maxGuests: 50,
+      bookedDates: [] as string[],
     }));
     return [...villaItems, ...wisataItems];
   }, [villas, wisataList]);
@@ -70,6 +77,18 @@ export const SearchPage: React.FC = () => {
     let list = combinedItems.filter((item) => {
       if (tab !== 'all' && item.type !== tab) return false;
       if (regionFilter !== 'Semua' && item.region !== regionFilter) return false;
+      if (item.type === 'villa' && paramGuests > 0 && item.maxGuests < paramGuests) return false;
+      if (
+        item.type === 'villa' &&
+        paramCheckIn &&
+        item.bookedDates.some((d) =>
+          paramCheckOut && paramCheckOut > paramCheckIn
+            ? d >= paramCheckIn && d < paramCheckOut
+            : d === paramCheckIn
+        )
+      ) {
+        return false;
+      }
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
@@ -84,7 +103,7 @@ export const SearchPage: React.FC = () => {
     else if (sort === 'rating') list = [...list].sort((a, b) => b.rating - a.rating);
 
     return list;
-  }, [combinedItems, tab, regionFilter, query, sort]);
+  }, [combinedItems, tab, regionFilter, query, sort, paramGuests, paramCheckIn, paramCheckOut]);
 
   const handleTabChange = (nextTab: FilterTab) => {
     setTab(nextTab);
@@ -218,6 +237,7 @@ export const SearchPage: React.FC = () => {
                   priceUnit={item.priceUnit}
                   rating={item.rating}
                   image={item.image}
+                  priority={idx < 3}
                 />
               </Reveal>
             ))}

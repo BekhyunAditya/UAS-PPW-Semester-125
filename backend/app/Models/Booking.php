@@ -71,6 +71,20 @@ class Booking extends Model
         return $this->hasOne(Payment::class)->latestOfMany();
     }
 
+    public function scopeActiveHold($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereIn('status', ['paid', 'confirmed', 'checked_in', 'completed'])
+                ->orWhere(function ($pq) {
+                    $pq->where('status', 'pending')
+                        ->where(function ($hq) {
+                            $hq->whereNull('hold_expires_at')
+                                ->orWhere('hold_expires_at', '>', now());
+                        });
+                });
+        });
+    }
+
     public function review()
     {
         return $this->hasOne(Review::class);

@@ -1,30 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ConfirmModal, Modal } from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
 import { Wisata } from '../../types';
 import { formatIDR } from '../../utils/format';
 
 export const AdminWisataPage: React.FC = () => {
-  const { wisataList, addWisata, updateWisata, deleteWisata } = useApp();
+  const { adminWisata: wisataList, addWisata, updateWisata, deleteWisata } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Wisata | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Wisata | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [region, setRegion] = useState('Bali');
   const [ticketPrice, setTicketPrice] = useState('30000');
   const [openHours, setOpenHours] = useState('07.00 - 18.00 WIB');
+  const [description, setDescription] = useState('');
+  const [facilitiesText, setFacilitiesText] = useState('Parkir, Toilet, Area Makan');
   const [image, setImage] = useState('/images/wisata-dreamland.jpg');
-
-  useEffect(() => {
-    if (!modalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setModalOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen]);
 
   const openAdd = () => {
     setEditing(null);
@@ -33,6 +30,8 @@ export const AdminWisataPage: React.FC = () => {
     setRegion('Bali');
     setTicketPrice('30000');
     setOpenHours('07.00 - 18.00 WIB');
+    setDescription('');
+    setFacilitiesText('Parkir, Toilet, Area Makan');
     setImage('/images/wisata-dreamland.jpg');
     setModalOpen(true);
   };
@@ -44,6 +43,8 @@ export const AdminWisataPage: React.FC = () => {
     setRegion(w.region);
     setTicketPrice(String(w.ticketPrice));
     setOpenHours(w.openHours);
+    setDescription(w.description);
+    setFacilitiesText(w.facilities.join(', '));
     setImage(w.image);
     setModalOpen(true);
   };
@@ -51,31 +52,56 @@ export const AdminWisataPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !location.trim()) return;
-    const priceNum = Math.max(5000, Number(ticketPrice) || 25000);
-    if (editing) {
-      await updateWisata({
-        ...editing,
-        name: name.trim(),
-        location: location.trim(),
-        region,
-        ticketPrice: priceNum,
-        openHours,
-        image,
-      });
-    } else {
-      await addWisata({
-        name: name.trim(),
-        location: location.trim(),
-        region,
-        ticketPrice: priceNum,
-        openHours,
-        image,
-        description: 'Destinasi wisata unggulan dengan fasilitas pengunjung lengkap.',
-        facilities: ['Parkir', 'Toilet', 'Area Makan'],
-        featured: true,
-      });
+    setSubmitting(true);
+    try {
+      const priceNum = Math.max(5000, Number(ticketPrice) || 25000);
+      const parsedFacilities = facilitiesText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const finalFacilities = parsedFacilities.length > 0 ? parsedFacilities : ['Parkir', 'Toilet'];
+
+      let ok = false;
+      if (editing) {
+        ok = await updateWisata({
+          ...editing,
+          name: name.trim(),
+          location: location.trim(),
+          region,
+          ticketPrice: priceNum,
+          openHours,
+          description: description.trim() || editing.description,
+          facilities: finalFacilities,
+          image,
+        });
+      } else {
+        ok = await addWisata({
+          name: name.trim(),
+          location: location.trim(),
+          region,
+          ticketPrice: priceNum,
+          openHours,
+          image,
+          description: description.trim() || 'Destinasi wisata unggulan dengan fasilitas pengunjung lengkap.',
+          facilities: finalFacilities,
+          featured: true,
+        });
+      }
+      if (ok) setModalOpen(false);
+    } finally {
+      setSubmitting(false);
     }
-    setModalOpen(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteWisata(deleteTarget.id);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -142,8 +168,8 @@ export const AdminWisataPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => deleteWisata(w.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#D9381E]"
+                  onClick={() => setDeleteTarget(w)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#C22D15]"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Hapus
@@ -154,130 +180,149 @@ export const AdminWisataPage: React.FC = () => {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#171717]/50 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editing ? 'Edit Destinasi' : 'Tambah Destinasi Wisata'}
-        >
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white rounded-3xl border border-[#DDDDDD] max-w-md w-full p-6 space-y-4 shadow-editorial-hover"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold text-[#171717]">
-                {editing ? 'Edit Destinasi' : 'Tambah Destinasi Wisata'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal destinasi"
-                className="p-1.5 rounded-lg hover:bg-[#F5F2EC]"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'Edit Destinasi' : 'Tambah Destinasi Wisata'}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="wis-name" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Nama Destinasi
+            </label>
+            <input
+              id="wis-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
 
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="wis-name" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Nama Destinasi
+              <label htmlFor="wis-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Lokasi
               </label>
               <input
-                id="wis-name"
+                id="wis-loc"
                 type="text"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="wis-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Lokasi
-                </label>
-                <input
-                  id="wis-loc"
-                  type="text"
-                  required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
-                />
-              </div>
-              <div>
-                <label htmlFor="wis-reg" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Wilayah
-                </label>
-                <select
-                  id="wis-reg"
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
-                >
-                  <option value="Bali">Bali</option>
-                  <option value="Jawa Barat">Jawa Barat</option>
-                  <option value="DKI Jakarta">DKI Jakarta</option>
-                  <option value="Yogyakarta">Yogyakarta</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="wis-price" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Tiket Masuk (Rp)
-                </label>
-                <input
-                  id="wis-price"
-                  type="number"
-                  required
-                  value={ticketPrice}
-                  onChange={(e) => setTicketPrice(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
-                />
-              </div>
-              <div>
-                <label htmlFor="wis-hours" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Jam Buka
-                </label>
-                <input
-                  id="wis-hours"
-                  type="text"
-                  value={openHours}
-                  onChange={(e) => setOpenHours(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
-                />
-              </div>
-            </div>
-
             <div>
-              <label htmlFor="wis-img" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Foto Destinasi
+              <label htmlFor="wis-reg" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Wilayah
               </label>
               <select
-                id="wis-img"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
+                id="wis-reg"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
               >
-                <option value="/images/wisata-dreamland.jpg">Pantai Dreamland</option>
-                <option value="/images/wisata-kawah.jpg">Kawah Putih</option>
-                <option value="/images/wisata-taman.jpg">Taman Budaya</option>
+                <option value="Bali">Bali</option>
+                <option value="Jawa Barat">Jawa Barat</option>
+                <option value="DKI Jakarta">DKI Jakarta</option>
+                <option value="Yogyakarta">Yogyakarta</option>
               </select>
             </div>
+          </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white text-sm font-semibold"
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="wis-price" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Tiket Masuk (Rp)
+              </label>
+              <input
+                id="wis-price"
+                type="number"
+                required
+                min={5000}
+                value={ticketPrice}
+                onChange={(e) => setTicketPrice(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="wis-hours" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Jam Buka
+              </label>
+              <input
+                id="wis-hours"
+                type="text"
+                value={openHours}
+                onChange={(e) => setOpenHours(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="wis-fac" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Fasilitas (pisahkan dengan koma)
+            </label>
+            <input
+              id="wis-fac"
+              type="text"
+              value={facilitiesText}
+              onChange={(e) => setFacilitiesText(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="wis-img" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Foto Destinasi
+            </label>
+            <select
+              id="wis-img"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
             >
-              Simpan Destinasi
-            </button>
-          </form>
-        </div>
-      )}
+              <option value="/images/wisata-dreamland.jpg">Pantai Dreamland</option>
+              <option value="/images/wisata-kawah.jpg">Kawah Putih</option>
+              <option value="/images/wisata-taman.jpg">Taman Budaya</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="wis-desc" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Deskripsi
+            </label>
+            <textarea
+              id="wis-desc"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Deskripsi singkat destinasi wisata..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-sm font-semibold"
+          >
+            {submitting ? 'Menyimpan...' : 'Simpan Destinasi'}
+          </button>
+        </form>
+      </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Destinasi Wisata?"
+        description={`Destinasi ${deleteTarget?.name || ''} akan dihapus atau dinonaktifkan jika sudah memiliki riwayat reservasi.`}
+        confirmLabel="Ya, Hapus"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </AdminLayout>
   );
 };

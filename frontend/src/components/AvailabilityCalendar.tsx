@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { formatShortDate } from '../utils/format';
+import { formatShortDate, getDefaultDateOffset } from '../utils/format';
 
 interface AvailabilityCalendarProps {
   bookedDates: string[];
@@ -23,16 +23,26 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   singleDayMode = false,
   onSelectRange,
 }) => {
+  const todayStr = getDefaultDateOffset(0);
   const initialDate = useMemo(() => {
     if (checkIn) {
       const d = new Date(checkIn + 'T00:00:00');
       if (!Number.isNaN(d.getTime())) return d;
     }
-    return new Date(2026, 10, 1); // November 2026 default matching reference
+    return new Date();
   }, [checkIn]);
 
   const [viewYear, setViewYear] = useState(initialDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
+
+  useEffect(() => {
+    if (!checkIn) return;
+    const d = new Date(checkIn + 'T00:00:00');
+    if (!Number.isNaN(d.getTime())) {
+      setViewYear(d.getFullYear());
+      setViewMonth(d.getMonth());
+    }
+  }, [checkIn]);
 
   const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString('id-ID', {
     month: 'long',
@@ -65,7 +75,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   };
 
   const handleDayClick = (dateStr: string) => {
-    if (bookedDates.includes(dateStr)) return;
+    if (dateStr < todayStr || bookedDates.includes(dateStr)) return;
 
     if (singleDayMode) {
       onSelectRange(dateStr, dateStr);
@@ -73,7 +83,10 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
     }
 
     if (!checkIn || (checkIn && checkOut && checkIn !== checkOut)) {
-      onSelectRange(dateStr, dateStr);
+      const nextDay = new Date(dateStr + 'T00:00:00');
+      nextDay.setDate(nextDay.getDate() + 1);
+      const nextOut = toDateStr(nextDay.getFullYear(), nextDay.getMonth(), nextDay.getDate());
+      onSelectRange(dateStr, bookedDates.includes(nextOut) ? dateStr : nextOut);
       return;
     }
 
@@ -132,6 +145,7 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           if (!cell) {
             return <div key={`empty-${idx}`} />;
           }
+          const isPast = cell.dateStr < todayStr;
           const isBooked = bookedDates.includes(cell.dateStr);
           const isStart = cell.dateStr === checkIn;
           const isEnd = cell.dateStr === checkOut;
@@ -142,16 +156,18 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
             <button
               key={cell.dateStr}
               type="button"
-              disabled={isBooked}
+              disabled={isPast || isBooked}
               onClick={() => handleDayClick(cell.dateStr)}
               className={`h-9 rounded-lg text-sm font-medium transition-all duration-150 ${
                 isBooked
                   ? 'bg-[#FDF0EC] text-[#C22D15]/80 line-through cursor-not-allowed'
+                  : isPast
+                  ? 'text-[#525252]/40 cursor-not-allowed'
                   : isSelected
-                  ? 'bg-[#161616] text-white font-bold shadow-sm'
+                  ? 'bg-[#171717] text-white font-bold shadow-sm'
                   : isInRange
-                  ? 'bg-[#F4F2EC] text-[#161616] font-semibold'
-                  : 'text-[#161616] hover:bg-[#F4F2EC] active:scale-95'
+                  ? 'bg-[#F5F2EC] text-[#171717] font-semibold'
+                  : 'text-[#171717] hover:bg-[#F5F2EC] active:scale-95'
               }`}
             >
               {cell.day}
@@ -160,14 +176,13 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         })}
       </div>
 
-      {/* Legend matching screen 22 */}
       <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E5E4DE]">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F4F2EC] text-xs font-semibold text-[#161616]">
-          <span className="w-2 h-2 rounded-full bg-white border border-[#161616]/30" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F2EC] text-xs font-semibold text-[#171717]">
+          <span className="w-2 h-2 rounded-full bg-white border border-[#171717]/30" />
           Tersedia
         </span>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#161616] text-xs font-semibold text-white">
-          <span className="w-2 h-2 rounded-full bg-[#F6D567]" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171717] text-xs font-semibold text-white">
+          <span className="w-2 h-2 rounded-full bg-[#F5D45F]" />
           Dipilih
         </span>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF0EC] text-xs font-semibold text-[#C22D15]">

@@ -19,20 +19,166 @@ export const API_BASE_URL = (
 
 const TOKEN_KEY = 'tripstay_token';
 
+interface RawApiRole {
+  role_name?: string;
+}
+
+interface RawApiUser {
+  id: number | string;
+  name?: string;
+  email?: string;
+  phone?: string | null;
+  status?: string;
+  created_at?: string;
+  role?: RawApiRole | null;
+  role_name?: string | null;
+}
+
+interface RawApiRoom {
+  id: number;
+  base_price?: number | string;
+}
+
+interface RawApiHotelPhoto {
+  photo_url: string;
+}
+
+interface RawApiFacility {
+  name: string;
+}
+
+interface RawApiHotel {
+  id: number | string;
+  slug?: string;
+  name: string;
+  location?: string;
+  city?: string;
+  region?: string;
+  address?: string;
+  description?: string;
+  price_per_night?: number | string;
+  default_room_id?: number | null;
+  rating?: number | string;
+  review_count?: number | string;
+  image?: string;
+  gallery?: string[];
+  photos?: RawApiHotelPhoto[];
+  facilities?: Array<string | RawApiFacility>;
+  max_guests?: number | string;
+  bedrooms?: number | string;
+  featured?: boolean | number;
+  status?: 'pending' | 'active' | 'inactive' | 'rejected';
+  booked_dates?: string[];
+  rooms?: RawApiRoom[];
+}
+
+interface RawApiWisata {
+  id: number | string;
+  slug?: string;
+  name: string;
+  location?: string;
+  region?: string;
+  ticket_price?: number | string;
+  rating?: number | string;
+  review_count?: number | string;
+  image?: string;
+  image_url?: string;
+  description?: string;
+  open_hours?: string;
+  facilities?: string[];
+  featured?: boolean | number;
+  status?: 'pending' | 'active' | 'inactive' | 'rejected';
+}
+
+interface RawApiVoucher {
+  id: number | string;
+  code: string;
+  title?: string;
+  subtitle?: string | null;
+  discount_type?: 'fixed' | 'percent' | string;
+  discount?: number | string;
+  max_discount?: number | string | null;
+  min_booking?: number | string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  status?: string;
+}
+
+interface RawApiPayment {
+  status?: 'pending' | 'paid' | 'failed' | 'refunded';
+  method?: string | null;
+  payment_type?: string | null;
+  midtrans_order_id?: string | null;
+}
+
+interface RawApiBooking {
+  id: number | string;
+  booking_code: string;
+  customer_id?: number | string;
+  item_type?: string;
+  room_id?: number | string | null;
+  wisata_id?: number | string | null;
+  check_in: string;
+  check_out: string;
+  guests?: number | string;
+  notes?: string | null;
+  subtotal?: number | string;
+  discount_amount?: number | string;
+  service_fee?: number | string;
+  total_price?: number | string;
+  status: string;
+  created_at?: string;
+  customer?: {
+    user_id?: number | string;
+    full_name?: string;
+    user?: { name?: string };
+  };
+  room?: {
+    hotel?: RawApiHotel;
+  };
+  wisata?: RawApiWisata;
+  voucher?: { code?: string };
+  latest_payment?: RawApiPayment | null;
+  payments?: RawApiPayment[];
+  review?: { id?: number } | null;
+}
+
+interface RawApiReview {
+  id: number | string;
+  item_id?: number | string;
+  item_type?: string;
+  customer_name?: string;
+  customer?: { full_name?: string };
+  rating?: number | string;
+  comment?: string | null;
+  created_at?: string;
+}
+
+interface RawApiPartner {
+  id: number | string;
+  company_name?: string;
+  verify_status?: 'pending' | 'verified' | 'rejected';
+  user?: { email?: string; phone?: string | null };
+}
+
 export function getAuthToken(): string | null {
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   } catch {
     return null;
   }
 }
 
-export function setAuthToken(token: string | null): void {
+export function setAuthToken(token: string | null, remember = true): void {
   try {
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
     if (token) {
-      localStorage.setItem(TOKEN_KEY, token);
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
+      if (remember) {
+        localStorage.setItem(TOKEN_KEY, token);
+      } else {
+        sessionStorage.setItem(TOKEN_KEY, token);
+      }
     }
   } catch {
     // Ignore storage restriction errors.
@@ -64,11 +210,14 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers,
   });
 
-  const payload = await res.json().catch(() => ({}));
+  const payload = (await res.json().catch(() => ({}))) as {
+    message?: string;
+    errors?: Record<string, string[]>;
+  };
   if (!res.ok) {
     const firstError =
       payload?.errors && typeof payload.errors === 'object'
-        ? (Object.values(payload.errors).flat()[0] as string | undefined)
+        ? Object.values(payload.errors).flat()[0]
         : undefined;
     throw new ApiError(firstError || payload?.message || `HTTP ${res.status}`, res.status);
   }
@@ -80,7 +229,7 @@ export function mapRoleToFrontend(roleName?: string | null): 'user' | 'admin' {
   return roleName === 'Admin' || roleName === 'Super_Admin' ? 'admin' : 'user';
 }
 
-export function mapUser(raw: any): AppUser {
+export function mapUser(raw: RawApiUser): AppUser {
   const roleName = raw?.role?.role_name || raw?.role_name || 'Customer';
   return {
     id: String(raw.id),
@@ -101,18 +250,19 @@ export function mapUser(raw: any): AppUser {
   };
 }
 
-export function mapVilla(raw: any): Villa {
-  const rooms = Array.isArray(raw.rooms) ? raw.rooms : [];
+export function mapVilla(raw: RawApiHotel): Villa {
+  const rooms = Array.isArray(raw.rooms) ? [...raw.rooms] : [];
+  rooms.sort((a, b) => Number(a.base_price ?? 0) - Number(b.base_price ?? 0));
   const defaultRoom = rooms.length > 0 ? rooms[0] : null;
   const photos = Array.isArray(raw.gallery)
     ? raw.gallery
     : Array.isArray(raw.photos)
-    ? raw.photos.map((p: any) => p.photo_url)
+    ? raw.photos.map((p) => p.photo_url)
     : [];
   const primary = raw.image || photos[0] || '/images/villa-sunset.jpg';
 
   const rawFacilities = Array.isArray(raw.facilities)
-    ? raw.facilities.map((f: any) => (typeof f === 'string' ? f : f.name))
+    ? raw.facilities.map((f) => (typeof f === 'string' ? f : f.name))
     : [];
 
   return {
@@ -139,7 +289,7 @@ export function mapVilla(raw: any): Villa {
   };
 }
 
-export function mapWisata(raw: any): Wisata {
+export function mapWisata(raw: RawApiWisata): Wisata {
   return {
     id: raw.slug || String(raw.id),
     backendId: Number(raw.id),
@@ -159,7 +309,7 @@ export function mapWisata(raw: any): Wisata {
   };
 }
 
-export function mapPromo(raw: any): Promo {
+export function mapPromo(raw: RawApiVoucher): Promo {
   const statusMap: Record<string, Promo['status']> = {
     active: 'Aktif',
     draft: 'Draft',
@@ -181,12 +331,12 @@ export function mapPromo(raw: any): Promo {
     subtitle: raw.subtitle || '',
     discountType: raw.discount_type === 'percent' ? 'percent' : 'fixed',
     discountValue: Number(raw.discount ?? 0),
-    maxDiscount: raw.max_discount !== null ? Number(raw.max_discount) : undefined,
+    maxDiscount: raw.max_discount !== null && raw.max_discount !== undefined ? Number(raw.max_discount) : undefined,
     minTransaction: Number(raw.min_booking ?? 0),
     validUntil: endDateStr,
     validFromRaw: raw.start_date ? String(raw.start_date).slice(0, 10) : undefined,
     validUntilRaw: raw.end_date ? String(raw.end_date).slice(0, 10) : undefined,
-    status: statusMap[raw.status] || 'Aktif',
+    status: statusMap[raw.status || 'active'] || 'Aktif',
     badgeLabel: raw.discount_type === 'percent' ? `DISKON ${Number(raw.discount)}%` : 'POTONGAN LANGSUNG',
     terms: [
       `Minimal transaksi Rp${Number(raw.min_booking ?? 0).toLocaleString('id-ID')}.`,
@@ -223,20 +373,20 @@ export function mapFrontendStatusToBackend(status: BookingStatus): string {
   }
 }
 
-export function mapReservation(raw: any): Reservation {
+export function mapReservation(raw: RawApiBooking): Reservation {
   const isWisata = raw.item_type === 'wisata';
   const hotel = raw.room?.hotel;
   const wisata = raw.wisata;
   const primaryPhoto = hotel?.photos?.[0]?.photo_url;
   const payment = raw.latest_payment || (Array.isArray(raw.payments) ? raw.payments[0] : null);
 
-  const methodRaw = payment?.method || 'QRIS';
+  const methodRaw = `${payment?.method || ''} ${payment?.payment_type || ''}`.toLowerCase();
   const paymentMethod: PaymentMethod =
-    methodRaw.includes('Bank')
+    methodRaw.includes('bank') || methodRaw.includes('echannel') || methodRaw.includes('permata')
       ? 'Transfer Bank'
-      : methodRaw.includes('Wallet')
+      : methodRaw.includes('wallet') || methodRaw.includes('gopay') || methodRaw.includes('dana') || methodRaw.includes('shopeepay')
       ? 'E-Wallet (OVO, DANA, GoPay)'
-      : methodRaw.includes('Kartu')
+      : methodRaw.includes('kartu') || methodRaw.includes('credit')
       ? 'Kartu Kredit / Debit'
       : 'QRIS';
 
@@ -244,7 +394,7 @@ export function mapReservation(raw: any): Reservation {
     id: String(raw.id),
     backendId: Number(raw.id),
     bookingCode: raw.booking_code,
-    userId: String(raw.customer?.user_id || raw.customer_id),
+    userId: String(raw.customer?.user_id || raw.customer_id || ''),
     userName: raw.customer?.full_name || raw.customer?.user?.name || 'Tamu TripStay',
     itemId: isWisata
       ? wisata?.slug || String(raw.wisata_id || '')
@@ -266,7 +416,7 @@ export function mapReservation(raw: any): Reservation {
     promoCode: raw.voucher?.code,
     paymentMethod,
     paymentStatus: payment?.status || 'pending',
-    midtransOrderId: payment?.midtrans_order_id,
+    midtransOrderId: payment?.midtrans_order_id || undefined,
     status: mapBackendBookingStatus(raw.status),
     createdAt: raw.created_at
       ? new Date(raw.created_at).toLocaleDateString('id-ID', {
@@ -279,7 +429,7 @@ export function mapReservation(raw: any): Reservation {
   };
 }
 
-export function mapReview(raw: any, villas: Villa[], wisataList: Wisata[]): Review {
+export function mapReview(raw: RawApiReview, villas: Villa[], wisataList: Wisata[]): Review {
   const userName = raw.customer_name || raw.customer?.full_name || 'Traveler TripStay';
   const itemType = raw.item_type === 'wisata' ? 'wisata' : 'villa';
   const numericItemId = Number(raw.item_id || 0);
@@ -308,7 +458,7 @@ export function mapReview(raw: any, villas: Villa[], wisataList: Wisata[]): Revi
   };
 }
 
-export function mapPartner(raw: any): PartnerItem {
+export function mapPartner(raw: RawApiPartner): PartnerItem {
   return {
     id: Number(raw.id),
     companyName: raw.company_name || 'Mitra Properti',
@@ -319,17 +469,17 @@ export function mapPartner(raw: any): PartnerItem {
 }
 
 export const api = {
-  async login(email: string, password: string) {
-    const res = await request<{ data: { user: any; role: string; token: string } }>('/auth/login', {
+  async login(email: string, password: string, remember = true) {
+    const res = await request<{ data: { user: RawApiUser; role: string; token: string } }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    setAuthToken(res.data.token);
+    setAuthToken(res.data.token, remember);
     return mapUser({ ...res.data.user, role_name: res.data.role });
   },
 
   async register(name: string, email: string, password: string, phone = '') {
-    const res = await request<{ data: { user: any; role: string; token: string } }>('/auth/register', {
+    const res = await request<{ data: { user: RawApiUser; role: string; token: string } }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
         name,
@@ -339,17 +489,17 @@ export const api = {
         password_confirmation: password,
       }),
     });
-    setAuthToken(res.data.token);
+    setAuthToken(res.data.token, true);
     return mapUser({ ...res.data.user, role_name: res.data.role });
   },
 
   async me() {
-    const res = await request<{ data: { user: any; role: string } }>('/auth/me');
+    const res = await request<{ data: { user: RawApiUser; role: string } }>('/auth/me');
     return mapUser({ ...res.data.user, role_name: res.data.role });
   },
 
   async updateProfile(name: string, email: string, phone: string) {
-    const res = await request<{ data: any }>('/auth/profile', {
+    const res = await request<{ data: RawApiUser }>('/auth/profile', {
       method: 'PUT',
       body: JSON.stringify({ name, email, phone }),
     });
@@ -365,22 +515,23 @@ export const api = {
   },
 
   async fetchVillas() {
-    const res = await request<{ data: any[] }>('/villas');
+    const res = await request<{ data: RawApiHotel[] }>('/villas');
     return (res.data || []).map(mapVilla);
   },
 
   async fetchWisata() {
-    const res = await request<{ data: any[] }>('/wisata');
+    const res = await request<{ data: RawApiWisata[] }>('/wisata');
     return (res.data || []).map(mapWisata);
   },
 
   async fetchVouchers(all = false) {
-    const res = await request<{ data: any[] }>(`/vouchers${all ? '?all=1' : ''}`);
+    const endpoint = all ? '/admin/vouchers' : '/vouchers';
+    const res = await request<{ data: RawApiVoucher[] }>(endpoint);
     return (res.data || []).map(mapPromo);
   },
 
   async validateVoucher(code: string, subtotal: number) {
-    const res = await request<{ data: { voucher: any; discount_amount: number } }>('/vouchers/validate', {
+    const res = await request<{ data: { voucher: RawApiVoucher; discount_amount: number } }>('/vouchers/validate', {
       method: 'POST',
       body: JSON.stringify({ code, subtotal }),
     });
@@ -391,12 +542,12 @@ export const api = {
   },
 
   async fetchReviews(villas: Villa[], wisataList: Wisata[]) {
-    const res = await request<{ data: any[] }>('/reviews');
+    const res = await request<{ data: RawApiReview[] }>('/reviews');
     return (res.data || []).map((r) => mapReview(r, villas, wisataList));
   },
 
   async fetchBookings() {
-    const res = await request<{ data: any[] }>('/bookings');
+    const res = await request<{ data: RawApiBooking[] }>('/bookings');
     return (res.data || []).map(mapReservation);
   },
 
@@ -411,7 +562,7 @@ export const api = {
     notes?: string;
     voucher_code?: string;
   }) {
-    const res = await request<{ data: any }>('/bookings', {
+    const res = await request<{ data: RawApiBooking }>('/bookings', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -425,7 +576,7 @@ export const api = {
         snap_token?: string;
         redirect_url?: string;
         midtrans_order_id?: string;
-        booking: any;
+        booking: RawApiBooking;
       };
     }>('/payments/snap', {
       method: 'POST',
@@ -435,7 +586,7 @@ export const api = {
   },
 
   async syncPayment(idOrOrderId: string) {
-    const res = await request<{ data: { payment: any; booking: any } }>(
+    const res = await request<{ data: { payment: RawApiPayment; booking: RawApiBooking } }>(
       `/payments/${encodeURIComponent(idOrOrderId)}/sync`
     );
     return {
@@ -467,7 +618,7 @@ export const api = {
   },
 
   async fetchAdminHotels() {
-    const res = await request<{ data: any[] }>('/admin/hotels');
+    const res = await request<{ data: RawApiHotel[] }>('/admin/hotels');
     return (res.data || []).map(mapVilla);
   },
 
@@ -479,7 +630,7 @@ export const api = {
   },
 
   async createAdminHotel(payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>('/admin/hotels', {
+    const res = await request<{ data: RawApiHotel }>('/admin/hotels', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -487,7 +638,7 @@ export const api = {
   },
 
   async updateAdminHotel(id: number, payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>(`/admin/hotels/${id}`, {
+    const res = await request<{ data: RawApiHotel }>(`/admin/hotels/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
@@ -499,12 +650,12 @@ export const api = {
   },
 
   async fetchAdminWisata() {
-    const res = await request<{ data: any[] }>('/admin/wisata');
+    const res = await request<{ data: RawApiWisata[] }>('/admin/wisata');
     return (res.data || []).map(mapWisata);
   },
 
   async createAdminWisata(payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>('/admin/wisata', {
+    const res = await request<{ data: RawApiWisata }>('/admin/wisata', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -512,7 +663,7 @@ export const api = {
   },
 
   async updateAdminWisata(id: number, payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>(`/admin/wisata/${id}`, {
+    const res = await request<{ data: RawApiWisata }>(`/admin/wisata/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
@@ -531,7 +682,7 @@ export const api = {
   },
 
   async createVoucher(payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>('/admin/vouchers', {
+    const res = await request<{ data: RawApiVoucher }>('/admin/vouchers', {
       method: 'POST',
       body: JSON.stringify(payload),
     });
@@ -539,7 +690,7 @@ export const api = {
   },
 
   async updateVoucher(id: number, payload: Record<string, unknown>) {
-    const res = await request<{ data: any }>(`/admin/vouchers/${id}`, {
+    const res = await request<{ data: RawApiVoucher }>(`/admin/vouchers/${id}`, {
       method: 'PUT',
       body: JSON.stringify(payload),
     });
@@ -551,22 +702,22 @@ export const api = {
   },
 
   async fetchAdminUsers() {
-    const res = await request<{ data: any[] }>('/admin/users');
+    const res = await request<{ data: RawApiUser[] }>('/admin/users');
     return (res.data || []).map(mapUser);
   },
 
   async toggleAdminUserStatus(id: number) {
-    const res = await request<{ data: any }>(`/admin/users/${id}/status`, { method: 'PATCH' });
+    const res = await request<{ data: RawApiUser }>(`/admin/users/${id}/status`, { method: 'PATCH' });
     return mapUser(res.data);
   },
 
   async fetchAdminPartners() {
-    const res = await request<{ data: any[] }>('/admin/partners');
+    const res = await request<{ data: RawApiPartner[] }>('/admin/partners');
     return (res.data || []).map(mapPartner);
   },
 
   async verifyAdminPartner(id: number, verifyStatus: 'verified' | 'rejected') {
-    const res = await request<{ data: any }>(`/admin/partners/${id}/verify`, {
+    const res = await request<{ data: RawApiPartner }>(`/admin/partners/${id}/verify`, {
       method: 'PATCH',
       body: JSON.stringify({ verify_status: verifyStatus }),
     });

@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Models\Booking;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -15,7 +16,12 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        $schedule->call(function () {
+            Booking::where('status', 'pending')
+                ->whereNotNull('hold_expires_at')
+                ->where('hold_expires_at', '<=', now())
+                ->update(['status' => 'cancelled']);
+        })->everyMinute()->name('expire-pending-holds')->withoutOverlapping();
     }
 
     /**

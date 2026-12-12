@@ -11,7 +11,8 @@ class RoomController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Room::with('hotel');
+        $query = Room::with('hotel')
+            ->whereHas('hotel', fn ($q) => $q->where('status', 'active'));
 
         if ($request->filled('hotel_id')) {
             $query->where('hotel_id', (int) $request->query('hotel_id'));
@@ -38,7 +39,7 @@ class RoomController extends Controller
             $checkOut = $request->query('check_out');
 
             $query->whereDoesntHave('bookings', function ($q) use ($checkIn, $checkOut) {
-                $q->whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])
+                $q->activeHold()
                     ->where('check_in', '<', $checkOut)
                     ->where('check_out', '>', $checkIn);
             });
@@ -53,7 +54,9 @@ class RoomController extends Controller
 
     public function show(int $id)
     {
-        $room = Room::with('hotel')->find($id);
+        $room = Room::with('hotel')
+            ->whereHas('hotel', fn ($q) => $q->where('status', 'active'))
+            ->find($id);
         if (!$room) {
             return response()->json([
                 'success' => false,
@@ -69,7 +72,9 @@ class RoomController extends Controller
 
     public function checkAvailability(Request $request, int $id)
     {
-        $room = Room::with('hotel')->find($id);
+        $room = Room::with('hotel')
+            ->whereHas('hotel', fn ($q) => $q->where('status', 'active'))
+            ->find($id);
         if (!$room) {
             return response()->json([
                 'success' => false,

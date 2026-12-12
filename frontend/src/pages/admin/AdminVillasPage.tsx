@@ -1,30 +1,28 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, Pencil, Trash2, X, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, Pencil, Trash2, Check } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ConfirmModal, Modal } from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
 import { Villa } from '../../types';
 import { formatIDR } from '../../utils/format';
 
 export const AdminVillasPage: React.FC = () => {
-  const { villas, addVilla, updateVilla, deleteVilla, verifyVilla } = useApp();
+  const { adminVillas: villas, addVilla, updateVilla, deleteVilla, verifyVilla } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Villa | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Villa | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [name, setName] = useState('');
   const [location, setLocation] = useState('');
   const [region, setRegion] = useState('Jawa Barat');
   const [price, setPrice] = useState('1500000');
+  const [bedrooms, setBedrooms] = useState('2');
+  const [maxGuests, setMaxGuests] = useState('4');
+  const [facilitiesText, setFacilitiesText] = useState('Wi-Fi, AC, Parkir Luas');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('/images/villa-sunset.jpg');
-
-  useEffect(() => {
-    if (!modalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setModalOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen]);
 
   const openAdd = () => {
     setEditing(null);
@@ -32,6 +30,9 @@ export const AdminVillasPage: React.FC = () => {
     setLocation('');
     setRegion('Jawa Barat');
     setPrice('1500000');
+    setBedrooms('2');
+    setMaxGuests('4');
+    setFacilitiesText('Wi-Fi, AC, Parkir Luas');
     setDescription('');
     setImage('/images/villa-sunset.jpg');
     setModalOpen(true);
@@ -43,6 +44,9 @@ export const AdminVillasPage: React.FC = () => {
     setLocation(v.location);
     setRegion(v.region);
     setPrice(String(v.pricePerNight));
+    setBedrooms(String(v.bedrooms));
+    setMaxGuests(String(v.maxGuests));
+    setFacilitiesText(v.facilities.join(', '));
     setDescription(v.description);
     setImage(v.image);
     setModalOpen(true);
@@ -51,34 +55,62 @@ export const AdminVillasPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !location.trim()) return;
-    const numericPrice = Math.max(100000, Number(price) || 1000000);
-    if (editing) {
-      await updateVilla({
-        ...editing,
-        name: name.trim(),
-        location: location.trim(),
-        region,
-        pricePerNight: numericPrice,
-        description: description.trim() || editing.description,
-        image,
-      });
-    } else {
-      await addVilla({
-        name: name.trim(),
-        location: location.trim(),
-        region,
-        pricePerNight: numericPrice,
-        image,
-        gallery: [image],
-        description:
-          description.trim() || 'Villa pilihan dengan kenyamanan lengkap dan pemandangan indah.',
-        facilities: ['Wi-Fi', 'AC', 'Parkir Luas'],
-        maxGuests: 4,
-        bedrooms: 2,
-        featured: true,
-      });
+    setSubmitting(true);
+    try {
+      const numericPrice = Math.max(100000, Number(price) || 1000000);
+      const bedroomCount = Math.min(255, Math.max(1, Number(bedrooms) || 2));
+      const guestCap = Math.min(255, Math.max(1, Number(maxGuests) || 4));
+      const parsedFacilities = facilitiesText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const finalFacilities = parsedFacilities.length > 0 ? parsedFacilities : ['Wi-Fi', 'AC'];
+
+      let ok = false;
+      if (editing) {
+        ok = await updateVilla({
+          ...editing,
+          name: name.trim(),
+          location: location.trim(),
+          region,
+          pricePerNight: numericPrice,
+          bedrooms: bedroomCount,
+          maxGuests: guestCap,
+          facilities: finalFacilities,
+          description: description.trim() || editing.description,
+          image,
+        });
+      } else {
+        ok = await addVilla({
+          name: name.trim(),
+          location: location.trim(),
+          region,
+          pricePerNight: numericPrice,
+          image,
+          gallery: [image],
+          description:
+            description.trim() || 'Villa pilihan dengan kenyamanan lengkap dan pemandangan indah.',
+          facilities: finalFacilities,
+          maxGuests: guestCap,
+          bedrooms: bedroomCount,
+          featured: true,
+        });
+      }
+      if (ok) setModalOpen(false);
+    } finally {
+      setSubmitting(false);
     }
-    setModalOpen(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deleteVilla(deleteTarget.id);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -171,8 +203,8 @@ export const AdminVillasPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => deleteVilla(v.id)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#D9381E]"
+                  onClick={() => setDeleteTarget(v)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#C22D15]"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Hapus
@@ -183,82 +215,64 @@ export const AdminVillasPage: React.FC = () => {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#171717]/50 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editing ? 'Edit Villa' : 'Tambah Villa Baru'}
-        >
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white rounded-3xl border border-[#DDDDDD] max-w-md w-full p-6 space-y-4 shadow-editorial-hover"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold text-[#171717]">
-                {editing ? 'Edit Villa' : 'Tambah Villa Baru'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal villa"
-                className="p-1.5 rounded-lg hover:bg-[#F5F2EC]"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'Edit Villa' : 'Tambah Villa Baru'}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="villa-name" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Nama Villa
+            </label>
+            <input
+              id="villa-name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Villa Harmoni Alam"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
 
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="villa-name" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Nama Villa
+              <label htmlFor="villa-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Lokasi
               </label>
               <input
-                id="villa-name"
+                id="villa-loc"
                 type="text"
                 required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Contoh: Villa Harmoni Alam"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Ubud, Bali"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
               />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="villa-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Lokasi
-                </label>
-                <input
-                  id="villa-loc"
-                  type="text"
-                  required
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Ubud, Bali"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
-                />
-              </div>
-              <div>
-                <label htmlFor="villa-reg" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Wilayah
-                </label>
-                <select
-                  id="villa-reg"
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
-                >
-                  <option value="Jawa Barat">Jawa Barat</option>
-                  <option value="Bali">Bali</option>
-                  <option value="DKI Jakarta">DKI Jakarta</option>
-                  <option value="Yogyakarta">Yogyakarta</option>
-                </select>
-              </div>
-            </div>
-
             <div>
+              <label htmlFor="villa-reg" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Wilayah
+              </label>
+              <select
+                id="villa-reg"
+                value={region}
+                onChange={(e) => setRegion(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+              >
+                <option value="Jawa Barat">Jawa Barat</option>
+                <option value="Bali">Bali</option>
+                <option value="DKI Jakarta">DKI Jakarta</option>
+                <option value="Yogyakarta">Yogyakarta</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-3 sm:col-span-1">
               <label htmlFor="villa-price" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Harga per Malam (Rp)
+                Harga/Malam
               </label>
               <input
                 id="villa-price"
@@ -270,47 +284,102 @@ export const AdminVillasPage: React.FC = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
               />
             </div>
-
             <div>
-              <label htmlFor="villa-img" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Foto Sampul
+              <label htmlFor="villa-beds" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Kamar
               </label>
-              <select
-                id="villa-img"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
-              >
-                <option value="/images/villa-sunset.jpg">Villa Sunset View</option>
-                <option value="/images/villa-forest.jpg">Villa Green Forest</option>
-                <option value="/images/villa-ocean.jpg">Villa Ocean Breeze</option>
-                <option value="/images/villa-ubud.jpg">Villa Senja Ubud</option>
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="villa-desc" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Deskripsi
-              </label>
-              <textarea
-                id="villa-desc"
-                rows={3}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder="Deskripsi singkat villa..."
+              <input
+                id="villa-beds"
+                type="number"
+                required
+                min={1}
+                max={255}
+                value={bedrooms}
+                onChange={(e) => setBedrooms(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
               />
             </div>
+            <div>
+              <label htmlFor="villa-guests" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Maks Tamu
+              </label>
+              <input
+                id="villa-guests"
+                type="number"
+                required
+                min={1}
+                max={255}
+                value={maxGuests}
+                onChange={(e) => setMaxGuests(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              />
+            </div>
+          </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white text-sm font-semibold"
+          <div>
+            <label htmlFor="villa-fac" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Fasilitas (pisahkan dengan koma)
+            </label>
+            <input
+              id="villa-fac"
+              type="text"
+              value={facilitiesText}
+              onChange={(e) => setFacilitiesText(e.target.value)}
+              placeholder="Wi-Fi, AC, Kolam Renang"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="villa-img" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Foto Sampul
+            </label>
+            <select
+              id="villa-img"
+              value={image}
+              onChange={(e) => setImage(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
             >
-              {editing ? 'Simpan Perubahan' : 'Simpan Villa'}
-            </button>
-          </form>
-        </div>
-      )}
+              <option value="/images/villa-sunset.jpg">Villa Sunset View</option>
+              <option value="/images/villa-forest.jpg">Villa Green Forest</option>
+              <option value="/images/villa-ocean.jpg">Villa Ocean Breeze</option>
+              <option value="/images/villa-ubud.jpg">Villa Senja Ubud</option>
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="villa-desc" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Deskripsi
+            </label>
+            <textarea
+              id="villa-desc"
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Deskripsi singkat villa..."
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-sm font-semibold"
+          >
+            {submitting ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Villa'}
+          </button>
+        </form>
+      </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Villa?"
+        description={`Properti ${deleteTarget?.name || ''} akan dihapus atau dinonaktifkan jika sudah memiliki riwayat reservasi.`}
+        confirmLabel="Ya, Hapus"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </AdminLayout>
   );
 };

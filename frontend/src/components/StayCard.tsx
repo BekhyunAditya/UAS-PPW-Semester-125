@@ -16,6 +16,7 @@ interface StayCardProps {
   image: string;
   variant?: 'editorial-portrait' | 'standard';
   offsetClass?: string;
+  priority?: boolean;
 }
 
 export const StayCard: React.FC<StayCardProps> = ({
@@ -29,10 +30,12 @@ export const StayCard: React.FC<StayCardProps> = ({
   image,
   variant = 'standard',
   offsetClass = '',
+  priority = false,
 }) => {
   const { isFavorite, toggleFavorite } = useApp();
   const favorited = isFavorite(type, id);
   const detailPath = type === 'villa' ? `/villa/${id}` : `/wisata/${id}`;
+  const fallbackImg = type === 'villa' ? '/images/villa-sunset.jpg' : '/images/wisata-dreamland.jpg';
 
   const handleHeartClick = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -51,7 +54,10 @@ export const StayCard: React.FC<StayCardProps> = ({
           alt={name}
           width={600}
           height={800}
-          loading="lazy"
+          loading={priority ? undefined : 'lazy'}
+          onError={(e) => {
+            e.currentTarget.src = fallbackImg;
+          }}
           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#161616]/90 via-[#161616]/25 to-transparent" />
@@ -98,7 +104,10 @@ export const StayCard: React.FC<StayCardProps> = ({
           alt={name}
           width={800}
           height={500}
-          loading="lazy"
+          loading={priority ? undefined : 'lazy'}
+          onError={(e) => {
+            e.currentTarget.src = fallbackImg;
+          }}
           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
         />
         <button

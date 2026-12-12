@@ -323,16 +323,7 @@ CREATE TABLE `payments` (
   `method` VARCHAR(50) DEFAULT NULL COMMENT 'Contoh: Transfer Bank, E-Wallet, Kartu Kredit, QRIS',
   `payment_type` VARCHAR(50) DEFAULT NULL COMMENT 'Tipe pembayaran Midtrans: bank_transfer, qris, gopay, credit_card, dll',
   `status` ENUM('pending', 'paid', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
-  `transaction_status` ENUM(
-    'pending',
-    'settlement',
-    'capture',
-    'expire',
-    'cancel',
-    'deny',
-    'refund',
-    'partial_refund'
-  ) NOT NULL DEFAULT 'pending' COMMENT 'Status transaksi resmi dari Midtrans',
+  `transaction_status` VARCHAR(30) NOT NULL DEFAULT 'pending' COMMENT 'Status transaksi resmi dari Midtrans',
   `fraud_status` VARCHAR(30) DEFAULT NULL COMMENT 'Status FDS Midtrans (accept, challenge, deny)',
   `snap_token` VARCHAR(255) DEFAULT NULL COMMENT 'Token Snap Midtrans untuk pembayaran',
   `pay_date` DATETIME DEFAULT NULL,

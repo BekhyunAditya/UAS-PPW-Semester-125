@@ -1,4 +1,4 @@
-import { Promo } from '../types';
+import { Promo, Reservation } from '../types';
 
 export function formatIDR(amount: number): string {
   return 'Rp' + Math.round(amount).toLocaleString('id-ID');
@@ -40,12 +40,47 @@ export function calculateNights(checkIn: string, checkOut: string): number {
 
 export function calculatePromoDiscount(promo: Promo | undefined, subtotal: number): number {
   if (!promo || promo.status !== 'Aktif') return 0;
+  const today = getDefaultDateOffset(0);
+  if (promo.validFromRaw && today < promo.validFromRaw) return 0;
+  if (promo.validUntilRaw && today > promo.validUntilRaw) return 0;
   if (subtotal < promo.minTransaction) return 0;
   if (promo.discountType === 'fixed') {
     return Math.min(promo.discountValue, subtotal);
   }
   const raw = Math.round((subtotal * promo.discountValue) / 100);
   return promo.maxDiscount ? Math.min(raw, promo.maxDiscount) : raw;
+}
+
+function escapeCsvCell(value: string | number | undefined): string {
+  let str = String(value ?? '');
+  if (/^[=+\-@]/.test(str)) {
+    str = `'${str}`;
+  }
+  return `"${str.replace(/"/g, '""')}"`;
+}
+
+export function exportReservationsCsv(reservations: Reservation[], filenamePrefix = 'laporan-tripstay'): void {
+  const headers = ['Kode Booking', 'Tamu', 'Properti', 'Tipe', 'Check In', 'Check Out', 'Total', 'Status'];
+  const lines = reservations.map((r) =>
+    [
+      escapeCsvCell(r.bookingCode),
+      escapeCsvCell(r.userName),
+      escapeCsvCell(r.itemName),
+      escapeCsvCell(r.itemType),
+      escapeCsvCell(r.checkIn),
+      escapeCsvCell(r.checkOut),
+      escapeCsvCell(r.total),
+      escapeCsvCell(r.status),
+    ].join(',')
+  );
+  const csv = [headers.map((h) => escapeCsvCell(h)).join(','), ...lines].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${filenamePrefix}-${getDefaultDateOffset(0)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function getDefaultDateOffset(daysFromToday = 1): string {

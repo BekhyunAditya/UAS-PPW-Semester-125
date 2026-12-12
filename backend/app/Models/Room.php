@@ -34,7 +34,7 @@ class Room extends Model
     public function isAvailableForDates(string $checkIn, string $checkOut): bool
     {
         return !$this->bookings()
-            ->whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])
+            ->activeHold()
             ->where('check_in', '<', $checkOut)
             ->where('check_out', '>', $checkIn)
             ->exists();

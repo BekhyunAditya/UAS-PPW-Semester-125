@@ -2,7 +2,7 @@ import React from 'react';
 import { Download } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
-import { formatIDR } from '../../utils/format';
+import { exportReservationsCsv, formatIDR } from '../../utils/format';
 
 export const AdminReportsPage: React.FC = () => {
   const { reservations, adminDashboard, adminReports, showToast } = useApp();
@@ -32,20 +32,7 @@ export const AdminReportsPage: React.FC = () => {
       showToast('Belum ada transaksi untuk diekspor.', 'info');
       return;
     }
-    const header = 'Kode Booking,Tamu,Item,Check-In,Check-Out,Total,Status\n';
-    const rows = reservations
-      .map(
-        (r) =>
-          `${r.bookingCode},"${r.userName}","${r.itemName}",${r.checkIn},${r.checkOut},${r.total},${r.status}`
-      )
-      .join('\n');
-    const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `laporan-tripstay-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    exportReservationsCsv(reservations);
     showToast('Laporan CSV berhasil diunduh!');
   };
 

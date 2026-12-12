@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Star, ImagePlus, MapPin } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Star, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ItemType } from '../types';
 
@@ -8,30 +8,76 @@ export const WriteReviewPage: React.FC = () => {
   const { type, id } = useParams<{ type: ItemType; id: string }>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { villas, wisataList, addReview, showToast } = useApp();
+  const { villas, wisataList, reservations, currentUser, addReview, isLoading, showToast } = useApp();
 
   const itemType: ItemType = type === 'wisata' ? 'wisata' : 'villa';
   const item =
     itemType === 'villa'
-      ? villas.find((v) => v.id === id) || villas[0]
-      : wisataList.find((w) => w.id === id) || wisataList[0];
+      ? villas.find((v) => v.id === id)
+      : wisataList.find((w) => w.id === id);
 
-  const reservationId = searchParams.get('resId') || undefined;
+  const paramResId = searchParams.get('resId') || '';
 
+  const eligibleOrders = useMemo(() => {
+    if (!item) return [];
+    return reservations.filter(
+      (r) =>
+        r.itemType === itemType &&
+        r.itemId === item.id &&
+        (r.status === 'Dikonfirmasi' || r.status === 'Selesai') &&
+        !r.reviewed
+    );
+  }, [reservations, item, itemType]);
+
+  const [selectedResId, setSelectedResId] = useState(paramResId);
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
-  const [attachedSamplePhoto, setAttachedSamplePhoto] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  if (!item) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat halaman ulasan...</p>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">Properti tidak ditemukan</h1>
+        <Link to="/search" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+          Kembali ke Pencarian
+        </Link>
+      </div>
+    );
+  }
+
+  const effectiveResId = selectedResId || eligibleOrders[0]?.id || '';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+      showToast('Masuk ke akun terlebih dahulu untuk menulis ulasan.', 'error');
+      navigate('/login');
+      return;
+    }
+    if (!effectiveResId) {
+      showToast('Ulasan hanya tersedia setelah kamu memiliki pesanan lunas untuk tempat ini.', 'error');
+      return;
+    }
     if (!comment.trim()) {
       showToast('Ceritakan pengalamanmu terlebih dahulu.', 'error');
       return;
     }
-    const ok = await addReview(itemType, item.id, rating, comment, reservationId);
-    if (ok) {
-      navigate(`/${itemType}/${item.id}`);
+    setSubmitting(true);
+    try {
+      const ok = await addReview(itemType, item.id, rating, comment, effectiveResId);
+      if (ok) {
+        navigate(`/${itemType}/${item.id}`);
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -41,103 +87,135 @@ export const WriteReviewPage: React.FC = () => {
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#161616] hover:text-[#D9381E]"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717] hover:text-[#D9381E]"
         >
           <ArrowLeft className="w-4 h-4" />
           Kembali
         </button>
 
-        <h1 className="font-display text-3xl font-bold text-[#161616]">Tulis Ulasan</h1>
+        <h1 className="font-display text-3xl font-bold text-[#171717]">Tulis Ulasan</h1>
 
-        <div className="bg-white border border-[#E5E4DE] rounded-2xl p-4 flex items-center gap-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-4 flex items-center gap-4">
           <img
             src={item.image}
             alt={item.name}
+            width={80}
+            height={80}
             className="w-20 h-20 rounded-xl object-cover shrink-0"
           />
           <div className="space-y-1">
-            <h2 className="font-display text-lg font-bold text-[#161616]">{item.name}</h2>
+            <h2 className="font-display text-lg font-bold text-[#171717]">{item.name}</h2>
             <p className="text-xs text-[#525252] inline-flex items-center gap-1">
               <MapPin className="w-3.5 h-3.5 text-[#D9381E]" />
               {item.location}
             </p>
-            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold">
+            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#171717]">
               ★ {item.rating > 0 ? item.rating.toFixed(1) : 'Baru'}
             </span>
           </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white border border-[#E5E4DE] rounded-2xl p-6 sm:p-8 space-y-6"
-        >
-          <div className="text-center space-y-2">
-            <p className="font-display text-xl font-bold text-[#161616]">
-              Bagaimana pengalaman menginapmu?
+        {!currentUser ? (
+          <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 text-center space-y-3">
+            <p className="text-sm text-[#525252]">
+              Masuk dengan akun yang sudah memesan tempat ini untuk mengirim ulasan terverifikasi.
             </p>
-            <div className="flex items-center justify-center gap-2 py-2">
-              {[1, 2, 3, 4, 5].map((star) => {
-                const active = star <= (hoverRating || rating);
-                return (
-                  <button
-                    key={star}
-                    type="button"
-                    onClick={() => setRating(star)}
-                    onMouseEnter={() => setHoverRating(star)}
-                    onMouseLeave={() => setHoverRating(0)}
-                    className="p-1 transition-transform hover:scale-110"
-                    aria-label={`Beri ${star} bintang`}
-                  >
-                    <Star
-                      className={`w-9 h-9 transition-colors ${
-                        active ? 'fill-[#F5D45F] text-[#F5D45F]' : 'text-[#E5E4DE]'
-                      }`}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs text-[#525252]">Ketuk bintang untuk memberi rating ({rating}/5)</p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-bold text-[#161616] mb-2">
-              Ceritakan pengalamanmu
-            </label>
-            <textarea
-              rows={4}
-              value={comment}
-              onChange={(e) => setComment(e.target.value)}
-              placeholder="Apa yang paling kamu sukai? Kebersihan, lokasi, suasana, atau pelayanannya?"
-              className="w-full px-4 py-3 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6] text-sm text-[#161616] placeholder:text-[#737373] focus:border-[#161616] focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <p className="text-sm font-bold text-[#161616] mb-2">
-              Tambahkan foto <span className="text-xs font-normal text-[#525252]">(opsional)</span>
-            </p>
-            <button
-              type="button"
-              onClick={() => setAttachedSamplePhoto((v) => !v)}
-              className={`w-28 h-24 rounded-2xl border-2 border-dashed flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
-                attachedSamplePhoto
-                  ? 'border-[#C22D15] bg-[#FDF0EC] text-[#C22D15]'
-                  : 'border-[#E5E4DE] bg-[#FAF9F6] text-[#525252] hover:border-[#161616]'
-              }`}
+            <Link
+              to="/login"
+              className="inline-block px-5 py-2.5 rounded-xl bg-[#171717] text-white text-xs font-semibold"
             >
-              <ImagePlus className="w-5 h-5" />
-              <span>{attachedSamplePhoto ? '1 Foto Siap' : '+ Foto'}</span>
-            </button>
+              Masuk Akun
+            </Link>
           </div>
-
-          <button
-            type="submit"
-            className="w-full py-4 rounded-xl bg-[#161616] hover:bg-[#2c2c2c] text-white font-semibold text-sm transition-colors"
+        ) : !effectiveResId ? (
+          <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 text-center space-y-3">
+            <p className="text-sm text-[#525252]">
+              Belum ada pesanan lunas yang belum diulas untuk {item.name}.
+            </p>
+            <Link
+              to="/orders"
+              className="inline-block px-5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-xs font-semibold text-[#171717]"
+            >
+              Lihat Riwayat Pemesanan
+            </Link>
+          </div>
+        ) : (
+          <form
+            onSubmit={handleSubmit}
+            className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-8 space-y-6"
           >
-            Kirim Ulasan
-          </button>
-        </form>
+            {eligibleOrders.length > 1 && !paramResId && (
+              <div>
+                <label htmlFor="review-order-select" className="block text-xs font-bold text-[#171717] mb-1.5">
+                  Pilih Kode Pesanan
+                </label>
+                <select
+                  id="review-order-select"
+                  value={effectiveResId}
+                  onChange={(e) => setSelectedResId(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-sm font-medium text-[#171717]"
+                >
+                  {eligibleOrders.map((ord) => (
+                    <option key={ord.id} value={ord.id}>
+                      {ord.bookingCode} ({ord.checkIn})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="text-center space-y-2">
+              <p className="font-display text-xl font-bold text-[#171717]">
+                Bagaimana pengalamanmu?
+              </p>
+              <div className="flex items-center justify-center gap-2 py-2">
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const active = star <= (hoverRating || rating);
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setRating(star)}
+                      onMouseEnter={() => setHoverRating(star)}
+                      onMouseLeave={() => setHoverRating(0)}
+                      className="p-1 transition-transform hover:scale-110"
+                      aria-label={`Beri ${star} bintang`}
+                    >
+                      <Star
+                        className={`w-9 h-9 transition-colors ${
+                          active ? 'fill-[#F5D45F] text-[#F5D45F]' : 'text-[#DDDDDD]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-[#525252]">Ketuk bintang untuk memberi rating ({rating}/5)</p>
+            </div>
+
+            <div>
+              <label htmlFor="review-comment" className="block text-sm font-bold text-[#171717] mb-2">
+                Ceritakan pengalamanmu
+              </label>
+              <textarea
+                id="review-comment"
+                rows={4}
+                value={comment}
+                onChange={(e) => setComment(e.target.value)}
+                placeholder="Apa yang paling kamu sukai? Kebersihan, lokasi, suasana, atau pelayanannya?"
+                className="w-full px-4 py-3 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:bg-white"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-4 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
+            >
+              {submitting ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

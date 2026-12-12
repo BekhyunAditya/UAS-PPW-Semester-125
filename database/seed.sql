@@ -53,7 +53,7 @@ INSERT INTO `partners` (`id`, `user_id`, `company_name`, `verify_status`, `verif
 INSERT INTO `vouchers` (`id`, `code`, `title`, `subtitle`, `discount_type`, `discount`, `max_discount`, `min_booking`, `start_date`, `end_date`, `status`, `created_by_id`) VALUES
 (1, 'SINGGAH25', 'Dua malam tenang, diskon Rp 150.000', 'Berlaku untuk reservasi villa pilihan minimal Rp 1.000.000.', 'fixed', 150000.00, 150000.00, 1000000.00, '2026-11-01', '2026-12-31', 'active', 2),
 (2, 'LIBURANHEMAT50', 'Potongan Rp 50.000 Spesial Wisata & Stay', 'Berlaku untuk seluruh reservasi minimal Rp 500.000.', 'fixed', 50000.00, 50000.00, 500000.00, '2026-11-01', '2026-12-31', 'active', 2),
-(3, 'WEEKEND10', 'Diskon Weekday & Weekend 10%', 'Potongan 10% hingga Rp 250.000 dengan minimal transaksi Rp 1.200.000.', 'percent', 10.00, 250000.00, 1200000.00, '2026-11-01', '2026-12-31', 'active', 1);
+(3, 'WEEKEND10', 'Diskon Weekday & Weekend 10%', 'Potongan 10% hingga Rp 250.000 dengan minimal transaksi Rp 1.000.000.', 'percent', 10.00, 250000.00, 1000000.00, '2026-11-01', '2026-12-31', 'active', 1);
 
 -- 7. HOTELS / VILLAS (Selaras dengan aset frontend/public/images/)
 INSERT INTO `hotels` (`id`, `partner_id`, `slug`, `property_type`, `name`, `description`, `address`, `city`, `region`, `bedrooms`, `max_guests`, `featured`, `status`, `verified_by_admin_id`) VALUES
@@ -105,21 +105,21 @@ INSERT INTO `wisata_destinations` (`id`, `partner_id`, `slug`, `name`, `descript
 
 -- 13. BOOKINGS (3 Villa + 1 Wisata)
 INSERT INTO `bookings` (`id`, `booking_code`, `customer_id`, `item_type`, `room_id`, `wisata_id`, `voucher_id`, `check_in`, `check_out`, `guests`, `notes`, `subtotal`, `discount_amount`, `service_fee`, `total_price`, `status`, `hold_expires_at`, `created_at`) VALUES
-(1, 'TS-VL-261201-001', 1, 'villa', 1, NULL, 1, '2026-11-20', '2026-11-22', 4, 'Check-in sekitar pukul 14:30 WIB.', 3000000.00, 150000.00, 50000.00, 2900000.00, 'completed', NULL, '2026-11-15 10:30:00'),
-(2, 'TS-VL-261205-002', 2, 'villa', 2, NULL, NULL, '2026-12-05', '2026-12-07', 4, 'Request perlengkapan api unggun.', 2400000.00, 0.00, 50000.00, 2450000.00, 'confirmed', NULL, '2026-11-24 14:15:00'),
-(3, 'TS-VL-261210-003', 3, 'villa', 3, NULL, 2, '2026-12-10', '2026-12-11', 2, NULL, 2000000.00, 50000.00, 50000.00, 2000000.00, 'cancelled', NULL, '2026-11-25 09:00:00'),
+(1, 'TS-VL-261201-001', 1, 'villa', 1, NULL, 1, '2026-11-20', '2026-11-22', 4, 'Check-in sekitar pukul 14:30 WIB.', 3000000.00, 150000.00, 25000.00, 2875000.00, 'completed', NULL, '2026-11-15 10:30:00'),
+(2, 'TS-VL-261205-002', 2, 'villa', 2, NULL, NULL, '2026-12-05', '2026-12-07', 4, 'Request perlengkapan api unggun.', 2400000.00, 0.00, 25000.00, 2425000.00, 'confirmed', NULL, '2026-11-24 14:15:00'),
+(3, 'TS-VL-261210-003', 3, 'villa', 3, NULL, 2, '2026-12-10', '2026-12-11', 2, NULL, 2000000.00, 50000.00, 25000.00, 1975000.00, 'cancelled', NULL, '2026-11-25 09:00:00'),
 (4, 'TS-TR-261212-004', 1, 'wisata', NULL, 2, NULL, '2026-12-12', '2026-12-12', 4, 'Titik kumpul di gerbang utama Kawah Putih pukul 08:00 WIB.', 120000.00, 0.00, 10000.00, 130000.00, 'paid', NULL, '2026-12-01 09:20:00');
 
 -- 14. PAYMENTS
 INSERT INTO `payments` (`id`, `booking_id`, `midtrans_order_id`, `midtrans_transaction_id`, `payment_ref`, `amount`, `method`, `payment_type`, `status`, `transaction_status`, `pay_date`, `payment_time`) VALUES
-(1, 1, 'TS-VL-261201-001', NULL, 'PAY-TS-261115-001', 2900000.00, 'QRIS', 'qris', 'paid', 'settlement', '2026-11-15 10:35:00', '2026-11-15 10:35:00'),
-(2, 2, 'TS-VL-261205-002', NULL, 'PAY-TS-261124-002', 2450000.00, 'Transfer Bank', 'bank_transfer', 'paid', 'settlement', '2026-11-24 14:25:00', '2026-11-24 14:25:00'),
-(3, 3, 'TS-VL-261210-003', NULL, 'PAY-TS-261125-003', 2000000.00, 'E-Wallet', 'gopay', 'refunded', 'refund', '2026-11-25 09:05:00', '2026-11-25 09:05:00'),
+(1, 1, 'TS-VL-261201-001', NULL, 'PAY-TS-261115-001', 2875000.00, 'QRIS', 'qris', 'paid', 'settlement', '2026-11-15 10:35:00', '2026-11-15 10:35:00'),
+(2, 2, 'TS-VL-261205-002', NULL, 'PAY-TS-261124-002', 2425000.00, 'Transfer Bank', 'bank_transfer', 'paid', 'settlement', '2026-11-24 14:25:00', '2026-11-24 14:25:00'),
+(3, 3, 'TS-VL-261210-003', NULL, 'PAY-TS-261125-003', 1975000.00, 'E-Wallet', 'gopay', 'refunded', 'refund', '2026-11-25 09:05:00', '2026-11-25 09:05:00'),
 (4, 4, 'TS-TR-261212-004', NULL, 'PAY-TS-261201-004', 130000.00, 'QRIS', 'qris', 'paid', 'settlement', '2026-12-01 09:25:00', '2026-12-01 09:25:00');
 
 -- 15. CANCELLATIONS (Untuk Booking #3)
 INSERT INTO `cancellations` (`id`, `booking_id`, `requested_by_customer_id`, `reason`, `refund_amt`, `status`, `approved_by_user_id`) VALUES
-(1, 3, 3, 'Perubahan jadwal dinas mendadak dari kantor.', 2000000.00, 'approved', 2);
+(1, 3, 3, 'Perubahan jadwal dinas mendadak dari kantor.', 1975000.00, 'approved', 2);
 
 -- 16. COMPLAINTS (Untuk Booking #1)
 INSERT INTO `complaints` (`id`, `customer_id`, `booking_id`, `subject`, `message`, `status`, `handled_by_user_id`) VALUES
@@ -131,4 +131,4 @@ INSERT INTO `reviews` (`id`, `booking_id`, `customer_id`, `rating`, `comment`, `
 
 -- 18. COMMISSIONS (Bagi Hasil Booking #1: 10% Platform, 90% Partner)
 INSERT INTO `commissions` (`id`, `booking_id`, `partner_id`, `commission_rate`, `earnings_amount`, `platform_share`) VALUES
-(1, 1, 1, 10.00, 2610000.00, 290000.00);
+(1, 1, 1, 10.00, 2587500.00, 287500.00);

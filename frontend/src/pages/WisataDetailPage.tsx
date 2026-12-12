@@ -17,11 +17,29 @@ import { formatIDR, getDefaultDateOffset } from '../utils/format';
 export const WisataDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { wisataList, reviews, isFavorite, toggleFavorite, setBookingDraft, showToast } = useApp();
+  const { wisataList, reviews, isFavorite, toggleFavorite, setBookingDraft, isLoading, showToast } = useApp();
 
-  const wisata = wisataList.find((w) => w.id === id) || wisataList[0];
+  const wisata = wisataList.find((w) => w.id === id);
   const [visitDate, setVisitDate] = useState(() => getDefaultDateOffset(1));
   const [guests, setGuests] = useState(2);
+
+  if (!wisata) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat detail destinasi wisata...</p>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">Destinasi wisata tidak ditemukan</h1>
+        <Link to="/search?type=wisata" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+          Lihat Wisata Lainnya
+        </Link>
+      </div>
+    );
+  }
 
   const wisataReviews = reviews.filter((r) => r.itemId === wisata.id);
   const favorited = isFavorite('wisata', wisata.id);
@@ -80,7 +98,14 @@ export const WisataDetailPage: React.FC = () => {
 
         {/* Hero Image */}
         <div className="rounded-3xl overflow-hidden aspect-[16/8] bg-[#E5E4DE] shadow-editorial hero-stagger">
-          <img src={wisata.image} alt={wisata.name} className="w-full h-full object-cover" />
+          <img
+            src={wisata.image}
+            alt={wisata.name}
+            width={1120}
+            height={560}
+            fetchPriority="high"
+            className="w-full h-full object-cover"
+          />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -91,8 +116,8 @@ export const WisataDetailPage: React.FC = () => {
                   Destinasi Wisata
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold">
-                  <Star className="w-4 h-4 fill-[#F6D567] text-[#F6D567]" />
-                  {wisata.rating} ({wisata.reviewCount.toLocaleString('id-ID')} ulasan)
+                  <Star className="w-4 h-4 fill-[#F5D45F] text-[#F5D45F]" />
+                  {wisata.rating > 0 ? wisata.rating.toFixed(1) : 'Baru'} ({wisata.reviewCount.toLocaleString('id-ID')} ulasan)
                 </span>
               </div>
 
@@ -100,8 +125,8 @@ export const WisataDetailPage: React.FC = () => {
                 <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#161616]">
                   {wisata.name}
                 </h1>
-                <p className="inline-flex items-center gap-1.5 text-sm text-[#666662] mt-2">
-                  <MapPin className="w-4 h-4 text-[#EA5B3C]" />
+                <p className="inline-flex items-center gap-1.5 text-sm text-[#525252] mt-2">
+                  <MapPin className="w-4 h-4 text-[#D9381E]" />
                   {wisata.location}
                 </p>
               </div>
@@ -110,7 +135,7 @@ export const WisataDetailPage: React.FC = () => {
                 <h2 className="font-display text-xl font-bold text-[#161616] mb-2">
                   Tentang Destinasi
                 </h2>
-                <p className="text-sm sm:text-base text-[#666662] leading-relaxed">
+                <p className="text-sm sm:text-base text-[#525252] leading-relaxed">
                   {wisata.description}
                 </p>
               </div>
@@ -119,15 +144,15 @@ export const WisataDetailPage: React.FC = () => {
                 <h2 className="font-display text-xl font-bold text-[#161616]">
                   Informasi Kunjungan
                 </h2>
-                <ul className="space-y-2.5 text-sm text-[#666662]">
+                <ul className="space-y-2.5 text-sm text-[#525252]">
                   <li className="flex items-center gap-2.5">
-                    <Clock className="w-4 h-4 text-[#EA5B3C]" />
+                    <Clock className="w-4 h-4 text-[#D9381E]" />
                     <span>
                       Jam buka: <strong className="text-[#161616]">{wisata.openHours}</strong>
                     </span>
                   </li>
                   <li className="flex items-center gap-2.5">
-                    <Ticket className="w-4 h-4 text-[#EA5B3C]" />
+                    <Ticket className="w-4 h-4 text-[#D9381E]" />
                     <span>
                       Tiket masuk:{' '}
                       <strong className="text-[#161616]">

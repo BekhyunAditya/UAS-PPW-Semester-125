@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo } from 'react';
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Clock, AlertCircle, RefreshCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -15,10 +15,13 @@ export const PaymentSuccessPage: React.FC = () => {
   const orderIdParam = searchParams.get('order_id') || bookingId || '';
   const stateRes = (location.state as { reservation?: Reservation } | null)?.reservation;
 
-  const [reservation, setReservation] = useState<Reservation | undefined>(
-    stateRes ||
-      reservations.find((r) => r.id === bookingId || r.midtransOrderId === orderIdParam)
+  const [syncedRes, setSyncedRes] = useState<Reservation | undefined>(stateRes);
+  const fallbackRes = useMemo(
+    () => reservations.find((r) => r.id === bookingId || r.midtransOrderId === orderIdParam),
+    [bookingId, orderIdParam, reservations]
   );
+  const reservation = syncedRes || fallbackRes;
+
   const [paymentStatus, setPaymentStatus] = useState<string>(
     reservation?.paymentStatus || 'pending'
   );
@@ -34,7 +37,7 @@ export const PaymentSuccessPage: React.FC = () => {
     setSyncError(null);
     try {
       const res = await api.syncPayment(orderIdParam);
-      setReservation(res.reservation);
+      setSyncedRes(res.reservation);
       setPaymentStatus(res.payment?.status || res.reservation.paymentStatus || 'pending');
       await refreshData();
     } catch (err) {
@@ -50,7 +53,7 @@ export const PaymentSuccessPage: React.FC = () => {
 
   useEffect(() => {
     syncNow();
-  }, [syncNow]);
+  }, [orderIdParam]);
 
   const isPaid =
     paymentStatus === 'paid' ||

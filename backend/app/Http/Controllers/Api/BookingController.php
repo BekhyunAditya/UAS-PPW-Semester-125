@@ -71,9 +71,11 @@ class BookingController extends Controller
         $itemType = $data['item_type'] ?? (!empty($data['wisata_id']) ? 'wisata' : 'villa');
         $guests = (int) ($data['guests'] ?? 2);
         $checkIn = Carbon::parse($data['check_in'])->startOfDay();
-        $checkOut = !empty($data['check_out'])
-            ? Carbon::parse($data['check_out'])->startOfDay()
-            : ($itemType === 'villa' ? $checkIn->copy()->addDay() : $checkIn->copy());
+        $checkOut = $itemType === 'wisata'
+            ? $checkIn->copy()
+            : (!empty($data['check_out'])
+                ? Carbon::parse($data['check_out'])->startOfDay()
+                : $checkIn->copy()->addDay());
 
         if ($itemType === 'villa' && $checkOut->lte($checkIn)) {
             return response()->json([
@@ -94,10 +96,22 @@ class BookingController extends Controller
 
             if ($itemType === 'villa') {
                 if (!empty($data['room_id'])) {
-                    $room = Room::with('hotel')->findOrFail((int) $data['room_id']);
+                    $room = Room::with('hotel')
+                        ->where('id', (int) $data['room_id'])
+                        ->lockForUpdate()
+                        ->firstOrFail();
+                    if (!empty($data['villa_id']) && (int) $room->hotel_id !== (int) $data['villa_id']) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => 'Kamar tidak sesuai dengan properti villa yang dipilih.',
+                        ], 422);
+                    }
                 } elseif (!empty($data['villa_id'])) {
-                    $hotel = Hotel::with('rooms')->findOrFail((int) $data['villa_id']);
-                    $room = $hotel->rooms->sortBy('base_price')->first();
+                    $room = Room::with('hotel')
+                        ->where('hotel_id', (int) $data['villa_id'])
+                        ->orderBy('base_price')
+                        ->lockForUpdate()
+                        ->first();
                 }
 
                 if (!$room || !$room->hotel || $room->hotel->status !== 'active') {
@@ -107,7 +121,7 @@ class BookingController extends Controller
                     ], 422);
                 }
 
-                if ($guests > max((int) $room->capacity, (int) $room->hotel->max_guests)) {
+                if ($guests > (int) $room->capacity) {
                     return response()->json([
                         'success' => false,
                         'message' => 'Jumlah tamu melebihi kapasitas maksimal unit villa.',
@@ -115,10 +129,9 @@ class BookingController extends Controller
                 }
 
                 $conflict = Booking::where('room_id', $room->id)
-                    ->whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])
+                    ->activeHold()
                     ->where('check_in', '<', $checkOut->toDateString())
                     ->where('check_out', '>', $checkIn->toDateString())
-                    ->lockForUpdate()
                     ->exists();
 
                 if ($conflict) {
@@ -129,7 +142,7 @@ class BookingController extends Controller
                 }
 
                 $nights = max(1, $checkIn->diffInDays($checkOut));
-                $subtotal = round((float) $room->base_price * $nights, 2);
+                $subtotal = round((float) $room->base_price * $nights, 0);
                 $serviceFee = 25000.0;
                 $prefix = 'TS-VL-';
             } else {
@@ -143,7 +156,7 @@ class BookingController extends Controller
                     ], 422);
                 }
 
-                $subtotal = round((float) $wisata->ticket_price * $guests, 2);
+                $subtotal = round((float) $wisata->ticket_price * $guests, 0);
                 $serviceFee = 10000.0;
                 $prefix = 'TS-TR-';
             }
@@ -169,7 +182,7 @@ class BookingController extends Controller
                 $discountAmount = $voucher->calculateDiscount($subtotal);
             }
 
-            $totalPrice = max(0.0, round($subtotal - $discountAmount + $serviceFee, 2));
+            $totalPrice = max(0.0, round($subtotal - $discountAmount + $serviceFee, 0));
             $bookingCode = $prefix . now()->format('ymd') . '-' . Str::upper(Str::random(4));
 
             $booking = Booking::create([
@@ -227,7 +240,7 @@ class BookingController extends Controller
         }
 
         $user = $request->user();
-        if ($user && !$user->isAdmin()) {
+        if (!$user || !$user->isAdmin()) {
             $ownerCustomerId = $user->customer?->id;
             if ((int) $booking->customer_id !== (int) $ownerCustomerId) {
                 return response()->json([
@@ -266,6 +279,13 @@ class BookingController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Reservasi dengan status saat ini tidak dapat dibatalkan.',
+            ], 422);
+        }
+
+        if (!$user->isAdmin() && in_array($booking->status, ['paid', 'confirmed'], true) && Carbon::today()->gte($booking->check_in)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reservasi yang sudah lunas tidak dapat dibatalkan pada atau setelah tanggal check-in.',
             ], 422);
         }
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Bell,
@@ -6,7 +6,6 @@ import {
   Menu,
   X,
   Home,
-  Search,
   CalendarCheck,
   User,
   ShieldCheck,
@@ -19,6 +18,15 @@ export const Navbar: React.FC = () => {
   const { currentUser, unreadNotificationsCount, favorites } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   const navLinks = [
     { label: 'Beranda', to: '/' },
@@ -57,17 +65,19 @@ export const Navbar: React.FC = () => {
                 {item.label}
               </Link>
             ))}
-            <Link
-              to="/admin"
-              className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border transition-colors ${
-                location.pathname.startsWith('/admin')
-                  ? 'bg-[#161616] text-white border-[#161616]'
-                  : 'border-[#E5E4DE] text-[#666662] hover:border-[#161616] hover:text-[#161616]'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
-              Admin
-            </Link>
+            {currentUser?.role === 'admin' && (
+              <Link
+                to="/admin"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border transition-colors ${
+                  location.pathname.startsWith('/admin')
+                    ? 'bg-[#171717] text-white border-[#171717]'
+                    : 'border-[#E5E4DE] text-[#525252] hover:border-[#171717] hover:text-[#171717]'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
+                Admin
+              </Link>
+            )}
           </nav>
 
           {/* Right Actions */}
@@ -136,8 +146,10 @@ export const Navbar: React.FC = () => {
             )}
 
             <button
+              type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              className="md:hidden p-2 rounded-lg border border-[#E5E4DE] text-[#161616] hover:bg-[#FAF9F6]"
+              aria-expanded={mobileOpen}
+              className="md:hidden p-2 rounded-lg border border-[#E5E4DE] text-[#171717] hover:bg-[#FAF9F6]"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -153,7 +165,7 @@ export const Navbar: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 onClick={() => setMobileOpen(false)}
-                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#161616] hover:bg-[#F4F2EC]"
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#171717] hover:bg-[#F5F2EC]"
               >
                 {item.label}
               </Link>
@@ -161,17 +173,19 @@ export const Navbar: React.FC = () => {
             <Link
               to="/vouchers"
               onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#161616] hover:bg-[#F4F2EC]"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#171717] hover:bg-[#F5F2EC]"
             >
               Voucher Saya
             </Link>
-            <Link
-              to="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-[#C22D15] hover:bg-[#FDF0EC]"
-            >
-              Dashboard Admin
-            </Link>
+            {currentUser?.role === 'admin' && (
+              <Link
+                to="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-[#C22D15] hover:bg-[#FDF0EC]"
+              >
+                Dashboard Admin
+              </Link>
+            )}
             <div className="pt-2 border-t border-[#E5E4DE] flex gap-2">
               {currentUser ? (
                 <Link

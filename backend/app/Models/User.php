@@ -16,8 +16,6 @@ class User extends Authenticatable
         'email',
         'password',
         'phone',
-        'role_id',
-        'status',
     ];
 
     protected $hidden = [
@@ -46,6 +44,10 @@ class User extends Authenticatable
 
     public function isAdmin(): bool
     {
+        if ($this->status !== 'active') {
+            return false;
+        }
+        $this->loadMissing('role');
         $roleName = $this->role?->role_name;
         return in_array($roleName, ['Admin', 'Super_Admin'], true);
     }

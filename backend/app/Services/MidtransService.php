@@ -7,6 +7,7 @@ use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -27,6 +28,13 @@ class MidtransService
         return $this->isProduction()
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
+    }
+
+    public function snapRedirectUrl(string $snapToken): string
+    {
+        return $this->isProduction()
+            ? 'https://app.midtrans.com/snap/v4/redirection/' . $snapToken
+            : 'https://app.sandbox.midtrans.com/snap/v4/redirection/' . $snapToken;
     }
 
     public function coreBaseUrl(): string
@@ -109,15 +117,26 @@ class MidtransService
     public function verifySignature(array $payload): bool
     {
         $serverKey = $this->serverKey();
-        $signatureKey = (string) ($payload['signature_key'] ?? '');
-        if ($serverKey === '' || $signatureKey === '') {
+        if (
+            $serverKey === ''
+            || !isset($payload['signature_key'], $payload['order_id'], $payload['status_code'], $payload['gross_amount'])
+            || !is_scalar($payload['signature_key'])
+            || !is_scalar($payload['order_id'])
+            || !is_scalar($payload['status_code'])
+            || !is_scalar($payload['gross_amount'])
+        ) {
             return false;
         }
 
-        $orderId = (string) ($payload['order_id'] ?? '');
-        $statusCode = (string) ($payload['status_code'] ?? '');
+        $signatureKey = (string) $payload['signature_key'];
+        if ($signatureKey === '') {
+            return false;
+        }
+
+        $orderId = (string) $payload['order_id'];
+        $statusCode = (string) $payload['status_code'];
         // Hash raw gross_amount string from Midtrans; reformatting breaks SHA-512 match.
-        $grossAmountRaw = (string) ($payload['gross_amount'] ?? '');
+        $grossAmountRaw = (string) $payload['gross_amount'];
         $expected = hash('sha512', $orderId . $statusCode . $grossAmountRaw . $serverKey);
 
         return hash_equals($expected, $signatureKey);
@@ -142,34 +161,91 @@ class MidtransService
         return (array) $response->json();
     }
 
+    public function mapPaymentMethodLabel(?string $paymentType, string $fallback = 'Midtrans Snap'): string
+    {
+        return match ($paymentType) {
+            'qris' => 'QRIS',
+            'bank_transfer', 'echannel', 'permata' => 'Transfer Bank',
+            'gopay', 'shopeepay', 'dana' => 'E-Wallet',
+            'credit_card' => 'Kartu Kredit / Debit',
+            'cstore' => 'Minimarket',
+            default => $fallback,
+        };
+    }
+
     public function syncPaymentFromMidtransData(Payment $payment, array $data): Payment
     {
         return DB::transaction(function () use ($payment, $data) {
             $lockedPayment = Payment::lockForUpdate()->findOrFail($payment->id);
             $booking = Booking::lockForUpdate()->findOrFail($lockedPayment->booking_id);
 
+            if (isset($data['gross_amount']) && is_scalar($data['gross_amount'])) {
+                $incomingAmount = (int) round((float) $data['gross_amount']);
+                $expectedAmount = (int) round((float) $lockedPayment->amount);
+                if ($incomingAmount !== $expectedAmount) {
+                    Log::warning('Midtrans gross_amount mismatch', [
+                        'order_id' => $lockedPayment->midtrans_order_id,
+                        'incoming' => $incomingAmount,
+                        'expected' => $expectedAmount,
+                    ]);
+                    throw new RuntimeException('Nominal pembayaran Midtrans tidak cocok dengan tagihan.');
+                }
+            }
+
             $trxStatus = (string) ($data['transaction_status'] ?? $lockedPayment->transaction_status);
-            $fraudStatus = $data['fraud_status'] ?? $lockedPayment->fraud_status;
-            $paymentType = $data['payment_type'] ?? $lockedPayment->payment_type;
-            $trxId = $data['transaction_id'] ?? $lockedPayment->midtrans_transaction_id;
-            $trxTime = !empty($data['settlement_time'])
-                ? Carbon::parse($data['settlement_time'])
-                : (!empty($data['transaction_time']) ? Carbon::parse($data['transaction_time']) : $lockedPayment->payment_time);
+            $fraudStatus = isset($data['fraud_status']) && is_scalar($data['fraud_status'])
+                ? (string) $data['fraud_status']
+                : $lockedPayment->fraud_status;
+            $paymentType = isset($data['payment_type']) && is_scalar($data['payment_type'])
+                ? (string) $data['payment_type']
+                : $lockedPayment->payment_type;
+            $trxId = isset($data['transaction_id']) && is_scalar($data['transaction_id'])
+                ? (string) $data['transaction_id']
+                : $lockedPayment->midtrans_transaction_id;
+
+            $trxTime = $lockedPayment->payment_time;
+            if (!empty($data['settlement_time']) && is_scalar($data['settlement_time'])) {
+                $trxTime = Carbon::parse((string) $data['settlement_time'], 'Asia/Jakarta')->timezone(config('app.timezone', 'Asia/Jakarta'));
+            } elseif (!empty($data['transaction_time']) && is_scalar($data['transaction_time'])) {
+                $trxTime = Carbon::parse((string) $data['transaction_time'], 'Asia/Jakarta')->timezone(config('app.timezone', 'Asia/Jakarta'));
+            }
 
             $mappedPaymentStatus = $lockedPayment->status;
             $mappedBookingStatus = $booking->status;
 
-            if ($trxStatus === 'settlement' || ($trxStatus === 'capture' && $fraudStatus !== 'challenge')) {
-                $mappedPaymentStatus = 'paid';
-                if ($booking->status === 'pending') {
-                    $mappedBookingStatus = 'confirmed';
+            $isSettledCapture = $trxStatus === 'capture' && ($fraudStatus === 'accept' || $fraudStatus === null || $fraudStatus === '');
+            $isDeniedCapture = $trxStatus === 'capture' && $fraudStatus === 'deny';
+
+            if ($trxStatus === 'settlement' || $isSettledCapture) {
+                if ($lockedPayment->status !== 'refunded') {
+                    $mappedPaymentStatus = 'paid';
+                    if ($booking->status === 'pending') {
+                        $mappedBookingStatus = 'confirmed';
+                    } elseif ($booking->status === 'cancelled') {
+                        Log::warning('Midtrans settlement arrived for cancelled booking', [
+                            'booking_id' => $booking->id,
+                            'order_id' => $lockedPayment->midtrans_order_id,
+                        ]);
+                    }
                 }
             } elseif (in_array($trxStatus, ['refund', 'partial_refund'], true)) {
                 $mappedPaymentStatus = 'refunded';
-            } elseif (in_array($trxStatus, ['expire', 'cancel', 'deny'], true)) {
-                // Monotonic guard: never let late cancel/expire overwrite an already paid payment.
-                if ($lockedPayment->status !== 'paid') {
+                if (!in_array($booking->status, ['cancelled', 'completed'], true)) {
+                    $mappedBookingStatus = 'cancelled';
+                }
+            } elseif ($isDeniedCapture || in_array($trxStatus, ['expire', 'cancel', 'deny', 'failure'], true)) {
+                // Monotonic guard: never let late cancel/expire overwrite an already paid or refunded payment.
+                if (!in_array($lockedPayment->status, ['paid', 'refunded'], true)) {
                     $mappedPaymentStatus = 'failed';
+                    if ($booking->status === 'pending') {
+                        $otherActiveExists = $booking->payments()
+                            ->where('id', '!=', $lockedPayment->id)
+                            ->whereIn('status', ['pending', 'paid'])
+                            ->exists();
+                        if (!$otherActiveExists) {
+                            $mappedBookingStatus = 'cancelled';
+                        }
+                    }
                 }
             }
 
@@ -180,12 +256,13 @@ class MidtransService
             $updates = [
                 'midtrans_transaction_id' => $trxId ?: $lockedPayment->midtrans_transaction_id,
                 'payment_type' => $paymentType ?: $lockedPayment->payment_type,
+                'method' => $this->mapPaymentMethodLabel($paymentType, (string) ($lockedPayment->method ?? 'Midtrans Snap')),
                 'status' => $mappedPaymentStatus,
                 'fraud_status' => $fraudStatus,
                 'payment_time' => $trxTime,
             ];
 
-            if (!($lockedPayment->status === 'paid' && in_array($trxStatus, ['pending', 'expire', 'cancel', 'deny'], true))) {
+            if (!(in_array($lockedPayment->status, ['paid', 'refunded'], true) && in_array($trxStatus, ['pending', 'expire', 'cancel', 'deny', 'failure'], true))) {
                 $updates['transaction_status'] = $trxStatus;
             }
             if ($mappedPaymentStatus === 'paid' && !$lockedPayment->pay_date) {

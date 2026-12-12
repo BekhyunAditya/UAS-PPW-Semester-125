@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { BrandLogo } from './BrandLogo';
+import { useApp } from '../context/AppContext';
 
 export const Footer: React.FC = () => {
+  const { currentUser, villas } = useApp();
+  const featuredVilla = villas[0];
   return (
     <footer className="bg-[#161616] text-white pt-16 pb-24 md:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,7 +42,10 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link to="/villa/villa-sunset-view" className="hover:text-white transition-colors">
+                <Link
+                  to={featuredVilla ? `/villa/${featuredVilla.id}` : '/search?type=villa'}
+                  className="hover:text-white transition-colors"
+                >
                   Cek Ketersediaan
                 </Link>
               </li>
@@ -89,14 +95,16 @@ export const Footer: React.FC = () => {
                   Notifikasi
                 </Link>
               </li>
-              <li>
-                <Link to="/admin" className="hover:text-white transition-colors">
-                  Dashboard Admin
-                </Link>
-              </li>
+              {currentUser?.role === 'admin' && (
+                <li>
+                  <Link to="/admin" className="hover:text-white transition-colors">
+                    Dashboard Admin
+                  </Link>
+                </li>
+              )}
               <li>
                 <Link to="/splash" className="hover:text-white transition-colors">
-                  Tentang Trip&amp;Stay
+                  Tentang TripStay
                 </Link>
               </li>
             </ul>

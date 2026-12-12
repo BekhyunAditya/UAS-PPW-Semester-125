@@ -32,6 +32,8 @@ export const HomePage: React.FC = () => {
   const primaryPromo = promos.find((p) => p.code === 'SINGGAH25') || promos[0];
   const secondaryPromo = promos.find((p) => p.code === 'WEEKEND10') || promos[1];
   const latestReview = reviews[0];
+  const primaryVilla = villas[0];
+  const primaryWisata = wisataList[0];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,12 +90,12 @@ export const HomePage: React.FC = () => {
             {/* Hero preview images with explicit dimensions and high fetch priority */}
             <div className="hidden lg:flex lg:col-span-4 items-center justify-end gap-4 relative">
               <Link
-                to="/villa/villa-sunset-view"
+                to={primaryVilla ? `/villa/${primaryVilla.id}` : '/search?type=villa'}
                 className="w-36 h-48 rounded-2xl overflow-hidden border border-[#DDDDDD] shadow-editorial group"
               >
                 <img
-                  src="/images/villa-sunset.jpg"
-                  alt="Villa Sunset View"
+                  src={primaryVilla?.image || '/images/villa-sunset.jpg'}
+                  alt={primaryVilla?.name || 'Villa Sunset View'}
                   width={144}
                   height={192}
                   fetchPriority="high"
@@ -101,12 +103,12 @@ export const HomePage: React.FC = () => {
                 />
               </Link>
               <Link
-                to="/wisata/pantai-dreamland"
+                to={primaryWisata ? `/wisata/${primaryWisata.id}` : '/search?type=wisata'}
                 className="w-36 h-48 rounded-2xl overflow-hidden border border-[#DDDDDD] shadow-editorial mt-10 group"
               >
                 <img
-                  src="/images/wisata-dreamland.jpg"
-                  alt="Pantai Dreamland"
+                  src={primaryWisata?.image || '/images/wisata-dreamland.jpg'}
+                  alt={primaryWisata?.name || 'Pantai Dreamland'}
                   width={144}
                   height={192}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -158,7 +160,20 @@ export const HomePage: React.FC = () => {
                     id="home-search-ci"
                     type="date"
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    min={getDefaultDateOffset(0)}
+                    onChange={(e) => {
+                      const nextIn = e.target.value;
+                      setCheckIn(nextIn);
+                      if (nextIn && (!checkOut || checkOut <= nextIn)) {
+                        const d = new Date(nextIn + 'T00:00:00');
+                        d.setDate(d.getDate() + 1);
+                        setCheckOut(
+                          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+                            d.getDate()
+                          ).padStart(2, '0')}`
+                        );
+                      }
+                    }}
                     className="w-full bg-transparent text-sm font-medium text-[#171717]"
                   />
                 </div>
@@ -174,6 +189,7 @@ export const HomePage: React.FC = () => {
                     id="home-search-co"
                     type="date"
                     value={checkOut}
+                    min={checkIn || getDefaultDateOffset(1)}
                     onChange={(e) => setCheckOut(e.target.value)}
                     className="w-full bg-transparent text-sm font-medium text-[#171717]"
                   />
@@ -319,13 +335,15 @@ export const HomePage: React.FC = () => {
             {/* Mustard Yellow Promo Card */}
             {secondaryPromo && (
               <Reveal delay={180} className="lg:col-span-5">
-                <div className="relative h-full min-h-[260px] rounded-2xl bg-[#F6D567] text-[#161616] p-7 sm:p-9 overflow-hidden flex flex-col justify-between group shadow-editorial">
+                <div className="relative h-full min-h-[260px] rounded-2xl bg-[#F5D45F] text-[#171717] p-7 sm:p-9 overflow-hidden flex flex-col justify-between group shadow-editorial">
                   <div className="flex items-start justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-[#161616]/75">
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-[#171717]/80">
                       {secondaryPromo.badgeLabel}
                     </span>
-                    <div className="w-16 h-16 rounded-full border-2 border-[#161616] flex items-center justify-center font-display font-bold text-lg group-hover:scale-105 transition-transform">
-                      {secondaryPromo.discountValue}%
+                    <div className="w-16 h-16 rounded-full border-2 border-[#171717] flex items-center justify-center font-display font-bold text-sm sm:text-base group-hover:scale-105 transition-transform">
+                      {secondaryPromo.discountType === 'percent'
+                        ? `${secondaryPromo.discountValue}%`
+                        : `${Math.round(secondaryPromo.discountValue / 1000)}rb`}
                     </div>
                   </div>
 
@@ -364,7 +382,7 @@ export const HomePage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <Reveal className="lg:col-span-4 space-y-5">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#D9381E]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#C22D15]">
                 REKOMENDASI UNTUK KAMU
               </p>
               <h2 className="font-display text-4xl sm:text-5xl font-bold text-[#171717] leading-[1.08]">

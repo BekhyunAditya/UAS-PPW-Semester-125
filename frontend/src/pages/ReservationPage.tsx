@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, MapPin } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ItemType } from '../types';
@@ -9,12 +9,12 @@ import { calculateNights, formatIDR, getDefaultDateOffset } from '../utils/forma
 export const ReservationPage: React.FC = () => {
   const { type, id } = useParams<{ type: ItemType; id: string }>();
   const navigate = useNavigate();
-  const { villas, wisataList, bookingDraft, setBookingDraft, showToast } = useApp();
+  const { villas, wisataList, bookingDraft, setBookingDraft, isLoading, showToast } = useApp();
 
   const itemType: ItemType = type === 'wisata' ? 'wisata' : 'villa';
-  const villa = itemType === 'villa' ? villas.find((v) => v.id === id) || villas[0] : undefined;
+  const villa = itemType === 'villa' ? villas.find((v) => v.id === id) : undefined;
   const wisata =
-    itemType === 'wisata' ? wisataList.find((w) => w.id === id) || wisataList[0] : undefined;
+    itemType === 'wisata' ? wisataList.find((w) => w.id === id) : undefined;
 
   const [checkIn, setCheckIn] = useState(
     bookingDraft && bookingDraft.itemId === id ? bookingDraft.checkIn : getDefaultDateOffset(1)
@@ -32,9 +32,19 @@ export const ReservationPage: React.FC = () => {
   const [notes, setNotes] = useState(bookingDraft?.notes || '');
 
   if (!villa && !wisata) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat data reservasi...</p>
+        </div>
+      );
+    }
     return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <p className="text-sm font-semibold text-[#525252]">Memuat data reservasi...</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">Item reservasi tidak ditemukan</h1>
+        <Link to="/search" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+          Cari Properti Lain
+        </Link>
       </div>
     );
   }
@@ -45,6 +55,7 @@ export const ReservationPage: React.FC = () => {
   const unitPrice = villa ? villa.pricePerNight : wisata!.ticketPrice;
   const nights = itemType === 'villa' ? calculateNights(checkIn, checkOut) : 1;
   const subtotal = itemType === 'villa' ? unitPrice * nights : unitPrice * guests;
+  const serviceFee = itemType === 'villa' ? 25000 : 10000;
 
   const handleContinue = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,8 +63,11 @@ export const ReservationPage: React.FC = () => {
       showToast('Pilih tanggal terlebih dahulu.', 'error');
       return;
     }
-    const finalOut =
-      itemType === 'villa' ? (checkOut && checkOut > checkIn ? checkOut : checkIn) : checkIn;
+    if (itemType === 'villa' && (!checkOut || checkOut <= checkIn)) {
+      showToast('Pilih tanggal check-out minimal 1 hari setelah check-in.', 'error');
+      return;
+    }
+    const finalOut = itemType === 'villa' ? checkOut : checkIn;
     setBookingDraft({
       itemType,
       itemId: villa ? villa.id : wisata!.id,
@@ -93,6 +107,8 @@ export const ReservationPage: React.FC = () => {
               <img
                 src={itemImage}
                 alt={itemName}
+                width={96}
+                height={96}
                 className="w-24 h-24 rounded-xl object-cover shrink-0"
               />
               <div className="space-y-1 flex-1 min-w-0">
@@ -193,16 +209,20 @@ export const ReservationPage: React.FC = () => {
                   </span>
                   <span className="font-semibold text-[#161616]">{formatIDR(subtotal)}</span>
                 </div>
-                <div className="flex justify-between text-[#666662]">
+                <div className="flex justify-between text-[#525252]">
                   <span>Jumlah Tamu</span>
                   <span className="font-semibold text-[#161616]">{guests} Orang</span>
+                </div>
+                <div className="flex justify-between text-[#525252]">
+                  <span>Biaya Layanan Platform</span>
+                  <span className="font-semibold text-[#161616]">{formatIDR(serviceFee)}</span>
                 </div>
               </div>
 
               <div className="pt-4 border-t border-[#E5E4DE] flex items-center justify-between">
-                <span className="text-sm font-bold text-[#161616]">Estimasi Subtotal</span>
+                <span className="text-sm font-bold text-[#161616]">Estimasi Total</span>
                 <span className="font-display text-2xl font-bold text-[#D9381E]">
-                  {formatIDR(subtotal)}
+                  {formatIDR(subtotal + serviceFee)}
                 </span>
               </div>
 

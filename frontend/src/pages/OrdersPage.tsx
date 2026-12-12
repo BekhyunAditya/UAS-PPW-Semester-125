@@ -1,23 +1,28 @@
 import React, { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Calendar, Star, X } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Calendar, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookingStatus, Reservation } from '../types';
+import { ConfirmModal, Modal } from '../components/Modal';
 import { formatDateRange, formatIDR } from '../utils/format';
 
 type OrderTab = 'all' | 'villa' | 'wisata';
 
 const STATUS_STYLE: Record<BookingStatus, string> = {
-  Dikonfirmasi: 'bg-[#FEF8E2] text-[#161616] border-[#F6D567]',
-  Menunggu: 'bg-[#EDF6FE] text-[#161616] border-[#9ACBF4]',
-  Selesai: 'bg-[#F4F2EC] text-[#161616] border-[#E5E4DE]',
+  Dikonfirmasi: 'bg-[#FEF8E2] text-[#171717] border-[#F5D45F]',
+  Menunggu: 'bg-[#EDF6FE] text-[#171717] border-[#A8D9FB]',
+  Selesai: 'bg-[#F5F2EC] text-[#171717] border-[#DDDDDD]',
   Dibatalkan: 'bg-[#FDF0EC] text-[#9E2A2B] border-[#D9381E]/30',
 };
 
 export const OrdersPage: React.FC = () => {
-  const { reservations, currentUser, cancelReservation } = useApp();
+  const { reservations, currentUser, cancelReservation, resumePayment } = useApp();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<OrderTab>('all');
   const [selectedOrder, setSelectedOrder] = useState<Reservation | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<Reservation | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [payingOrderId, setPayingOrderId] = useState<string | null>(null);
 
   const userOrders = useMemo(() => {
     return reservations.filter((r) => {
@@ -29,6 +34,52 @@ export const OrdersPage: React.FC = () => {
     });
   }, [reservations, currentUser, tab]);
 
+  const handlePayPending = async (order: Reservation) => {
+    if (!order.backendId) return;
+    setPayingOrderId(order.id);
+    try {
+      const res = await resumePayment(order.backendId, order.paymentMethod);
+      if (!res) return;
+      if (res.alreadyPaid) {
+        navigate(`/payment-success/${order.id}`);
+        return;
+      }
+      if (res.redirectUrl) {
+        window.location.href = res.redirectUrl;
+      }
+    } finally {
+      setPayingOrderId(null);
+    }
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!cancelTarget) return;
+    setCancelling(true);
+    try {
+      await cancelReservation(cancelTarget.id);
+      setCancelTarget(null);
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  if (!currentUser) {
+    return (
+      <div className="min-h-[70vh] bg-[#FAF9F6] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-3xl font-bold text-[#171717]">Masuk untuk melihat pesanan</h1>
+        <p className="text-sm text-[#525252] max-w-md">
+          Riwayat reservasi villa, tiket wisata, dan status pembayaran Midtrans tampil setelah kamu masuk ke akun TripStay.
+        </p>
+        <Link
+          to="/login"
+          className="px-6 py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold hover:bg-[#2c2c2c]"
+        >
+          Masuk Sekarang
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
@@ -36,7 +87,7 @@ export const OrdersPage: React.FC = () => {
           <p className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
             AKTIVITAS PERJALANAN
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#161616] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717] mt-1">
             Riwayat Pemesanan
           </h1>
         </div>
@@ -55,8 +106,8 @@ export const OrdersPage: React.FC = () => {
               onClick={() => setTab(t.key)}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                 tab === t.key
-                  ? 'bg-[#161616] text-white'
-                  : 'bg-white border border-[#E5E4DE] text-[#666662] hover:text-[#161616]'
+                  ? 'bg-[#171717] text-white'
+                  : 'bg-white border border-[#DDDDDD] text-[#525252] hover:text-[#171717]'
               }`}
             >
               {t.label}
@@ -66,146 +117,148 @@ export const OrdersPage: React.FC = () => {
 
         <div className="space-y-4">
           {userOrders.length === 0 ? (
-            <div className="bg-white border border-[#E5E4DE] rounded-2xl p-10 text-center space-y-3">
-              <div className="space-y-2.5">
+            <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
               <p className="font-display text-xl font-bold text-[#171717]">
                 Belum ada riwayat pemesanan.
               </p>
               <Link
                 to="/search"
-                className="inline-block px-5 py-2.5 rounded-xl bg-[#D9381E] text-white text-sm font-semibold"
+                className="inline-block px-5 py-2.5 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold transition-colors"
               >
                 Cari Penginapan
               </Link>
-              </div>
             </div>
           ) : (
-            userOrders.map((order) => (
-              <div
-                key={order.id}
-                className="bg-white border border-[#E5E4DE] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center justify-between hover:shadow-editorial transition-shadow"
-              >
-                <div className="flex gap-4 items-center">
-                  <img
-                    src={order.itemImage}
-                    alt={order.itemName}
-                    className="w-24 h-24 rounded-xl object-cover shrink-0"
-                  />
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#525252]">
-                      {order.bookingCode}
-                    </p>
-                    <h2 className="font-display text-lg font-bold text-[#161616]">
-                      {order.itemName}
-                    </h2>
-                    <p className="text-xs text-[#666662] inline-flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-[#EA5B3C]" />
-                      {formatDateRange(order.checkIn, order.checkOut)} &bull; {order.guests} Tamu
-                    </p>
-                    <div className="pt-1 flex flex-wrap items-center gap-2.5">
-                      <span className="text-sm font-bold text-[#161616]">
-                        {formatIDR(order.total)}
-                      </span>
-                      <span
-                        className={`px-3 py-0.5 rounded-full border text-[11px] font-bold ${
-                          STATUS_STYLE[order.status]
-                        }`}
-                      >
-                        {order.status}
-                      </span>
+            userOrders.map((order) => {
+              const canReview =
+                (order.status === 'Dikonfirmasi' || order.status === 'Selesai') && !order.reviewed;
+              return (
+                <div
+                  key={order.id}
+                  className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center justify-between hover:shadow-editorial transition-shadow"
+                >
+                  <div className="flex gap-4 items-center">
+                    <img
+                      src={order.itemImage}
+                      alt={order.itemName}
+                      width={96}
+                      height={96}
+                      className="w-24 h-24 rounded-xl object-cover shrink-0"
+                    />
+                    <div className="space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#525252]">
+                        {order.bookingCode}
+                      </p>
+                      <h2 className="font-display text-lg font-bold text-[#171717]">
+                        {order.itemName}
+                      </h2>
+                      <p className="text-xs text-[#525252] inline-flex items-center gap-1.5">
+                        <Calendar className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
+                        {formatDateRange(order.checkIn, order.checkOut)} &bull; {order.guests} Tamu
+                      </p>
+                      <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                        <span className="text-sm font-bold text-[#171717]">
+                          {formatIDR(order.total)}
+                        </span>
+                        <span
+                          className={`px-3 py-0.5 rounded-full border text-[11px] font-bold ${
+                            STATUS_STYLE[order.status]
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex sm:flex-col items-center sm:items-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#E5E4DE]">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedOrder(order)}
-                    className="px-4 py-2 rounded-xl border border-[#E5E4DE] hover:border-[#161616] text-xs font-semibold text-[#161616]"
-                  >
-                    Detail
-                  </button>
-                  {order.status === 'Selesai' && !order.reviewed && (
-                    <Link
-                      to={`/review/${order.itemType}/${order.itemId}?resId=${order.id}`}
-                      className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#F5D45F] text-[#161616] text-xs font-bold hover:brightness-95"
-                    >
-                      <Star className="w-3.5 h-3.5" />
-                      Tulis Ulasan
-                    </Link>
-                  )}
-                  {(order.status === 'Menunggu' || order.status === 'Dikonfirmasi') && (
-                    <button
-                      type="button"
-                      onClick={() => cancelReservation(order.id)}
-                      className="px-3 py-1.5 text-xs font-semibold text-[#D9381E] hover:underline"
-                    >
-                      Batalkan
-                    </button>
-                  )}
+                  <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DDDDDD]">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedOrder(order)}
+                        className="px-4 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#171717] text-xs font-semibold text-[#171717]"
+                      >
+                        Detail
+                      </button>
+                      {order.status === 'Menunggu' && order.backendId && (
+                        <button
+                          type="button"
+                          disabled={payingOrderId === order.id}
+                          onClick={() => handlePayPending(order)}
+                          className="px-4 py-2 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                        >
+                          {payingOrderId === order.id ? 'Membuka...' : 'Bayar Sekarang'}
+                        </button>
+                      )}
+                    </div>
+                    {canReview && (
+                      <Link
+                        to={`/review/${order.itemType}/${order.itemId}?resId=${order.id}`}
+                        className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#F5D45F] text-[#171717] text-xs font-bold hover:brightness-95"
+                      >
+                        <Star className="w-3.5 h-3.5" aria-hidden="true" />
+                        Tulis Ulasan
+                      </Link>
+                    )}
+                    {(order.status === 'Menunggu' || order.status === 'Dikonfirmasi') && (
+                      <button
+                        type="button"
+                        onClick={() => setCancelTarget(order)}
+                        className="px-3 py-1.5 text-xs font-semibold text-[#C22D15] hover:underline"
+                      >
+                        Batalkan
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </div>
 
-      {/* Order Detail Modal */}
-      {selectedOrder && (
-        <div className="fixed inset-0 z-50 bg-[#161616]/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-[#E5E4DE] max-w-md w-full p-6 space-y-5 shadow-editorial-hover animate-fade-slide-up">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#C22D15]">
-                  DETAIL PEMESANAN
-                </p>
-                <h3 className="font-display text-xl font-bold text-[#161616]">
-                  {selectedOrder.bookingCode}
-                </h3>
+      <Modal
+        open={Boolean(selectedOrder)}
+        onClose={() => setSelectedOrder(null)}
+        title={selectedOrder?.bookingCode || ''}
+        eyebrow="DETAIL PEMESANAN"
+      >
+        {selectedOrder && (
+          <>
+            <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#DDDDDD] space-y-2 text-sm">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Item</span>
+                <span className="font-bold text-[#171717] text-right">{selectedOrder.itemName}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="p-2 rounded-lg hover:bg-[#F4F2EC]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E5E4DE] space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Item</span>
-                <span className="font-bold text-[#161616]">{selectedOrder.itemName}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Tanggal</span>
-                <span className="font-semibold text-[#161616]">
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Tanggal</span>
+                <span className="font-semibold text-[#171717]">
                   {formatDateRange(selectedOrder.checkIn, selectedOrder.checkOut)}
                 </span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Tamu</span>
-                <span className="font-semibold">{selectedOrder.guests} Orang</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Tamu</span>
+                <span className="font-semibold text-[#171717]">{selectedOrder.guests} Orang</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Metode Bayar</span>
-                <span className="font-semibold">{selectedOrder.paymentMethod}</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Metode Bayar</span>
+                <span className="font-semibold text-[#171717]">{selectedOrder.paymentMethod}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Subtotal</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Subtotal</span>
                 <span>{formatIDR(selectedOrder.subtotal)}</span>
               </div>
               {selectedOrder.discount > 0 && (
-                <div className="flex justify-between text-[#D9381E]">
+                <div className="flex justify-between gap-3 text-[#C22D15]">
                   <span>Diskon ({selectedOrder.promoCode})</span>
                   <span>-{formatIDR(selectedOrder.discount)}</span>
                 </div>
               )}
-              <div className="flex justify-between">
-                <span className="text-[#666662]">Biaya Layanan</span>
+              <div className="flex justify-between gap-3">
+                <span className="text-[#525252]">Biaya Layanan</span>
                 <span>{formatIDR(selectedOrder.serviceFee)}</span>
               </div>
-              <div className="pt-2 border-t border-[#E5E4DE] flex justify-between font-bold text-base">
+              <div className="pt-2 border-t border-[#DDDDDD] flex justify-between font-bold text-base text-[#171717]">
                 <span>Total</span>
                 <span>{formatIDR(selectedOrder.total)}</span>
               </div>
@@ -214,13 +267,23 @@ export const OrdersPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedOrder(null)}
-              className="w-full py-3 rounded-xl bg-[#161616] text-white text-sm font-semibold"
+              className="w-full py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold"
             >
               Tutup
             </button>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
+
+      <ConfirmModal
+        open={Boolean(cancelTarget)}
+        title="Batalkan Reservasi?"
+        description={`Reservasi ${cancelTarget?.bookingCode || ''} untuk ${cancelTarget?.itemName || ''} akan dibatalkan.`}
+        confirmLabel="Ya, Batalkan"
+        busy={cancelling}
+        onCancel={() => setCancelTarget(null)}
+        onConfirm={handleConfirmCancel}
+      />
     </div>
   );
 };

@@ -24,14 +24,15 @@ class AuthController extends Controller
         $customerRole = Role::firstOrCreate(['role_name' => 'Customer']);
 
         $user = DB::transaction(function () use ($data, $customerRole) {
-            $user = User::create([
+            $user = new User([
                 'name' => trim($data['name']),
                 'email' => strtolower(trim($data['email'])),
                 'password' => Hash::make($data['password']),
                 'phone' => $data['phone'] ?? null,
-                'role_id' => $customerRole->id,
-                'status' => 'active',
             ]);
+            $user->role_id = $customerRole->id;
+            $user->status = 'active';
+            $user->save();
 
             Customer::create([
                 'user_id' => $user->id,
@@ -121,6 +122,12 @@ class AuthController extends Controller
         ]);
 
         DB::transaction(function () use ($user, $data) {
+            if (isset($data['email'])) {
+                $data['email'] = strtolower(trim($data['email']));
+            }
+            if (isset($data['name'])) {
+                $data['name'] = trim($data['name']);
+            }
             $user->update($data);
             if ($user->customer && isset($data['name'])) {
                 $user->customer->update(['full_name' => $data['name']]);

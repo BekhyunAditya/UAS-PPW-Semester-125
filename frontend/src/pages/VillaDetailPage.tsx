@@ -27,10 +27,11 @@ export const VillaDetailPage: React.FC = () => {
     isFavorite,
     toggleFavorite,
     setBookingDraft,
+    isLoading,
     showToast,
   } = useApp();
 
-  const villa = villas.find((v) => v.id === id) || villas[0];
+  const villa = villas.find((v) => v.id === id);
   const [activePhoto, setActivePhoto] = useState(villa?.image || '/images/villa-sunset.jpg');
   const [checkIn, setCheckIn] = useState(getDefaultDateOffset(1));
   const [checkOut, setCheckOut] = useState(getDefaultDateOffset(3));
@@ -43,9 +44,20 @@ export const VillaDetailPage: React.FC = () => {
   }, [villa?.id, villa?.image]);
 
   if (!villa) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat detail villa...</p>
+        </div>
+      );
+    }
     return (
-      <div className="min-h-[60vh] flex items-center justify-center px-4">
-        <p className="text-sm font-semibold text-[#525252]">Memuat detail villa...</p>
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">Villa tidak ditemukan</h1>
+        <p className="text-sm text-[#525252]">Properti yang kamu cari belum tersedia atau sudah dinonaktifkan.</p>
+        <Link to="/search?type=villa" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+          Lihat Villa Lainnya
+        </Link>
       </div>
     );
   }
@@ -61,11 +73,15 @@ export const VillaDetailPage: React.FC = () => {
   };
 
   const handleReserve = () => {
+    if (!checkOut || checkOut <= checkIn) {
+      showToast('Tanggal check-out harus minimal 1 hari setelah check-in.', 'error');
+      return;
+    }
     setBookingDraft({
       itemType: 'villa',
       itemId: villa.id,
       checkIn,
-      checkOut: checkOut && checkOut > checkIn ? checkOut : checkIn,
+      checkOut,
       guests,
       notes: '',
     });
@@ -125,6 +141,9 @@ export const VillaDetailPage: React.FC = () => {
             <img
               src={activePhoto}
               alt={villa.name}
+              width={900}
+              height={560}
+              fetchPriority="high"
               className="w-full h-full object-cover transition-all duration-500"
             />
           </div>
@@ -140,7 +159,7 @@ export const VillaDetailPage: React.FC = () => {
                     : 'border-transparent opacity-80 hover:opacity-100'
                 }`}
               >
-                <img src={img} alt={`${villa.name} galeri ${i + 1}`} className="w-full h-full object-cover" />
+                <img src={img} alt={`${villa.name} galeri ${i + 1}`} width={320} height={200} className="w-full h-full object-cover" />
               </button>
             ))}
           </div>
@@ -155,7 +174,7 @@ export const VillaDetailPage: React.FC = () => {
                   Villa Pilihan
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#161616]">
-                  <Star className="w-4 h-4 fill-[#F6D567] text-[#F6D567]" />
+                  <Star className="w-4 h-4 fill-[#F5D45F] text-[#F5D45F]" />
                   {villa.rating.toFixed(1)}
                   <span className="text-[#666662] font-normal">
                     ({villa.reviewCount.toLocaleString('id-ID')} ulasan)
@@ -255,7 +274,7 @@ export const VillaDetailPage: React.FC = () => {
                           </span>
                           <div>
                             <p className="text-sm font-bold text-[#161616]">{rev.userName}</p>
-                            <p className="text-[11px] text-[#8C8C87]">{rev.date}</p>
+                            <p className="text-[11px] text-[#525252]">{rev.date}</p>
                           </div>
                         </div>
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#161616]">
@@ -295,7 +314,20 @@ export const VillaDetailPage: React.FC = () => {
                   <input
                     type="date"
                     value={checkIn}
-                    onChange={(e) => setCheckIn(e.target.value)}
+                    min={getDefaultDateOffset(0)}
+                    onChange={(e) => {
+                      const nextIn = e.target.value;
+                      setCheckIn(nextIn);
+                      if (nextIn && (!checkOut || checkOut <= nextIn)) {
+                        const d = new Date(nextIn + 'T00:00:00');
+                        d.setDate(d.getDate() + 1);
+                        setCheckOut(
+                          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+                            d.getDate()
+                          ).padStart(2, '0')}`
+                        );
+                      }
+                    }}
                     className="w-full bg-transparent text-sm font-semibold text-[#161616] mt-0.5"
                   />
                 </label>
@@ -306,6 +338,7 @@ export const VillaDetailPage: React.FC = () => {
                   <input
                     type="date"
                     value={checkOut}
+                    min={checkIn || getDefaultDateOffset(1)}
                     onChange={(e) => setCheckOut(e.target.value)}
                     className="w-full bg-transparent text-sm font-semibold text-[#161616] mt-0.5"
                   />
@@ -320,6 +353,7 @@ export const VillaDetailPage: React.FC = () => {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
+                    aria-label="Kurangi jumlah tamu"
                     onClick={() => setGuests((g) => Math.max(1, g - 1))}
                     className="w-7 h-7 rounded-lg border border-[#E5E4DE] bg-white font-bold text-[#161616] hover:border-[#161616]"
                   >
@@ -328,6 +362,7 @@ export const VillaDetailPage: React.FC = () => {
                   <span className="text-sm font-bold w-6 text-center">{guests}</span>
                   <button
                     type="button"
+                    aria-label="Tambah jumlah tamu"
                     onClick={() => setGuests((g) => Math.min(villa.maxGuests, g + 1))}
                     className="w-7 h-7 rounded-lg border border-[#E5E4DE] bg-white font-bold text-[#161616] hover:border-[#161616]"
                   >
@@ -339,7 +374,7 @@ export const VillaDetailPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReserve}
-                className="w-full py-4 rounded-xl bg-[#D9381E] hover:bg-[#B82C16] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
+                className="w-full py-4 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition-all"
               >
                 Pesan Sekarang
               </button>

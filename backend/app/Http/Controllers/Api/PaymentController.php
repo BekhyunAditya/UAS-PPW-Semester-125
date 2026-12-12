@@ -67,41 +67,45 @@ class PaymentController extends Controller
         ]);
 
         $user = $request->user();
-        $booking = Booking::with(['customer.user', 'room.hotel', 'wisata'])->findOrFail((int) $data['booking_id']);
 
-        if (!$user->isAdmin() && (int) $booking->customer_id !== (int) $user->customer?->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Anda tidak memiliki akses untuk membayar reservasi ini.',
-            ], 403);
-        }
+        $txResult = DB::transaction(function () use ($data, $user) {
+            $booking = Booking::with(['customer.user', 'room.hotel', 'wisata'])
+                ->where('id', (int) $data['booking_id'])
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        if ($booking->status === 'cancelled') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Reservasi yang dibatalkan tidak dapat dibayar.',
-            ], 422);
-        }
+            if (!$user->isAdmin() && (int) $booking->customer_id !== (int) $user->customer?->id) {
+                return ['error' => 'forbidden'];
+            }
 
-        if (in_array($booking->status, ['paid', 'confirmed', 'checked_in', 'completed'], true)) {
-            $existingPaid = $booking->payments()->where('status', 'paid')->latest('id')->first();
-            return response()->json([
-                'success' => true,
-                'message' => 'Reservasi ini sudah lunas.',
-                'data' => [
-                    'already_paid' => true,
-                    'payment' => $existingPaid,
-                    'booking' => $booking,
-                ],
-            ]);
-        }
+            if ($booking->status === 'cancelled') {
+                return ['error' => 'cancelled'];
+            }
 
-        // Persist pending attempt before calling Midtrans so failures remain traceable.
-        $payment = DB::transaction(function () use ($booking, $data) {
+            if ($booking->status === 'pending' && $booking->hold_expires_at && $booking->hold_expires_at->isPast()) {
+                $booking->update(['status' => 'cancelled']);
+                return ['error' => 'expired'];
+            }
+
+            if (in_array($booking->status, ['paid', 'confirmed', 'checked_in', 'completed'], true)) {
+                $existingPaid = $booking->payments()->where('status', 'paid')->latest('id')->first();
+                return ['already_paid' => true, 'payment' => $existingPaid, 'booking' => $booking];
+            }
+
+            $existingPending = $booking->payments()
+                ->where('status', 'pending')
+                ->whereNotNull('snap_token')
+                ->latest('id')
+                ->first();
+
+            if ($existingPending) {
+                return ['reused_payment' => $existingPending, 'booking' => $booking];
+            }
+
             $suffix = Str::upper(Str::random(4));
             $orderId = 'TS-' . $booking->id . '-' . now()->format('His') . '-' . $suffix;
 
-            return Payment::create([
+            $payment = Payment::create([
                 'booking_id' => $booking->id,
                 'midtrans_order_id' => $orderId,
                 'payment_ref' => 'PAY-' . $orderId,
@@ -110,7 +114,60 @@ class PaymentController extends Controller
                 'status' => 'pending',
                 'transaction_status' => 'pending',
             ]);
+
+            return ['created_payment' => $payment, 'booking' => $booking];
         });
+
+        if (($txResult['error'] ?? null) === 'forbidden') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda tidak memiliki akses untuk membayar reservasi ini.',
+            ], 403);
+        }
+
+        if (($txResult['error'] ?? null) === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Reservasi yang dibatalkan tidak dapat dibayar.',
+            ], 422);
+        }
+
+        if (($txResult['error'] ?? null) === 'expired') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Batas waktu tahan reservasi sudah habis. Silakan buat reservasi baru.',
+            ], 422);
+        }
+
+        if (!empty($txResult['already_paid'])) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Reservasi ini sudah lunas.',
+                'data' => [
+                    'already_paid' => true,
+                    'payment' => $txResult['payment'],
+                    'booking' => $txResult['booking'],
+                ],
+            ]);
+        }
+
+        if (!empty($txResult['reused_payment'])) {
+            $reused = $txResult['reused_payment'];
+            return response()->json([
+                'success' => true,
+                'message' => 'Melanjutkan sesi pembayaran Midtrans yang masih aktif.',
+                'data' => [
+                    'snap_token' => $reused->snap_token,
+                    'redirect_url' => $this->midtrans->snapRedirectUrl((string) $reused->snap_token),
+                    'midtrans_order_id' => $reused->midtrans_order_id,
+                    'payment' => $reused,
+                    'booking' => $txResult['booking']->fresh(['room.hotel.photos', 'wisata']),
+                ],
+            ]);
+        }
+
+        $booking = $txResult['booking'];
+        $payment = $txResult['created_payment'];
 
         $itemName = $booking->item_type === 'wisata'
             ? ($booking->wisata?->name ?? 'Paket Wisata TripStay')
@@ -126,6 +183,10 @@ class PaymentController extends Controller
             $snap = $this->midtrans->createSnapTransaction($booking, $payment, $customerInfo, $itemName);
             $payment->update(['snap_token' => $snap['token']]);
         } catch (Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Midtrans createSnap failed', [
+                'booking_id' => $booking->id,
+                'error' => $e->getMessage(),
+            ]);
             $payment->update([
                 'status' => 'failed',
                 'transaction_status' => 'deny',
@@ -133,7 +194,7 @@ class PaymentController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage(),
+                'message' => 'Gagal menghubungi layanan pembayaran Midtrans. Silakan coba lagi.',
             ], 502);
         }
 
@@ -171,7 +232,14 @@ class PaymentController extends Controller
             ], 404);
         }
 
-        $updated = $this->midtrans->syncPaymentFromMidtransData($payment, $payload);
+        try {
+            $updated = $this->midtrans->syncPaymentFromMidtransData($payment, $payload);
+        } catch (\RuntimeException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
 
         return response()->json([
             'success' => true,
@@ -189,7 +257,16 @@ class PaymentController extends Controller
     {
         $user = $request->user();
 
-        $payment = Payment::with(['booking.room.hotel.photos', 'booking.wisata', 'booking.customer.user'])
+        $paymentRelations = [
+            'booking.latestPayment',
+            'booking.voucher',
+            'booking.review',
+            'booking.room.hotel.photos',
+            'booking.wisata',
+            'booking.customer.user',
+        ];
+
+        $payment = Payment::with($paymentRelations)
             ->where('midtrans_order_id', $idOrOrderId)
             ->first();
 
@@ -204,9 +281,14 @@ class PaymentController extends Controller
 
             if ($booking) {
                 $payment = $booking->payments()
-                    ->with(['booking.room.hotel.photos', 'booking.wisata', 'booking.customer.user'])
+                    ->with($paymentRelations)
+                    ->where('status', 'paid')
                     ->latest('id')
-                    ->first();
+                    ->first()
+                    ?? $booking->payments()
+                        ->with($paymentRelations)
+                        ->latest('id')
+                        ->first();
             }
         }
 
@@ -224,15 +306,15 @@ class PaymentController extends Controller
             ], 403);
         }
 
-        if ($payment->midtrans_order_id && $payment->status === 'pending') {
+        if ($payment->midtrans_order_id && in_array($payment->status, ['pending', 'paid'], true)) {
             try {
                 $statusData = $this->midtrans->getTransactionStatus($payment->midtrans_order_id);
                 if (!empty($statusData['transaction_status'])) {
                     $payment = $this->midtrans->syncPaymentFromMidtransData($payment, $statusData);
-                    $payment->load(['booking.room.hotel.photos', 'booking.wisata', 'booking.customer.user']);
+                    $payment->load($paymentRelations);
                 }
             } catch (Throwable $e) {
-                // Keep local pending status when Midtrans returns 404 before customer selects a method.
+                // Keep local status when Midtrans returns 404 before customer selects a method.
             }
         }
 

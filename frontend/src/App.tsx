@@ -4,6 +4,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastContainer } from './components/ToastContainer';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 import { HomePage } from './pages/HomePage';
 import { SplashPage } from './pages/SplashPage';
@@ -177,7 +178,26 @@ const AppShell: React.FC = () => {
             }
           />
 
-          <Route path="*" element={<HomePage />} />
+          <Route
+            path="*"
+            element={
+              <div className="min-h-[70vh] bg-[#FAF9F6] flex items-center justify-center px-4">
+                <div className="bg-white border border-[#DDDDDD] rounded-3xl p-8 max-w-md w-full text-center space-y-4">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">404</p>
+                  <h1 className="font-display text-3xl font-bold text-[#171717]">Halaman Tidak Ditemukan</h1>
+                  <p className="text-sm text-[#525252]">
+                    Tautan yang kamu tuju sudah berpindah atau tidak tersedia.
+                  </p>
+                  <Link
+                    to="/"
+                    className="inline-block px-6 py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold hover:bg-[#2c2c2c]"
+                  >
+                    Kembali ke Beranda
+                  </Link>
+                </div>
+              </div>
+            }
+          />
         </Routes>
       </main>
       {!hideChrome && <Footer />}
@@ -190,7 +210,9 @@ export function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <AppShell />
+        <ErrorBoundary>
+          <AppShell />
+        </ErrorBoundary>
       </BrowserRouter>
     </AppProvider>
   );

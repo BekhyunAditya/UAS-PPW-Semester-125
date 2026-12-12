@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Tag, CreditCard, Landmark, Wallet, QrCode, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -23,19 +23,62 @@ export const CheckoutPage: React.FC = () => {
   const {
     currentUser,
     bookingDraft,
+    setBookingDraft,
     villas,
     wisataList,
     promos,
     selectedPromoCode,
     setSelectedPromoCode,
     confirmReservationAndPay,
+    isLoading,
     showToast,
   } = useApp();
 
   const [promoInput, setPromoInput] = useState(selectedPromoCode || '');
-  const [appliedCode, setAppliedCode] = useState(selectedPromoCode || '');
+  const [appliedCode, setAppliedCode] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('QRIS');
   const [submitting, setSubmitting] = useState(false);
+
+  const villa =
+    bookingDraft?.itemType === 'villa'
+      ? villas.find((v) => v.id === bookingDraft.itemId)
+      : undefined;
+  const wisata =
+    bookingDraft?.itemType === 'wisata'
+      ? wisataList.find((w) => w.id === bookingDraft.itemId)
+      : undefined;
+
+  const nights =
+    bookingDraft?.itemType === 'villa'
+      ? calculateNights(bookingDraft.checkIn, bookingDraft.checkOut)
+      : 1;
+  const subtotal = villa
+    ? villa.pricePerNight * nights
+    : wisata && bookingDraft
+    ? wisata.ticketPrice * bookingDraft.guests
+    : 0;
+
+  useEffect(() => {
+    if (!selectedPromoCode || !subtotal) return;
+    let active = true;
+    api
+      .validateVoucher(selectedPromoCode, subtotal)
+      .then((res) => {
+        if (active) {
+          setPromoInput(res.promo.code);
+          setAppliedCode(res.promo.code);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setAppliedCode('');
+          setSelectedPromoCode('');
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedPromoCode, subtotal, setSelectedPromoCode]);
 
   if (!bookingDraft) {
     return (
@@ -56,27 +99,39 @@ export const CheckoutPage: React.FC = () => {
     );
   }
 
-  const villa =
-    bookingDraft.itemType === 'villa'
-      ? villas.find((v) => v.id === bookingDraft.itemId)
-      : undefined;
-  const wisata =
-    bookingDraft.itemType === 'wisata'
-      ? wisataList.find((w) => w.id === bookingDraft.itemId)
-      : undefined;
-
-  if (!villa && !wisata) return null;
+  if (!villa && !wisata) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat ringkasan checkout...</p>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">
+          Properti reservasi tidak ditemukan
+        </h1>
+        <p className="text-sm text-[#525252]">
+          Data properti atau wisata pada draf reservasi ini sudah tidak tersedia.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setBookingDraft(null);
+            navigate('/search');
+          }}
+          className="px-6 py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold"
+        >
+          Reset Draf &amp; Cari Ulang
+        </button>
+      </div>
+    );
+  }
 
   const itemName = villa ? villa.name : wisata!.name;
   const itemImage = villa ? villa.image : wisata!.image;
   const itemRating = villa ? villa.rating : wisata!.rating;
-  const nights =
-    bookingDraft.itemType === 'villa'
-      ? calculateNights(bookingDraft.checkIn, bookingDraft.checkOut)
-      : 1;
-  const subtotal = villa
-    ? villa.pricePerNight * nights
-    : wisata!.ticketPrice * bookingDraft.guests;
   const serviceFee = bookingDraft.itemType === 'villa' ? 25000 : 10000;
 
   const activePromo = appliedCode
@@ -85,8 +140,9 @@ export const CheckoutPage: React.FC = () => {
   const discount = calculatePromoDiscount(activePromo, subtotal);
   const total = Math.max(0, subtotal - discount + serviceFee);
 
-  const handleApplyPromo = async () => {
-    const code = promoInput.trim().toUpperCase();
+  const handleApplyPromo = async (overrideCode?: string) => {
+    const code = (overrideCode ?? promoInput).trim().toUpperCase();
+    setPromoInput(code);
     if (!code) {
       setAppliedCode('');
       setSelectedPromoCode('');
@@ -98,6 +154,7 @@ export const CheckoutPage: React.FC = () => {
       setSelectedPromoCode(res.promo.code);
       showToast(`Kode promo ${res.promo.code} berhasil diterapkan!`);
     } catch (err) {
+      setAppliedCode('');
       showToast(
         err instanceof ApiError ? err.message : 'Kode promo tidak ditemukan atau tidak memenuhi syarat.',
         'error'
@@ -113,8 +170,15 @@ export const CheckoutPage: React.FC = () => {
     }
     setSubmitting(true);
     try {
-      const result = await confirmReservationAndPay(paymentMethod, activePromo?.code);
+      const result = await confirmReservationAndPay(
+        paymentMethod,
+        discount > 0 && activePromo ? activePromo.code : undefined
+      );
       if (!result) return;
+      if (result.snapFailed) {
+        navigate('/orders');
+        return;
+      }
 
       const snapWindow = window as unknown as {
         snap?: {
@@ -221,7 +285,7 @@ export const CheckoutPage: React.FC = () => {
                 />
                 <button
                   type="button"
-                  onClick={handleApplyPromo}
+                  onClick={() => handleApplyPromo()}
                   className="px-6 py-3 rounded-xl bg-[#F5F2EC] hover:bg-[#171717] hover:text-white text-sm font-bold text-[#171717] transition-colors"
                 >
                   Pakai
@@ -241,11 +305,7 @@ export const CheckoutPage: React.FC = () => {
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => {
-                        setPromoInput(p.code);
-                        setAppliedCode(p.code);
-                        setSelectedPromoCode(p.code);
-                      }}
+                      onClick={() => handleApplyPromo(p.code)}
                       className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[#E5E4DE] bg-[#FAF9F6] hover:border-[#C22D15] text-[#525252] hover:text-[#C22D15] transition-colors"
                     >
                       {p.code}

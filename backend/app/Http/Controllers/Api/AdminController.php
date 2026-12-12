@@ -23,8 +23,12 @@ class AdminController extends Controller
 {
     public function dashboard()
     {
-        $totalRevenue = (float) Payment::where('status', 'paid')->sum('amount');
-        $activeReservations = Booking::whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])->count();
+        $paidPaymentsQuery = Payment::where('payments.status', 'paid')
+            ->join('bookings', 'bookings.id', '=', 'payments.booking_id')
+            ->where('bookings.status', '!=', 'cancelled');
+
+        $totalRevenue = (float) (clone $paidPaymentsQuery)->sum('payments.amount');
+        $activeReservations = Booking::activeHold()->where('status', '!=', 'completed')->count();
         $totalBookings = Booking::count();
         $totalVillas = Hotel::count();
         $totalWisata = WisataDestination::count();
@@ -42,10 +46,15 @@ class AdminController extends Controller
             $monthStart = Carbon::now()->startOfMonth()->subMonths($i);
             $monthEnd = $monthStart->copy()->endOfMonth();
 
-            $bookingsCount = Booking::whereBetween('created_at', [$monthStart, $monthEnd])->count();
-            $revenueSum = (float) Payment::where('status', 'paid')
-                ->whereBetween('pay_date', [$monthStart, $monthEnd])
-                ->sum('amount');
+            $bookingsCount = Booking::where('status', '!=', 'cancelled')
+                ->whereBetween('created_at', [$monthStart, $monthEnd])
+                ->count();
+            $revenueSum = (float) (clone $paidPaymentsQuery)
+                ->whereBetween(
+                    DB::raw('COALESCE(payments.pay_date, payments.payment_time, payments.created_at)'),
+                    [$monthStart, $monthEnd]
+                )
+                ->sum('payments.amount');
 
             $monthlySeries[] = [
                 'month' => $monthStart->locale('id')->translatedFormat('M Y'),
@@ -55,53 +64,68 @@ class AdminController extends Controller
             ];
         }
 
-        // Real per-property performance.
+        // Batched real per-property performance (single bookings query + paid payments join).
         $hotels = Hotel::with('rooms')->get();
-        $propertyPerformance = $hotels->map(function (Hotel $hotel) {
+        $allRoomIds = $hotels->flatMap(fn (Hotel $h) => $h->rooms->pluck('id'))->all();
+        $allVillaBookings = empty($allRoomIds)
+            ? collect()
+            : Booking::whereIn('room_id', $allRoomIds)->get(['id', 'room_id', 'status']);
+        $paidByBookingId = Payment::where('status', 'paid')
+            ->select('booking_id', DB::raw('SUM(amount) as paid_sum'))
+            ->groupBy('booking_id')
+            ->pluck('paid_sum', 'booking_id');
+
+        $propertyPerformance = $hotels->map(function (Hotel $hotel) use ($allVillaBookings, $paidByBookingId) {
             $roomIds = $hotel->rooms->pluck('id')->all();
-            $count = empty($roomIds)
-                ? 0
-                : Booking::whereIn('room_id', $roomIds)->where('status', '!=', 'cancelled')->count();
-            $revenue = empty($roomIds)
-                ? 0.0
-                : (float) Booking::whereIn('room_id', $roomIds)
-                    ->whereIn('status', ['paid', 'confirmed', 'checked_in', 'completed'])
-                    ->sum('total_price');
+            $hotelBookings = $allVillaBookings->whereIn('room_id', $roomIds);
+            $activeCount = $hotelBookings->where('status', '!=', 'cancelled')->count();
+            $revenue = (float) $hotelBookings
+                ->where('status', '!=', 'cancelled')
+                ->sum(fn ($b) => (float) ($paidByBookingId[$b->id] ?? 0.0));
 
             return [
                 'id' => $hotel->id,
                 'name' => $hotel->name,
                 'city' => $hotel->city,
                 'status' => $hotel->status,
-                'bookings_count' => $count,
+                'bookings_count' => $activeCount,
                 'revenue' => $revenue,
             ];
         })->sortByDesc('bookings_count')->values()->all();
 
-        // Next 7-day occupancy grid derived strictly from real bookings.
+        // Next 7-day occupancy grid derived from active holds in a single batched query.
         $days = [];
         for ($d = 0; $d < 7; $d++) {
             $days[] = Carbon::today()->addDays($d)->format('Y-m-d');
         }
-        $occupancyCalendar = $hotels->map(function (Hotel $hotel) use ($days) {
+        $windowStart = $days[0];
+        $windowEnd = $days[count($days) - 1];
+        $windowBookings = empty($allRoomIds)
+            ? collect()
+            : Booking::whereIn('room_id', $allRoomIds)
+                ->activeHold()
+                ->where('status', '!=', 'completed')
+                ->where('check_out', '>', $windowStart)
+                ->where('check_in', '<=', $windowEnd)
+                ->get(['room_id', 'check_in', 'check_out', 'status', 'booking_code']);
+
+        $occupancyCalendar = $hotels->map(function (Hotel $hotel) use ($days, $windowBookings) {
             $roomIds = $hotel->rooms->pluck('id')->all();
-            $activeBookings = empty($roomIds)
-                ? collect()
-                : Booking::whereIn('room_id', $roomIds)
-                    ->whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])
-                    ->where('check_out', '>=', $days[0])
-                    ->get(['check_in', 'check_out', 'status', 'booking_code']);
+            $totalRooms = max(1, count($roomIds));
+            $hotelBookings = $windowBookings->whereIn('room_id', $roomIds);
 
             $slots = [];
             foreach ($days as $day) {
-                $match = $activeBookings->first(function ($b) use ($day) {
+                $dayMatches = $hotelBookings->filter(function ($b) use ($day) {
                     return $b->check_in->format('Y-m-d') <= $day && $b->check_out->format('Y-m-d') > $day;
                 });
+                $occupiedRooms = $dayMatches->pluck('room_id')->unique()->count();
+                $firstMatch = $dayMatches->first();
                 $slots[] = [
                     'date' => $day,
-                    'occupied' => $match !== null,
-                    'booking_code' => $match?->booking_code,
-                    'status' => $match?->status,
+                    'occupied' => $occupiedRooms >= $totalRooms,
+                    'booking_code' => $firstMatch?->booking_code,
+                    'status' => $firstMatch?->status,
                 ];
             }
 
@@ -135,7 +159,6 @@ class AdminController extends Controller
                 'active_reservations' => $activeReservations,
                 'total_bookings' => $totalBookings,
                 'total_villas' => $totalVillas,
-                'total_hotels' => $totalVillas,
                 'total_wisata' => $totalWisata,
                 'total_users' => $totalUsers,
                 'total_partners' => $totalPartners,
@@ -159,29 +182,37 @@ class AdminController extends Controller
 
     public function reports()
     {
-        $paidTotal = (float) Payment::where('status', 'paid')->sum('amount');
-        $villaRevenue = (float) Booking::where('item_type', 'villa')
-            ->whereIn('status', ['paid', 'confirmed', 'checked_in', 'completed'])
-            ->sum('total_price');
-        $wisataRevenue = (float) Booking::where('item_type', 'wisata')
-            ->whereIn('status', ['paid', 'confirmed', 'checked_in', 'completed'])
-            ->sum('total_price');
+        $paidBase = Payment::where('payments.status', 'paid')
+            ->join('bookings', 'bookings.id', '=', 'payments.booking_id')
+            ->where('bookings.status', '!=', 'cancelled');
+
+        $paidTotal = (float) (clone $paidBase)->sum('payments.amount');
+        $villaRevenue = (float) (clone $paidBase)->where('bookings.item_type', 'villa')->sum('payments.amount');
+        $wisataRevenue = (float) (clone $paidBase)->where('bookings.item_type', 'wisata')->sum('payments.amount');
 
         $statusBreakdown = Booking::select('status', DB::raw('COUNT(*) as total'))
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $topVillas = Hotel::with('rooms')->get()->map(function (Hotel $hotel) {
+        $hotels = Hotel::with('rooms')->get();
+        $allRoomIds = $hotels->flatMap(fn (Hotel $h) => $h->rooms->pluck('id'))->all();
+        $allVillaBookings = empty($allRoomIds)
+            ? collect()
+            : Booking::whereIn('room_id', $allRoomIds)->where('status', '!=', 'cancelled')->get(['id', 'room_id']);
+        $paidByBookingId = Payment::where('status', 'paid')
+            ->select('booking_id', DB::raw('SUM(amount) as paid_sum'))
+            ->groupBy('booking_id')
+            ->pluck('paid_sum', 'booking_id');
+
+        $topVillas = $hotels->map(function (Hotel $hotel) use ($allVillaBookings, $paidByBookingId) {
             $roomIds = $hotel->rooms->pluck('id')->all();
-            $bookings = empty($roomIds)
-                ? collect()
-                : Booking::whereIn('room_id', $roomIds)->get();
+            $bookings = $allVillaBookings->whereIn('room_id', $roomIds);
 
             return [
                 'name' => $hotel->name,
                 'city' => $hotel->city,
                 'total_bookings' => $bookings->count(),
-                'paid_revenue' => (float) $bookings->whereIn('status', ['paid', 'confirmed', 'checked_in', 'completed'])->sum('total_price'),
+                'paid_revenue' => (float) $bookings->sum(fn ($b) => (float) ($paidByBookingId[$b->id] ?? 0.0)),
             ];
         })->sortByDesc('paid_revenue')->values();
 
@@ -211,11 +242,33 @@ class AdminController extends Controller
         ]);
     }
 
-    public function toggleUserStatus(int $id)
+    public function toggleUserStatus(Request $request, int $id)
     {
+        $actor = $request->user();
         $user = User::with('role')->findOrFail($id);
+
+        if ((int) $user->id === (int) $actor->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak dapat menonaktifkan akun sendiri.',
+            ], 422);
+        }
+
+        $targetRole = $user->role?->role_name;
+        $actorRole = $actor->role?->role_name;
+        if ($targetRole === 'Super_Admin' && $actorRole !== 'Super_Admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Super Admin yang dapat mengubah status akun Super Admin.',
+            ], 403);
+        }
+
         $user->status = $user->status === 'active' ? 'suspended' : 'active';
         $user->save();
+
+        if ($user->status === 'suspended') {
+            $user->tokens()->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -266,10 +319,13 @@ class AdminController extends Controller
             $query->where('status', $request->query('status'));
         }
 
+        $transformer = app(VillaController::class);
+        $transformed = $query->get()->map(fn (Hotel $h) => $transformer->transformHotel($h));
+
         return response()->json([
             'success' => true,
             'message' => 'Daftar hotel dan villa.',
-            'data' => $query->get(),
+            'data' => $transformed,
         ]);
     }
 
@@ -302,12 +358,13 @@ class AdminController extends Controller
             'address' => 'required|string',
             'city' => 'required|string|max:100',
             'region' => 'nullable|string|max:100',
-            'bedrooms' => 'sometimes|integer|min:1',
-            'max_guests' => 'sometimes|integer|min:1',
+            'bedrooms' => 'sometimes|integer|min:1|max:255',
+            'max_guests' => 'sometimes|integer|min:1|max:255',
             'featured' => 'sometimes|boolean',
             'base_price' => 'nullable|numeric|gt:0',
-            'image_url' => 'nullable|string|max:255',
-            'facilities' => 'nullable|array',
+            'image_url' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)/i'],
+            'facilities' => 'nullable|array|max:30',
+            'facilities.*' => 'string|min:1|max:100',
         ]);
 
         $partnerId = $data['partner_id'] ?? Partner::value('id');
@@ -364,10 +421,12 @@ class AdminController extends Controller
             return $hotel;
         });
 
+        $hotel->load(['partner', 'rooms', 'photos', 'facilities']);
+
         return response()->json([
             'success' => true,
             'message' => 'Properti villa berhasil ditambahkan.',
-            'data' => $hotel->load(['partner', 'rooms', 'photos', 'facilities']),
+            'data' => app(VillaController::class)->transformHotel($hotel),
         ], 201);
     }
 
@@ -382,13 +441,14 @@ class AdminController extends Controller
             'address' => 'sometimes|required|string',
             'city' => 'sometimes|required|string|max:100',
             'region' => 'nullable|string|max:100',
-            'bedrooms' => 'sometimes|integer|min:1',
-            'max_guests' => 'sometimes|integer|min:1',
+            'bedrooms' => 'sometimes|integer|min:1|max:255',
+            'max_guests' => 'sometimes|integer|min:1|max:255',
             'featured' => 'sometimes|boolean',
             'status' => 'sometimes|in:pending,active,inactive,rejected',
             'base_price' => 'nullable|numeric|gt:0',
-            'image_url' => 'nullable|string|max:255',
-            'facilities' => 'nullable|array',
+            'image_url' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)/i'],
+            'facilities' => 'nullable|array|max:30',
+            'facilities.*' => 'string|min:1|max:100',
         ]);
 
         DB::transaction(function () use ($hotel, $data) {
@@ -441,10 +501,12 @@ class AdminController extends Controller
             }
         });
 
+        $fresh = $hotel->fresh(['partner', 'rooms', 'photos', 'facilities']);
+
         return response()->json([
             'success' => true,
             'message' => 'Properti villa berhasil diperbarui.',
-            'data' => $hotel->fresh(['partner', 'rooms', 'photos', 'facilities']),
+            'data' => app(VillaController::class)->transformHotel($fresh),
         ]);
     }
 
@@ -476,7 +538,7 @@ class AdminController extends Controller
             'room_name' => 'required|string|max:100',
             'room_type' => 'required|string|max:50',
             'base_price' => 'required|numeric|gt:0',
-            'capacity' => 'required|integer|min:1',
+            'capacity' => 'required|integer|min:1|max:255',
         ]);
 
         $data['hotel_id'] = $hotelId;
@@ -497,7 +559,7 @@ class AdminController extends Controller
             'room_name' => 'sometimes|required|string|max:100',
             'room_type' => 'sometimes|required|string|max:50',
             'base_price' => 'sometimes|required|numeric|gt:0',
-            'capacity' => 'sometimes|required|integer|min:1',
+            'capacity' => 'sometimes|required|integer|min:1|max:255',
         ]);
 
         $room->update($data);
@@ -511,7 +573,15 @@ class AdminController extends Controller
 
     public function destroyRoom(int $id)
     {
-        Room::findOrFail($id)->delete();
+        $room = Room::findOrFail($id);
+        if (Booking::where('room_id', $room->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unit kamar tidak dapat dihapus karena memiliki riwayat reservasi.',
+            ], 422);
+        }
+
+        $room->delete();
 
         return response()->json([
             'success' => true,

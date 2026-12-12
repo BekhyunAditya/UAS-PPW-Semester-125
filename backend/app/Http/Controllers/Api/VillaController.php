@@ -56,6 +56,7 @@ class VillaController extends Controller
     public function show($idOrSlug)
     {
         $hotel = Hotel::with(['photos', 'rooms', 'facilities'])
+            ->where('status', 'active')
             ->where(function ($q) use ($idOrSlug) {
                 if (is_numeric($idOrSlug)) {
                     $q->where('id', (int) $idOrSlug);
@@ -79,11 +80,12 @@ class VillaController extends Controller
         ]);
     }
 
-    private function transformHotel(Hotel $hotel, bool $includeReviews = false): array
+    public function transformHotel(Hotel $hotel, bool $includeReviews = false): array
     {
         $rooms = $hotel->rooms;
         $defaultRoom = $rooms->sortBy('base_price')->first();
         $roomIds = $rooms->pluck('id')->all();
+        $totalRooms = max(1, count($roomIds));
 
         $photos = $hotel->photos->pluck('photo_url')->values()->all();
         $primary = $hotel->photos->firstWhere('is_primary', true)?->photo_url
@@ -96,9 +98,10 @@ class VillaController extends Controller
         $reviewsQuery = Review::query()->whereRaw('1 = 0');
         if (!empty($roomIds)) {
             $activeBookings = Booking::whereIn('room_id', $roomIds)
-                ->whereIn('status', ['pending', 'paid', 'confirmed', 'checked_in'])
-                ->get(['check_in', 'check_out']);
+                ->activeHold()
+                ->get(['room_id', 'check_in', 'check_out']);
 
+            $dateRoomCounts = [];
             foreach ($activeBookings as $b) {
                 $start = $b->check_in->copy();
                 $end = $b->check_out->copy()->subDay();
@@ -106,10 +109,15 @@ class VillaController extends Controller
                     $end = $start->copy();
                 }
                 foreach (CarbonPeriod::create($start, $end) as $date) {
-                    $bookedDates[] = $date->format('Y-m-d');
+                    $day = $date->format('Y-m-d');
+                    $dateRoomCounts[$day][$b->room_id] = true;
                 }
             }
-            $bookedDates = array_values(array_unique($bookedDates));
+            foreach ($dateRoomCounts as $day => $roomsMap) {
+                if (count($roomsMap) >= $totalRooms) {
+                    $bookedDates[] = $day;
+                }
+            }
             sort($bookedDates);
 
             $reviewsQuery = Review::with('customer')
@@ -145,7 +153,17 @@ class VillaController extends Controller
         ];
 
         if ($includeReviews) {
-            $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get();
+            $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get()->map(fn (Review $r) => [
+                'id' => $r->id,
+                'booking_id' => $r->booking_id,
+                'customer_id' => $r->customer_id,
+                'customer_name' => $r->customer?->full_name ?? 'Tamu TripStay',
+                'item_type' => 'villa',
+                'item_id' => $hotel->id,
+                'rating' => (int) $r->rating,
+                'comment' => $r->comment,
+                'created_at' => optional($r->created_at)->toDateString(),
+            ])->values()->all();
         }
 
         return $payload;

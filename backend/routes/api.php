@@ -13,7 +13,7 @@ use App\Http\Controllers\Api\WisataController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'active'])->get('/user', function (Request $request) {
     return $request->user()->load(['role', 'customer', 'partner']);
 });
 
@@ -26,9 +26,9 @@ Route::prefix('v1')->group(function () {
         ]);
     });
 
-    // Public Authentication
-    Route::post('/auth/register', [AuthController::class, 'register']);
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    // Public Authentication (strict rate limit against brute force)
+    Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
     // Public Catalog
     Route::get('/villas', [VillaController::class, 'index']);
@@ -47,11 +47,13 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/reviews', [ReviewController::class, 'index']);
 
-    // Midtrans Webhook (authenticated via SHA-512 signature verification)
-    Route::post('/payments/midtrans/notification', [PaymentController::class, 'notification']);
+    // Midtrans Webhook (authenticated via SHA-512 signature verification; high burst limit)
+    Route::post('/payments/midtrans/notification', [PaymentController::class, 'notification'])
+        ->withoutMiddleware('throttle:api')
+        ->middleware('throttle:180,1');
 
     // Authenticated Traveler & Admin Routes
-    Route::middleware('auth:sanctum')->group(function () {
+    Route::middleware(['auth:sanctum', 'active'])->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
         Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
         Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -100,7 +102,7 @@ Route::prefix('v1')->group(function () {
                 Route::put('/wisata/{id}', [WisataController::class, 'update']);
                 Route::delete('/wisata/{id}', [WisataController::class, 'destroy']);
 
-                Route::get('/vouchers', [VoucherController::class, 'index']);
+                Route::get('/vouchers', [VoucherController::class, 'adminIndex']);
                 Route::post('/vouchers', [VoucherController::class, 'store']);
                 Route::put('/vouchers/{id}', [VoucherController::class, 'update']);
                 Route::delete('/vouchers/{id}', [VoucherController::class, 'destroy']);

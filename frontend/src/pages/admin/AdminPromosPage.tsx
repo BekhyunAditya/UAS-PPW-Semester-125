@@ -1,28 +1,25 @@
-import React, { useEffect, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { ConfirmModal, Modal } from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
 import { Promo } from '../../types';
 
 export const AdminPromosPage: React.FC = () => {
-  const { promos, addPromo, updatePromo, togglePromoStatus, deletePromo } = useApp();
+  const { adminPromos: promos, addPromo, updatePromo, togglePromoStatus, deletePromo, showToast } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Promo | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Promo | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const [code, setCode] = useState('');
   const [title, setTitle] = useState('');
   const [discountType, setDiscountType] = useState<'percent' | 'fixed'>('percent');
   const [discountValue, setDiscountValue] = useState('20');
+  const [minTransaction, setMinTransaction] = useState('500000');
+  const [maxDiscount, setMaxDiscount] = useState('250000');
   const [validUntilDate, setValidUntilDate] = useState('2026-12-31');
-
-  useEffect(() => {
-    if (!modalOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setModalOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen]);
 
   const openAdd = () => {
     setEditing(null);
@@ -30,6 +27,8 @@ export const AdminPromosPage: React.FC = () => {
     setTitle('');
     setDiscountType('percent');
     setDiscountValue('20');
+    setMinTransaction('500000');
+    setMaxDiscount('250000');
     setValidUntilDate('2026-12-31');
     setModalOpen(true);
   };
@@ -40,6 +39,8 @@ export const AdminPromosPage: React.FC = () => {
     setTitle(p.title);
     setDiscountType(p.discountType);
     setDiscountValue(String(p.discountValue));
+    setMinTransaction(String(p.minTransaction || 0));
+    setMaxDiscount(p.maxDiscount ? String(p.maxDiscount) : '');
     setValidUntilDate(p.validUntilRaw || '2026-12-31');
     setModalOpen(true);
   };
@@ -47,43 +48,69 @@ export const AdminPromosPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!code.trim() || !title.trim()) return;
-    const valNum = Math.max(1, Number(discountValue) || 10);
+    const rawVal = Number(discountValue) || 10;
+    if (discountType === 'percent' && (rawVal < 1 || rawVal > 100)) {
+      showToast('Nilai diskon persentase harus antara 1% hingga 100%.', 'error');
+      return;
+    }
+    const valNum = Math.max(1, rawVal);
+    const minTrx = Math.max(0, Number(minTransaction) || 0);
+    const maxCap = discountType === 'percent' && Number(maxDiscount) > 0 ? Number(maxDiscount) : undefined;
     const subtitle =
       discountType === 'percent'
         ? `Potongan ${valNum}% untuk reservasi pilihan.`
         : `Potongan Rp${valNum.toLocaleString('id-ID')} untuk reservasi pilihan.`;
 
-    if (editing) {
-      await updatePromo({
-        ...editing,
-        code: code.trim().toUpperCase(),
-        title: title.trim(),
-        subtitle,
-        discountType,
-        discountValue: valNum,
-        validUntilRaw: validUntilDate,
-        validUntil: validUntilDate,
-      });
-    } else {
-      await addPromo({
-        code: code.trim().toUpperCase(),
-        title: title.trim(),
-        subtitle,
-        discountType,
-        discountValue: valNum,
-        maxDiscount: discountType === 'percent' ? 250000 : undefined,
-        minTransaction: 250000,
-        validUntilRaw: validUntilDate,
-        validUntil: validUntilDate,
-        status: 'Aktif',
-        badgeLabel: 'PROMO SPESIAL',
-        terms: [
-          'Berlaku untuk seluruh villa dan wisata TripStay',
-          `Berlaku hingga ${validUntilDate}`,
-        ],
-      });
+    setSubmitting(true);
+    try {
+      let ok = false;
+      if (editing) {
+        ok = await updatePromo({
+          ...editing,
+          code: code.trim().toUpperCase(),
+          title: title.trim(),
+          subtitle,
+          discountType,
+          discountValue: valNum,
+          minTransaction: minTrx,
+          maxDiscount: maxCap,
+          validUntilRaw: validUntilDate,
+          validUntil: validUntilDate,
+        });
+      } else {
+        ok = await addPromo({
+          code: code.trim().toUpperCase(),
+          title: title.trim(),
+          subtitle,
+          discountType,
+          discountValue: valNum,
+          maxDiscount: maxCap,
+          minTransaction: minTrx,
+          validUntilRaw: validUntilDate,
+          validUntil: validUntilDate,
+          status: 'Aktif',
+          badgeLabel: 'PROMO SPESIAL',
+          terms: [
+            'Berlaku untuk seluruh villa dan wisata TripStay',
+            `Berlaku hingga ${validUntilDate}`,
+          ],
+        });
+      }
+      if (ok) setModalOpen(false);
+    } finally {
+      setSubmitting(false);
     }
-    setModalOpen(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await deletePromo(deleteTarget.id);
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -155,8 +182,8 @@ export const AdminPromosPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => deletePromo(p.id)}
-                  className="text-[#D9381E] hover:underline"
+                  onClick={() => setDeleteTarget(p)}
+                  className="text-[#C22D15] hover:underline"
                 >
                   Hapus
                 </button>
@@ -166,114 +193,138 @@ export const AdminPromosPage: React.FC = () => {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#171717]/50 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={editing ? 'Edit Promo' : 'Buat Promo Baru'}
-        >
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white rounded-3xl border border-[#DDDDDD] max-w-md w-full p-6 space-y-4 shadow-editorial-hover"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold text-[#171717]">
-                {editing ? 'Edit Promo' : 'Buat Promo Baru'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Tutup modal promo"
-                className="p-1.5 rounded-lg hover:bg-[#F5F2EC]"
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? 'Edit Promo' : 'Buat Promo Baru'}
+      >
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="promo-code" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Kode Promo
+            </label>
+            <input
+              id="promo-code"
+              type="text"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.toUpperCase())}
+              placeholder="LIBURSERU20"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm uppercase font-bold"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="promo-title" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Judul Promo
+            </label>
+            <input
+              id="promo-title"
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Diskon liburan panjang"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="promo-type" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Tipe
+              </label>
+              <select
+                id="promo-type"
+                value={discountType}
+                onChange={(e) => setDiscountType(e.target.value as 'percent' | 'fixed')}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
               >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+                <option value="percent">Persentase (%)</option>
+                <option value="fixed">Nominal (Rp)</option>
+              </select>
             </div>
-
             <div>
-              <label htmlFor="promo-code" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Kode Promo
+              <label htmlFor="promo-val" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Nilai Diskon
               </label>
               <input
-                id="promo-code"
-                type="text"
+                id="promo-val"
+                type="number"
                 required
-                value={code}
-                onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="LIBURSERU20"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm uppercase font-bold"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="promo-title" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Judul Promo
-              </label>
-              <input
-                id="promo-title"
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Diskon liburan panjang"
+                min={1}
+                max={discountType === 'percent' ? 100 : undefined}
+                value={discountValue}
+                onChange={(e) => setDiscountValue(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
               />
             </div>
+          </div>
 
-            <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="promo-min" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Min. Transaksi (Rp)
+              </label>
+              <input
+                id="promo-min"
+                type="number"
+                min={0}
+                value={minTransaction}
+                onChange={(e) => setMinTransaction(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              />
+            </div>
+            {discountType === 'percent' && (
               <div>
-                <label htmlFor="promo-type" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Tipe
-                </label>
-                <select
-                  id="promo-type"
-                  value={discountType}
-                  onChange={(e) => setDiscountType(e.target.value as 'percent' | 'fixed')}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
-                >
-                  <option value="percent">Persentase (%)</option>
-                  <option value="fixed">Nominal (Rp)</option>
-                </select>
-              </div>
-              <div>
-                <label htmlFor="promo-val" className="block text-xs font-semibold mb-1 text-[#171717]">
-                  Nilai Diskon
+                <label htmlFor="promo-max" className="block text-xs font-semibold mb-1 text-[#171717]">
+                  Maks. Diskon (Rp)
                 </label>
                 <input
-                  id="promo-val"
+                  id="promo-max"
                   type="number"
-                  required
-                  value={discountValue}
-                  onChange={(e) => setDiscountValue(e.target.value)}
+                  min={0}
+                  value={maxDiscount}
+                  onChange={(e) => setMaxDiscount(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
                 />
               </div>
-            </div>
+            )}
+          </div>
 
-            <div>
-              <label htmlFor="promo-until" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Berlaku Hingga
-              </label>
-              <input
-                id="promo-until"
-                type="date"
-                required
-                value={validUntilDate}
-                onChange={(e) => setValidUntilDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
-              />
-            </div>
+          <div>
+            <label htmlFor="promo-until" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Berlaku Hingga
+            </label>
+            <input
+              id="promo-until"
+              type="date"
+              required
+              value={validUntilDate}
+              onChange={(e) => setValidUntilDate(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+            />
+          </div>
 
-            <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white text-sm font-semibold"
-            >
-              Simpan Promo
-            </button>
-          </form>
-        </div>
-      )}
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-sm font-semibold"
+          >
+            {submitting ? 'Menyimpan...' : 'Simpan Promo'}
+          </button>
+        </form>
+      </Modal>
+
+      <ConfirmModal
+        open={Boolean(deleteTarget)}
+        title="Hapus Promo?"
+        description={`Kode promo ${deleteTarget?.code || ''} akan dihapus secara permanen.`}
+        confirmLabel="Ya, Hapus"
+        busy={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </AdminLayout>
   );
 };

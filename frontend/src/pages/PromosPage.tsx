@@ -40,7 +40,9 @@ export const PromosPage: React.FC = () => {
               LIBURAN LEBIH HEMAT
             </span>
             <h2 className="font-display text-3xl font-bold">
-              Diskon hingga 30% untuk villa pilihan.
+              {activePromos[0]
+                ? activePromos[0].title
+                : 'Penawaran spesial reservasi villa & wisata.'}
             </h2>
             <p className="text-sm text-white/75">
               Klaim voucher pilihanmu sekarang dan gunakan langsung saat checkout reservasi.
@@ -103,9 +105,27 @@ export const PromosPage: React.FC = () => {
 export const PromoDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { promos, claimVoucher, showToast } = useApp();
+  const { promos, claimVoucher, isLoading, showToast } = useApp();
 
-  const promo = promos.find((p) => p.id === id) || promos[0];
+  const promo = promos.find((p) => p.id === id);
+
+  if (!promo) {
+    if (isLoading) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center px-4">
+          <p className="text-sm font-semibold text-[#525252]">Memuat detail promo...</p>
+        </div>
+      );
+    }
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#171717]">Promo tidak ditemukan</h1>
+        <Link to="/promos" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+          Lihat Semua Promo
+        </Link>
+      </div>
+    );
+  }
 
   const handleUsePromo = () => {
     claimVoucher(promo.code);

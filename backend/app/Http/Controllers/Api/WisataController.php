@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Partner;
 use App\Models\Review;
 use App\Models\WisataDestination;
@@ -40,13 +41,14 @@ class WisataController extends Controller
 
     public function show($idOrSlug)
     {
-        $item = WisataDestination::where(function ($q) use ($idOrSlug) {
-            if (is_numeric($idOrSlug)) {
-                $q->where('id', (int) $idOrSlug);
-            } else {
-                $q->where('slug', $idOrSlug);
-            }
-        })->first();
+        $item = WisataDestination::where('status', 'active')
+            ->where(function ($q) use ($idOrSlug) {
+                if (is_numeric($idOrSlug)) {
+                    $q->where('id', (int) $idOrSlug);
+                } else {
+                    $q->where('slug', $idOrSlug);
+                }
+            })->first();
 
         if (!$item) {
             return response()->json([
@@ -84,8 +86,9 @@ class WisataController extends Controller
             'region' => 'required|string|max:100',
             'ticket_price' => 'required|numeric|min:0',
             'open_hours' => 'required|string|max:60',
-            'image_url' => 'nullable|string|max:255',
-            'facilities' => 'nullable|array',
+            'image_url' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)/i'],
+            'facilities' => 'nullable|array|max:30',
+            'facilities.*' => 'string|min:1|max:100',
             'featured' => 'sometimes|boolean',
             'status' => 'sometimes|in:pending,active,inactive,rejected',
         ]);
@@ -132,8 +135,9 @@ class WisataController extends Controller
             'region' => 'sometimes|required|string|max:100',
             'ticket_price' => 'sometimes|required|numeric|min:0',
             'open_hours' => 'sometimes|required|string|max:60',
-            'image_url' => 'nullable|string|max:255',
-            'facilities' => 'nullable|array',
+            'image_url' => ['nullable', 'string', 'max:255', 'regex:/^(https?:\/\/|\/)/i'],
+            'facilities' => 'nullable|array|max:30',
+            'facilities.*' => 'string|min:1|max:100',
             'featured' => 'sometimes|boolean',
             'status' => 'sometimes|in:pending,active,inactive,rejected',
         ]);
@@ -155,7 +159,18 @@ class WisataController extends Controller
 
     public function destroy(int $id)
     {
-        WisataDestination::findOrFail($id)->delete();
+        $wisata = WisataDestination::findOrFail($id);
+        $hasBookings = Booking::where('wisata_id', $wisata->id)->exists();
+
+        if ($hasBookings) {
+            $wisata->update(['status' => 'inactive']);
+            return response()->json([
+                'success' => true,
+                'message' => 'Destinasi wisata memiliki riwayat reservasi sehingga dinonaktifkan.',
+            ]);
+        }
+
+        $wisata->delete();
 
         return response()->json([
             'success' => true,
@@ -191,7 +206,17 @@ class WisataController extends Controller
         ];
 
         if ($includeReviews) {
-            $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get();
+            $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get()->map(fn (Review $r) => [
+                'id' => $r->id,
+                'booking_id' => $r->booking_id,
+                'customer_id' => $r->customer_id,
+                'customer_name' => $r->customer?->full_name ?? 'Tamu TripStay',
+                'item_type' => 'wisata',
+                'item_id' => $w->id,
+                'rating' => (int) $r->rating,
+                'comment' => $r->comment,
+                'created_at' => optional($r->created_at)->toDateString(),
+            ])->values()->all();
         }
 
         return $payload;

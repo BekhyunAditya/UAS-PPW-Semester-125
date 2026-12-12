@@ -29,29 +29,26 @@ class DatabaseSeeder extends Seeder
 
         $password = Hash::make('password123');
 
-        User::firstOrCreate(['email' => 'superadmin@tripstay.test'], [
-            'name' => 'Super Admin TripStay',
-            'password' => $password,
-            'phone' => '081200000001',
-            'role_id' => $roles['Super_Admin']->id,
-            'status' => 'active',
-        ]);
+        $createUser = function (string $email, string $name, string $phone, int $roleId) use ($password): User {
+            $u = User::where('email', $email)->first();
+            if ($u) {
+                return $u;
+            }
+            $u = new User([
+                'name' => $name,
+                'email' => $email,
+                'password' => $password,
+                'phone' => $phone,
+            ]);
+            $u->role_id = $roleId;
+            $u->status = 'active';
+            $u->save();
+            return $u;
+        };
 
-        $admin = User::firstOrCreate(['email' => 'admin@tripstay.test'], [
-            'name' => 'Admin Verifikasi TripStay',
-            'password' => $password,
-            'phone' => '081200000002',
-            'role_id' => $roles['Admin']->id,
-            'status' => 'active',
-        ]);
-
-        $partnerUser = User::firstOrCreate(['email' => 'partner.nusantara@tripstay.test'], [
-            'name' => 'Partner Nusantara Stay',
-            'password' => $password,
-            'phone' => '081200000004',
-            'role_id' => $roles['Partner']->id,
-            'status' => 'active',
-        ]);
+        $createUser('superadmin@tripstay.test', 'Super Admin TripStay', '081200000001', $roles['Super_Admin']->id);
+        $admin = $createUser('admin@tripstay.test', 'Admin Verifikasi TripStay', '081200000002', $roles['Admin']->id);
+        $partnerUser = $createUser('partner.nusantara@tripstay.test', 'Partner Nusantara Stay', '081200000004', $roles['Partner']->id);
 
         $partner = Partner::firstOrCreate(['user_id' => $partnerUser->id], [
             'company_name' => 'PT Nusantara Villa Hospitality',
@@ -59,13 +56,7 @@ class DatabaseSeeder extends Seeder
             'verified_by_admin_id' => $admin->id,
         ]);
 
-        $customerUser = User::firstOrCreate(['email' => 'naufal@tripstay.test'], [
-            'name' => 'Muhammad Naufal',
-            'password' => $password,
-            'phone' => '081234567890',
-            'role_id' => $roles['Customer']->id,
-            'status' => 'active',
-        ]);
+        $customerUser = $createUser('naufal@tripstay.test', 'Muhammad Naufal', '081234567890', $roles['Customer']->id);
 
         $customer = Customer::firstOrCreate(['user_id' => $customerUser->id], [
             'full_name' => 'Muhammad Naufal',
