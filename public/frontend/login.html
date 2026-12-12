@@ -245,7 +245,19 @@
                     return;
                 }
 
-                window.location.assign('/');
+                const dashboardByRole = {
+                    STAFF: '/frontend/assets/staf/staf.html',
+                    SEKRETARIS: '/frontend/assets/staf/staf.html',
+                    BENDAHARA: '/frontend/assets/bendahara/bendahara.html',
+                    ADMIN: '/frontend/assets/staf/staf.html',
+                };
+                const destination = dashboardByRole[result.data?.role];
+
+                if (!destination) {
+                    throw new Error('Role akun tidak dikenali. Hubungi admin.');
+                }
+
+                window.location.assign(destination);
             } catch (error) {
                 errorMessage.textContent = error instanceof Error
                     ? error.message
