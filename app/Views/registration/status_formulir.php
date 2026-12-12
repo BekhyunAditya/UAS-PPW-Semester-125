@@ -26,18 +26,8 @@ if (isset($registrations) && is_array($registrations)) {
     }
 }
 
-if (!empty($regList)) {
-    $currentReg = $regList[0];
-} else {
-    $currentReg = array(
-        'id_seminar' => 0,
-        'status_pendaftaran' => 'Menunggu',
-        'nama_seminar' => 'Inovasi Digital dalam Pelayanan Publik',
-        'tanggal' => 'Rabu, 25 November 2026',
-        'waktu' => '08.00 - 12.00 WIB',
-        'lokasi' => 'Aula Kampus A UNJ',
-    );
-}
+$hasRegistration = !empty($regList);
+$currentReg = $hasRegistration ? $regList[0] : array();
 
 $statusRaw = !empty($currentReg['status_pendaftaran'])
     ? $currentReg['status_pendaftaran']
@@ -62,7 +52,7 @@ if (in_array($statusLower, array('terverifikasi', 'diterima', 'disetujui', 'veri
 }
 
 $idSeminarTerkait = isset($currentReg['id_seminar']) ? (int) $currentReg['id_seminar'] : 0;
-$namaSeminarItem = !empty($currentReg['nama_seminar']) ? $currentReg['nama_seminar'] : 'Inovasi Digital dalam Pelayanan Publik';
+$namaSeminarItem = !empty($currentReg['nama_seminar']) ? $currentReg['nama_seminar'] : '-';
 $tanggalSeminarItem = !empty($currentReg['tanggal']) ? $currentReg['tanggal'] : '-';
 $waktuSeminarItem = !empty($currentReg['waktu']) ? $currentReg['waktu'] : '-';
 $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-';
@@ -132,61 +122,93 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
         </div>
       <?php endif; ?>
 
-      <section class="kolom-status">
-        <div class="ilustrasi-status">
-          <img src="<?= $assetUrl ?>/assets/ilustrasi-status.png" alt="Ilustrasi status pendaftaran">
+      <?php if (isset($_GET['success']) && $_GET['success'] === '1'): ?>
+        <div class="alert-success" style="margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: #e8f7ee; color: #166534;">
+          Pendaftaran seminar berhasil dikirim dan sedang menunggu verifikasi penyelenggara.
         </div>
+      <?php elseif (isset($_GET['already']) && $_GET['already'] === '1'): ?>
+        <div class="alert-warning" style="margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; background: #fef9c3; color: #854d0e;">
+          Anda sudah terdaftar pada seminar tersebut.
+        </div>
+      <?php endif; ?>
 
-        <div class="informasi-status">
-          <span class="status-badge <?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($statusLabel) ?></span>
+      <?php if ($hasRegistration): ?>
+        <section class="kolom-status">
+          <div class="ilustrasi-status">
+            <img src="<?= $assetUrl ?>/assets/ilustrasi-status.png" alt="Ilustrasi status pendaftaran">
+          </div>
 
-          <h2><?= htmlspecialchars($judulStatus) ?></h2>
+          <div class="informasi-status">
+            <span class="status-badge <?= htmlspecialchars($statusClass) ?>"><?= htmlspecialchars($statusLabel) ?></span>
 
-          <p class="keterangan">
-            <?= htmlspecialchars($ketStatus) ?>
-          </p>
+            <h2><?= htmlspecialchars($judulStatus) ?></h2>
 
-          <div class="detail-pendaftaran">
-            <div class="detail-item">
-              <img src="<?= $assetUrl ?>/assets/info-seminar.png" alt="Ikon seminar">
-              <p><span>Seminar</span>: <strong><?= htmlspecialchars($namaSeminarItem) ?></strong></p>
-            </div>
+            <p class="keterangan">
+              <?= htmlspecialchars($ketStatus) ?>
+            </p>
 
-            <div class="detail-item">
-              <img src="<?= $assetUrl ?>/assets/tanggal.png" alt="Ikon tanggal">
-              <p><span>Tanggal</span>: <?= htmlspecialchars($tanggalSeminarItem) ?></p>
-            </div>
+            <div class="detail-pendaftaran">
+              <div class="detail-item">
+                <img src="<?= $assetUrl ?>/assets/info-seminar.png" alt="Ikon seminar">
+                <p><span>Seminar</span>: <strong><?= htmlspecialchars($namaSeminarItem) ?></strong></p>
+              </div>
 
-            <div class="detail-item">
-              <img src="<?= $assetUrl ?>/assets/waktu.png" alt="Ikon waktu">
-              <p><span>Waktu</span>: <?= htmlspecialchars($waktuSeminarItem) ?></p>
-            </div>
+              <div class="detail-item">
+                <img src="<?= $assetUrl ?>/assets/tanggal.png" alt="Ikon tanggal">
+                <p><span>Tanggal</span>: <?= htmlspecialchars($tanggalSeminarItem) ?></p>
+              </div>
 
-            <div class="detail-item">
-              <img src="<?= $assetUrl ?>/assets/lokasi.png" alt="Ikon lokasi">
-              <p><span>Lokasi</span>: <?= htmlspecialchars($lokasiSeminarItem) ?></p>
+              <div class="detail-item">
+                <img src="<?= $assetUrl ?>/assets/waktu.png" alt="Ikon waktu">
+                <p><span>Waktu</span>: <?= htmlspecialchars($waktuSeminarItem) ?></p>
+              </div>
+
+              <div class="detail-item">
+                <img src="<?= $assetUrl ?>/assets/lokasi.png" alt="Ikon lokasi">
+                <p><span>Lokasi</span>: <?= htmlspecialchars($lokasiSeminarItem) ?></p>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="tombol-status">
-          <button type="button" class="btn-unduh" onclick="window.print()">
-            <span>Unduh Bukti Pendaftaran</span>
-          </button>
+          <div class="tombol-status">
+            <button type="button" class="btn-unduh" onclick="window.print()">
+              <span>Unduh Bukti Pendaftaran</span>
+            </button>
 
-          <?php if ($idSeminarTerkait > 0): ?>
-            <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= $idSeminarTerkait ?>" class="btn-detail-seminar">
-              <span>Lihat Detail Seminar</span>
-              <span aria-hidden="true">&#8594;</span>
-            </a>
-          <?php else: ?>
+            <?php if ($idSeminarTerkait > 0): ?>
+              <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= $idSeminarTerkait ?>" class="btn-detail-seminar">
+                <span>Lihat Detail Seminar</span>
+                <span aria-hidden="true">&#8594;</span>
+              </a>
+            <?php else: ?>
+              <a href="<?= $baseUrl ?>?page=seminars" class="btn-detail-seminar">
+                <span>Lihat Daftar Seminar</span>
+                <span aria-hidden="true">&#8594;</span>
+              </a>
+            <?php endif; ?>
+          </div>
+        </section>
+      <?php else: ?>
+        <section class="kolom-status">
+          <div class="ilustrasi-status">
+            <img src="<?= $assetUrl ?>/assets/ilustrasi-status.png" alt="Belum ada pendaftaran">
+          </div>
+
+          <div class="informasi-status">
+            <h2>Belum Ada Pendaftaran Seminar</h2>
+            <p class="keterangan">
+              Anda belum mendaftar pada seminar mana pun. Silakan pilih seminar yang tersedia terlebih dahulu.
+            </p>
+          </div>
+
+          <div class="tombol-status">
             <a href="<?= $baseUrl ?>?page=seminars" class="btn-detail-seminar">
               <span>Lihat Daftar Seminar</span>
               <span aria-hidden="true">&#8594;</span>
             </a>
-          <?php endif; ?>
-        </div>
-      </section>
+          </div>
+        </section>
+      <?php endif; ?>
 
       <?php if (count($regList) > 1): ?>
         <section class="riwayat-lain">
@@ -210,6 +232,7 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
                   $itemBadgeClass = 'status-ditolak';
               }
               $itemIdSem = isset($regItem['id_seminar']) ? (int) $regItem['id_seminar'] : 0;
+              $itemIdReg = isset($regItem['id_pendaftaran']) ? (int) $regItem['id_pendaftaran'] : 0;
               ?>
               <div class="riwayat-item">
                 <div class="riwayat-info">
@@ -219,6 +242,9 @@ $lokasiSeminarItem = !empty($currentReg['lokasi']) ? $currentReg['lokasi'] : '-'
 
                 <div class="riwayat-actions">
                   <span class="status-badge <?= $itemBadgeClass ?>"><?= htmlspecialchars(ucfirst($itemStatus)) ?></span>
+                  <?php if ($itemIdReg > 0): ?>
+                    <a href="<?= $baseUrl ?>?page=status_saya&id=<?= $itemIdReg ?>" class="link-detail-kecil">Lihat Status</a>
+                  <?php endif; ?>
                   <?php if ($itemIdSem > 0): ?>
                     <a href="<?= $baseUrl ?>?page=detail_seminar&id=<?= $itemIdSem ?>" class="link-detail-kecil">Detail &#8594;</a>
                   <?php endif; ?>

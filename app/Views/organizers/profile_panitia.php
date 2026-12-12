@@ -133,9 +133,12 @@ if (!empty($_SESSION['error'])) {
         </button>
 
         <ul class="dropdown" id="dropdown">
-          <li><a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaLengkap) ?>)</a></li>
-          <li class="divider"></li>
-          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
+          <li class="dropdown-item-first">
+            <a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaLengkap) ?>)</a>
+          </li>
+          <li>
+            <a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a>
+          </li>
         </ul>
       </div>
     </header>
