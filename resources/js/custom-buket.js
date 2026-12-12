@@ -108,26 +108,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.querySelectorAll('.cat-pill').forEach((pill) => {
-        pill.addEventListener('click', () => {
-            document.querySelectorAll('.cat-pill').forEach((p) => p.classList.remove('active'));
-            pill.classList.add('active');
-
-            const selectedCat = pill.dataset.cat;
-            document.querySelectorAll('.flower-card').forEach((card) => {
-                if (selectedCat === 'all' || card.dataset.category === selectedCat) {
-                    card.style.display = 'block';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-
-            const flowerGrid = document.querySelector('.flower-grid');
-            if (flowerGrid) {
-                flowerGrid.scrollTop = 0;
-            }
+    function updateFlowerCounter() {
+        let sum = 0;
+        document.querySelectorAll('.flower-card').forEach((card) => {
+            const qty = parseInt(card.querySelector('.qty-val').textContent, 10) || 0;
+            sum += qty;
+            card.classList.toggle('has-qty', qty > 0);
         });
-    });
+        state.totalFlowers = sum;
+        document.getElementById('currentFlowerCount').textContent = sum;
+
+        if (sum > 0 && alertBox) {
+            alertBox.style.display = 'none';
+        }
+    }
 
     document.getElementById('btnToWrapper').addEventListener('click', () => {
         if (state.totalFlowers < 1) {

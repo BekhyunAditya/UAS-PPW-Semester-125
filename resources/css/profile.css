@@ -311,6 +311,10 @@
     gap: 16px;
 }
 
+.order-card-body + .order-card-body {
+    margin-top: 12px;
+}
+
 .order-thumb {
     width: 56px;
     height: 56px;
@@ -340,7 +344,7 @@
     font-weight: 600;
     color: #2B1922;
 }
-
+ 
 .order-card-actions {
     display: flex;
     justify-content: flex-end;

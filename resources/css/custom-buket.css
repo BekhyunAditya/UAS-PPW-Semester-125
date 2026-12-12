@@ -86,7 +86,7 @@
 }
 
 .cb-hero-title {
-    font-size: 46px;
+    font-size: 36px;
     font-weight: 800;
     line-height: 1.15;
     color: #2B1922;
@@ -406,93 +406,133 @@
     cursor: pointer;
 }
 
-.flower-grid {
+.flower-type-grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    max-height: 540px; 
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    max-height: 460px;
     overflow-y: auto;
-    padding-right: 8px; 
+    padding: 4px 6px 8px 2px;
     align-content: start;
 }
 
-.flower-grid::-webkit-scrollbar {
+.flower-type-grid::-webkit-scrollbar {
     width: 6px;
 }
 
-.flower-grid::-webkit-scrollbar-track {
+.flower-type-grid::-webkit-scrollbar-track {
     background: #fdf2f6;
     border-radius: 10px;
 }
 
-.flower-grid::-webkit-scrollbar-thumb {
+.flower-type-grid::-webkit-scrollbar-thumb {
     background: #e8a5be;
     border-radius: 10px;
 }
 
-.flower-grid::-webkit-scrollbar-thumb:hover {
+.flower-type-grid::-webkit-scrollbar-thumb:hover {
     background: #d81b60;
 }
 
-.flower-card {
-    border: 1px solid #F3E5EB;
-    border-radius: 14px;
-    padding: 10px 10px 16px;
-    position: relative;
+.flower-type-card {
     background: #FFFFFF;
+    border: 1.5px solid #F3E5EB;
+    border-radius: 16px;
+    padding: 16px 10px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(43, 25, 34, 0.04);
+    transition: all 0.2s ease;
 }
 
-.stock-badge {
-    position: absolute;
-    top: 18px;
-    left: 18px;
-    font-size: 10px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
-    z-index: 2;
+.flower-type-card:hover {
+    border-color: #F48FB1;
+    transform: translateY(-2px);
 }
 
-.badge-limited {
-    background-color: #F5E6B8;
-    color: #9C7212;
+.flower-type-card.has-qty {
+    border-color: #D81B60;
+    background-color: #FFF9FB;
 }
 
-.badge-empty {
-    background-color: #5C4951;
-    color: #FFFFFF;
-}
-
-.flower-photo-slot {
-    width: 100%;
-    height: 155px;
-    background-color: #EDE7F6;
-    border-radius: 10px;
+.flower-type-img {
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
     overflow: hidden;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #FFF5F8;
 }
 
-.flower-photo-slot img {
+.flower-type-img img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.flower-card-body {
-    padding: 12px 6px 0;
-}
-
-.flower-card-body h4 {
-    font-size: 14px;
+.flower-type-name {
+    font-size: 13.5px;
     font-weight: 700;
-    margin: 0 0 3px;
+    color: #2B1922;
+    margin: 0 0 10px;
 }
 
-.flower-card-body p {
-    font-size: 11.5px;
-    color: #6E5D65;
-    margin: 0 0 12px;
+.qty-control {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #F48FB1;
+    border-radius: 999px;
+    padding: 1px 6px;
+    gap: 10px;
+    background: #FFFFFF;
 }
 
+.qty-btn {
+    background: none;
+    border: none;
+    color: #D81B60;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 5px;
+}
+
+.qty-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    min-width: 14px;
+    text-align: center;
+}
+
+/* Preview Stage Tangkai Bunga */
+#bouquetPreviewStage {
+    position: relative;
+    overflow: hidden;
+}
+
+#bouquetPreviewStage .preview-stem {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 90px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 50%;
+    transform-origin: center bottom;
+    transition: transform 0.15s ease;
+    pointer-events: none;
+}
+
+@media (max-width: 900px) {
+    .flower-type-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 .qty-control {
     display: inline-flex;
     align-items: center;
