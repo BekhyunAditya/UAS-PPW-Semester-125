@@ -61,28 +61,49 @@
 <section class="staf-page-content">
 <div class="staf-section-heading">
     <h2>Akun Pengguna</h2>
-    <a class="staf-primary-btn" href="#">+ Buat Akun</a>
+    <button class="staf-primary-btn" id="create-account-button" type="button">+ Buat Akun</button>
 </div>
+<p id="account-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
-    <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Sekretaris</a>
-        <a class="staf-chip" href="#">Bendahara</a>
-        <a class="staf-chip" href="#">Admin</a>
-        <a class="staf-chip" href="#">Staf</a>
-    </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari">
+    <label class="account-filter">
+        <span>Filter role</span>
+        <select id="account-role-filter">
+            <option value="">Semua role</option>
+            <option value="STAFF">Staf</option>
+            <option value="SEKRETARIS">Sekretaris</option>
+            <option value="BENDAHARA">Bendahara</option>
+            <option value="ADMIN">Admin</option>
+        </select>
+    </label>
+    <input class="staf-search" id="account-search" type="search" placeholder="Cari nama atau NIM..." aria-label="Cari akun">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi (Reset/Nonaktif)</th></tr></thead>
-<tbody>
-<tr><td>rafli</td><td>Rafli Pratama</td><td>Admin</td><td><span class="staf-status green">Diterima</span></td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Reset</a><a class="staf-outline-btn" href="#">Nonaktif</a></div></td></tr>
-<tr><td>salsabila</td><td>Salsabila Putri</td><td>Sekretaris</td><td><span class="staf-status yellow">Menunggu</span></td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Reset</a><a class="staf-outline-btn" href="#">Nonaktif</a></div></td></tr>
-<tr><td>dimas</td><td>Dimas Aditama</td><td>Bendahara</td><td><span class="staf-status green">Selesai</span></td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Reset</a><a class="staf-outline-btn" href="#">Nonaktif</a></div></td></tr>
-<tr><td>nayla</td><td>Nayla Febriani</td><td>Staf</td><td><span class="staf-status red">Ditolak</span></td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Reset</a><a class="staf-outline-btn" href="#">Nonaktif</a></div></td></tr>
-<tr><td>naufal</td><td>Naufal Hakim</td><td>Staf</td><td><span class="staf-status yellow">Proses</span></td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Reset</a><a class="staf-outline-btn" href="#">Nonaktif</a></div></td></tr>
-</tbody></table></div>
+<thead><tr><th>NIM</th><th>Nama</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="account-list"><tr><td colspan="5">Memuat akun...</td></tr></tbody></table></div>
+
+<dialog id="create-account-dialog" class="account-dialog">
+    <form id="create-account-form" class="account-form">
+        <h2>Buat akun anggota</h2>
+        <label>Nama<input name="name" type="text" maxlength="255" required></label>
+        <label>NIM<input name="nim" type="text" maxlength="20" required></label>
+        <label>Email<input name="email" type="email" maxlength="255" required></label>
+        <label>Password<input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Konfirmasi password<input name="password_confirmation" type="password" minlength="8" autocomplete="new-password" required></label>
+        <label>Role
+            <select name="role" required>
+                <option value="STAFF">Staf</option>
+                <option value="SEKRETARIS">Sekretaris</option>
+                <option value="BENDAHARA">Bendahara</option>
+                <option value="ADMIN">Admin</option>
+            </select>
+        </label>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit">Simpan akun</button>
+        </div>
+    </form>
+</dialog>
 </section>
 </main>
 </div>
@@ -94,5 +115,7 @@
     <div><h4>Ikuti Kami</h4><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">YouTube</a></div>
     <div><h4>Kontak Kami</h4><p>bemp.ilkom@unj.ac.id</p><p>Gedung Dewi Sartika, UNJ</p><p>Rawamangun, Jakarta Timur</p></div>
 </footer>
+<script src="/frontend/assets/js/session-auth.js" defer></script>
+<script src="/frontend/assets/js/account-management.js" defer></script>
 </body>
 </html>
