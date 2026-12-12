@@ -88,6 +88,7 @@ class PesananController extends Controller
             'catatan'      => $isiCatatan,
         ]);
 
+        $pesanan['whatsapp_admin'] = preg_replace('/[^0-9]/', '', (string) config('whatsapp_admin', '6281234567890'));
         $pesanan['redirect'] = url('/profil') . '#riwayat';
         $this->sukses('Pesanan berhasil dibuat', $pesanan, 201);
     }
@@ -112,6 +113,7 @@ class PesananController extends Controller
             return;
         }
 
+        $pesanan['whatsapp_admin'] = preg_replace('/[^0-9]/', '', (string) config('whatsapp_admin', '6281234567890'));
         $this->sukses('Detail pesanan', $pesanan);
     }
 

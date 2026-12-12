@@ -139,11 +139,10 @@ class Pesanan extends Model
         ];
     }
 
-    /** Total di bawah batas_dp dibayar penuh di muka; selebihnya DP lalu pelunasan. */
+    /** Semua pesanan dibayar penuh di muka (upfront payment). */
     public static function skemaBayar(int $total, array $atur): string
     {
-        $batas = (float) ($atur['batas_dp'] ?? 2000000);
-        return $total >= $batas ? 'dp_pelunasan' : 'penuh_di_muka';
+        return 'penuh_di_muka';
     }
 
     // ------------------------------------------------------------------
