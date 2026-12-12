@@ -24,11 +24,16 @@
             <a href="{{ route('home') }}" class="btn btn-brown">Jelajahi Katalog Resep</a>
         </div>
     @else
-        <div class="grid-3">
+        <div class="grid-3" style="align-items:start;">
             @foreach($recipes as $r)
                 <div class="recipe-card {{ $r->is_premium ? 'premium-border' : '' }}">
                     <div>
-                        <div class="photo-placeholder">[Foto {{ $r->title }}]</div>
+                        @if(!empty($r->thumbnail_url))
+                            <img src="{{ asset($r->thumbnail_url) }}" alt="{{ $r->title }}" style="width:100%; height:auto; display:block; border-radius:8px; margin-bottom:12px;">
+                        @else
+                            <div class="photo-placeholder">[Foto {{ $r->title }}]</div>
+                        @endif
+
                         <span class="badge-tag {{ $r->is_premium ? 'badge-prem' : 'badge-free' }}">
                             {{ $r->is_premium ? 'PREMIUM (LOCK)' : 'GRATIS' }}
                         </span>

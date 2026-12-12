@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class Recipe extends Model
 {
@@ -10,9 +11,18 @@ class Recipe extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'category_id', 'author_id', 'title', 'description',
-        'ingredients', 'instructions', 'cooking_time_minutes',
-        'servings', 'thumbnail_url', 'video_url', 'is_premium'
+        'author_id',
+        'user_id',
+        'category_id',
+        'title',
+        'description',
+        'cooking_time_minutes',
+        'servings',
+        'ingredients',
+        'instructions',
+        'thumbnail_url',
+        'video_url',
+        'is_premium',
     ];
 
     public function category()
@@ -22,6 +32,7 @@ class Recipe extends Model
 
     public function author()
     {
-        return $this->belongsTo(User::class, 'author_id');
+        $fk = Schema::hasColumn('recipes', 'author_id') ? 'author_id' : 'user_id';
+        return $this->belongsTo(User::class, $fk);
     }
 }

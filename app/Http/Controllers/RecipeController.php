@@ -9,37 +9,36 @@ use Illuminate\Support\Facades\Auth;
 class RecipeController extends Controller
 {
     public function index(Request $request)
-    {
-        $search = trim($request->query('search', ''));
-        $filter = $request->query('filter', 'all');
+{
+    $filter = $request->query('filter', 'all');
+    $search = $request->query('search');
+    $categories = \App\Models\Category::orderBy('id')->get();
 
-        $query = Recipe::with('category')->orderByDesc('id');
+    $query = Recipe::with(['category', 'author'])->orderByDesc('id');
 
-        if ($search !== '') {
-            $query->where('title', 'like', "%{$search}%");
-        }
-
-        if ($filter === 'free') {
-            $query->where('is_premium', 0);
-        } elseif ($filter === 'premium') {
-            $query->where('is_premium', 1);
-        } elseif ($filter !== 'all') {
-            $query->whereHas('category', fn($q) => $q->where('slug', $filter));
-        }
-
-        $recipes = $query->get();
-        return view('home.index', compact('recipes', 'search', 'filter'));
+    if ($filter !== 'all') {
+        $query->whereHas('category', function ($q) use ($filter) {
+            $q->where('id', $filter)
+              ->orWhereRaw('LOWER(name) = ?', [strtolower($filter)]);
+        });
     }
+
+    if (!empty($search)) {
+        $query->where('title', 'like', '%' . $search . '%');
+    }
+
+    $recipes = $query->get();
+
+    return view('home.index', compact('recipes', 'filter', 'categories'));
+}
 
     public function show($id)
     {
         $recipe = Recipe::with(['category', 'author'])->findOrFail($id);
 
-        $hasFullAccess = true;
-        if ((int)$recipe->is_premium === 1) {
-            $role = Auth::check() ? Auth::user()->role : 'guest';
-            $hasFullAccess = in_array($role, ['member_premium', 'admin'], true);
-        }
+        $user = Auth::user();
+        $isPremiumUser = $user && in_array($user->role, ['member_premium', 'admin']);
+        $hasFullAccess = !$recipe->is_premium || $isPremiumUser;
 
         return view('recipes.detail', compact('recipe', 'hasFullAccess'));
     }
