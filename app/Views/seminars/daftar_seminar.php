@@ -3,8 +3,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$baseUrl = 'index.php';
-$assetUrl = '/seminar-information-website/SIPENA/public';
+$baseUrl = APP_URL;
+$assetUrl = ASSET_URL;
 
 $user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';

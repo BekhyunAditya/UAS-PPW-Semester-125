@@ -2,8 +2,8 @@
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
-$baseUrl = '/seminar-information-website/SIPENA/index.php';
-$assetUrl = '/seminar-information-website/SIPENA/public';
+$baseUrl = APP_URL;
+$assetUrl = ASSET_URL;
 
 $isEdit = isset($seminar) && is_array($seminar) && !empty($seminar);
 $idSem = $isEdit && isset($seminar['id_seminar']) ? (int) $seminar['id_seminar'] : 0;
@@ -121,7 +121,7 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
           </div>
         <?php endif; ?>
 
-        <form class="seminar-form" action="index.php" method="POST">
+        <form class="seminar-form" action="<?= $baseUrl ?>" method="POST">
           <input type="hidden" name="action" value="<?= $isEdit ? 'update_seminar' : 'store_seminar' ?>">
           <?php if ($isEdit): ?>
             <input type="hidden" name="id_seminar" value="<?= $idSem ?>">
@@ -163,7 +163,7 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
           </div>
 
           <div class="form-actions full">
-            <a class="button button-cancel" href="index.php?page=kelola_seminar" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Batal</a>
+            <a class="button button-cancel" href="<?= $baseUrl ?>?page=kelola_seminar" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Batal</a>
             <button class="button button-primary" type="submit"><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Seminar' ?></button>
           </div>
         </form>

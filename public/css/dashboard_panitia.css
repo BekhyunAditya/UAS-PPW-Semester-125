@@ -1,22 +1,22 @@
 /* ========== FONT ========== */
 @font-face {
   font-family: 'Open Sauce';
-  src: url('assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
-       url('assets/fonts/OpenSauceOne-Regular.ttf') format('truetype');
+  src: url('../assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
+       url('../assets/fonts/OpenSauceOne-Regular.ttf') format('truetype');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'Open Sauce';
-  src: url('assets/fonts/OpenSauceOne-SemiBold.woff2') format('woff2'),
-       url('assets/fonts/OpenSauceOne-SemiBold.ttf') format('truetype');
+  src: url('../assets/fonts/OpenSauceOne-SemiBold.woff2') format('woff2'),
+       url('../assets/fonts/OpenSauceOne-SemiBold.ttf') format('truetype');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: 'Open Sauce';
-  src: url('assets/fonts/OpenSauceOne-Bold.woff2') format('woff2'),
-       url('assets/fonts/OpenSauceOne-Bold.ttf') format('truetype');
+  src: url('../assets/fonts/OpenSauceOne-Bold.woff2') format('woff2'),
+       url('../assets/fonts/OpenSauceOne-Bold.ttf') format('truetype');
   font-weight: 700;
   font-display: swap;
 }
@@ -30,7 +30,7 @@
 
 body {
   font-family: 'Open Sauce', 'Mulish', sans-serif;
-  background: #f5f7fb url('assets/BGKelolaP.png') no-repeat top right / cover;
+  background: #f5f7fb url('../assets/BGKelolaP.png') no-repeat top right / cover;
   background-attachment: fixed;
   color: #17386d;
   min-height: 100vh;

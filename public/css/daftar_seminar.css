@@ -87,7 +87,7 @@ h1 {
   cursor: pointer;
   outline: none;
   appearance: none;
-  background-image: url("/seminar-information-website/SIPENA/public/assets/panah-bawah.jpeg");
+  background-image: url("../assets/panah-bawah.jpeg");
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 14px;

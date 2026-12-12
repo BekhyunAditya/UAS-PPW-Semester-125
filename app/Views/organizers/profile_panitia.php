@@ -1,6 +1,6 @@
 <?php
-$baseUrl = '/seminar-information-website/SIPENA/index.php';
-$assetUrl = '/seminar-information-website/SIPENA/public';
+$baseUrl = APP_URL;
+$assetUrl = ASSET_URL;
 
 $sessionUser = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : array();
 $profilData = (isset($userProfile) && is_array($userProfile) && !empty($userProfile))

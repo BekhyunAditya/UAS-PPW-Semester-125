@@ -1,4 +1,6 @@
 <?php
+$baseUrl = APP_URL;
+$assetUrl = ASSET_URL;
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
@@ -140,42 +142,42 @@ if ($selectedId > 0) {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bevan&family=Mulish:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="/seminar-information-website/SIPENA/public/css/data_peserta.css">
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/data_peserta.css">
 </head>
 <body class="collapsed">
 
   <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
+      <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
       <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
     </div>
 
     <nav class="menu">
-      <a href="index.php?page=dashboard" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/dashboard.png" alt="">
+      <a href="<?= $baseUrl ?>?page=dashboard" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/dashboard.png" alt="">
         <span>Dashboard</span>
       </a>
-      <a href="index.php?page=kelola_seminar" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/kelolaSeminar.png" alt="">
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="">
         <span>Kelola Seminar</span>
       </a>
-      <a href="index.php?page=data_peserta" class="menu-item active">
-        <img src="/seminar-information-website/SIPENA/public/assets/dataPeserta.png" alt="">
+      <a href="<?= $baseUrl ?>?page=data_peserta" class="menu-item active">
+        <img src="<?= $assetUrl ?>/assets/dataPeserta.png" alt="">
         <span>Data Peserta</span>
       </a>
-      <a href="index.php?page=kelola_pendaftaran" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/logoDaftar.png" alt="">
+      <a href="<?= $baseUrl ?>?page=kelola_pendaftaran" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/logoDaftar.png" alt="">
         <span>Pendaftaran</span>
       </a>
-      <a href="index.php?page=profile" class="menu-item">
-        <img src="/seminar-information-website/SIPENA/public/assets/user-white.png" alt="">
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+        <img src="<?= $assetUrl ?>/assets/user-white.png" alt="">
         <span>Profil Saya</span>
       </a>
     </nav>
 
-    <a href="index.php?page=logout" class="menu-item menu-exit">
-      <img src="/seminar-information-website/SIPENA/public/assets/exit.png" alt="">
+    <a href="<?= $baseUrl ?>?page=logout" class="menu-item menu-exit">
+      <img src="<?= $assetUrl ?>/assets/exit.png" alt="">
       <span>Keluar</span>
     </a>
   </aside>
@@ -189,21 +191,21 @@ if ($selectedId > 0) {
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
           <span></span><span></span><span></span>
         </button>
-        <img src="/seminar-information-website/SIPENA/public/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
+        <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
       <!-- PROFIL + DROPDOWN -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
-          <img src="/seminar-information-website/SIPENA/public/assets/profile-icon.jpeg" alt="" class="profile-icon">
+          <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon">
           <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
-          <img src="/seminar-information-website/SIPENA/public/assets/dropDown.png" alt="" class="chevron">
+          <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron">
         </button>
 
         <ul class="dropdown" id="dropdown">
-          <li><a href="index.php?page=profile">Profil Saya</a></li>
+          <li><a href="<?= $baseUrl ?>?page=profile">Profil Saya</a></li>
           <li class="divider"></li>
-          <li><a href="index.php?page=logout" class="danger">Keluar</a></li>
+          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
         </ul>
       </div>
     </header>
@@ -214,7 +216,7 @@ if ($selectedId > 0) {
       <p class="subtitle">Lihat dan kelola peserta yang telah mendaftar pada seminar Anda</p>
 
       <!-- FILTER & PENCARIAN -->
-      <form action="index.php" method="GET" class="filter-bar">
+      <form action="<?= $baseUrl ?>" method="GET" class="filter-bar">
         <input type="hidden" name="page" value="data_peserta">
 
         <div class="select-wrap">
@@ -237,7 +239,7 @@ if ($selectedId > 0) {
           </select>
           <input type="text" name="q" value="<?= htmlspecialchars($keyword) ?>" placeholder="Cari nama atau NIM..." aria-label="Cari peserta">
           <button type="submit" class="btn-search" aria-label="Cari">
-            <img src="/seminar-information-website/SIPENA/public/assets/lihat.png" alt="Cari">
+            <img src="<?= $assetUrl ?>/assets/lihat.png" alt="Cari">
           </button>
         </div>
       </form>
@@ -249,7 +251,7 @@ if ($selectedId > 0) {
         <aside class="detail-panel" id="detailPanel" <?= $activeDetail ? '' : 'hidden' ?>>
           <div class="detail-header">
             <h2>Detail Peserta</h2>
-            <a href="index.php?page=data_peserta" class="btn-tutup-detail" id="btnCloseDetail" aria-label="Tutup detail">&times;</a>
+            <a href="<?= $baseUrl ?>?page=data_peserta" class="btn-tutup-detail" id="btnCloseDetail" aria-label="Tutup detail">&times;</a>
           </div>
 
           <div class="detail-body">
@@ -287,7 +289,7 @@ if ($selectedId > 0) {
 
           <div class="detail-footer">
             <a
-              href="index.php?page=kelola_pendaftaran&id=<?= $activeDetail ? (int) $activeDetail['id'] : 0 ?>"
+              href="<?= $baseUrl ?>?page=kelola_pendaftaran&id=<?= $activeDetail ? (int) $activeDetail['id'] : 0 ?>"
               id="detailKelolaLink"
               class="btn-kelola"
             >
@@ -395,7 +397,7 @@ if ($selectedId > 0) {
       badge.className = 'status-badge ' + (row.dataset.badgeClass || 'badge-wait');
 
       const link = document.getElementById('detailKelolaLink');
-      link.href = 'index.php?page=kelola_pendaftaran&id=' + encodeURIComponent(row.dataset.id || '');
+      link.href = '<?= $baseUrl ?>?page=kelola_pendaftaran&id=' + encodeURIComponent(row.dataset.id || '');
 
       rows.forEach(r => r.classList.remove('selected'));
       row.classList.add('selected');
