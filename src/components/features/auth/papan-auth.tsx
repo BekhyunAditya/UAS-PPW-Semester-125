@@ -248,6 +248,17 @@ export function PapanAuth({ mode: modeAwal }: PapanAuthProps) {
     };
   }, []);
 
+  /* Setelah diarahkan ke Google, tombol Back memulihkan halaman ini dari bfcache
+     lengkap dengan `sedangGoogle = true`, sehingga tombol tertahan "memuat" dan
+     tidak bisa ditekan. Kembalikan ke keadaan siap setiap halaman dipulihkan. */
+  useEffect(() => {
+    function saatPageshow(event: PageTransitionEvent) {
+      if (event.persisted) setSedangGoogle(false);
+    }
+    window.addEventListener("pageshow", saatPageshow);
+    return () => window.removeEventListener("pageshow", saatPageshow);
+  }, []);
+
   /* Rute /login dan /register juga dipakai tombol kembali/forward. Animasi
      diputar dari mode saat ini ke mode tujuan, dengan arah yang sama seperti
      klik biasa. */
@@ -509,7 +520,14 @@ export function PapanAuth({ mode: modeAwal }: PapanAuthProps) {
                   </div>
                 </div>
 
-                <div className="auth__mobile-face auth__mobile-face--belakang" aria-hidden="true">
+                {/* Sisi belakang hanya hiasan. `inert` + `pointer-events: none` (CSS) memastikan
+                    ketukan tidak pernah jatuh ke sini, karena Safari kadang tetap menguji
+                    sisi yang tersembunyi `backface-visibility` sebagai target ketukan. */}
+                <div
+                  className="auth__mobile-face auth__mobile-face--belakang"
+                  aria-hidden="true"
+                  inert
+                >
                   <div className="auth__mobile-paper auth__mobile-paper--belakang">
                     <span className="auth__back-mark">Klass</span>
                   </div>
