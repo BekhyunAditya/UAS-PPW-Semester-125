@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - Karyawan &amp; Gaji | Kleanly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../../public/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../../../public/css/Tampilan_Dashboard_Admin_Pesanan.css">
+  <link rel="stylesheet" href="../../../public/css/komponen.css">
+  <link rel="stylesheet" href="../../../public/css/admin.css">
+  <link rel="icon" type="image/x-icon" href="../../../public/img/Logo_Kleanly.png">
+</head>
+<body>
+
+  <nav>
+    <div class="Logo">
+      <img src="../../../public/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+    </div>
+    <ul class="nav-links">
+      <li><a href="Dashboard_Admin_Karyawan.html" class="nav-active">Karyawan</a></li>
+      <li><a href="Dashboard_Admin_Penugasan.html">Penugasan</a></li>
+      <li><a href="Dashboard_Admin_Pesanan.html">Pesanan</a></li>
+      <li><a href="Dashboard_Admin_Gudang.html">Gudang</a></li>
+    </ul>
+    <div class="Akun">
+      <p>{{nama_pengguna}}</p>
+      <button class="btn-akun">
+        <img src="../../../public/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+      </button>
+      <button type="button" class="btn-keluar" data-keluar>Keluar</button>
+    </div>
+  </nav>
+
+  <section class="hero-layanan-kleanly py-1">
+    <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+      <div class="Gambar-kiri">
+        <div class="kalender-card">
+          <div class="kalender-header">
+            <button type="button" id="prevMonth">&#10094;</button>
+            <h3 id="monthYear">Desember 2026</h3>
+            <button type="button" id="nextMonth">&#10095;</button>
+          </div>
+          <div class="kalender-hari">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="kalender-tanggal" id="calendarDays"></div>
+        </div>
+      </div>
+      <div class="Kata-hero">
+        <h1 id="tanggalHariIni" style="font-size: 36px;">Hari ini tanggal Selasa, 8 Desember 2026</h1>
+        <div class="jam-digital" id="jamSekarang">15:07:00</div>
+        <p style="font-size: 20px;">Selamat bekerja</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karyawan dan Gaji (sesuai flowchart: Jadwal selesai -> Karyawan selesai -> Pemotongan gaji -> Nominal diterima -> Gaji diterima) -->
+  <main class="admin-main">
+    <h2 class="section-title">Karyawan dan Gaji</h2>
+    <p style="color: #475569; font-size: 14px; margin-bottom: 24px;">
+      Daftar jadwal &amp; karyawan yang sudah menyelesaikan tugas dan konfirmasi pencairan gaji.
+    </p>
+
+    <div class="gaji-list" id="gajiList"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="../../../public/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="#">Home</a>
+        <a href="#">Aktivitas</a>
+        <a href="#">Booking</a>
+        <a href="#">Kemitraan</a>
+        <a href="#">Testimoni</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="../../../public/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="../../../public/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../../public/js/admin_kalender.js"></script>
+  <script src="../../../public/js/admin_karyawan.js"></script>
+</body>
+</html>
