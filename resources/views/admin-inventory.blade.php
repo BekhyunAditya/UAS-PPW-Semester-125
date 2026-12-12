@@ -173,7 +173,7 @@
 
                 @csrf
 
-                <input type="hidden" id="newStockProductId" name="product_id">
+                <input type="hidden" id="newStockProductId" name="item_id">
 
                 <!-- Nama Produk Bouquet: searchable dropdown -->
                <!-- Searchable Dropdown Semua Kategori -->
@@ -196,9 +196,9 @@
                     name="item_id"
                 >
 
-                <datalist id="productOptions">
+              <datalist id="productOptions">
 
-                    <!-- Produk Bouquet dari tabel products -->
+                    {{-- Bouquet dari products --}}
                     @foreach ($products as $product)
                         <option
                             value="{{ $product->name_product }}"
@@ -207,12 +207,12 @@
                         </option>
                     @endforeach
 
-                    <!-- Flower dan Wrapper dari inventory_items -->
-                    @foreach ($inventoryItems as $item)
+                    {{-- Flower dan Wrapper dari custom_options --}}
+                    @foreach ($customOptions as $item)
                         <option
-                            value="{{ $item->name }}"
-                            data-id="{{ $item->id }}"
-                            data-category="{{ $item->category }}">
+                            value="{{ $item->custom_name }}"
+                            data-id="{{ $item->id_custom }}"
+                            data-category="{{ ucfirst(strtolower($item->option_category)) }}">
                         </option>
                     @endforeach
 

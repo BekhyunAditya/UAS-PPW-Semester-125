@@ -99,12 +99,6 @@ Route::middleware('admin')->group(function () {
     
     Route::post('/admin-pricing/bulk-update', [PricingController::class, 'bulkUpdate'])
     ->name('admin-pricing.bulk-update');
-    // Promo Pricing
-    Route::post('/admin-pricing/promotions', [PricingController::class, 'savePromotion'])
-        ->name('admin-pricing.promotions.save');
-
-    Route::delete('/admin-pricing/promotions/{id}', [PricingController::class, 'deletePromotion'])
-        ->name('admin-pricing.promotions.delete');
 
 
     Route::get('/admin-orders', function () {

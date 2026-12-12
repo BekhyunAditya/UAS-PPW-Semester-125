@@ -16,8 +16,7 @@
         'resources/css/admin.css',
         'resources/css/admin-pricing.css',
         'resources/js/global.js',
-        'resources/js/admin-pricing.js',
-        'resources/js/admin-select.js'
+        'resources/js/admin-pricing.js'
     ])
 </head>
 
@@ -73,10 +72,7 @@
                                 @php
                                     $displayPrice = $item['final_price'] ?? $item['price'];
                                     $displayMargin = $item['final_margin'] ?? 0;
-
-                                    $displayDiscount = ($item['promo_discount'] ?? 0) > 0
-                                        ? $item['promo_discount']
-                                        : $item['discount'];
+                                    $displayDiscount = $item['discount'] ?? 0;
                                 @endphp
                                 <tr
                                     data-index="{{ $index }}"
@@ -235,72 +231,5 @@
 
         </div>
     </div>
-
-    {{-- Modal Kelola Promo --}}
-    {{-- Modal Tambah / Edit Promo --}}
-    <div class="admin-modal-overlay" id="promoModalOverlay">
-        <div class="admin-modal-box">
-            <div class="admin-modal-header">
-                <h2 id="promoModalTitle">Tambah Promo</h2>
-                <button type="button" class="modal-close-btn" data-close-modal="promoModalOverlay">
-                    <span class="material-symbols-outlined">close</span>
-                </button>
-            </div>
-
-            <form id="promoForm" class="admin-modal-form"
-                method="POST"
-                action="{{ route('admin-pricing.promotions.save') }}">
-
-                @csrf
-                <input type="hidden" id="editPromoId" name="promo_id">
-
-                <input
-                    type="text"
-                    id="promoNameInput"
-                    name="name"
-                    placeholder="Contoh: Diskon Akhir Tahun"
-                    required>
-
-                <div class="form-row-2">
-                    <input
-                        type="number"
-                        id="promoDiscountInput"
-                        name="discount_percent"
-                        min="1"
-                        max="90"
-                        value="10"
-                        required>
-                    <input
-                        type="date"
-                        id="promoEndInput"
-                        name="end_date"
-                        required>
-                </div>
-
-                <div class="form-group">
-                    <label>Pilih Produk yang Mendapat Promo</label>
-                    <div class="promo-product-checklist" id="promoProductChecklist"></div>
-                </div>
-
-                <div class="admin-modal-actions promo-modal-footer">
-                    <button type="button" class="btn-modal-delete" id="deletePromoBtn" style="display: none;">Hapus Promo</button>
-                    <div class="modal-actions-right">
-                        <button type="button" class="btn-modal-cancel" data-close-modal="promoModalOverlay">Batal</button>
-                        <button type="submit" class="btn-modal-save">Simpan Promo</button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-    <form
-        id="deletePromoForm"
-        method="POST"
-        action=""
-        hidden>
-
-        @csrf
-        @method('DELETE')
-
-    </form>
 </body>
 </html>

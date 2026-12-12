@@ -2,49 +2,67 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\InventoryItem;
 use App\Models\Products;
+use App\Models\custom_options;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
 {
+    // ==========================================
+    // MENAMPILKAN DATA INVENTORY
+    // ==========================================
     public function index()
     {
-        // Mengambil data produk buket
-        $products = Products::all();
+        // Bouquet diambil dari products.
+        // Wrapper lama di products tidak ditampilkan.
+        $products = Products::where(function ($query) {
+            $query->whereNull('category')
+                ->orWhere('category', '!=', 'wrapper');
+        })
+        ->orderBy('name_product')
+        ->get();
 
-        // Mengambil data bahan baku
-        $inventoryItems = InventoryItem::all();
+        // Flower dan Wrapper dari custom_options.
+        // Accessory tidak ditampilkan di Inventory.
+        $customOptions = custom_options::whereIn(
+            'option_category',
+            ['flower', 'wrapper']
+        )
+        ->orderBy('custom_name')
+        ->get();
 
-        // Menggabungkan produk dan bahan baku
         $stockItems = collect();
 
+        // Data Bouquet.
         foreach ($products as $product) {
             $stockItems->push([
                 'id' => $product->id_product,
                 'type' => 'product',
                 'name' => $product->name_product,
                 'category' => 'Bouquet',
-                'stock' => $product->stock,
-                'min_stock' => $product->min_stock,
+                'stock' => (int) $product->stock,
+                'min_stock' => (int) $product->min_stock,
                 'unit' => 'Produk',
             ]);
         }
 
-        foreach ($inventoryItems as $item) {
+        // Data Flower dan Wrapper.
+        foreach ($customOptions as $item) {
             $stockItems->push([
-                'id' => $item->id,
-                'type' => 'material',
-                'name' => $item->name,
-                'category' => $item->category,
-                'stock' => $item->stock,
-                'min_stock' => $item->min_stock,
-                'unit' => $item->unit,
+                'id' => $item->id_custom,
+                'type' => 'custom_option',
+                'name' => $item->custom_name,
+                'category' => ucfirst(strtolower($item->option_category)),
+                'stock' => (int) $item->stock,
+                'min_stock' => (int) $item->min_stock,
+                'unit' => $item->unit ?? 'pcs',
             ]);
         }
 
-        // Menghitung ringkasan stok
+        // ======================================
+        // RINGKASAN STOK
+        // ======================================
+
         $totalStock = $stockItems->count();
 
         $lowStock = $stockItems->filter(function ($item) {
@@ -53,88 +71,150 @@ class InventoryController extends Controller
         })->count();
 
         $emptyStock = $stockItems->filter(function ($item) {
-            return $item['stock'] == 0;
+            return $item['stock'] <= 0;
         })->count();
 
         $restockStock = $lowStock + $emptyStock;
 
         $stockSummary = [
-            ['id' => 'summaryTotal', 'label' => 'Total produk', 'value' => $totalStock],
-            ['id' => 'summaryLow', 'label' => 'Stok rendah', 'value' => $lowStock],
-            ['id' => 'summaryEmpty', 'label' => 'Stok habis', 'value' => $emptyStock],
-            ['id' => 'summaryRestock', 'label' => 'Perlu restock', 'value' => $restockStock],
+            [
+                'id' => 'summaryTotal',
+                'label' => 'Total produk',
+                'value' => $totalStock,
+            ],
+            [
+                'id' => 'summaryLow',
+                'label' => 'Stok rendah',
+                'value' => $lowStock,
+            ],
+            [
+                'id' => 'summaryEmpty',
+                'label' => 'Stok habis',
+                'value' => $emptyStock,
+            ],
+            [
+                'id' => 'summaryRestock',
+                'label' => 'Perlu restock',
+                'value' => $restockStock,
+            ],
         ];
 
         return view('admin-inventory', compact(
             'stockItems',
             'stockSummary',
             'products',
-            'inventoryItems'
+            'customOptions'
         ));
     }
-   public function addStock(Request $request)
-        {
-            $validated = $request->validate([
-                'category' => 'required|in:Bouquet,Flower,Wrapper',
-                'stock' => 'required|integer|min:0',
-                'min_stock' => 'required|integer|min:0',
-            ]);
 
-            if ($validated['category'] === 'Bouquet') {
 
-                // Mengambil produk berdasarkan ID dari searchable dropdown
-                $request->validate([
-                    'product_id' => 'required|exists:products,id_product',
-                ]);
+    // ==========================================
+    // MENGATUR STOK BARANG DARI CATALOG
+    // ==========================================
+    public function addStock(Request $request)
+    {
+        $validated = $request->validate([
+            'category' => 'required|in:Bouquet,Flower,Wrapper',
+            'item_id' => 'required|string|max:10',
+            'stock' => 'required|integer|min:0',
+            'min_stock' => 'required|integer|min:0',
+        ]);
 
-                $item = Products::where(
-                    'id_product',
-                    $request->product_id
-                )->firstOrFail();
+        if ($validated['category'] === 'Bouquet') {
 
-                $item->stock = $validated['stock'];
-                $item->min_stock = $validated['min_stock'];
-                $item->save();
+            // Bouquet: update products.
+            $item = Products::where(
+                'id_product',
+                $validated['item_id']
+            )->firstOrFail();
 
-            } else {
+            $item->stock = $validated['stock'];
+            $item->min_stock = $validated['min_stock'];
 
-                // Menambahkan Flower atau Wrapper baru
-                $request->validate([
-                    'name' => 'required|string|max:100',
-                ]);
+            $this->syncProductStatus($item);
 
-                InventoryItem::create([
-                    'name' => $request->name,
-                    'category' => $validated['category'],
-                    'stock' => $validated['stock'],
-                    'min_stock' => $validated['min_stock'],
-                    'unit' => 'pcs',
-                ]);
-            }
+        } else {
 
-            return redirect()
-                ->route('admin-inventory')
-                ->with('success', 'Stok berhasil disimpan!');
+            // Flower / Wrapper: update custom_options.
+            $optionCategory = strtolower($validated['category']);
+
+            $item = custom_options::where(
+                'id_custom',
+                $validated['item_id']
+            )
+            ->where('option_category', $optionCategory)
+            ->firstOrFail();
+
+            $item->stock = $validated['stock'];
+            $item->min_stock = $validated['min_stock'];
+
+            // Ketersediaan mengikuti stok.
+            $item->is_available = $item->stock > 0;
+
         }
+
+        $item->save();
+
+        return redirect()
+            ->route('admin-inventory')
+            ->with('success', 'Stok berhasil diperbarui!');
+    }
+
+
+    // ==========================================
+    // RESTOCK BARANG
+    // ==========================================
     public function restock(Request $request)
-        {
-            $request->validate([
-                'id' => 'required',
-                'type' => 'required|in:product,material',
-                'quantity' => 'required|integer|min:1',
-            ]);
+    {
+        $validated = $request->validate([
+            'id' => 'required|string|max:10',
+            'type' => 'required|in:product,custom_option',
+            'quantity' => 'required|integer|min:1',
+        ]);
 
-            if ($request->type === 'product') {
-                $item = Products::where('id_product', $request->id)->firstOrFail();
-            } else {
-                $item = InventoryItem::findOrFail($request->id);
-            }
+        if ($validated['type'] === 'product') {
 
-            $item->stock += $request->quantity;
-            $item->save();
+            $item = Products::where(
+                'id_product',
+                $validated['id']
+            )->firstOrFail();
 
-            return redirect()
-                ->route('admin-inventory')
-                ->with('success', 'Stok berhasil ditambahkan!');
+            $item->stock += $validated['quantity'];
+
+            $this->syncProductStatus($item);
+
+        } else {
+
+            $item = custom_options::where(
+                'id_custom',
+                $validated['id']
+            )->firstOrFail();
+
+            $item->stock += $validated['quantity'];
+            $item->is_available = $item->stock > 0;
         }
+
+        $item->save();
+
+        return redirect()
+            ->route('admin-inventory')
+            ->with('success', 'Stok berhasil ditambahkan!');
+    }
+
+
+    // ==========================================
+    // MENYAMAKAN STATUS BOUQUET
+    // ==========================================
+    private function syncProductStatus(Products $product): void
+    {
+        $product->is_available = $product->stock > 0;
+
+        if ($product->stock <= 0) {
+            $product->status = 'out';
+        } elseif ($product->stock <= $product->min_stock) {
+            $product->status = 'low';
+        } elseif ($product->status !== 'best') {
+            $product->status = 'available';
+        }
+    }
 }

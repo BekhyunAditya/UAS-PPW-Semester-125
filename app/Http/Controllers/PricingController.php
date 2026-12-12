@@ -3,11 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Products;
-use App\Models\InventoryItem;
-use App\Models\Promotion;
+use App\Models\custom_options;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class PricingController extends Controller
 {
@@ -16,47 +14,30 @@ class PricingController extends Controller
     // ==========================================
     public function index()
     {
-        // Bouquet diambil dari products.
-        // Produk dengan kategori wrapper tidak diambil dari sini.
+        // Bouquet diambil dari tabel products.
+        // Wrapper lama di products tidak ditampilkan.
         $products = Products::where(function ($query) {
             $query->whereNull('category')
                 ->orWhere('category', '!=', 'wrapper');
-        })->orderBy('name_product')->get();
-
-        // Flower dan Wrapper diambil dari inventory_items.
-        $inventoryItems = InventoryItem::all()
-            ->filter(function ($item) {
-                return in_array(
-                    strtolower($item->category),
-                    ['flower', 'wrapper']
-                );
-            })
-            ->sortBy('name')
-            ->values();
-
-        // Mengambil promo yang masih aktif berdasarkan tanggal.
-        $promotions = Promotion::with('promotionItems')
-            ->whereDate('end_date', '>=', now()->toDateString())
-            ->orderByDesc('created_at')
+        })
+            ->orderBy('name_product')
             ->get();
 
-        // Mengumpulkan diskon promo berdasarkan ID dan tipe item.
-        $promoDiscounts = [];
-
-        foreach ($promotions as $promotion) {
-            foreach ($promotion->promotionItems as $promoItem) {
-                $key = $promoItem->item_type . ':' . $promoItem->item_id;
-
-                $promoDiscounts[$key] = max(
-                    $promoDiscounts[$key] ?? 0,
-                    (int) $promotion->discount_percent
-                );
-            }
-        }
+        // Flower, Wrapper, dan Accessory diambil
+        // dari tabel custom_options.
+        // Ribbon lama tetap dianggap sebagai Accessory.
+        $customOptions = custom_options::whereIn(
+            'option_category',
+            ['flower', 'wrapper', 'accessory', 'ribbon']
+        )
+            ->orderBy('custom_name')
+            ->get();
 
         $pricingItems = collect();
 
-        // Data Bouquet dari products.
+        // ======================================
+        // BOUQUET DARI PRODUCTS
+        // ======================================
         foreach ($products as $product) {
             $pricingItems->push([
                 'id' => $product->id_product,
@@ -69,29 +50,38 @@ class PricingController extends Controller
             ]);
         }
 
-        // Data Flower dan Wrapper dari inventory_items.
-        foreach ($inventoryItems as $item) {
-            $category = ucfirst(strtolower($item->category));
+        // ======================================
+        // FLOWER, WRAPPER, ACCESSORY
+        // DARI CUSTOM_OPTIONS
+        // ======================================
+        foreach ($customOptions as $item) {
+            $category = match (strtolower($item->option_category)) {
+                'flower' => 'Flower',
+                'wrapper' => 'Wrapper',
+                'accessory', 'ribbon' => 'Accessory',
+                default => 'Accessory',
+            };
 
             $pricingItems->push([
-                'id' => (string) $item->id,
-                'type' => 'inventory_item',
-                'name' => $item->name,
+                'id' => $item->id_custom,
+                'type' => 'custom_option',
+                'name' => $item->custom_name,
                 'category' => $category,
                 'cost' => $item->cost_price,
-                'price' => $item->selling_price,
+                'price' => $item->custom_price,
                 'discount' => $item->discount_percent,
             ]);
         }
 
-        // Menghitung harga setelah promo.
-        $pricingItems = $pricingItems->map(function ($item) use ($promoDiscounts) {
-            $key = $item['type'] . ':' . $item['id'];
-
-            $promoDiscount = $promoDiscounts[$key] ?? 0;
+        // ======================================
+        // HITUNG HARGA AKHIR DAN MARGIN
+        // ======================================
+        // Menggunakan discount_percent milik setiap item.
+        $pricingItems = $pricingItems->map(function ($item) {
+            $discount = (int) ($item['discount'] ?? 0);
 
             $finalPrice = round(
-                $item['price'] * (1 - $promoDiscount / 100)
+                $item['price'] * (1 - $discount / 100)
             );
 
             $finalMargin = $finalPrice > 0
@@ -100,17 +90,13 @@ class PricingController extends Controller
                 )
                 : 0;
 
-            $item['promo_discount'] = $promoDiscount;
             $item['final_price'] = $finalPrice;
             $item['final_margin'] = $finalMargin;
 
             return $item;
         });
 
-        return view('admin-pricing', compact(
-            'pricingItems',
-            'promotions'
-        ));
+        return view('admin-pricing', compact('pricingItems'));
     }
 
 
@@ -121,7 +107,7 @@ class PricingController extends Controller
     {
         $validated = $request->validate([
             'item_id' => 'required|string|max:10',
-            'item_type' => 'required|in:product,inventory_item',
+            'item_type' => 'required|in:product,custom_option',
             'cost_price' => 'required|integer|min:0',
             'selling_price' => 'required|integer|min:0',
             'discount_percent' => 'required|integer|min:0|max:90',
@@ -129,11 +115,16 @@ class PricingController extends Controller
 
         if ($validated['item_type'] === 'product') {
 
-            // Update Bouquet di products.
+            // Update harga Bouquet di tabel products.
             $item = Products::where(
                 'id_product',
                 $validated['item_id']
-            )->firstOrFail();
+            )
+                ->where(function ($query) {
+                    $query->whereNull('category')
+                        ->orWhere('category', '!=', 'wrapper');
+                })
+                ->firstOrFail();
 
             $item->cost_price = $validated['cost_price'];
             $item->product_price = $validated['selling_price'];
@@ -141,15 +132,21 @@ class PricingController extends Controller
 
         } else {
 
-            // Update Flower atau Wrapper di inventory_items.
-            $item = InventoryItem::findOrFail($validated['item_id']);
-
-            if (!in_array(strtolower($item->category), ['flower', 'wrapper'])) {
-                abort(422, 'Kategori item tidak sesuai.');
-            }
+            // Update harga Flower, Wrapper, atau Accessory.
+            $item = custom_options::where(
+                'id_custom',
+                $validated['item_id']
+            )
+                ->whereIn('option_category', [
+                    'flower',
+                    'wrapper',
+                    'accessory',
+                    'ribbon'
+                ])
+                ->firstOrFail();
 
             $item->cost_price = $validated['cost_price'];
-            $item->selling_price = $validated['selling_price'];
+            $item->custom_price = $validated['selling_price'];
             $item->discount_percent = $validated['discount_percent'];
         }
 
@@ -167,7 +164,7 @@ class PricingController extends Controller
     public function bulkUpdate(Request $request)
     {
         $validated = $request->validate([
-            'category' => 'required|in:all,Bouquet,Flower,Wrapper',
+            'category' => 'required|in:all,Bouquet,Flower,Wrapper,Accessory',
             'percent' => 'required|numeric|min:-90|max:300|not_in:0',
         ]);
 
@@ -186,8 +183,11 @@ class PricingController extends Controller
                 );
             };
 
-            // Update semua Bouquet dari products.
+            // ======================================
+            // UPDATE BOUQUET DARI PRODUCTS
+            // ======================================
             if (in_array($category, ['all', 'Bouquet'])) {
+
                 $products = Products::where(function ($query) {
                     $query->whereNull('category')
                         ->orWhere('category', '!=', 'wrapper');
@@ -202,22 +202,28 @@ class PricingController extends Controller
                 }
             }
 
-            // Update Flower dan/atau Wrapper dari inventory_items.
-            if (in_array($category, ['all', 'Flower', 'Wrapper'])) {
+            // ======================================
+            // UPDATE FLOWER, WRAPPER, ACCESSORY
+            // DARI CUSTOM_OPTIONS
+            // ======================================
+            $optionCategories = match ($category) {
+                'Flower' => ['flower'],
+                'Wrapper' => ['wrapper'],
+                'Accessory' => ['accessory', 'ribbon'],
+                'all' => ['flower', 'wrapper', 'accessory', 'ribbon'],
+                default => [],
+            };
 
-                $items = InventoryItem::all()->filter(function ($item) use ($category) {
-                    $itemCategory = strtolower($item->category);
+            if (!empty($optionCategories)) {
 
-                    if ($category === 'all') {
-                        return in_array($itemCategory, ['flower', 'wrapper']);
-                    }
-
-                    return $itemCategory === strtolower($category);
-                });
+                $items = custom_options::whereIn(
+                    'option_category',
+                    $optionCategories
+                )->get();
 
                 foreach ($items as $item) {
-                    $item->selling_price = $adjustPrice(
-                        $item->selling_price
+                    $item->custom_price = $adjustPrice(
+                        $item->custom_price
                     );
 
                     $item->save();
@@ -228,115 +234,5 @@ class PricingController extends Controller
         return redirect()
             ->route('admin-pricing')
             ->with('success', 'Harga massal berhasil diperbarui!');
-    }
-
-
-    // ==========================================
-    // TAMBAH DAN EDIT PROMO
-    // ==========================================
-    public function savePromotion(Request $request)
-    {
-        $validated = $request->validate([
-            'promo_id' => 'nullable|integer|exists:promotions,id',
-            'name' => 'required|string|max:100',
-            'discount_percent' => 'required|integer|min:1|max:90',
-            'end_date' => 'required|date|after_or_equal:today',
-            'items' => 'required|array|min:1',
-            'items.*' => 'required|string',
-        ]);
-
-        DB::transaction(function () use ($validated) {
-
-            // Membuat promo baru atau mengedit promo lama.
-            if (!empty($validated['promo_id'])) {
-                $promotion = Promotion::findOrFail(
-                    $validated['promo_id']
-                );
-            } else {
-                $promotion = new Promotion();
-            }
-
-            $promotion->name = $validated['name'];
-            $promotion->discount_percent = $validated['discount_percent'];
-            $promotion->end_date = $validated['end_date'];
-            $promotion->save();
-
-            // Menghapus relasi produk lama jika promo diedit.
-            $promotion->promotionItems()->delete();
-
-            $savedItems = [];
-
-            foreach ($validated['items'] as $selectedItem) {
-
-                $parts = explode(':', $selectedItem, 2);
-
-                if (count($parts) !== 2) {
-                    throw ValidationException::withMessages([
-                        'items' => 'Format pilihan produk tidak valid.',
-                    ]);
-                }
-
-                [$type, $id] = $parts;
-
-                if (isset($savedItems[$selectedItem])) {
-                    continue;
-                }
-
-                // Validasi sumber produk.
-                if ($type === 'product') {
-
-                    $exists = Products::where('id_product', $id)
-                        ->where(function ($query) {
-                            $query->whereNull('category')
-                                ->orWhere('category', '!=', 'wrapper');
-                        })
-                        ->exists();
-
-                } elseif ($type === 'inventory_item') {
-
-                    $item = InventoryItem::find($id);
-
-                    $exists = $item && in_array(
-                        strtolower($item->category),
-                        ['flower', 'wrapper']
-                    );
-
-                } else {
-                    $exists = false;
-                }
-
-                if (!$exists) {
-                    throw ValidationException::withMessages([
-                        'items' => 'Produk yang dipilih tidak ditemukan.',
-                    ]);
-                }
-
-                $promotion->promotionItems()->create([
-                    'item_type' => $type,
-                    'item_id' => $id,
-                ]);
-
-                $savedItems[$selectedItem] = true;
-            }
-        });
-
-        return redirect()
-            ->route('admin-pricing')
-            ->with('success', 'Promo berhasil disimpan!');
-    }
-
-
-    // ==========================================
-    // HAPUS PROMO
-    // ==========================================
-    public function deletePromotion($id)
-    {
-        $promotion = Promotion::findOrFail($id);
-
-        $promotion->delete();
-
-        return redirect()
-            ->route('admin-pricing')
-            ->with('success', 'Promo berhasil dihapus!');
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class custom_options extends Model
 {
@@ -23,10 +24,19 @@ class custom_options extends Model
         'custom_price',
         'img_option',
         'is_available',
+        'cost_price',
+        'discount_percent',
+        'stock',
+        'min_stock',
+        'unit',
     ];
 
     public function orderDetails(): HasMany
     {
-        return $this->hasMany(order_details::class, 'id_custom', 'id_custom');
+        return $this->hasMany(
+            order_details::class,
+            'id_custom',
+            'id_custom'
+        );
     }
 }
