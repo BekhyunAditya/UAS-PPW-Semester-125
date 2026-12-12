@@ -20,6 +20,23 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Akun tambahan untuk pengujian API
+        User::firstOrCreate(
+            ['email' => 'hidayat@gmail.com'],
+            [
+                'name' => 'Hidayat',
+                'password' => Hash::make('password123'),
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'admin@gmail.com'],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make('admin123'),
+            ]
+        );
+
         // 2. Membuat jadwal waktu luang mingguan
         $availabilities = [
             ['day_of_week' => 'Senin', 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
