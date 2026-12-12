@@ -1,8 +1,9 @@
 import "server-only";
 
 import { requireAuth } from "@/server/auth";
-import { NotFoundError } from "@/server/http";
+import { NotFoundError, readUploadedImage, ValidationError } from "@/server/http";
 import { classModel } from "@/server/models/class";
+import type { ImageData } from "@/server/models/image";
 import { requireClassAdmin, requireClassMember, requireSuperadmin } from "@/server/permissions";
 import {
   classRequestQuerySchema,
@@ -13,11 +14,18 @@ import {
   rejectClassRequestSchema,
   updateClassSchema,
   type ClassDto,
+  type ClassStyle,
   type ClassRequestDto,
   type ListedClassDto,
   type MyClassDto,
 } from "@/types/api/class";
 import { paginationSchema, type ListMeta } from "@/types/api/common";
+import {
+  isInternalImageUrl,
+  MAX_IMAGE_SIZE,
+  themeImageKindSchema,
+  type ThemeImageKind,
+} from "@/types/api/image";
 
 type ClassRow = NonNullable<Awaited<ReturnType<typeof classModel.findById>>>;
 
@@ -34,6 +42,60 @@ function toClassDto(row: ClassRow): ClassDto {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+/** Path gambar tema unggahan, relatif (lihat `imageUrlSchema`). */
+function themeImagePath(classId: string, kind: ThemeImageKind): string {
+  return `/api/v1/classes/${classId}/theme/${kind}`;
+}
+
+/** Pasangan jenis gambar tema dan field-nya di `ClassStyle`. */
+const FIELD_GAMBAR_TEMA = {
+  logo: "logoUrl",
+  banner: "bannerUrl",
+  background: "backgroundUrl",
+} as const satisfies Record<ThemeImageKind, keyof ClassStyle>;
+
+const JENIS_GAMBAR_TEMA = Object.keys(FIELD_GAMBAR_TEMA) as ThemeImageKind[];
+
+const PESAN_GAMBAR_TEMA = {
+  missing: "Kirim satu gambar.",
+  empty: "Gambar tema tidak boleh kosong.",
+  tooLarge: "Ukuran gambar tema maksimal 5 MB.",
+  type: "Hanya gambar JPG, PNG, WEBP, atau GIF yang didukung.",
+} as const;
+
+/**
+ * Menyimpan tema beserta gambar unggahannya dalam satu transaksi model.
+ *
+ * - Gambar di `unggahan` disimpan dan field-nya diarahkan ke path internal.
+ * - Path internal di `style` hanya boleh menunjuk gambar milik kelas ini sendiri.
+ * - Gambar unggahan yang tidak lagi dipakai `style` dihapus.
+ */
+async function simpanTema(
+  classId: string,
+  style: ClassStyle,
+  unggahan: Partial<Record<ThemeImageKind, ImageData>>,
+): Promise<ClassDto> {
+  const hapus: ThemeImageKind[] = [];
+
+  for (const kind of JENIS_GAMBAR_TEMA) {
+    const field = FIELD_GAMBAR_TEMA[kind];
+    if (unggahan[kind]) continue;
+
+    const url = style[field];
+    if (url?.startsWith("/") && !isInternalImageUrl(url, themeImagePath(classId, kind))) {
+      throw new ValidationError("Data yang dikirim tidak valid.", {
+        [field]: [`${field} hanya boleh menunjuk gambar unggahan kelas ini.`],
+      });
+    }
+    if (!isInternalImageUrl(url, themeImagePath(classId, kind))) hapus.push(kind);
+  }
+
+  const row = await classModel.saveTheme(classId, { style, unggahan, hapus });
+  if (!row) throw new NotFoundError("Kelas tidak ditemukan.");
+
+  return toClassDto(row);
 }
 
 /**Mengajukan kelas baru */
@@ -167,15 +229,76 @@ export async function approveClassRequest(classId: string): Promise<ClassDto> {
   return toClassDto(row);
 }
 
-/**Mengatur tampilan kelas */
+/**
+ * Mengatur tampilan kelas dengan body JSON. Hanya admin kelas.
+ * `logoUrl`, `bannerUrl`, dan `backgroundUrl` berisi tautan eksternal, `null`, atau
+ * path gambar unggahan kelas ini yang sudah ada.
+ */
 export async function updateClassTheme(classId: string, input: unknown): Promise<ClassDto> {
   const style = classStyleSchema.parse(input);
   await requireClassAdmin(classId);
 
-  const row = await classModel.updateSettings(classId, { style });
-  if (!row) throw new NotFoundError("Kelas tidak ditemukan.");
+  return simpanTema(classId, style, {});
+}
 
-  return toClassDto(row);
+/**
+ * Mengatur tampilan kelas dengan `multipart/form-data`, sekaligus mengunggah gambar.
+ * Hanya admin kelas. Izin diperiksa sebelum body dibaca.
+ *
+ * Field: `color`, `textColor`, lalu per gambar salah satu dari berkas (`logo`,
+ * `banner`, `background`) atau teks (`logoUrl`, `bannerUrl`, `backgroundUrl`).
+ * Teks kosong atau tidak dikirim berarti gambar itu dihapus.
+ *
+ * Gambar dan tema disimpan bersama, jadi menutup formulir tanpa menyimpan tidak
+ * mengubah apa pun dan unggahan yang gagal tidak mengganti gambar lama.
+ */
+export async function updateClassThemeWithImages(
+  classId: string,
+  bacaForm: () => Promise<FormData>,
+): Promise<ClassDto> {
+  await requireClassAdmin(classId);
+  const form = await bacaForm();
+
+  const teks = (nama: string) => {
+    const nilai = form.get(nama);
+    return typeof nilai === "string" ? nilai : undefined;
+  };
+
+  const masukan: Record<string, string | null | undefined> = {
+    color: teks("color"),
+    textColor: teks("textColor"),
+  };
+  const adaBerkas = (kind: ThemeImageKind) => form.get(kind) instanceof File;
+  for (const kind of JENIS_GAMBAR_TEMA) {
+    const field = FIELD_GAMBAR_TEMA[kind];
+    masukan[field] = adaBerkas(kind)
+      ? `${themeImagePath(classId, kind)}?v=${Date.now()}`
+      : teks(field) || null;
+  }
+  const style = classStyleSchema.parse(masukan);
+
+  const unggahan: Partial<Record<ThemeImageKind, ImageData>> = {};
+  for (const kind of JENIS_GAMBAR_TEMA) {
+    if (!adaBerkas(kind)) continue;
+    unggahan[kind] = await readUploadedImage(form, {
+      field: kind,
+      maxSize: MAX_IMAGE_SIZE,
+      messages: PESAN_GAMBAR_TEMA,
+    });
+  }
+
+  return simpanTema(classId, style, unggahan);
+}
+
+/** Mengambil isi biner gambar tema kelas. Hanya anggota kelas atau superadmin. */
+export async function getClassThemeImage(classId: string, kindInput: string) {
+  const kind = themeImageKindSchema.parse(kindInput);
+  await requireClassMember(classId);
+
+  const gambar = await classModel.findThemeImage(classId, kind);
+  if (!gambar) throw new NotFoundError("Gambar tema kelas tidak ditemukan.");
+
+  return gambar;
 }
 
 /**Mengubah nama, isListed, dan memberLimit kelas, atau meminta kode undangan baru */
@@ -227,6 +350,7 @@ export async function resetClassTheme(classId: string): Promise<ClassDto> {
   const row = await classModel.updateSettings(classId, { style: null }, { allowArchived: true });
   if (!row) throw new NotFoundError("Kelas tidak ditemukan.");
 
+  await classModel.removeAllThemeImages(classId).catch(() => undefined);
   return toClassDto(row);
 }
 

@@ -2,7 +2,7 @@
 
 import { Crop, Pencil, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { AvatarPengguna } from "@/components/shared/avatar-pengguna";
 import { Dialog } from "@/components/shared/dialog";
@@ -17,8 +17,18 @@ import {
 } from "@/components/shared/form";
 import { ToastRegion, useToast } from "@/components/shared/toast";
 import { TombolKertas } from "@/components/shared/tombol-kertas";
+import { propsEditorFoto, useEditorFoto } from "@/components/shared/use-editor-foto";
 import { api, ApiError } from "@/lib/api-client";
-import { ALLOWED_AVATAR_TYPES, MAX_AVATAR_SIZE, type ProfileDto } from "@/types/api/profile";
+import { formatUkuranBerkas } from "@/lib/berkas";
+import { MAX_AVATAR_SIZE, type ProfileDto } from "@/types/api/profile";
+
+const OPSI_FOTO_PROFIL = {
+  rasio: 1,
+  bentukLingkaran: true,
+  lebarOutput: 512,
+  judul: "Potong foto profil (1:1)",
+  maksUkuranHasil: MAX_AVATAR_SIZE,
+} as const;
 
 /**
  * Dialog ubah profil lengkap: nama, NIM, deskripsi/bio, dan unggah foto profil
@@ -40,12 +50,6 @@ function pesanField(details: unknown, field: string): string | null {
   if (!Array.isArray(nilai) || nilai.length === 0) return null;
 
   return typeof nilai[0] === "string" ? nilai[0] : null;
-}
-
-function formatUkuranBerkas(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function UbahProfil({ nama, email, image, nim, bio }: ProfilAwal) {
@@ -93,36 +97,17 @@ function FormUbahProfil({
 }) {
   const router = useRouter();
   const inputBerkasRef = useRef<HTMLInputElement>(null);
-  const pratinjauUrlRef = useRef<string | null>(null);
+  const foto = useEditorFoto(OPSI_FOTO_PROFIL);
 
   const [nama, setNama] = useState(awal.nama);
   const [nim, setNim] = useState(awal.nim ?? "");
   const [bio, setBio] = useState(awal.bio ?? "");
-
-  /** Berkas mentah yang sedang dipotong di `EditorFoto` (null bila tidak sedang memotong). */
-  const [berkasCrop, setBerkasCrop] = useState<File | null>(null);
-  /** Berkas mentah terakhir yang dipilih agar pengguna bisa klik "Potong ulang". */
-  const [berkasMentah, setBerkasMentah] = useState<File | null>(null);
-  /** Berkas hasil potongan 1:1 yang siap diunggah ke server. */
-  const [berkasSiap, setBerkasSiap] = useState<File | null>(null);
-  const [pratinjauUrl, setPratinjauUrl] = useState<string | null>(null);
-  const [hapusFoto, setHapusFoto] = useState(false);
 
   const [menyimpan, setMenyimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [salahNama, setSalahNama] = useState<string | null>(null);
   const [salahNim, setSalahNim] = useState<string | null>(null);
   const [salahBio, setSalahBio] = useState<string | null>(null);
-  const [salahFoto, setSalahFoto] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (pratinjauUrlRef.current) {
-        URL.revokeObjectURL(pratinjauUrlRef.current);
-        pratinjauUrlRef.current = null;
-      }
-    };
-  }, []);
 
   const namaRapi = nama.trim();
   const nimRapi = nim.trim();
@@ -130,65 +115,14 @@ function FormUbahProfil({
   const bolehSimpan =
     namaRapi.length >= 3 && namaRapi.length <= 50 && nimRapi.length <= 40 && bioRapi.length <= 280;
 
-  const gambarTampil = hapusFoto ? null : (pratinjauUrl ?? awal.image);
+  const gambarTampil = foto.hapus ? null : (foto.pratinjauUrl ?? awal.image);
   const adaFoto = Boolean(gambarTampil);
 
   function pilihBerkas(event: React.ChangeEvent<HTMLInputElement>) {
-    const berkas = event.target.files?.[0];
+    const berkas = event.target.files?.[0] ?? null;
     event.target.value = "";
-    if (!berkas) return;
-
-    setSalahFoto(null);
     setGalat(null);
-
-    if (!(ALLOWED_AVATAR_TYPES as readonly string[]).includes(berkas.type)) {
-      setSalahFoto("Hanya foto JPG, PNG, WEBP, atau GIF yang didukung.");
-      return;
-    }
-
-    if (berkas.size === 0) {
-      setSalahFoto("Berkas foto tidak boleh kosong.");
-      return;
-    }
-
-    // Izinkan berkas mentah hingga 10 MB sebelum dipotong & dikompres ke 512x512 (<= 2 MB).
-    if (berkas.size > 10 * 1024 * 1024) {
-      setSalahFoto("Ukuran foto mentah terlalu besar (maksimal 10 MB sebelum dipotong).");
-      return;
-    }
-
-    setBerkasMentah(berkas);
-    setBerkasCrop(berkas);
-  }
-
-  function selesaiCrop(berkasHasil: File) {
-    if (berkasHasil.size > MAX_AVATAR_SIZE) {
-      setSalahFoto("Hasil potongan masih melebihi 2 MB. Coba pilih foto lain.");
-      setBerkasCrop(null);
-      return;
-    }
-
-    if (pratinjauUrlRef.current) {
-      URL.revokeObjectURL(pratinjauUrlRef.current);
-    }
-    const urlBaru = URL.createObjectURL(berkasHasil);
-    pratinjauUrlRef.current = urlBaru;
-    setPratinjauUrl(urlBaru);
-    setBerkasSiap(berkasHasil);
-    setHapusFoto(false);
-    setBerkasCrop(null);
-  }
-
-  function tandaiHapusFoto() {
-    if (pratinjauUrlRef.current) {
-      URL.revokeObjectURL(pratinjauUrlRef.current);
-      pratinjauUrlRef.current = null;
-    }
-    setPratinjauUrl(null);
-    setBerkasSiap(null);
-    setBerkasMentah(null);
-    setHapusFoto(true);
-    setSalahFoto(null);
+    foto.pilihBerkas(berkas);
   }
 
   async function simpan() {
@@ -197,7 +131,7 @@ function FormUbahProfil({
     setSalahNama(null);
     setSalahNim(null);
     setSalahBio(null);
-    setSalahFoto(null);
+    foto.setSalah(null);
 
     try {
       let namaAkhir = namaRapi;
@@ -218,15 +152,15 @@ function FormUbahProfil({
         namaAkhir = data.name;
       }
 
-      if (berkasSiap) {
+      if (foto.berkasSiap) {
         const form = new FormData();
-        form.append("file", berkasSiap);
+        form.append("file", foto.berkasSiap);
         const { data } = await api<ProfileDto>("/profile/avatar", {
           method: "POST",
           body: form,
         });
         namaAkhir = data.name;
-      } else if (hapusFoto && awal.image) {
+      } else if (foto.hapus && awal.image) {
         const { data } = await api<ProfileDto>("/profile/avatar", {
           method: "DELETE",
         });
@@ -235,9 +169,9 @@ function FormUbahProfil({
 
       router.refresh();
       saatSelesai(
-        berkasSiap
+        foto.berkasSiap
           ? `Foto profil dan data "${namaAkhir}" berhasil diperbarui.`
-          : hapusFoto && awal.image
+          : foto.hapus && awal.image
             ? `Foto profil dihapus. Profil "${namaAkhir}" diperbarui.`
             : `Profil "${namaAkhir}" berhasil diperbarui.`,
       );
@@ -251,7 +185,7 @@ function FormUbahProfil({
         if (pesanNama) setSalahNama(pesanNama);
         if (pesanNim) setSalahNim(pesanNim);
         if (pesanBio) setSalahBio(pesanBio);
-        if (pesanBerkas) setSalahFoto(pesanBerkas);
+        if (pesanBerkas) foto.setSalah(pesanBerkas);
         if (!pesanNama && !pesanNim && !pesanBio && !pesanBerkas) {
           setGalat(kesalahan.message);
         }
@@ -263,17 +197,14 @@ function FormUbahProfil({
     }
   }
 
-  if (berkasCrop) {
+  if (foto.berkasCrop) {
     return (
       <EditorFoto
-        key={`${berkasCrop.name}-${berkasCrop.size}-${berkasCrop.lastModified}`}
-        berkas={berkasCrop}
-        rasio={1}
-        bentukLingkaran
-        lebarOutput={512}
-        judul="Potong foto profil (1:1)"
-        saatSelesai={selesaiCrop}
-        saatBatal={() => setBerkasCrop(null)}
+        key={`${foto.berkasCrop.name}-${foto.berkasCrop.size}-${foto.berkasCrop.lastModified}`}
+        berkas={foto.berkasCrop}
+        {...propsEditorFoto(OPSI_FOTO_PROFIL)}
+        saatSelesai={foto.selesaiCrop}
+        saatBatal={foto.batalCrop}
       />
     );
   }
@@ -288,13 +219,13 @@ function FormUbahProfil({
         </div>
       </div>
 
-      <Field salah={Boolean(salahFoto)}>
+      <Field salah={Boolean(foto.salah)}>
         <FieldLabel htmlFor="profil-foto">Foto profil (1:1)</FieldLabel>
         <input
           ref={inputBerkasRef}
           id="profil-foto"
           type="file"
-          accept={ALLOWED_AVATAR_TYPES.join(",")}
+          accept={foto.tipeDiizinkan.join(",")}
           className="sr-only"
           onChange={pilihBerkas}
         />
@@ -310,35 +241,30 @@ function FormUbahProfil({
             {adaFoto ? "Ganti foto" : "Pilih foto"}
           </TombolKertas>
 
-          {berkasMentah ? (
-            <TombolKertas
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setBerkasCrop(berkasMentah)}
-            >
+          {foto.berkasMentah ? (
+            <TombolKertas type="button" variant="secondary" size="sm" onClick={foto.potongUlang}>
               <Crop size={13} strokeWidth={2.2} aria-hidden="true" />
               Potong ulang
             </TombolKertas>
           ) : null}
 
           {adaFoto ? (
-            <button type="button" className="profil-ubah__hapus-foto" onClick={tandaiHapusFoto}>
+            <button type="button" className="profil-ubah__hapus-foto" onClick={foto.tandaiHapus}>
               <Trash2 size={13} aria-hidden="true" />
               Hapus foto
             </button>
           ) : null}
         </div>
 
-        {berkasSiap ? (
+        {foto.berkasSiap ? (
           <p className="profil-ubah__berkas">
-            Siap diunggah: <strong>{berkasSiap.name}</strong> ({formatUkuranBerkas(berkasSiap.size)}
-            )
+            Siap diunggah: <strong>{foto.berkasSiap.name}</strong> (
+            {formatUkuranBerkas(foto.berkasSiap.size)})
           </p>
         ) : null}
 
-        {salahFoto ? (
-          <FieldError>{salahFoto}</FieldError>
+        {foto.salah ? (
+          <FieldError>{foto.salah}</FieldError>
         ) : (
           <FieldHint>
             JPG, PNG, WEBP, atau GIF · dipotong otomatis 1:1. Foto Google dipakai saat pertama

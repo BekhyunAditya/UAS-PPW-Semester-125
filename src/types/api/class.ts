@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { ClassRole } from "./class-access";
 import { paginationSchema } from "./common";
+import { imageUrlSchema } from "./image";
 
 export const classStatusSchema = z.enum(["pending", "active", "rejected", "archived"]);
 export type ClassStatus = z.infer<typeof classStatusSchema>;
@@ -127,21 +128,9 @@ export const classStyleSchema = z
   .object({
     color: warnaHex,
     textColor: warnaHex,
-    logoUrl: z
-      .url({ protocol: /^https?$/, error: "logoUrl harus tautan http atau https." })
-      .max(2048, "logoUrl maksimal 2048 karakter.")
-      .nullable()
-      .optional(),
-    backgroundUrl: z
-      .url({ protocol: /^https?$/, error: "backgroundUrl harus tautan http atau https." })
-      .max(2048, "backgroundUrl maksimal 2048 karakter.")
-      .nullable()
-      .optional(),
-    bannerUrl: z
-      .url({ protocol: /^https?$/, error: "bannerUrl harus tautan http atau https." })
-      .max(2048, "bannerUrl maksimal 2048 karakter.")
-      .nullable()
-      .optional(),
+    logoUrl: imageUrlSchema("logoUrl").nullable().optional(),
+    backgroundUrl: imageUrlSchema("backgroundUrl").nullable().optional(),
+    bannerUrl: imageUrlSchema("bannerUrl").nullable().optional(),
   })
   .superRefine((isi, ctx) => {
     if (contrastRatio(isi.color, isi.textColor) < 4.5) {

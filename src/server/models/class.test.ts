@@ -469,3 +469,79 @@ describe("classModel", () => {
     },
   );
 });
+
+describe("gambar tema kelas", () => {
+  const gambar = { fileType: "image/webp", fileSize: 3, fileData: Buffer.from([1, 2, 3]) };
+
+  beforeEach(resetMysqlMock);
+
+  it("mengambil gambar tema berdasarkan kelas dan jenis", async () => {
+    queueResults(readResult(["image/webp", 3, Buffer.from([1, 2, 3])]));
+
+    await expect(classModel.findThemeImage(idKelas, "banner")).resolves.toMatchObject({
+      fileType: "image/webp",
+      fileSize: 3,
+    });
+    expect(executedSql()[0]).toContain("`class_theme_images`.`kind` = ?");
+  });
+
+  const style = { color: "#f5c542", textColor: "#1c1917", logoUrl: "/api/v1/x?v=1" };
+
+  it("menyimpan gambar, menghapus yang tidak dipakai, dan mengubah style dalam satu transaksi", async () => {
+    queueResults(
+      writeResult,
+      readResult(barisDariMySQL(idKelas)),
+      writeResult,
+      writeResult,
+      writeResult,
+      readResult(barisDariMySQL(idKelas)),
+      writeResult,
+    );
+
+    await expect(
+      classModel.saveTheme(idKelas, { style, unggahan: { logo: gambar }, hapus: ["banner"] }),
+    ).resolves.toMatchObject({ id: idKelas });
+
+    const urutan = executedSql();
+    expect(urutan[1]).toContain("for update");
+    const iInsert = urutan.findIndex((q) => q.includes("insert into `class_theme_images`"));
+    const iDelete = urutan.findIndex((q) => q.includes("delete from `class_theme_images`"));
+    const iUpdate = urutan.findIndex((q) => q.startsWith("update `classes`"));
+    expect(iInsert).toBeGreaterThan(1);
+    expect(iDelete).toBeGreaterThan(iInsert);
+    expect(iUpdate).toBeGreaterThan(iDelete);
+    expect(urutan.at(-1)).toBe("commit");
+  });
+
+  it("tidak menghapus apa pun bila daftar hapus kosong", async () => {
+    queueResults(
+      writeResult,
+      readResult(barisDariMySQL(idKelas)),
+      writeResult,
+      readResult(barisDariMySQL(idKelas)),
+      writeResult,
+    );
+
+    await classModel.saveTheme(idKelas, { style, unggahan: {}, hapus: [] });
+    expect(executedSql().some((q) => q.includes("class_theme_images"))).toBe(false);
+  });
+
+  it("menolak menyimpan tema ke kelas yang sudah diarsipkan", async () => {
+    const arsip = barisDariMySQL(idKelas);
+    arsip[3] = "archived";
+    queueResults(writeResult, readResult(arsip), writeResult);
+
+    await expect(
+      classModel.saveTheme(idKelas, { style, unggahan: { banner: gambar }, hapus: [] }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(executedSql().some((q) => q.includes("insert into `class_theme_images`"))).toBe(false);
+  });
+
+  it("menghapus seluruh gambar tema", async () => {
+    queueResults(writeResult);
+
+    await expect(classModel.removeAllThemeImages(idKelas)).resolves.toBeUndefined();
+    expect(executedSql()[0]).toContain("delete from `class_theme_images`");
+    expect(query.mock.calls[0][1]).toEqual([idKelas]);
+  });
+});

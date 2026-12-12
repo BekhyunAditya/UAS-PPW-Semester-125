@@ -1,14 +1,9 @@
 import "server-only";
 
 import { requireAuth } from "@/server/auth";
-import { NotFoundError, ValidationError } from "@/server/http";
+import { NotFoundError, readUploadedImage } from "@/server/http";
 import { profileModel, type Profile, type ProfileAvatar } from "@/server/models/profile";
-import {
-  ALLOWED_AVATAR_TYPES,
-  MAX_AVATAR_SIZE,
-  updateProfileSchema,
-  type ProfileDto,
-} from "@/types/api/profile";
+import { MAX_AVATAR_SIZE, updateProfileSchema, type ProfileDto } from "@/types/api/profile";
 
 function toProfileDto(row: Profile): ProfileDto {
   return {
@@ -20,10 +15,6 @@ function toProfileDto(row: Profile): ProfileDto {
     bio: row.bio ? row.bio : null,
     isSuperadmin: row.isSuperadmin,
   };
-}
-
-function tolakAvatar(pesan: string): never {
-  throw new ValidationError(pesan, { file: [pesan] });
 }
 
 export async function getProfile(): Promise<ProfileDto> {
@@ -65,26 +56,18 @@ export async function uploadProfileAvatar(bacaForm: () => Promise<FormData>): Pr
   const user = await requireAuth();
   const form = await bacaForm();
 
-  const foto = form.get("file");
-  if (!(foto instanceof File)) tolakAvatar("Kirim satu foto pada field file.");
-  if (foto.size === 0) tolakAvatar("Foto profil tidak boleh kosong.");
-  if (foto.size > MAX_AVATAR_SIZE) tolakAvatar("Ukuran foto profil maksimal 2 MB.");
-  if (!(ALLOWED_AVATAR_TYPES as readonly string[]).includes(foto.type)) {
-    tolakAvatar("Hanya foto JPG, PNG, WEBP, atau GIF yang didukung.");
-  }
-
-  const fileData = Buffer.from(await foto.arrayBuffer());
+  const foto = await readUploadedImage(form, {
+    maxSize: MAX_AVATAR_SIZE,
+    messages: {
+      missing: "Kirim satu foto pada field file.",
+      empty: "Foto profil tidak boleh kosong.",
+      tooLarge: "Ukuran foto profil maksimal 2 MB.",
+      type: "Hanya foto JPG, PNG, WEBP, atau GIF yang didukung.",
+    },
+  });
   const imageUrl = `/api/v1/users/${user.id}/avatar?v=${Date.now()}`;
 
-  const updatedRow = await profileModel.upsertAvatar(
-    user.id,
-    {
-      fileType: foto.type,
-      fileSize: foto.size,
-      fileData,
-    },
-    imageUrl,
-  );
+  const updatedRow = await profileModel.upsertAvatar(user.id, foto, imageUrl);
 
   if (!updatedRow) {
     throw new NotFoundError("Gagal menyimpan foto, profil tidak ditemukan.");

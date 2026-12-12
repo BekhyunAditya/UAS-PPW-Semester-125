@@ -1,11 +1,13 @@
 import "server-only";
 
-import { NotFoundError } from "@/server/http";
+import { NotFoundError, readUploadedImage } from "@/server/http";
 import { posterModel } from "@/server/models/poster";
 import { requireSuperadmin } from "@/server/permissions";
 import type { ListMeta } from "@/types/api/common";
+import { MAX_IMAGE_SIZE } from "@/types/api/image";
 import {
   createPosterSchema,
+  createPosterUploadSchema,
   posterQuerySchema,
   reorderPostersSchema,
   updatePosterSchema,
@@ -56,6 +58,78 @@ export async function createPoster(input: unknown): Promise<PosterDto> {
   // nilai awal dari database yang dipakai, bukan tebakan controller.
   const row = await posterModel.create({ title, imageUrl, isActive, sortOrder });
   return toPosterDto(row);
+}
+
+/** Path relatif (lihat `imageUrlSchema`); `?v=` membuat peramban tidak memakai gambar lama dari cache. */
+function posterImageUrl(posterId: string): string {
+  return `/api/v1/posters/${posterId}/image?v=${Date.now()}`;
+}
+
+const PESAN_GAMBAR_POSTER = {
+  missing: "Kirim satu gambar pada field file.",
+  empty: "Gambar poster tidak boleh kosong.",
+  tooLarge: "Ukuran gambar poster maksimal 5 MB.",
+  type: "Hanya gambar JPG, PNG, WEBP, atau GIF yang didukung.",
+} as const;
+
+/**
+ * Membuat poster baru sekaligus menyimpan gambar yang diunggah.
+ * Wewenang superadmin (PRD F11). Izin diperiksa sebelum body dibaca.
+ */
+export async function createPosterWithImage(bacaForm: () => Promise<FormData>): Promise<PosterDto> {
+  await requireSuperadmin();
+  const form = await bacaForm();
+
+  const { title, isActive, sortOrder } = createPosterUploadSchema.parse({
+    title: form.get("title"),
+    isActive: form.get("isActive") ?? undefined,
+    sortOrder: form.get("sortOrder") ?? undefined,
+  });
+  const gambar = await readUploadedImage(form, {
+    maxSize: MAX_IMAGE_SIZE,
+    messages: PESAN_GAMBAR_POSTER,
+  });
+
+  const id = crypto.randomUUID();
+  const row = await posterModel.createWithImage({
+    id,
+    title,
+    imageUrl: posterImageUrl(id),
+    isActive,
+    sortOrder,
+    image: gambar,
+  });
+
+  return toPosterDto(row);
+}
+
+/**
+ * Mengganti gambar poster yang sudah ada. Wewenang superadmin (PRD F11).
+ * Izin diperiksa sebelum body dibaca.
+ */
+export async function uploadPosterImage(
+  posterId: string,
+  bacaForm: () => Promise<FormData>,
+): Promise<PosterDto> {
+  await requireSuperadmin();
+  const form = await bacaForm();
+
+  const gambar = await readUploadedImage(form, {
+    maxSize: MAX_IMAGE_SIZE,
+    messages: PESAN_GAMBAR_POSTER,
+  });
+  const row = await posterModel.upsertImage(posterId, gambar, posterImageUrl(posterId));
+  if (!row) throw new NotFoundError("Poster tidak ditemukan.");
+
+  return toPosterDto(row);
+}
+
+/** Mengambil isi biner gambar poster. Poster aktif memang dapat dibaca publik. */
+export async function getPosterImage(posterId: string) {
+  const gambar = await posterModel.findImage(posterId);
+  if (!gambar) throw new NotFoundError("Gambar poster tidak ditemukan.");
+
+  return gambar;
 }
 
 /**

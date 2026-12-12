@@ -22,6 +22,11 @@ export type EditorFotoProps = {
   bentukLingkaran?: boolean;
   /** Lebar hasil ekspor dalam piksel (tinggi otomatis mengikuti rasio). */
   lebarOutput?: number;
+  /**
+   * Format hasil potongan. `auto` mempertahankan PNG (transparansi) dan memakai
+   * WebP untuk jenis lain; `webp` selalu memakai WebP agar berkas besar tetap kecil.
+   */
+  formatOutput?: "auto" | "webp";
   /** Judul ringkas di bagian atas editor. */
   judul?: string;
   /** Dipanggil ketika pengguna menyetujui hasil potongan. */
@@ -91,6 +96,7 @@ export function EditorFoto({
   pilihanRasio,
   bentukLingkaran = false,
   lebarOutput = 512,
+  formatOutput = "auto",
   judul = "Atur potongan foto",
   saatSelesai,
   saatBatal,
@@ -249,7 +255,12 @@ export function EditorFoto({
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
 
-      const mimeTarget = berkas.type === "image/png" ? "image/png" : "image/webp";
+      const mimeTarget =
+        formatOutput === "webp"
+          ? "image/webp"
+          : berkas.type === "image/png"
+            ? "image/png"
+            : "image/webp";
       const kualitas = mimeTarget === "image/png" ? undefined : 0.88;
 
       const blob = await new Promise<Blob | null>((resolve) => {

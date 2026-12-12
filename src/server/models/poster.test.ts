@@ -91,3 +91,81 @@ describe("posterModel", () => {
     expect(executedSql().at(-1)).toBe("rollback");
   });
 });
+
+describe("gambar poster", () => {
+  const gambar = { fileType: "image/webp", fileSize: 3, fileData: Buffer.from([1, 2, 3]) };
+
+  it("mengambil gambar berdasarkan posterId", async () => {
+    queueResults(readResult(["image/webp", 3, Buffer.from([1, 2, 3])]));
+
+    await expect(posterModel.findImage("poster")).resolves.toMatchObject({
+      fileType: "image/webp",
+      fileSize: 3,
+    });
+    expect(executedSql()[0]).toContain("`poster_images`.`poster_id` = ?");
+  });
+
+  it("membuat poster dan gambar dalam satu transaksi", async () => {
+    queueResults(
+      writeResult,
+      writeResult,
+      writeResult,
+      readResult([
+        "poster-baru",
+        "Poster Baru",
+        "https://klass.test/poster/poster-baru",
+        1,
+        0,
+        sampleTime,
+        sampleTime,
+      ]),
+      writeResult,
+    );
+
+    await expect(
+      posterModel.createWithImage({
+        id: "poster-baru",
+        title: "Poster Baru",
+        imageUrl: "https://klass.test/poster/poster-baru",
+        isActive: true,
+        sortOrder: 0,
+        image: gambar,
+      }),
+    ).resolves.toMatchObject({ id: "poster-baru", title: "Poster Baru" });
+    expect(executedSql().at(-1)).toBe("commit");
+    expect(executedSql().some((sql) => sql.includes("insert into `poster_images`"))).toBe(true);
+  });
+
+  it("mengganti gambar dan memperbarui image_url", async () => {
+    queueResults(
+      writeResult,
+      readResult(["poster"]),
+      writeResult,
+      writeResult,
+      readResult([
+        "poster",
+        "Poster Baru",
+        "https://klass.test/poster/poster?v=2",
+        1,
+        0,
+        sampleTime,
+        sampleTime,
+      ]),
+      writeResult,
+    );
+
+    await expect(
+      posterModel.upsertImage("poster", gambar, "https://klass.test/poster/poster?v=2"),
+    ).resolves.toMatchObject({ imageUrl: "https://klass.test/poster/poster?v=2" });
+    expect(executedSql().some((sql) => sql.startsWith("update `posters`"))).toBe(true);
+  });
+
+  it("mengembalikan null bila poster yang akan diganti tidak ada", async () => {
+    queueResults(writeResult, readResult(), writeResult);
+
+    await expect(
+      posterModel.upsertImage("hilang", gambar, "https://klass.test/poster/hilang"),
+    ).resolves.toBeNull();
+    expect(executedSql().at(-1)).toBe("commit");
+  });
+});

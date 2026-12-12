@@ -5,14 +5,55 @@ import { useState } from "react";
 import { Check, Palette, Sparkles } from "lucide-react";
 
 import { Dialog } from "@/components/shared/dialog";
-import { Field, FieldError, FieldHint, FieldInput, FieldLabel } from "@/components/shared/form";
+import { EditorFoto } from "@/components/shared/editor-foto";
+import { Field, FieldError, FieldInput, FieldLabel } from "@/components/shared/form";
+import { MedanFoto } from "@/components/shared/medan-foto";
 import { ToastRegion, useToast } from "@/components/shared/toast";
 import { TombolKertas } from "@/components/shared/tombol-kertas";
+import {
+  propsEditorFoto,
+  useEditorFoto,
+  type OpsiEditorFoto,
+} from "@/components/shared/use-editor-foto";
 import { api, ApiError } from "@/lib/api-client";
 import { contrastRatio, type ClassDto, type ClassStyle } from "@/types/api/class";
+import { MAX_IMAGE_SIZE } from "@/types/api/image";
 
 import { pesanField } from "./bantuan";
 import type { KelasInfo } from "./tipe";
+
+const OPSI_LOGO: OpsiEditorFoto = {
+  rasio: 1,
+  lebarOutput: 512,
+  judul: "Potong logo kelas (1:1)",
+  maksUkuranHasil: MAX_IMAGE_SIZE,
+};
+
+const OPSI_BANNER: OpsiEditorFoto = {
+  rasio: 3,
+  pilihanRasio: [
+    { label: "3:1", nilai: 3 },
+    { label: "2:1", nilai: 2 },
+    { label: "16:9", nilai: 16 / 9 },
+  ],
+  lebarOutput: 1600,
+  formatOutput: "webp",
+  judul: "Potong banner hero",
+  maksUkuranHasil: MAX_IMAGE_SIZE,
+};
+
+const OPSI_LATAR: OpsiEditorFoto = {
+  rasio: 16 / 9,
+  pilihanRasio: [
+    { label: "16:9", nilai: 16 / 9 },
+    { label: "3:2", nilai: 3 / 2 },
+    { label: "4:3", nilai: 4 / 3 },
+  ],
+  lebarOutput: 1920,
+  formatOutput: "webp",
+  judul: "Potong latar halaman",
+  maksUkuranHasil: MAX_IMAGE_SIZE,
+};
 
 const PRESET_TEMA = [
   { nama: "Kuning Klass", color: "#F5C542", textColor: "#1C1917" },
@@ -88,23 +129,57 @@ export function FormTemaKelas({
   const router = useRouter();
   const awal: ClassStyle | null = kelas.style;
 
+  const logo = useEditorFoto(OPSI_LOGO);
+  const banner = useEditorFoto(OPSI_BANNER);
+  const background = useEditorFoto(OPSI_LATAR);
+  const logoAwal = awal?.logoUrl ?? null;
+  const bannerAwal = awal?.bannerUrl ?? null;
+  const backgroundAwal = awal?.backgroundUrl ?? null;
+  const [urlTersimpan, setUrlTersimpan] = useState({
+    logo: logoAwal,
+    banner: bannerAwal,
+    background: backgroundAwal,
+  });
+
   const [color, setColor] = useState(awal?.color ?? "#F5C542");
   const [textColor, setTextColor] = useState(awal?.textColor ?? "#1C1917");
-  const [logoUrl, setLogoUrl] = useState(awal?.logoUrl ?? "");
-  const [bannerUrl, setBannerUrl] = useState(awal?.bannerUrl ?? "");
-  const [backgroundUrl, setBackgroundUrl] = useState(awal?.backgroundUrl ?? "");
-
   const [menyimpan, setMenyimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [salahColor, setSalahColor] = useState<string | null>(null);
   const [salahTextColor, setSalahTextColor] = useState<string | null>(null);
-  const [salahLogo, setSalahLogo] = useState<string | null>(null);
-  const [salahBanner, setSalahBanner] = useState<string | null>(null);
-  const [salahBg, setSalahBg] = useState<string | null>(null);
 
   const hexValid = HEX_REGEX.test(color) && HEX_REGEX.test(textColor);
   const rasio = hexValid ? contrastRatio(color, textColor) : 0;
   const kontrasLolos = hexValid && rasio >= 4.5;
+
+  /**
+   * Satu permintaan untuk seluruh tema: warna, gambar baru, dan gambar lama yang
+   * dipertahankan atau dihapus. Server menyimpan semuanya dalam satu transaksi, jadi
+   * menutup dialog tanpa menyimpan tidak mengubah gambar apa pun.
+   */
+  function buatFormTema(): FormData {
+    const form = new FormData();
+    form.append("color", color);
+    form.append("textColor", textColor);
+
+    const gambar = [
+      { kind: "logo", field: "logoUrl", kontrol: logo, url: urlTersimpan.logo },
+      { kind: "banner", field: "bannerUrl", kontrol: banner, url: urlTersimpan.banner },
+      {
+        kind: "background",
+        field: "backgroundUrl",
+        kontrol: background,
+        url: urlTersimpan.background,
+      },
+    ] as const;
+
+    for (const { kind, field, kontrol, url } of gambar) {
+      if (kontrol.berkasSiap) form.append(kind, kontrol.berkasSiap);
+      else if (!kontrol.hapus && url) form.append(field, url);
+      // Tidak dikirim sama sekali = gambar dihapus.
+    }
+    return form;
+  }
 
   async function simpan(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -114,41 +189,45 @@ export function FormTemaKelas({
     setGalat(null);
     setSalahColor(null);
     setSalahTextColor(null);
-    setSalahLogo(null);
-    setSalahBanner(null);
-    setSalahBg(null);
-
-    const payload: ClassStyle = {
-      color,
-      textColor,
-      logoUrl: logoUrl.trim() === "" ? null : logoUrl.trim(),
-      bannerUrl: bannerUrl.trim() === "" ? null : bannerUrl.trim(),
-      backgroundUrl: backgroundUrl.trim() === "" ? null : backgroundUrl.trim(),
-    };
+    logo.setSalah(null);
+    banner.setSalah(null);
+    background.setSalah(null);
 
     try {
-      await api<ClassDto>(`/classes/${kelas.id}/theme`, {
+      const { data } = await api<ClassDto>(`/classes/${kelas.id}/theme`, {
         method: "PATCH",
-        body: JSON.stringify(payload),
+        body: buatFormTema(),
       });
+
+      setUrlTersimpan({
+        logo: data.style?.logoUrl ?? null,
+        banner: data.style?.bannerUrl ?? null,
+        background: data.style?.backgroundUrl ?? null,
+      });
+      logo.reset();
+      banner.reset();
+      background.reset();
+
       router.refresh();
       saatSelesai("Tema kelas disimpan dan langsung diterapkan.");
     } catch (kesalahan) {
       if (kesalahan instanceof ApiError) {
-        const pColor = pesanField(kesalahan.details, "color");
-        const pText = pesanField(kesalahan.details, "textColor");
-        const pLogo = terjemahUrlZod(pesanField(kesalahan.details, "logoUrl"), "URL logo");
-        const pBanner = terjemahUrlZod(pesanField(kesalahan.details, "bannerUrl"), "URL banner");
-        const pBg = terjemahUrlZod(
-          pesanField(kesalahan.details, "backgroundUrl"),
-          "URL latar belakang",
-        );
+        const d = kesalahan.details;
+        const pColor = pesanField(d, "color");
+        const pText = pesanField(d, "textColor");
+        // Galat berkas memakai nama jenis (`logo`), galat alamat memakai nama field (`logoUrl`).
+        const pLogo = pesanField(d, "logo") ?? terjemahUrlZod(pesanField(d, "logoUrl"), "URL logo");
+        const pBanner =
+          pesanField(d, "banner") ?? terjemahUrlZod(pesanField(d, "bannerUrl"), "URL banner");
+        const pBg =
+          pesanField(d, "background") ??
+          terjemahUrlZod(pesanField(d, "backgroundUrl"), "URL latar belakang");
 
         if (pColor) setSalahColor(pColor);
         if (pText) setSalahTextColor(pText);
-        if (pLogo) setSalahLogo(pLogo);
-        if (pBanner) setSalahBanner(pBanner);
-        if (pBg) setSalahBg(pBg);
+        if (pLogo) logo.setSalah(pLogo);
+        if (pBanner) banner.setSalah(pBanner);
+        if (pBg) background.setSalah(pBg);
         if (!pColor && !pText && !pLogo && !pBanner && !pBg) {
           setGalat(kesalahan.message);
         }
@@ -158,6 +237,26 @@ export function FormTemaKelas({
     } finally {
       setMenyimpan(false);
     }
+  }
+
+  const cropAktif = logo.berkasCrop
+    ? { berkas: logo.berkasCrop, opsi: OPSI_LOGO, kontrol: logo }
+    : banner.berkasCrop
+      ? { berkas: banner.berkasCrop, opsi: OPSI_BANNER, kontrol: banner }
+      : background.berkasCrop
+        ? { berkas: background.berkasCrop, opsi: OPSI_LATAR, kontrol: background }
+        : null;
+
+  if (cropAktif) {
+    return (
+      <EditorFoto
+        key={`${cropAktif.berkas.name}-${cropAktif.berkas.size}-${cropAktif.berkas.lastModified}`}
+        berkas={cropAktif.berkas}
+        {...propsEditorFoto(cropAktif.opsi)}
+        saatSelesai={cropAktif.kontrol.selesaiCrop}
+        saatBatal={cropAktif.kontrol.batalCrop}
+      />
+    );
   }
 
   return (
@@ -274,61 +373,35 @@ export function FormTemaKelas({
         </div>
       ) : null}
 
-      <Field salah={Boolean(salahLogo)}>
-        <FieldLabel htmlFor="tema-logo">URL logo kelas (opsional)</FieldLabel>
-        <FieldInput
-          id="tema-logo"
-          type="url"
-          inputMode="url"
-          placeholder="https://…"
-          value={logoUrl}
-          disabled={nonaktif}
-          onChange={(e) => setLogoUrl(e.target.value)}
-        />
-        {salahLogo ? (
-          <FieldError>{salahLogo}</FieldError>
-        ) : (
-          <FieldHint>Kosongkan untuk menghapus logo.</FieldHint>
-        )}
-      </Field>
+      <MedanFoto
+        id="tema-logo"
+        label="Logo kelas (1:1)"
+        kontrol={logo}
+        urlAwal={urlTersimpan.logo}
+        bentuk="persegi"
+        nonaktif={nonaktif}
+        hint="Tampil di hero kelas dan kartu kelas. Klik Hapus gambar bila tidak ingin memakai logo."
+      />
 
-      <Field salah={Boolean(salahBanner)}>
-        <FieldLabel htmlFor="tema-banner">URL banner hero (opsional)</FieldLabel>
-        <FieldInput
-          id="tema-banner"
-          type="url"
-          inputMode="url"
-          placeholder="https://…"
-          value={bannerUrl}
-          disabled={nonaktif}
-          onChange={(e) => setBannerUrl(e.target.value)}
-        />
-        {salahBanner ? (
-          <FieldError>{salahBanner}</FieldError>
-        ) : (
-          <FieldHint>Tampil sebagai pita gambar di bagian atas hero kelas.</FieldHint>
-        )}
-      </Field>
+      <MedanFoto
+        id="tema-banner"
+        label="Banner hero"
+        kontrol={banner}
+        urlAwal={urlTersimpan.banner}
+        bentuk="lebar"
+        nonaktif={nonaktif}
+        hint="Pita gambar di bagian atas hero kelas. Rasio 3:1 disarankan."
+      />
 
-      <Field salah={Boolean(salahBg)}>
-        <FieldLabel htmlFor="tema-bg">URL latar halaman (opsional)</FieldLabel>
-        <FieldInput
-          id="tema-bg"
-          type="url"
-          inputMode="url"
-          placeholder="https://…"
-          value={backgroundUrl}
-          disabled={nonaktif}
-          onChange={(e) => setBackgroundUrl(e.target.value)}
-        />
-        {salahBg ? (
-          <FieldError>{salahBg}</FieldError>
-        ) : (
-          <FieldHint>
-            Ditampilkan sangat halus di balik kertas agar keterbacaan teks tetap terjaga.
-          </FieldHint>
-        )}
-      </Field>
+      <MedanFoto
+        id="tema-bg"
+        label="Latar halaman"
+        kontrol={background}
+        urlAwal={urlTersimpan.background}
+        bentuk="latar"
+        nonaktif={nonaktif}
+        hint="Ditampilkan sangat halus di balik kertas agar keterbacaan teks tetap terjaga."
+      />
 
       {galat ? <FieldError>{galat}</FieldError> : null}
 

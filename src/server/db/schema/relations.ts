@@ -1,10 +1,10 @@
 import { relations } from "drizzle-orm";
 
 import { accounts, sessions, users } from "./auth";
-import { classAdminInvites, classBans, classMembers, classes } from "./class";
+import { classAdminInvites, classBans, classMembers, classThemeImages, classes } from "./class";
 import { userAvatars, userProfiles } from "./profile";
 import { assignmentProgress, assignments, materials, subclassPj, subclasses } from "./subclass";
-import { pushSubscriptions } from "./website";
+import { posterImages, posters, pushSubscriptions } from "./website";
 
 /**
  * Relasi lintas-berkas dipusatkan di sini agar antarskemanya tetap satu arah
@@ -23,6 +23,26 @@ export const classesRelations = relations(classes, ({ one, many }) => ({
   adminInvites: many(classAdminInvites),
 
   subclasses: many(subclasses),
+
+  themeImages: many(classThemeImages),
+}));
+
+export const classThemeImagesRelations = relations(classThemeImages, ({ one }) => ({
+  class: one(classes, {
+    fields: [classThemeImages.classId],
+    references: [classes.id],
+  }),
+}));
+
+export const postersRelations = relations(posters, ({ one }) => ({
+  image: one(posterImages),
+}));
+
+export const posterImagesRelations = relations(posterImages, ({ one }) => ({
+  poster: one(posters, {
+    fields: [posterImages.posterId],
+    references: [posters.id],
+  }),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({

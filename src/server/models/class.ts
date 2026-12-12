@@ -3,11 +3,13 @@ import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 
 import { db } from "@/server/db";
 import { users } from "@/server/db/schema/auth";
-import { classMembers, classes } from "@/server/db/schema/class";
+import { classMembers, classThemeImages, classes } from "@/server/db/schema/class";
 import { materials, subclasses } from "@/server/db/schema/subclass";
 import { ConflictError, ValidationError } from "@/server/http/errors";
+import type { ThemeImageKind } from "@/types/api/image";
 
 import { generateInviteCode, sameInviteCode } from "./invite-code";
+import type { ImageData } from "./image";
 import { lockClass, lockEditableClass } from "./membership";
 import { paginate, isDuplicateEntry, type Pagination, type Transaction } from "./query";
 
@@ -215,6 +217,72 @@ export const classModel = {
       await (butuhKodeBaru ? withFreshInviteCode(ubah) : ubah());
       return readClassById(transaksi, id);
     });
+  },
+
+  /** Mengambil gambar tema kelas yang diunggah (logo, banner, atau latar). */
+  async findThemeImage(classId: string, kind: ThemeImageKind): Promise<ImageData | null> {
+    const [gambar] = await db
+      .select({
+        fileType: classThemeImages.fileType,
+        fileSize: classThemeImages.fileSize,
+        fileData: classThemeImages.fileData,
+      })
+      .from(classThemeImages)
+      .where(and(eq(classThemeImages.classId, classId), eq(classThemeImages.kind, kind)))
+      .limit(1);
+
+    return gambar ?? null;
+  },
+
+  /**
+   * Menyimpan tema kelas beserta gambar unggahannya dalam satu transaksi, supaya
+   * gambar baru, `classes.style`, dan pembersihan gambar lama selalu sejalan.
+   * Kelas dikunci lebih dulu; kelas yang diarsipkan ditolak 409.
+   *
+   * `unggahan`: gambar yang disimpan atau menggantikan yang lama.
+   * `hapus`: jenis gambar unggahan yang tidak lagi dipakai `style`.
+   */
+  async saveTheme(
+    classId: string,
+    {
+      style,
+      unggahan,
+      hapus,
+    }: {
+      style: ClassSettings["style"];
+      unggahan: Partial<Record<ThemeImageKind, ImageData>>;
+      hapus: readonly ThemeImageKind[];
+    },
+  ) {
+    return db.transaction(async (transaksi) => {
+      const kelas = await lockEditableClass(transaksi, classId);
+      if (!kelas) return null;
+
+      for (const [kind, image] of Object.entries(unggahan) as [ThemeImageKind, ImageData][]) {
+        await transaksi
+          .insert(classThemeImages)
+          .values({ classId, kind, ...image })
+          .onDuplicateKeyUpdate({
+            set: { fileType: image.fileType, fileSize: image.fileSize, fileData: image.fileData },
+          });
+      }
+
+      if (hapus.length > 0) {
+        await transaksi
+          .delete(classThemeImages)
+          .where(
+            and(eq(classThemeImages.classId, classId), inArray(classThemeImages.kind, [...hapus])),
+          );
+      }
+
+      await transaksi.update(classes).set({ style }).where(eq(classes.id, classId));
+      return readClassById(transaksi, classId);
+    });
+  },
+
+  /** Menghapus semua gambar tema, misalnya saat superadmin mereset tema. */
+  async removeAllThemeImages(classId: string) {
+    await db.delete(classThemeImages).where(eq(classThemeImages.classId, classId));
   },
 
   /**

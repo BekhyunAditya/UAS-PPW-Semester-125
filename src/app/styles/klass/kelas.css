@@ -3537,6 +3537,12 @@
   gap: var(--ds-space-3);
 }
 
+@media (max-width: 599px) {
+  .ds .kelas-dialog-dua-kolom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .ds .kelas-kosong--gabung {
   max-width: 560px;
   margin-inline: auto;

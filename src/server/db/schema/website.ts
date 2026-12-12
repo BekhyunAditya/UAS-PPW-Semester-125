@@ -1,8 +1,9 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { users } from "./auth";
 
 import {
   boolean,
+  check,
   int,
   mysqlTable,
   timestamp,
@@ -11,6 +12,8 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
+
+import { mediumblob } from "./columns";
 
 export const posters = mysqlTable(
   "posters",
@@ -33,6 +36,35 @@ export const posters = mysqlTable(
   },
   // Poster aktif untuk pengunjung, urut `sortOrder`.
   (table) => [index("posters_active_sort_idx").on(table.isActive, table.sortOrder)],
+);
+
+/**
+ * Gambar poster yang diunggah langsung dari komputer superadmin.
+ *
+ * `posters.image_url` tetap menjadi satu-satunya alamat yang dibaca frontend;
+ * saat gambar diunggah, kolom itu diarahkan ke `/api/v1/posters/{id}/image`.
+ */
+export const posterImages = mysqlTable(
+  "poster_images",
+  {
+    posterId: varchar("poster_id", { length: 36 })
+      .primaryKey()
+      .references(() => posters.id, { onDelete: "cascade" }),
+
+    fileType: varchar("file_type", { length: 50 }).notNull(),
+
+    fileSize: int("file_size").notNull(),
+
+    fileData: mediumblob("file_data").notNull(),
+
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    check(
+      "poster_images_file_size_check",
+      sql`${table.fileSize} > 0 AND ${table.fileSize} <= 5242880`,
+    ),
+  ],
 );
 
 export const pushSubscriptions = mysqlTable(
