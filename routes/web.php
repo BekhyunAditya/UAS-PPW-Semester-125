@@ -79,15 +79,8 @@ Route::put('/creator/{id}', [App\Http\Controllers\CreatorController::class, 'upd
 Route::delete('/creator/{id}', [App\Http\Controllers\CreatorController::class, 'destroy'])->name('creator.destroy');
 
 // Panel Admin & Kategori
-Route::get('/admin/transactions', [App\Http\Controllers\AdminTransactionController::class, 'index'])->name('admin.transactions');
-Route::post('/admin/transactions/{id}/approve', [App\Http\Controllers\AdminTransactionController::class, 'approve'])->name('admin.approve');
-Route::post('/admin/transactions/{id}/reject', [App\Http\Controllers\AdminTransactionController::class, 'reject'])->name('admin.reject');
-Route::post('/admin/categories', [App\Http\Controllers\AdminTransactionController::class, 'storeCategory'])->name('admin.categories.store');
-Route::delete('/admin/categories/{id}', [App\Http\Controllers\AdminTransactionController::class, 'destroyCategory'])->name('admin.categories.destroy');
-
 Route::get('/admin/transactions', [AdminTransactionController::class, 'index'])->name('admin.transactions');
 Route::post('/admin/transactions/{id}/approve', [AdminTransactionController::class, 'approve'])->name('admin.approve');
 Route::post('/admin/transactions/{id}/reject', [AdminTransactionController::class, 'reject'])->name('admin.reject');
-
-Route::post('/admin/categories', [App\Http\Controllers\AdminTransactionController::class, 'storeCategory'])->name('admin.categories.store');
-Route::delete('/admin/categories/{id}', [App\Http\Controllers\AdminTransactionController::class, 'destroyCategory'])->name('admin.categories.destroy');
+Route::post('/admin/categories', [AdminTransactionController::class, 'storeCategory'])->name('admin.categories.store');
+Route::delete('/admin/categories/{id}', [AdminTransactionController::class, 'destroyCategory'])->name('admin.categories.destroy');

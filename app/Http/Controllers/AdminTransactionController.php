@@ -118,11 +118,10 @@ class AdminTransactionController extends Controller
         }
 
         $trx = Transaction::with(['user', 'plan'])->findOrFail($id);
-        $updateData = ['status' => 'approved'];
-        if (Schema::hasColumn('transactions', 'verified_at')) {
-            $updateData['verified_at'] = now();
-        }
-        $trx->update($updateData);
+        $trx->update([
+            'status' => 'approved',
+            'verified_by' => Auth::id(),
+        ]);
 
         $expiredAt = Carbon::now()->addDays($trx->plan->duration_days);
         $trx->user->update([
@@ -133,18 +132,18 @@ class AdminTransactionController extends Controller
         return back()->with('success', 'Transaksi #' . $trx->id . ' disetujui. Akun ' . $trx->user->name . ' aktif VIP.');
     }
 
-    public function reject($id)
+    public function reject(Request $request, $id)
     {
         if (!Auth::check() || Auth::user()->role !== 'admin') {
             return redirect()->route('home');
         }
 
         $trx = Transaction::findOrFail($id);
-        $updateData = ['status' => 'rejected'];
-        if (Schema::hasColumn('transactions', 'verified_at')) {
-            $updateData['verified_at'] = now();
-        }
-        $trx->update($updateData);
+        $trx->update([
+            'status' => 'rejected',
+            'rejection_note' => $request->input('rejection_note', 'Bukti pembayaran tidak valid.'),
+            'verified_by' => Auth::id(),
+        ]);
 
         return back()->with('success', 'Transaksi #' . $trx->id . ' ditolak.');
     }

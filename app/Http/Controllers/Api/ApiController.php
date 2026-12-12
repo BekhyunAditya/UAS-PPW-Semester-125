@@ -460,7 +460,7 @@ class ApiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Resep tidak ditemukan.'], 404);
         }
 
-        $reviews = Review::with('user:id,name')->where('recipe_id', $id)->orderByDesc('id')->get();
+        // $reviews = Review::with('user:id,name')->where('recipe_id', $id)->orderByDesc('id')->get();
         return response()->json([
             'status' => 'success',
             'average_rating' => round((float) $reviews->avg('rating'), 1),

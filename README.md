@@ -19,5 +19,5 @@ Platform portal resep masakan Nusantara dan tutorial video memasak berbasis **La
 ## Konfigurasi & Langkah Menjalankan Aplikasi
 1. **Clone repositori atau ekstrak arsip proyek:**
    ```bash
-   git clone https://github.com/chikoo095/dapurnusantara-plus.git
+   git clone [https://github.com/chikoo095/dapurnusantara-plus.git](https://github.com/chikoo095/dapurnusantara-plus.git)
    cd dapurnusantara-plus
