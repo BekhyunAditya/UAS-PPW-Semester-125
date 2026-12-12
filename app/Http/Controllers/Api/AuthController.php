@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\TransientToken;
 
 class AuthController extends Controller
@@ -15,17 +17,24 @@ class AuthController extends Controller
     public function login(LoginRequest $request): UserResource|JsonResponse
     {
         $credentials = $request->validated();
-        $credentials['status'] = 'AKTIF';
+        $user = User::query()->where('nim', $credentials['nim'])->first();
 
-        if (! Auth::guard('web')->attempt($credentials)) {
+        if ($user === null || ! Hash::check($credentials['password'], $user->password)) {
             return response()->json([
-                'message' => 'NIM atau password salah, atau akun tidak aktif.',
+                'message' => 'NIM atau password salah',
             ], 422);
         }
 
+        if ($user->status !== 'AKTIF') {
+            return response()->json([
+                'message' => 'Akun tidak aktif.',
+            ], 403);
+        }
+
+        Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
-        return UserResource::make(Auth::guard('web')->user())
+        return UserResource::make($user)
             ->additional(['message' => 'Login berhasil.']);
     }
 

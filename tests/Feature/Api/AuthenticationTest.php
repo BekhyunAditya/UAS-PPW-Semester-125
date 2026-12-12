@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
@@ -21,6 +22,10 @@ beforeEach(function () {
         $table->integer('must_change_password')->default(1);
         $table->unsignedInteger('id_divisi')->nullable();
         $table->string('jabatan', 100)->nullable();
+    });
+
+    Route::middleware('role:ADMIN,SEKRETARIS')->get('/__tests/role-protected', function () {
+        return response()->json(['message' => 'Akses diberikan.']);
     });
 });
 
@@ -49,7 +54,7 @@ it('logs in an active user by NIM and returns their role', function () {
         ->assertJsonPath('data.role', 'ADMIN');
 });
 
-it('rejects login for an inactive user without authenticating them', function () {
+it('rejects login for an inactive user with correct credentials without authenticating them', function () {
     $user = User::factory()->create([
         'status' => 'NONAKTIF',
     ]);
@@ -59,8 +64,24 @@ it('rejects login for an inactive user without authenticating them', function ()
             'nim' => $user->nim,
             'password' => 'password',
         ])
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Akun tidak aktif.');
+
+    $this->assertGuest('web');
+});
+
+it('returns generic invalid credentials for an inactive user with a wrong password', function () {
+    $user = User::factory()->create([
+        'status' => 'NONAKTIF',
+    ]);
+
+    $this->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/login', [
+            'nim' => $user->nim,
+            'password' => 'wrong-password',
+        ])
         ->assertUnprocessable()
-        ->assertJsonPath('message', 'NIM atau password salah, atau akun tidak aktif.');
+        ->assertJsonPath('message', 'NIM atau password salah');
 
     $this->assertGuest('web');
 });
@@ -73,7 +94,8 @@ it('rejects invalid login credentials', function () {
             'nim' => $user->nim,
             'password' => 'wrong-password',
         ])
-        ->assertUnprocessable();
+        ->assertUnprocessable()
+        ->assertJsonPath('message', 'NIM atau password salah');
 
     $this->assertGuest('web');
 });
@@ -116,6 +138,32 @@ it('blocks inactive users from the me endpoint', function () {
         ->withHeader('Origin', 'http://localhost')
         ->getJson('/api/me')
         ->assertForbidden();
+});
+
+it('returns unauthorized for a role-protected route without authentication', function () {
+    $this->getJson('/__tests/role-protected')->assertUnauthorized();
+});
+
+it('forbids users whose role is not allowed on the route', function () {
+    $user = User::factory()->create([
+        'role' => 'STAFF',
+    ]);
+
+    $this->actingAs($user, 'web')
+        ->getJson('/__tests/role-protected')
+        ->assertForbidden()
+        ->assertJsonPath('message', 'Akses ditolak.');
+});
+
+it('allows users whose role is included in the route role list', function () {
+    $user = User::factory()->create([
+        'role' => 'SEKRETARIS',
+    ]);
+
+    $this->actingAs($user, 'web')
+        ->getJson('/__tests/role-protected')
+        ->assertOk()
+        ->assertJsonPath('message', 'Akses diberikan.');
 });
 
 it('logs out an authenticated user and clears the session', function () {
