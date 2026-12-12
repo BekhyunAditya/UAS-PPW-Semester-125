@@ -3,32 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="csrf-token" content="{{csrf_token}}">
   <title>Dashboard Admin - Gudang | Kleanly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../public/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../../public/css/Tampilan_Dashboard_Admin_Pesanan.css">
-  <link rel="stylesheet" href="../../../public/css/komponen.css">
-  <link rel="stylesheet" href="../../../public/css/admin.css">
-  <link rel="icon" type="image/x-icon" href="../../../public/img/Logo_Kleanly.png">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Pesanan.css">
+  <link rel="stylesheet" href="/css/komponen.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
 
   <nav>
     <div class="Logo">
-      <img src="../../../public/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+      <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
     </div>
     <ul class="nav-links">
-      <li><a href="Dashboard_Admin_Karyawan.html">Karyawan</a></li>
-      <li><a href="Dashboard_Admin_Penugasan.html">Penugasan</a></li>
-      <li><a href="Dashboard_Admin_Pesanan.html">Pesanan</a></li>
-      <li><a href="Dashboard_Admin_Gudang.html" class="nav-active">Gudang</a></li>
+      <li><a href="/admin/karyawan">Karyawan</a></li>
+      <li><a href="/admin/penugasan">Penugasan</a></li>
+      <li><a href="/admin/pesanan">Pesanan</a></li>
+      <li><a href="/admin/gudang" class="nav-active">Gudang</a></li>
     </ul>
     <div class="Akun">
       <p>{{nama_pengguna}}</p>
       <button class="btn-akun">
-        <img src="../../../public/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+        <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
       </button>
       <button type="button" class="btn-keluar" data-keluar>Keluar</button>
     </div>
@@ -88,7 +90,7 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-logo">
-        <img src="../../../public/assets/imgGroup480959551.png" alt="Kleanly">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
       </div>
       <nav class="footer-nav">
         <a href="#">Home</a>
@@ -98,18 +100,19 @@
         <a href="#">Testimoni</a>
       </nav>
       <div class="footer-socials">
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
       </div>
       <div class="footer-copyright">
-        <img src="../../../public/assets/imgCopyright.svg" alt="Copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
         <span>2026 Ilmu Komputer UNJ All rights reserved</span>
       </div>
     </div>
   </footer>
 
-  <script src="../../../public/js/admin_kalender.js"></script>
-  <script src="../../../public/js/admin_gudang.js"></script>
+  <script src="/js/admin_kalender.js"></script>
+  <script src="/js/admin_gudang.js"></script>
+  <script src="/js/sesi.js"></script>
 </body>
 </html>

@@ -111,9 +111,86 @@
         });
     }
 
-    // ---------- halaman konfirmasi ----------
+    // ---------- helper kartu pembayaran QRIS ----------
+    function tampilkanPembayaran(pesanan, info) {
+        var ringkasanCard = document.getElementById('ringkasanCard');
+        var pembayaranCard = document.getElementById('pembayaranCard');
+        var bayarKode = document.getElementById('bayarKode');
+        var bayarNominal = document.getElementById('bayarNominal');
+        var btnWa = document.getElementById('btnWaBukti');
+        var judul = document.getElementById('booking-title');
+
+        if (!ringkasanCard || !pembayaranCard) { return; }
+
+        ringkasanCard.hidden = true;
+        pembayaranCard.hidden = false;
+        if (judul) { judul.textContent = 'Pembayaran Kleanly'; }
+        if (bayarKode) { bayarKode.textContent = pesanan.kode || '-'; }
+
+        if (bayarNominal) {
+            bayarNominal.textContent = '';
+            bayarNominal.appendChild(document.createTextNode('Total Pembayaran: '));
+            var sTot = document.createElement('strong');
+            sTot.textContent = formatRupiah(pesanan.total_harga);
+            bayarNominal.appendChild(sTot);
+        }
+
+        if (btnWa) {
+            var waNum = (pesanan.whatsapp_admin || '6281234567890').replace(/[^0-9]/g, '');
+            var pesanWa = 'Halo Admin Kleanly, saya ingin mengirimkan bukti pembayaran untuk pesanan:\n' +
+                'Kode: ' + (pesanan.kode || '-') + '\n' +
+                'Nama: ' + (info.nama || '-') + '\n' +
+                'Layanan: ' + (info.layanan || '-') + '\n' +
+                'Jadwal: ' + (info.jadwal || '-') + '\n' +
+                'Total Pembayaran: ' + formatRupiah(pesanan.total_harga) + '\n\n' +
+                'Berikut saya lampirkan bukti pembayarannya.';
+            btnWa.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(pesanWa);
+        }
+    }
+
+    // ---------- halaman konfirmasi & pembayaran ----------
     var ringkasan = document.querySelectorAll('[data-isi]');
     if (ringkasan.length) {
+        var params = new URLSearchParams(window.location.search);
+        var pesananId = params.get('pesanan');
+
+        // Jika dibuka dari Riwayat (pesanan yang masih menunggu pembayaran)
+        if (pesananId) {
+            var ringkasanCardInit = document.getElementById('ringkasanCard');
+            var pembayaranCardInit = document.getElementById('pembayaranCard');
+            var bayarNominalInit = document.getElementById('bayarNominal');
+            if (ringkasanCardInit) { ringkasanCardInit.hidden = true; }
+            if (pembayaranCardInit) { pembayaranCardInit.hidden = false; }
+            if (bayarNominalInit) { bayarNominalInit.textContent = 'Memuat detail pembayaran...'; }
+
+            fetch(BASE + '/api/pesanan/' + encodeURIComponent(pesananId), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+                .then(function (res) {
+                    if (!res.ok || !res.b || !res.b.data) {
+                        pindah('/profil#riwayat');
+                        return;
+                    }
+                    var p = res.b.data;
+                    if (p.status !== 'menunggu_pembayaran') {
+                        pindah('/profil#riwayat');
+                        return;
+                    }
+                    var jadwal = (p.tanggal || '-') + (p.jam_mulai ? ' ' + String(p.jam_mulai).slice(0, 5) : '');
+                    tampilkanPembayaran(p, {
+                        nama: p.nama_pelanggan || '-',
+                        layanan: p.layanan_nama || p.jenis_tempat || '-',
+                        jadwal: jadwal
+                    });
+                })
+                .catch(function () {
+                    pindah('/profil#riwayat');
+                });
+            return;
+        }
+
         var data = wajibAda(['jenis_tempat', 'ukuran', 'kondisi', 'alamat']);
         if (!data) { return; }
 
@@ -167,12 +244,6 @@
 
                     tambahBaris('Layanan', est.layanan || '-');
                     tambahBaris('Total', formatRupiah(est.total_harga), true);
-                    if (est.skema_bayar === 'dp_pelunasan') {
-                        tambahBaris('DP', formatRupiah(est.dp));
-                        tambahBaris('Pelunasan', formatRupiah(est.pelunasan));
-                    } else {
-                        tambahBaris('Skema', 'Penuh di muka');
-                    }
 
                     var info = document.createElement('p');
                     info.style.fontSize = '0.76rem';
@@ -217,14 +288,11 @@
                         var b = res.b || {};
                         if (res.ok && b.data) {
                             try { sessionStorage.removeItem(KUNCI); } catch (e) {}
-                            catatan.style.color = '#15803d';
-                            catatan.style.fontWeight = '600';
-                            catatan.textContent = 'Pesanan ' + (b.data.kode ? b.data.kode + ' ' : '') +
-                                'berhasil dibuat! Menunggu konfirmasi pembayaran oleh admin.';
-                            catatan.hidden = false;
-                            setTimeout(function () {
-                                window.location.href = b.data.redirect || (BASE + '/profil#riwayat');
-                            }, 1200);
+                            tampilkanPembayaran(b.data, {
+                                nama: data.alamat.nama || '-',
+                                layanan: (data.jenis_tempat.label || '-') + ' (' + (data.ukuran.label || '-') + ')',
+                                jadwal: (data.alamat.tanggal || '-') + ' ' + (data.alamat.waktu || '')
+                            });
                             return;
                         }
 

@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="csrf-token" content="{{csrf_token}}">
     <title>Dashboard Admin - Penugasan</title>
-    <link rel="stylesheet" href="../../../public/css/bootstrap.min.css">
-    <link rel="stylesheet" href="../../../public/css/Tampilan_Dashboard_Admin_Penugasan.css">
-    <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Penugasan.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
     <nav>
@@ -14,10 +16,10 @@
             <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
         </div>
         <ul class="nav-links">
-            <li><a href="Dashboard_Admin_Karyawan.html">Karyawan</a></li>
-            <li><a href="Dashboard_Admin_Penugasan.html" class="nav-active">Penugasan</a></li>
-            <li><a href="Dashboard_Admin_Pesanan.html">Pesanan</a></li>
-            <li><a href="Dashboard_Admin_Gudang.html">Gudang</a></li>
+            <li><a href="/admin/karyawan">Karyawan</a></li>
+            <li><a href="/admin/penugasan" class="nav-active">Penugasan</a></li>
+            <li><a href="/admin/pesanan">Pesanan</a></li>
+            <li><a href="/admin/gudang">Gudang</a></li>
         </ul>
         <div class="Akun">
             <p>{{nama_pengguna}}</p>
@@ -498,5 +500,6 @@
 
         renderSemuaTampilan();
     </script>
+  <script src="/js/sesi.js"></script>
 </body>
 </html>

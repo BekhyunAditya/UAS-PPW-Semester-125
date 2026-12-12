@@ -38,3 +38,7 @@ $router->get('/api/riwayat',           [PesananController::class, 'riwayat'],  [
 $router->post('/api/pesanan/estimasi', [PesananController::class, 'estimasi'], ['auth']);
 $router->post('/api/pesanan',          [PesananController::class, 'store'],    ['auth', 'role:pelanggan', 'csrf']);
 $router->get('/api/pesanan/{id}',      [PesananController::class, 'show'],     ['auth']);
+
+// Admin: daftar pesanan & konfirmasi pembayaran
+$router->get('/api/admin/pesanan',                  [PesananController::class, 'adminIndex'], ['auth', 'role:admin']);
+$router->post('/api/admin/pesanan/{id}/konfirmasi', [PesananController::class, 'konfirmasi'], ['auth', 'role:admin', 'csrf']);
