@@ -9,7 +9,6 @@
     <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
 </head>
 <body>
-    <!-- NAVBAR (Reused) -->
     <nav>
         <div class="Logo">
             <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
@@ -17,14 +16,15 @@
         <ul class="nav-links">
             <li><a href="#">Karyawan</a></li>
             <li><a href="Dashboard_Admin_Penugasan.html">Penugasan</a></li>
-            <li><a href="Dashboard_Admin_Pesanan.html">Pesanan</a></li>
+            <li><a href="Dashboard_Admin_Pesanan.html" class="nav-active">Pesanan</a></li>
             <li><a href="#">Gudang</a></li>
         </ul>
         <div class="Akun">
-            <p>Admin-1</p>
-            <button type="button" class="btn-akun">
+            <p>{{nama_pengguna}}</p>
+            <button class="btn-akun">
                 <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
             </button>
+            <button type="button" class="btn-keluar" data-keluar>Keluar</button>
         </div>
     </nav>
 
