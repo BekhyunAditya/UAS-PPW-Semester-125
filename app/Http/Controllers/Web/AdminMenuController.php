@@ -83,7 +83,9 @@ class AdminMenuController extends Controller
             'harga' => isset($validated['harga']) ? (int) $validated['harga'] : $menu->harga,
             'rating' => $validated['rating'] ?? $menu->rating,
             'gambar' => array_key_exists('gambar', $validated) ? ($validated['gambar'] ?: null) : $menu->gambar,
-            'is_tersedia' => $request->boolean('is_tersedia'),
+            'is_tersedia' => array_key_exists('is_tersedia', $validated)
+                ? (bool) $validated['is_tersedia']
+                : $menu->is_tersedia,
         ]);
 
         return redirect()

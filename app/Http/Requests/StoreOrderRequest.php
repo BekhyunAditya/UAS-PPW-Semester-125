@@ -31,7 +31,7 @@ class StoreOrderRequest extends FormRequest
         return [
             'pickup_time' => ['required', 'string', Rule::in(Order::PICKUP_TIMES)],
             'catatan' => ['nullable', 'string', 'max:500'],
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
             'items.*.menu_id' => ['required', 'integer', 'distinct', 'exists:menus,id'],
             'items.*.qty' => ['required', 'integer', 'min:1', 'max:50'],
         ];
@@ -51,6 +51,7 @@ class StoreOrderRequest extends FormRequest
             'items.required' => 'Keranjang pesanan tidak boleh kosong.',
             'items.array' => 'Format daftar item pesanan tidak valid.',
             'items.min' => 'Minimal pilih 1 menu untuk melakukan preorder.',
+            'items.max' => 'Maksimal 50 jenis menu dalam satu pesanan.',
             'items.*.menu_id.required' => 'ID menu pada setiap item wajib diisi.',
             'items.*.menu_id.integer' => 'ID menu harus berupa angka.',
             'items.*.menu_id.distinct' => 'Menu yang sama tidak boleh dikirim dua kali; gabungkan jumlah qty-nya.',

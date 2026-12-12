@@ -36,8 +36,17 @@ class OrderApiController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'tanggal' => ['sometimes', 'date_format:Y-m-d'],
+            'status' => ['sometimes', 'string', \Illuminate\Validation\Rule::in([
+                Order::STATUS_DITERIMA, Order::STATUS_DISIAPKAN, Order::STATUS_SIAP_DIAMBIL,
+                Order::STATUS_SELESAI, Order::STATUS_DIBATALKAN,
+            ])],
+            'all' => ['sometimes', 'boolean'],
+            'active' => ['sometimes', 'boolean'],
+        ]);
         $user = $request->user();
-        $status = $request->query('status');
+        $status = $validated['status'] ?? null;
 
         $query = Order::query()->with([
             'user:id,nama,email,nomor_induk,role',
@@ -47,7 +56,7 @@ class OrderApiController extends Controller
         if ($user->isAdmin()) {
             // Default untuk dapur: menampilkan antrean harian hari ini (kecuali ?all=1)
             if (! $request->boolean('all')) {
-                $tanggal = $request->query('tanggal', now()->toDateString());
+                $tanggal = $validated['tanggal'] ?? now()->toDateString();
                 $query->whereDate('tanggal_pesan', $tanggal);
             }
             $query->orderBy('id');
@@ -101,7 +110,8 @@ class OrderApiController extends Controller
      */
     public function show(Request $request, string $kode): JsonResponse
     {
-        $order = $this->orderService->findByKode($kode, $request->query('tanggal'));
+        $filters = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
+        $order = $this->orderService->findByKode($kode, $filters['tanggal'] ?? null);
 
         if (! $order) {
             return $this->errorResponse(
@@ -131,7 +141,8 @@ class OrderApiController extends Controller
      */
     public function updateStatus(UpdateOrderStatusRequest $request, string $kode): JsonResponse
     {
-        $order = $this->orderService->findByKode($kode, $request->query('tanggal'));
+        $filters = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
+        $order = $this->orderService->findByKode($kode, $filters['tanggal'] ?? null);
 
         if (! $order) {
             return $this->errorResponse(
@@ -162,7 +173,8 @@ class OrderApiController extends Controller
      */
     public function destroy(Request $request, string $kode): JsonResponse
     {
-        $order = $this->orderService->findByKode($kode, $request->query('tanggal'));
+        $filters = $request->validate(['tanggal' => ['sometimes', 'date_format:Y-m-d']]);
+        $order = $this->orderService->findByKode($kode, $filters['tanggal'] ?? null);
 
         if (! $order) {
             return $this->errorResponse(

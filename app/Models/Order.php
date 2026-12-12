@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Model Order (Layer Model dalam arsitektur MVC).
@@ -119,17 +120,32 @@ class Order extends Model
      */
     public static function generateKodeAntrean(string $tanggalPesan): string
     {
-        $lastOrder = self::query()
-            ->whereDate('tanggal_pesan', $tanggalPesan)
-            ->orderByDesc('id')
+        // Baris counter dibuat secara idempoten. Setelah itu baris tanggal tersebut
+        // dikunci sehingga checkout bersamaan memperoleh nomor berbeda.
+        DB::table('daily_queue_counters')->insertOrIgnore([
+            'tanggal' => $tanggalPesan,
+            'last_number' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $counter = DB::table('daily_queue_counters')
+            ->where('tanggal', $tanggalPesan)
             ->lockForUpdate()
             ->first();
 
-        $nextNumber = 1;
-
-        if ($lastOrder && preg_match('/^#A(\d+)$/', $lastOrder->kode_antrean, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
+        if (! $counter) {
+            throw new \RuntimeException('Counter antrean harian gagal dibuat.');
         }
+
+        $nextNumber = ((int) $counter->last_number) + 1;
+
+        DB::table('daily_queue_counters')
+            ->where('tanggal', $tanggalPesan)
+            ->update([
+                'last_number' => $nextNumber,
+                'updated_at' => now(),
+            ]);
 
         return sprintf('#A%03d', $nextNumber);
     }

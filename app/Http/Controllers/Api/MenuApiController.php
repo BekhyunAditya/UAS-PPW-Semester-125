@@ -94,7 +94,8 @@ class MenuApiController extends Controller
         }
 
         $validated = $request->validated();
-        $menu->update($validated);
+        // PATCH/PUT parsial tidak boleh menghapus atau mengubah field yang tidak dikirim.
+        $menu->fill($validated)->save();
 
         return $this->successResponse(
             $menu->fresh(),

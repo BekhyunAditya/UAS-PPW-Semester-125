@@ -38,7 +38,7 @@ class StoreMenuRequest extends FormRequest
             'harga' => [...$requiredRule, 'integer', 'min:500', 'max:1000000'],
             'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
             'gambar' => ['nullable', 'string', 'max:255'],
-            'is_tersedia' => ['nullable', 'boolean'],
+            'is_tersedia' => ['sometimes', 'boolean'],
         ];
     }
 

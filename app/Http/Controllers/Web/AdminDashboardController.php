@@ -28,8 +28,15 @@ class AdminDashboardController extends Controller
      */
     public function index(Request $request): View
     {
-        $tanggal = $request->query('tanggal', now()->toDateString());
-        $statusFilter = $request->query('status', 'aktif');
+        $validated = $request->validate([
+            'tanggal' => ['sometimes', 'date_format:Y-m-d'],
+            'status' => ['sometimes', 'string', \Illuminate\Validation\Rule::in([
+                'aktif', 'semua', Order::STATUS_DITERIMA, Order::STATUS_DISIAPKAN,
+                Order::STATUS_SIAP_DIAMBIL, Order::STATUS_SELESAI, Order::STATUS_DIBATALKAN,
+            ])],
+        ]);
+        $tanggal = $validated['tanggal'] ?? now()->toDateString();
+        $statusFilter = $validated['status'] ?? 'aktif';
 
         $dailyOrders = Order::query()
             ->with(['user:id,nama,nomor_induk,email', 'items.menu:id,nama_menu,kategori'])

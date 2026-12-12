@@ -130,27 +130,31 @@ class OrderService
      */
     public function updateStatus(Order $order, string $targetStatus): Order
     {
-        if (! $order->canTransitionTo($targetStatus)) {
-            $nextAllowed = $order->nextStatus();
+        return DB::transaction(function () use ($order, $targetStatus): Order {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-            if ($nextAllowed === null) {
+            if (! $lockedOrder->canTransitionTo($targetStatus)) {
+                $nextAllowed = $lockedOrder->nextStatus();
+
+                if ($nextAllowed === null) {
+                    throw new DomainException(
+                        "Pesanan {$lockedOrder->kode_antrean} sudah berstatus '{$lockedOrder->status}' dan tidak dapat diubah lagi."
+                    );
+                }
+
                 throw new DomainException(
-                    "Pesanan {$order->kode_antrean} sudah berstatus '{$order->status}' dan tidak dapat diubah lagi."
+                    "Transisi status tidak valid untuk pesanan {$lockedOrder->kode_antrean}. "
+                    ."Status saat ini '{$lockedOrder->status}', tahap selanjutnya yang diizinkan adalah '{$nextAllowed}'."
                 );
             }
 
-            throw new DomainException(
-                "Transisi status tidak valid untuk pesanan {$order->kode_antrean}. "
-                ."Status saat ini '{$order->status}', tahap selanjutnya yang diizinkan adalah '{$nextAllowed}'."
-            );
-        }
+            $lockedOrder->update(['status' => $targetStatus]);
 
-        $order->update(['status' => $targetStatus]);
-
-        return $order->fresh([
-            'user:id,nama,email,nomor_induk,role',
-            'items.menu:id,nama_menu,kategori,harga,gambar',
-        ]);
+            return $lockedOrder->load([
+                'user:id,nama,email,nomor_induk,role',
+                'items.menu:id,nama_menu,kategori,harga,gambar',
+            ]);
+        });
     }
 
     /**
@@ -160,19 +164,23 @@ class OrderService
      */
     public function cancelOrder(Order $order): Order
     {
-        if (! $order->canBeCancelled()) {
-            throw new DomainException(
-                "Pesanan {$order->kode_antrean} tidak dapat dibatalkan karena status saat ini sudah '{$order->status}'. "
-                ."Pembatalan hanya diperbolehkan saat status masih 'diterima'."
-            );
-        }
+        return DB::transaction(function () use ($order): Order {
+            $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
-        $order->update(['status' => Order::STATUS_DIBATALKAN]);
+            if (! $lockedOrder->canBeCancelled()) {
+                throw new DomainException(
+                    "Pesanan {$lockedOrder->kode_antrean} tidak dapat dibatalkan karena status saat ini sudah '{$lockedOrder->status}'. "
+                    ."Pembatalan hanya diperbolehkan saat status masih 'diterima'."
+                );
+            }
 
-        return $order->fresh([
-            'user:id,nama,email,nomor_induk,role',
-            'items.menu:id,nama_menu,kategori,harga,gambar',
-        ]);
+            $lockedOrder->update(['status' => Order::STATUS_DIBATALKAN]);
+
+            return $lockedOrder->load([
+                'user:id,nama,email,nomor_induk,role',
+                'items.menu:id,nama_menu,kategori,harga,gambar',
+            ]);
+        });
     }
 
     /**
