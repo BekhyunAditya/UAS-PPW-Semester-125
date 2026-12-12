@@ -10,6 +10,29 @@ class Auth
     public static function mulai(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
+            $savePath = (string) session_save_path();
+            $dir = strpos($savePath, ';') !== false ? substr($savePath, strrpos($savePath, ';') + 1) : $savePath;
+            $bisaTulis = false;
+            if ($dir !== '' && is_dir($dir)) {
+                $probe = rtrim($dir, '/\\') . DIRECTORY_SEPARATOR . '.kl_probe_' . bin2hex(random_bytes(4));
+                $fp = @fopen($probe, 'xb');
+                if ($fp !== false) {
+                    fclose($fp);
+                    @unlink($probe);
+                    $bisaTulis = true;
+                }
+            }
+            if (!$bisaTulis) {
+                $fallback = defined('BASE_PATH')
+                    ? BASE_PATH . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'sessions'
+                    : sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'kleanly_sessions';
+                if (!is_dir($fallback)) {
+                    @mkdir($fallback, 0700, true);
+                }
+                if (is_dir($fallback)) {
+                    session_save_path($fallback);
+                }
+            }
             session_set_cookie_params([
                 'httponly' => true,     // cookie tidak bisa dibaca JavaScript
                 'samesite' => 'Lax',    // mengurangi risiko CSRF dari situs lain
@@ -27,6 +50,14 @@ class Auth
             'nama' => $user['nama'],
             'role' => $user['role'],
         ];
+    }
+
+    /** Menyegarkan nama di sesi setelah profil diubah. */
+    public static function perbaruiNama(string $nama): void
+    {
+        if (isset($_SESSION['pengguna'])) {
+            $_SESSION['pengguna']['nama'] = $nama;
+        }
     }
 
     public static function keluar(): void

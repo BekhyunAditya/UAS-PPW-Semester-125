@@ -1,12 +1,17 @@
 <?php
 /**
  * config/database.php — koneksi database.
- * Nilai di bawah adalah bawaan XAMPP. Jangan commit password asli ke GitHub.
+ * Nilai di bawah memakai 127.0.0.1 agar koneksi TCP bekerja konsisten di Windows & Linux.
+ * Bisa ditimpa lewat environment variable (DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS)
+ * atau file config/database.local.php yang tidak di-push ke Git.
  */
-return [
-    'host' => 'localhost',
-    'port' => 3306,
-    'nama' => 'kleanly',
-    'user' => 'root',
-    'pass' => '',
+$bawaan = [
+    'host' => getenv('DB_HOST') ?: '127.0.0.1',
+    'port' => (int) (getenv('DB_PORT') ?: 3306),
+    'nama' => getenv('DB_NAME') ?: 'kleanly',
+    'user' => getenv('DB_USER') ?: 'root',
+    'pass' => getenv('DB_PASS') !== false ? getenv('DB_PASS') : '',
 ];
+
+$lokal = __DIR__ . '/database.local.php';
+return is_file($lokal) ? array_merge($bawaan, require $lokal) : $bawaan;

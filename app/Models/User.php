@@ -26,6 +26,41 @@ class User extends Model
         return (int) Database::koneksi()->lastInsertId();
     }
 
+    /** Mengubah nama dan nomor HP (boleh null). Email, peran, dan password tidak dapat diubah di sini. */
+    public static function perbaruiProfil(int $id, string $nama, ?string $noHp): void
+    {
+        Database::kueri('UPDATE users SET nama = ?, no_hp = ? WHERE id = ?', [$nama, $noHp, $id]);
+    }
+
+    /** True jika tabel users sudah memiliki kolom alamat. */
+    public static function punyaKolomAlamat(): bool
+    {
+        static $ada = null;
+        if ($ada === null) {
+            $ada = (bool) Database::kueri("SHOW COLUMNS FROM users LIKE 'alamat'")->fetch();
+        }
+        return $ada;
+    }
+
+    /** Memperbarui alamat pengguna di DB jika kolom alamat tersedia; mengembalikan true jika tersimpan di DB. */
+    public static function perbaruiAlamat(int $id, string $alamat): bool
+    {
+        if (!self::punyaKolomAlamat()) {
+            return false;
+        }
+        Database::kueri('UPDATE users SET alamat = ? WHERE id = ?', [$alamat, $id]);
+        return true;
+    }
+
+    /** Mengubah password pengguna. */
+    public static function perbaruiPassword(int $id, string $passwordBaru): void
+    {
+        Database::kueri(
+            'UPDATE users SET password_hash = ? WHERE id = ?',
+            [password_hash($passwordBaru, PASSWORD_DEFAULT), $id]
+        );
+    }
+
     /** Mengembalikan data pengguna jika email dan password cocok, selain itu null. */
     public static function verifikasi(string $email, string $password): ?array
     {

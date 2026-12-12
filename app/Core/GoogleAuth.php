@@ -60,7 +60,7 @@ class GoogleAuth
             $nama = explode('@', $email)[0];
         }
 
-        return ['google_id' => $sub, 'email' => $email, 'nama' => mb_substr($nama, 0, 100)];
+        return ['google_id' => $sub, 'email' => $email, 'nama' => mb_substr($nama, 0, 64)];
     }
 
     /** GET JSON. null = Google menolak token (4xx / error). Exception = tidak bisa terhubung. */

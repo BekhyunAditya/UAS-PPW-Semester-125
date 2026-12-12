@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
     <title>Dashboard Admin - Pesanan</title>
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Pesanan.css">
-    <link rel="icon" type="image/x-icon" href="img/Logo_Kleanly.png">
+    <link rel="stylesheet" href="/css/komponen.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
     <nav>
@@ -20,10 +22,11 @@
             <li><a href="#">Gudang</a></li>
         </ul>
         <div class="Akun">
-            <p>Admin-1</p>
+            <p>{{nama_pengguna}}</p>
             <button class="btn-akun">
                 <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
             </button>
+            <button type="button" class="btn-keluar" data-keluar>Keluar</button>
         </div>
     </nav>
 
@@ -60,7 +63,7 @@
         <div class="Pesanan-card-fluid d-flex px-3 gap-5">
             <div class="informasi-card-fluid d-flex ">
                 <div class="profil-account">
-                    <img src="img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+                    <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
                     <p>Mas Mufti</p>
                     <p>0812984396242</p>
                 </div>
@@ -116,7 +119,7 @@
         <div class="Pesanan-card-fluid d-flex px-3 gap-5">
             <div class="informasi-card-fluid d-flex ">
                 <div class="profil-account">
-                    <img src="img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+                    <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
                     <p>Mas Mufti</p>
                     <p>0812984396242</p>
                 </div>
@@ -186,6 +189,7 @@
         <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved  </p>
     </footer>
 
+    <script src="/js/sesi.js"></script>
     <script>
         const monthYearEl = document.getElementById("monthYear");
         const calendarDaysEl = document.getElementById("calendarDays");

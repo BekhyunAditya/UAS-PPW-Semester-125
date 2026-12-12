@@ -1,0 +1,12 @@
+/* Komponen kecil yang dipakai beberapa halaman */
+.profile-menu-disabled { opacity: .5; pointer-events: none; cursor: not-allowed; }
+.btn-keluar {
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 20px;
+    padding: 4px 16px;
+    font: inherit;
+    font-size: .85em;
+    cursor: pointer;
+}
+.btn-keluar:hover { background: rgba(0, 0, 0, .06); }

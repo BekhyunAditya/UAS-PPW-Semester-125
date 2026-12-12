@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="base-url" content="{{base_url}}">
+  <meta name="csrf-token" content="{{csrf_token}}">
   <title>Booking Kleanly - Ringkasan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,7 +19,7 @@
   <header class="navbar">
     <div class="navbar__inner">
       <!-- Brand Logo -->
-      <a href="#" class="brand" aria-label="Kleanly Home">
+      <a href="/beranda" class="brand" aria-label="Kleanly Home">
         <span class="brand__text">KLEANLY</span>
         <svg
           class="brand__swoosh"
@@ -41,16 +43,16 @@
 
       <!-- Navigation Links -->
       <nav class="nav" aria-label="Menu Utama">
-        <a href="#" class="nav__link">Home</a>
-        <a href="#" class="nav__link">Layanan</a>
-        <a href="#" class="nav__link nav__link--active" aria-current="page">Booking</a>
-        <a href="#" class="nav__link">Kepegawaian</a>
-        <a href="#" class="nav__link">Testimoni</a>
+        <a href="/beranda" class="nav__link">Home</a>
+        <a href="/layanan" class="nav__link">Layanan</a>
+        <a href="/booking/rumah" class="nav__link nav__link--active" aria-current="page">Booking</a>
+        <a href="/kepegawaian" class="nav__link">Kepegawaian</a>
+        <a href="/beranda#testimoni" class="nav__link">Testimoni</a>
       </nav>
 
       <!-- User Profile -->
-      <div class="user-profile">
-        <span class="user-profile__name">user1234</span>
+      <a href="/profil" class="user-profile" style="text-decoration:none;color:inherit" title="Profil saya">
+        <span class="user-profile__name">{{nama_pengguna}}</span>
         <div class="user-profile__avatar" aria-hidden="true">
           <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="20" cy="20" r="20" fill="#E2E8F0" />
@@ -61,7 +63,7 @@
             />
           </svg>
         </div>
-      </div>
+      </a>
     </div>
   </header>
 
@@ -75,9 +77,9 @@
         <div class="summary-col">
           <h2 class="summary-col__title">Informasi</h2>
           <div class="summary-col__body">
-            <p>Tipe Lokasi <strong>Rumah</strong></p>
-            <p>Ukuran <strong>Sedang</strong></p>
-            <p>Tingkat Kotor <strong>Kecil</strong></p>
+            <p>Tipe Lokasi <strong data-isi="jenis_tempat">-</strong></p>
+            <p>Ukuran <strong data-isi="ukuran">-</strong></p>
+            <p>Tingkat Kotor <strong data-isi="kondisi">-</strong></p>
           </div>
         </div>
 
@@ -87,10 +89,10 @@
         <div class="summary-col">
           <h2 class="summary-col__title">Tahapan Pembersihan</h2>
           <div class="summary-col__body">
-            <p>Jumlah Petugas <strong>2 (Dua)</strong></p>
-            <p>Alamat <strong>Jakarta Barat</strong></p>
-            <p>Tanggal <strong>17 - 08 - 2026</strong></p>
-            <p>Waktu <strong>14:00 - 17:00</strong></p>
+            <p>Jumlah Petugas <strong>Ditentukan admin</strong></p>
+            <p>Alamat <strong data-isi="alamat">-</strong></p>
+            <p>Tanggal <strong data-isi="tanggal">-</strong></p>
+            <p>Waktu <strong data-isi="waktu">-</strong></p>
           </div>
         </div>
 
@@ -99,19 +101,17 @@
         <!-- Kolom 3: Subtotal Biaya -->
         <div class="summary-col summary-col--subtotal">
           <h2 class="summary-col__title">Subtotal Biaya</h2>
-          <div class="summary-col__body summary-col__body--notice">
-            <p>
-              PERHITUNGAN MASIH<br />
-              DALAM TAHAP PERGANTIAN<br />
-              OLEH DEVELOPER
-            </p>
+          <div class="summary-col__body" id="estimasiBiaya">
+            <p>Menghitung estimasi biaya...</p>
           </div>
           <div class="summary-col__action">
-            <button type="button" class="btn-lanjut">Lanjut</button>
+            <button type="button" class="btn-lanjut" id="btnLanjut">Lanjut</button>
           </div>
+          <p id="catatanLanjut" role="status" hidden style="margin-top:10px;font-size:13px;line-height:1.4;width:100%;text-align:right"></p>
         </div>
       </article>
     </section>
   </main>
+  <script src="/js/booking.js"></script>
 </body>
 </html>

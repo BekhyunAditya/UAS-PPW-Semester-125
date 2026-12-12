@@ -18,8 +18,15 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `schema`
+-- Database: `kleanly`
 --
+-- Catatan perubahan (login Google): tabel `users` memiliki kolom `google_id`, serta
+-- `password_hash` dan `no_hp` boleh kosong (akun yang dibuat lewat Google tidak punya
+-- password dan belum tentu punya nomor HP; pelanggan bisa melengkapi di halaman Profil).
+--
+
+CREATE DATABASE IF NOT EXISTS `kleanly` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `kleanly`;
 
 -- --------------------------------------------------------
 
@@ -381,8 +388,10 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `email` varchar(255) NOT NULL,
   `nama` varchar(64) NOT NULL,
-  `password_hash` varchar(255) NOT NULL,
-  `no_hp` varchar(32) NOT NULL,
+  `password_hash` varchar(255) DEFAULT NULL,
+  `no_hp` varchar(32) DEFAULT NULL,
+  `alamat` varchar(255) DEFAULT NULL,
+  `google_id` varchar(64) DEFAULT NULL,
   `role` enum('pelanggan','admin','petugas') DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -554,7 +563,8 @@ ALTER TABLE `ulasan`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
+  ADD UNIQUE KEY `email` (`email`),
+  ADD UNIQUE KEY `google_id` (`google_id`);
 
 --
 -- AUTO_INCREMENT for dumped tables

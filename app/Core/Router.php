@@ -84,7 +84,18 @@ class Router
         if ($request->adalahApi()) {
             Response::gagal($pesan, $status);
         } else {
-            Response::html("$status - $pesan", $status);
+            $base = htmlspecialchars(Request::basePath(), ENT_QUOTES, 'UTF-8');
+            $html = '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
+                . '<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+                . '<title>' . $status . ' - ' . htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') . '</title>'
+                . '<link rel="stylesheet" href="' . $base . '/css/bootstrap.min.css">'
+                . '</head><body class="bg-light d-flex align-items-center justify-content-center" style="min-height:100vh">'
+                . '<div class="text-center p-4 bg-white rounded-4 shadow-sm" style="max-width:420px;width:90%">'
+                . '<h1 class="display-5 fw-bold text-primary mb-2">' . $status . '</h1>'
+                . '<p class="text-muted mb-4">' . htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') . '</p>'
+                . '<a href="' . $base . '/" class="btn btn-primary rounded-pill px-4">Kembali ke Halaman Awal</a>'
+                . '</div></body></html>';
+            Response::html($html, $status);
         }
     }
 }

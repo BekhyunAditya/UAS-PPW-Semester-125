@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="base-url" content="{{base_url}}">
   <title>Kleanly - Your Trusted Partner for Home Clean Solutions</title>
   
   <!-- Google Fonts: Mona Sans, Poppins, Baloo 2 -->
@@ -11,10 +12,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   
   <!-- Bootstrap 5.3 -->
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
   
   <!-- Custom Stylesheet -->
   <link rel="stylesheet" href="/css/main.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
 
@@ -27,16 +29,16 @@
 
       <div class="nav-links d-flex align-items-center">
         <a href="#home" class="nav-item active">Home</a>
-        <a href="#layanan" class="nav-item">Layanan</a>
+        <a href="/layanan" class="nav-item">Layanan</a>
         <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
-        <a href="#kepegawaian" class="nav-item">Kepegawaian</a>
+        <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
         <a href="#testimoni" class="nav-item">Testimoni</a>
       </div>
 
-      <div class="user-profile d-flex align-items-center">
-        <span class="user-name">user1234</span>
+      <a href="/profil" class="user-profile d-flex align-items-center text-decoration-none">
+        <span class="user-name">{{nama_pengguna}}</span>
         <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
-      </div>
+      </a>
 
       <!-- Mobile Menu Toggle Button -->
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
@@ -64,7 +66,7 @@
           </p>
           <div class="hero-cta-group d-flex align-items-center gap-4">
             <a href="/booking/rumah" class="btn-primary text-decoration-none">Booking</a>
-            <a href="#layanan" class="btn-secondary text-decoration-none">Discover More</a>
+            <a href="/layanan" class="btn-secondary text-decoration-none">Discover More</a>
           </div>
         </div>
 
@@ -83,37 +85,8 @@
       </div>
     </section>
 
-    <!-- Banner & Vouchers Section -->
-    <section class="promo-section py-5" id="layanan">
-      <div class="container promo-container">
-        <div class="row g-4 align-items-stretch">
-          <!-- Promo Banner -->
-          <div class="col-lg-8">
-            <div class="promo-banner h-100">
-              <img src="/assets/imgRectangle12.png" alt="Promosi Layanan Kebersihan" class="banner-image">
-            </div>
-          </div>
-
-          <!-- Voucher Cards -->
-          <div class="col-lg-4">
-            <div class="voucher-card-group d-flex flex-column gap-3 h-100">
-              <div class="voucher-img-card flex-fill">
-                <img src="/assets/imgRectangle13.png" alt="Special Voucher" class="voucher-bg-image">
-              </div>
-              <a href="#vouchers" class="voucher-action-card flex-fill d-flex align-items-center justify-content-between text-decoration-none">
-                <span class="voucher-text">Check Your Vouchers</span>
-                <div class="voucher-arrow">
-                  <img src="/assets/img.svg" alt="Arrow Right">
-                </div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Locations / Operational Areas Section -->
-    <section class="locations-section py-5" id="kepegawaian">
+    <section class="locations-section py-5" id="lokasi">
       <div class="container locations-container">
         <div class="row g-4 justify-content-center">
           <!-- Location Card 1 -->
@@ -127,7 +100,7 @@
                   <h3 class="location-headline">Wandering</h3>
                   <p class="location-subhead">Where are we operate?</p>
                 </div>
-                <button class="btn-location" data-location="Area Operasional 1">Check Locations</button>
+                <button class="btn-location" data-location="Area Operasional 1" data-href="/lokasi">Check Locations</button>
               </div>
             </div>
           </div>
@@ -136,14 +109,13 @@
           <div class="col-lg-4 col-md-6">
             <div class="location-card h-100 d-flex flex-column">
               <div class="location-img-wrap">
-                <img src="/assets/imgImage5.png" alt="Stationed Area" class="location-img">
+                <img src="/assets/imgImage5.png" alt="Book Now" class="location-img">
               </div>
               <div class="location-info flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center">
-                <div class="mb-3">
-                  <h3 class="location-headline">Wandering</h3>
-                  <p class="location-subhead">Where are we stationed?</p>
+                <div class="flex-grow-1 d-flex align-items-center justify-content-center">
+                  <p class="location-subhead mb-0" style="font-size: 24px; font-weight: 600;">Book Now!</p>
                 </div>
-                <button class="btn-location" data-location="Pusat Wilayah 2">Check Locations</button>
+                <button class="btn-location btn-location-yellow" data-location="Booking" data-href="/booking/rumah">Booking</button>
               </div>
             </div>
           </div>
@@ -152,14 +124,14 @@
           <div class="col-lg-4 col-md-6">
             <div class="location-card h-100 d-flex flex-column">
               <div class="location-img-wrap">
-                <img src="/assets/imgImage6.png" alt="Operate Area 2" class="location-img">
+                <img src="/assets/imgImage6.png" alt="Our Services" class="location-img">
               </div>
               <div class="location-info flex-grow-1 d-flex flex-column align-items-center justify-content-between text-center">
                 <div class="mb-3">
-                  <h3 class="location-headline">Wandering</h3>
-                  <p class="location-subhead">Where are we stationed?</p>
+                  <h3 class="location-headline">What Services Do</h3>
+                  <p class="location-subhead">We Offer?</p>
                 </div>
-                <button class="btn-location" data-location="Pusat Wilayah 3">Check Locations</button>
+                <button class="btn-location" data-location="Services" data-href="/layanan">Services</button>
               </div>
             </div>
           </div>
@@ -259,7 +231,7 @@
 
       <nav class="footer-nav d-flex align-items-center justify-content-center flex-wrap gap-4 gap-md-5">
         <a href="#home">Home</a>
-        <a href="#layanan">Aktivitas</a>
+        <a href="/layanan">Aktivitas</a>
         <a href="/booking/rumah">Booking</a>
         <a href="/kepegawaian">Kemitraan</a>
         <a href="#testimoni">Testimoni</a>
@@ -302,7 +274,7 @@
   </div>
 
   <!-- Bootstrap Bundle JS -->
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/bootstrap.bundle.min.js"></script>
   <!-- Custom Interaction Script -->
   <script src="/js/main.js"></script>
 </body>

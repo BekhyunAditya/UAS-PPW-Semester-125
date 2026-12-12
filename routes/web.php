@@ -51,9 +51,11 @@ $router->get('/kebijakan-privasi',  [LegalController::class, 'privasi']);
 $router->get('/ketentuan_layanan.html', [LegalController::class, 'ketentuan']);   // alias lama
 $router->get('/kebijakan_privasi.html', [LegalController::class, 'privasi']);     // alias lama
 
-/* ---------- Halaman info pegawai: publik ---------- */
+/* ---------- Halaman info pegawai & lokasi: publik ---------- */
 $router->get('/kepegawaian',       [BerandaController::class, 'kepegawaian']);
 $router->get('/kepegawaian.html',  [BerandaController::class, 'kepegawaian']);   // alias lama
+$router->get('/lokasi',            [BerandaController::class, 'lokasi']);
+$router->get('/lokasi.html',       [BerandaController::class, 'lokasi']);        // alias lama
 
 /* ---------- Pelanggan (P1, P3, P4): harus login sebagai pelanggan ---------- */
 $router->get('/beranda',          [BerandaController::class, 'index'],          $pelanggan);
@@ -61,6 +63,9 @@ $router->get('/layanan',          [BerandaController::class, 'layanan'],        
 $router->get('/booking/rumah',    [PesananController::class, 'bookingRumah'],   $pelanggan);
 $router->get('/booking/kondisi',  [PesananController::class, 'bookingKondisi'], $pelanggan);
 $router->get('/booking/ukuran',   [PesananController::class, 'bookingUkuran'],  $pelanggan);
+$router->get('/booking/alamat',   [PesananController::class, 'bookingAlamat'],  $pelanggan);
+$router->get('/booking/konfirmasi', [PesananController::class, 'bookingKonfirmasi'], $pelanggan);
+$router->get('/profil',           [BerandaController::class, 'profil'],         $pelanggan);
 
 // Alias lama
 $router->get('/beranda.html',                  [BerandaController::class, 'index'],          $pelanggan);
@@ -70,9 +75,13 @@ $router->get('/booking_milih_rumah.html',      [PesananController::class, 'booki
 $router->get('/booking_rumah.html',            [PesananController::class, 'bookingRumah'],   $pelanggan);
 $router->get('/booking_kondisi_rumah.html',    [PesananController::class, 'bookingKondisi'], $pelanggan);
 $router->get('/booking_besar_rumah.html',      [PesananController::class, 'bookingUkuran'],  $pelanggan);
+$router->get('/booking_alamat.html',           [PesananController::class, 'bookingAlamat'],  $pelanggan);
+$router->get('/booking_konfirmasi.html',       [PesananController::class, 'bookingKonfirmasi'], $pelanggan);
+$router->get('/profile.html',                  [BerandaController::class, 'profil'],         $pelanggan);
 
 /* ---------- Admin ---------- */
 $router->get('/admin/dashboard', [Admin\DashboardController::class, 'index'], ['auth', 'role:admin']);
+$router->get('/dashboard_admin_pesanan.html', [Admin\DashboardController::class, 'index'], ['auth', 'role:admin']);   // alias lama
 
 /* ---------- Petugas ---------- */
 $router->get('/petugas/tugas',   [Petugas\TugasController::class, 'index'],   ['auth', 'role:petugas']);
