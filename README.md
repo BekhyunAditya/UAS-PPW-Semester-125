@@ -2,6 +2,8 @@
 
 SIPENA adalah aplikasi web berbasis PHP (arsitektur MVC) untuk mempermudah proses publikasi, pendaftaran, dan pengelolaan peserta seminar secara terpusat.
 
+> Panduan lengkap database dan URL aset untuk tim: [`docs/panduan-database-dan-url.md`](docs/panduan-database-dan-url.md).
+
 ## Fitur Utama
 
 ### Peserta
