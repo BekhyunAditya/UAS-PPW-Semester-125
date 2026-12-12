@@ -69,7 +69,8 @@ Dokumen ini merangkum 6 kasus *debugging* nyata (beserta gejala, akar penyebab, 
 - **Solusi Arsitektural:**
   1. `StoreOrderRequest` **hanya menerima `menu_id` dan `qty`** — field harga dari klien tidak pernah dibaca.
   2. Seluruh pembuatan `orders` dan `order_items` dibungkus dalam `DB::transaction()` di `OrderService::createOrder()`, membaca harga asli dari tabel `menus` dengan `lockForUpdate()`, dan menyimpan snapshot harga di `order_items.harga_satuan`.
-  3. `Order::generateKodeAntrean()` memakai `lockForUpdate()` berdasarkan `tanggal_pesan` (zona waktu `Asia/Jakarta`), diperkuat dengan constraint database `UNIQUE (kode_antrean, tanggal_pesan)`.
+  3. `Order::generateKodeAntrean()` menggunakan tabel khusus **`daily_queue_counters`** (`tanggal` PK, `last_number`) dengan `insertOrIgnore()` + `lockForUpdate()` per tanggal (zona waktu `Asia/Jakarta`), diperkuat constraint `UNIQUE (kode_antrean, tanggal_pesan)`. Mekanisme ini menjamin nomor antrean tetap unik meski dua pembeli checkout bersamaan pada order pertama hari itu.
+  4. `OrderService::updateStatus()` dan `OrderService::cancelOrder()` juga dibungkus `DB::transaction()` + `Order::query()->lockForUpdate()` untuk mencegah *race condition* jika pembeli membatalkan pesanan tepat bersamaan dengan admin memajukan statusnya.
 - **Verifikasi:** Request Postman `[201] Buat Pesanan #1` sengaja mengirim `total_harga: 100` dan `harga_satuan: 1`, lalu assert otomatis memastikan server tetap menghitung total asli dari tabel `menus`.
 
 ---

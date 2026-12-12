@@ -52,7 +52,7 @@ app/
 ├── Services/              # OrderService.php (transaksi, kalkulasi server, status & batal)
 └── Traits/                # ApiResponse.php (format JSON seragam)
 database/
-├── migrations/            # users, personal_access_tokens, menus, orders, order_items
+├── migrations/            # users, personal_access_tokens, menus, orders, order_items, daily_queue_counters
 └── seeders/               # DatabaseSeeder.php (2 akun demo + 9 menu contoh)
 docs/
 ├── KantinKuy.postman_collection.json
@@ -67,11 +67,14 @@ tests/Feature/             # RestApiTest.php, WebFlowTest.php
 
 ---
 
-## 3. Skema Database & Relasi Eloquent
+## 3. Rancangan Data: ERD, Skema Database & Relasi Eloquent
+
+### 3.1 ERD (Entity Relationship Diagram)
 
 ```mermaid
 erDiagram
     USERS ||--o{ ORDERS : places
+    DAILY_QUEUE_COUNTERS ||..o{ ORDERS : "logical counter (no FK)"
     ORDERS ||--|{ ORDER_ITEMS : contains
     MENUS ||--o{ ORDER_ITEMS : referenced_in
 
@@ -111,7 +114,36 @@ erDiagram
         int harga_satuan
         int subtotal
     }
+    DAILY_QUEUE_COUNTERS {
+        date tanggal PK
+        int last_number "counter harian atomik"
+    }
 ```
+
+### 3.2 Skema Database (`database/migrations/`)
+
+| Tabel | Primary Key | Foreign Key & Aksi Delete | Constraint & Index Utama |
+| --- | --- | --- | --- |
+| `users` | `id` | — | `UNIQUE(email)`, `role` enum (`pembeli`, `admin`) default `pembeli` |
+| `menus` | `id` | — | `kategori` enum (`Makanan`, `Minuman`, `Snack`), `rating DECIMAL(2,1)` default `4.8`, `INDEX(kategori, is_tersedia)` |
+| `orders` | `id` | `user_id` -> `users.id` (`CASCADE`) | `UNIQUE(kode_antrean, tanggal_pesan)`, `INDEX(tanggal_pesan, status)` |
+| `order_items` | `id` | `order_id` -> `orders.id` (`CASCADE`), `menu_id` -> `menus.id` (`RESTRICT`) | Menyimpan snapshot `harga_satuan` & `subtotal` saat checkout |
+| `daily_queue_counters` | `tanggal` (`DATE`) | — *(tanpa FK fisik)* | Counter atomik harian `last_number` untuk generator kode `#A001`, `#A002`, dst. |
+
+> Tabel sistem pendukung bawaan Laravel & Sanctum: `personal_access_tokens`, `sessions`, `password_reset_tokens`, `cache`, dan `jobs`.
+
+### 3.3 Relasi Eloquent (`app/Models/`)
+
+| Model | Method Relasi | Tipe Eloquent | Model Tujuan | Keterangan |
+| --- | --- | --- | --- | --- |
+| `User` | `orders()` | `HasMany` | `Order` | Satu pembeli dapat memiliki banyak pesanan (juga memakai trait `HasApiTokens` Sanctum) |
+| `Order` | `user()` | `BelongsTo` | `User` | Setiap pesanan dimiliki satu user (pembeli) |
+| `Order` | `items()` | `HasMany` | `OrderItem` | Satu pesanan berisi satu atau lebih detail item menu |
+| `OrderItem` | `order()` | `BelongsTo` | `Order` | Setiap detail item merujuk ke satu pesanan |
+| `OrderItem` | `menu()` | `BelongsTo` | `Menu` | Setiap detail item merujuk ke satu menu |
+| `Menu` | `orderItems()` | `HasMany` | `OrderItem` | Satu menu dapat muncul di banyak baris detail pesanan |
+
+> `daily_queue_counters` tidak memiliki Model Eloquent tersendiri; tabel ini diakses langsung menggunakan Query Builder (`DB::table('daily_queue_counters')->lockForUpdate()`) di dalam `Order::generateKodeAntrean()`.
 
 ---
 
@@ -189,7 +221,7 @@ Seeder juga mengisi **9 menu contoh** secara merata (**3 Makanan**, **3 Minuman*
 | `POST` | `/api/menus` | Admin | Tambah menu baru | `201`, `401`, `403`, `422` |
 | `PUT` | `/api/menus/{id}` | Admin | Perbarui data/harga/status menu | `200`, `403`, `404`, `422` |
 | `DELETE` | `/api/menus/{id}` | Admin | Hapus menu (tolak `409` jika ada riwayat order) | `200`, `403`, `404`, `409` |
-| `GET` | `/api/orders` | Pembeli / Admin | Daftar pesanan (Pembeli: milik sendiri, Admin: harian) | `200`, `401` |
+| `GET` | `/api/orders` | Pembeli / Admin | Daftar pesanan (Pembeli: milik sendiri, Admin: harian) | `200`, `401`, `422` |
 | `POST` | `/api/orders` | Pembeli | Buat preorder (`DB::transaction`, hitung di server) | `201`, `403`, `422` |
 | `GET` | `/api/orders/{kode}` | Pembeli / Admin | Detail & timeline antrean (`A001` / `%23A001`) | `200`, `403`, `404` |
 | `PATCH` | `/api/orders/{kode}/status` | Admin | Majukan status antrean secara berurutan | `200`, `403`, `404`, `409` |
