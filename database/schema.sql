@@ -96,7 +96,9 @@ CREATE TABLE `biaya_operasional` (
 
 CREATE TABLE `karyawan` (
   `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
+  `user_id` int(11) DEFAULT NULL,
+  `nama` varchar(64) NOT NULL,
+  `no_hp` varchar(32) DEFAULT NULL,
   `kode_karyawan` varchar(64) NOT NULL,
   `jabatan` enum('ketua_tim','petugas','staf_kantor') DEFAULT NULL,
   `status_kepegawaian` enum('tetap','kontrak','paruh_waktu') DEFAULT NULL,

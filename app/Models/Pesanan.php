@@ -139,11 +139,10 @@ class Pesanan extends Model
         ];
     }
 
-    /** Total di bawah batas_dp dibayar penuh di muka; selebihnya DP lalu pelunasan. */
+    /** Semua pesanan dibayar penuh di muka (upfront payment). */
     public static function skemaBayar(int $total, array $atur): string
     {
-        $batas = (float) ($atur['batas_dp'] ?? 2000000);
-        return $total >= $batas ? 'dp_pelunasan' : 'penuh_di_muka';
+        return 'penuh_di_muka';
     }
 
     // ------------------------------------------------------------------
@@ -365,5 +364,61 @@ class Pesanan extends Model
             [$id]
         )->fetchAll();
         return $p;
+    }
+
+    /** Daftar semua pesanan untuk dashboard admin (menunggu pembayaran di atas, lalu terbaru). */
+    public static function daftarUntukAdmin(): array
+    {
+        return Database::kueri(
+            'SELECT p.id, p.kode, p.tanggal, p.jam_mulai, p.jam_selesai_estimasi, p.alamat, p.catatan,
+                    p.total_harga, p.status, p.created_at,
+                    l.nama AS layanan_nama, l.jenis_tempat,
+                    tk.nama AS tingkat_kotor,
+                    u.nama AS nama_pelanggan, u.no_hp AS no_hp_pelanggan
+               FROM pesanan p
+               LEFT JOIN layanan l ON l.id = p.layanan_id
+               LEFT JOIN tingkat_kotor tk ON tk.id = p.tingkat_kotor_id
+               LEFT JOIN users u ON u.id = p.pelanggan_id
+              ORDER BY (p.status = ?) DESC, p.id DESC',
+            ['menunggu_pembayaran']
+        )->fetchAll();
+    }
+
+    /** Mengonfirmasi pembayaran pesanan oleh admin: status menjadi dibayar dan mencatat pembayaran + riwayat. */
+    public static function konfirmasiPembayaran(int $pesananId, int $adminId): array
+    {
+        return Database::transaksi(function () use ($pesananId, $adminId): array {
+            $p = Database::kueri(
+                'SELECT id, kode, total_harga, status FROM pesanan WHERE id = ? FOR UPDATE',
+                [$pesananId]
+            )->fetch();
+
+            if (!$p) {
+                throw new \RuntimeException('Pesanan tidak ditemukan');
+            }
+            if ($p['status'] !== 'menunggu_pembayaran') {
+                throw new \DomainException('Pesanan ini tidak lagi menunggu konfirmasi pembayaran');
+            }
+
+            Database::kueri('UPDATE pesanan SET status = ? WHERE id = ?', ['dibayar', $pesananId]);
+
+            Database::kueri(
+                'INSERT INTO pembayaran (pesanan_id, jenis, metode, jumlah, status, dikonfirmasi_oleh, dibayar_pada)
+                 VALUES (?, ?, ?, ?, ?, ?, NOW())',
+                [$pesananId, 'penuh', 'qris', (int) round((float) $p['total_harga']), 'dikonfirmasi', $adminId]
+            );
+
+            Database::kueri(
+                'INSERT INTO riwayat_status (pesanan_id, status_lama, status_baru, diubah_oleh, catatan)
+                 VALUES (?, ?, ?, ?, ?)',
+                [$pesananId, 'menunggu_pembayaran', 'dibayar', $adminId, 'Pembayaran dikonfirmasi oleh admin']
+            );
+
+            return [
+                'id'     => (int) $p['id'],
+                'kode'   => $p['kode'],
+                'status' => 'dibayar',
+            ];
+        });
     }
 }

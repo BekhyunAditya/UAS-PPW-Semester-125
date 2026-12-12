@@ -3,9 +3,10 @@
  * routes/api.php — route JSON. Variabel $router disediakan oleh public/index.php.
  *
  * Middleware: 'auth' (harus login), 'role:admin', 'role:admin,petugas', 'csrf', 'guest'.
- * Route API belum memakai 'csrf' (keputusan tim masih terbuka); cookie sesi sudah SameSite=Lax.
+ * Cookie sesi sudah SameSite=Lax.
  */
 
+use App\Controllers\Api\AdminController;
 use App\Controllers\Api\PingController;
 use App\Controllers\Api\PesananController;
 use App\Controllers\Api\LayananController;
@@ -38,3 +39,25 @@ $router->get('/api/riwayat',           [PesananController::class, 'riwayat'],  [
 $router->post('/api/pesanan/estimasi', [PesananController::class, 'estimasi'], ['auth']);
 $router->post('/api/pesanan',          [PesananController::class, 'store'],    ['auth', 'role:pelanggan', 'csrf']);
 $router->get('/api/pesanan/{id}',      [PesananController::class, 'show'],     ['auth']);
+
+// Admin: daftar pesanan & konfirmasi pembayaran
+$router->get('/api/admin/pesanan',                  [PesananController::class, 'adminIndex'], ['auth', 'role:admin']);
+$router->post('/api/admin/pesanan/{id}/konfirmasi', [PesananController::class, 'konfirmasi'], ['auth', 'role:admin', 'csrf']);
+
+// Admin: penugasan, gudang, karyawan & gaji
+$router->get('/api/admin/penugasan',                    [AdminController::class, 'penugasanIndex'],    ['auth', 'role:admin']);
+$router->post('/api/admin/penugasan',                   [AdminController::class, 'penugasanStore'],    ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/penugasan/{id}/selesai',      [AdminController::class, 'penugasanSelesai'],  ['auth', 'role:admin', 'csrf']);
+$router->get('/api/admin/gudang',                       [AdminController::class, 'gudangIndex'],       ['auth', 'role:admin']);
+$router->post('/api/admin/gudang/catatan',              [AdminController::class, 'gudangCatatan'],     ['auth', 'role:admin', 'csrf']);
+$router->get('/api/admin/karyawan-gaji',                [AdminController::class, 'karyawanGajiIndex'], ['auth', 'role:admin']);
+$router->post('/api/admin/karyawan-gaji/{id}/bayar',    [AdminController::class, 'karyawanGajiBayar'], ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/karyawan',                    [AdminController::class, 'karyawanStore'],     ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/karyawan/{id}',               [AdminController::class, 'karyawanUpdate'],    ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/karyawan-gaji/{id}/potongan', [AdminController::class, 'karyawanPotongan'],  ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/bahan',                [AdminController::class, 'gudangBahanStore'],  ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/bahan/{id}/stok',      [AdminController::class, 'gudangBahanStok'],   ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/bahan/{id}/hapus',     [AdminController::class, 'gudangBahanDelete'], ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/alat',                 [AdminController::class, 'gudangAlatStore'],   ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/alat/{id}/status',     [AdminController::class, 'gudangAlatStatus'],  ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/gudang/alat/{id}/hapus',      [AdminController::class, 'gudangAlatDelete'],  ['auth', 'role:admin', 'csrf']);

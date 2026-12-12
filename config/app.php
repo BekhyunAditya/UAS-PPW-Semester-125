@@ -9,6 +9,9 @@ return [
     'nama'  => 'Kleanly',
     'debug' => true,   // true saat pengembangan, false saat dipublikasikan
 
+    // Nomor WhatsApp admin untuk konfirmasi bukti pembayaran (format internasional tanpa +, misal 6281234567890).
+    'whatsapp_admin' => '6281234567890',
+
     // Client ID Google (bukan rahasia, tapi harus mengizinkan origin http://localhost:8000
     // di Google Cloud Console > Credentials > Authorized JavaScript origins).
     'google_client_id' => '552112663707-c5r68gmiev8ec2i84u8bmq3t3sfv00lj.apps.googleusercontent.com',

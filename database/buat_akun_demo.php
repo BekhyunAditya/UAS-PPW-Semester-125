@@ -1,6 +1,6 @@
 <?php
 /**
- * Membuat 3 akun demo (admin, petugas, pelanggan). Impor database/schema.sql dulu, lalu jalankan sekali:
+ * Membuat 2 akun demo (admin dan pelanggan). Impor database/schema.sql dulu, lalu jalankan sekali:
  *   php database/buat_akun_demo.php
  * Password demo: password123 (hanya untuk pengembangan, jangan dipakai di hosting publik).
  */
@@ -14,7 +14,6 @@ Autoloader::register(BASE_PATH);
 
 $akun = [
     ['Admin Demo',     'admin@kleanly.test',     'admin',     '081100000001'],
-    ['Petugas Demo',   'petugas@kleanly.test',   'petugas',   '081100000002'],
     ['Pelanggan Demo', 'pelanggan@kleanly.test', 'pelanggan', '081100000003'],
 ];
 

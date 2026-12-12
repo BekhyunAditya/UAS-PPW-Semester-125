@@ -80,8 +80,18 @@ $router->get('/booking_konfirmasi.html',       [PesananController::class, 'booki
 $router->get('/profile.html',                  [BerandaController::class, 'profil'],         $pelanggan);
 
 /* ---------- Admin ---------- */
-$router->get('/admin/dashboard', [Admin\DashboardController::class, 'index'], ['auth', 'role:admin']);
-$router->get('/dashboard_admin_pesanan.html', [Admin\DashboardController::class, 'index'], ['auth', 'role:admin']);   // alias lama
+$admin = ['auth', 'role:admin'];
+$router->get('/admin/dashboard', [Admin\DashboardController::class, 'index'],     $admin);
+$router->get('/admin/pesanan',   [Admin\DashboardController::class, 'pesanan'],   $admin);
+$router->get('/admin/penugasan', [Admin\DashboardController::class, 'penugasan'], $admin);
+$router->get('/admin/karyawan',  [Admin\DashboardController::class, 'karyawan'],  $admin);
+$router->get('/admin/gudang',    [Admin\DashboardController::class, 'gudang'],    $admin);
+
+// Alias lama
+$router->get('/dashboard_admin_pesanan.html',   [Admin\DashboardController::class, 'pesanan'],   $admin);
+$router->get('/dashboard_admin_penugasan.html', [Admin\DashboardController::class, 'penugasan'], $admin);
+$router->get('/dashboard_admin_karyawan.html',  [Admin\DashboardController::class, 'karyawan'],  $admin);
+$router->get('/dashboard_admin_gudang.html',    [Admin\DashboardController::class, 'gudang'],    $admin);
 
 /* ---------- Petugas ---------- */
 $router->get('/petugas/tugas',   [Petugas\TugasController::class, 'index'],   ['auth', 'role:petugas']);

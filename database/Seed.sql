@@ -1,5 +1,5 @@
--- seed.sql — data demo untuk booking (pengaturan, layanan, area, tingkat kotor).
--- Jalankan SESUDAH schema.sql:   mysql -u root kleanly < database/seed.sql
+-- seed.sql — data demo untuk booking (pengaturan, layanan, area, tingkat kotor, alat, bahan).
+-- Jalankan SESUDAH schema.sql:   mysql -u root kleanly < database/Seed.sql
 -- Aman dijalankan ulang: memakai INSERT IGNORE, jadi nilai yang sudah ada TIDAK ditimpa.
 -- Semua angka adalah data DEMO (Bagian 3 dokumen rancangan). Bukan harga pasar.
 USE kleanly;
@@ -27,6 +27,19 @@ INSERT IGNORE INTO area (id, nama, harga_per_unit, durasi_menit_per_unit, aktif)
 (3, 'Kamar tidur', 60000.000, NULL, 1),
 (4, 'Ruang tamu',  70000.000, NULL, 1),
 (5, 'Teras',       40000.000, NULL, 1);
+
+-- ---------- Alat & Bahan Demo (Gudang & Penugasan) ----------
+INSERT IGNORE INTO alat (id, nama, kode_aset, tanggal_beli, harga_perolehan, tarif_pakai, status_aset) VALUES
+(1, 'Vacuum Cleaner Industri', 'ALT-001', '2026-01-10', 2500000.000, 25000.000, 'aktif'),
+(2, 'Mop & Ember Set',         'ALT-002', '2026-01-10',  350000.000, 10000.000, 'aktif'),
+(3, 'Tangga Lipat Aluminium',  'ALT-003', '2026-01-15',  950000.000, 15000.000, 'aktif'),
+(4, 'Sapu & Pengki Set',       'ALT-004', '2026-01-15',  150000.000,  5000.000, 'aktif');
+
+INSERT IGNORE INTO bahan (id, nama, satuan, stok, stok_minimum, harga_per_satuan) VALUES
+(1, 'Pembersih Lantai', NULL, 12.000, 4.000, 25000.000),
+(2, 'Sabun Kaca',       NULL, 10.000, 3.000, 20000.000),
+(3, 'Disinfektan',      NULL,  8.000, 3.000, 35000.000),
+(4, 'Karbol',           NULL,  9.000, 3.000, 22000.000);
 
 -- ---------- Pengaturan ----------
 -- Satuan: persen_* = angka persen (30 berarti 30%); uang dalam rupiah.
@@ -72,3 +85,9 @@ SELECT 'booking_layanan_kantor',       CAST(id AS CHAR), 'Layanan untuk Kantor'
 INSERT IGNORE INTO pengaturan (kunci, nilai, keterangan)
 SELECT 'booking_layanan_acara',        CAST(id AS CHAR), 'Layanan untuk Acara'
   FROM layanan WHERE nama = 'Bersih Pasca-Acara' ORDER BY id LIMIT 1;
+
+-- ---------- Karyawan Demo (tanpa akun login user) ----------
+INSERT IGNORE INTO karyawan (id, user_id, nama, no_hp, kode_karyawan, jabatan, status_kepegawaian, tanggal_masuk, gaji_pokok, tunjangan_transport, tunjangan_jabatan, aktif) VALUES
+(1, NULL, 'Budi Santoso', '081200000001', 'KRY-001', 'ketua_tim', 'tetap',   '2026-01-10', 3000000.000, 250000.000, 250000.000, 1),
+(2, NULL, 'Siti Rahma',   '081200000002', 'KRY-002', 'petugas',   'tetap',   '2026-01-15', 2500000.000, 200000.000,      0.000, 1),
+(3, NULL, 'Andi Wijaya',  '081200000003', 'KRY-003', 'petugas',   'kontrak', '2026-02-01', 2500000.000, 200000.000,      0.000, 1);

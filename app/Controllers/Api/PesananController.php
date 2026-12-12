@@ -88,6 +88,7 @@ class PesananController extends Controller
             'catatan'      => $isiCatatan,
         ]);
 
+        $pesanan['whatsapp_admin'] = preg_replace('/[^0-9]/', '', (string) config('whatsapp_admin', '6281234567890'));
         $pesanan['redirect'] = url('/profil') . '#riwayat';
         $this->sukses('Pesanan berhasil dibuat', $pesanan, 201);
     }
@@ -112,7 +113,33 @@ class PesananController extends Controller
             return;
         }
 
+        $pesanan['whatsapp_admin'] = preg_replace('/[^0-9]/', '', (string) config('whatsapp_admin', '6281234567890'));
         $this->sukses('Detail pesanan', $pesanan);
+    }
+
+
+    // GET /api/admin/pesanan — daftar semua pesanan untuk dashboard admin
+    public function adminIndex(): void
+    {
+        $this->sukses('Daftar pesanan', Pesanan::daftarUntukAdmin());
+    }
+
+    // POST /api/admin/pesanan/{id}/konfirmasi — konfirmasi pembayaran oleh admin
+    public function konfirmasi(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->gagal('Pesanan tidak ditemukan', 404);
+            return;
+        }
+
+        try {
+            $hasil = Pesanan::konfirmasiPembayaran((int) $id, (int) Auth::pengguna()['id']);
+            $this->sukses('Pembayaran berhasil dikonfirmasi', $hasil);
+        } catch (\DomainException $e) {
+            $this->gagal($e->getMessage(), 409);
+        } catch (\RuntimeException $e) {
+            $this->gagal($e->getMessage(), 404);
+        }
     }
 
     // ------------------------------------------------------------------

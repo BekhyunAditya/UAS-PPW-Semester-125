@@ -3,32 +3,111 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="csrf-token" content="{{csrf_token}}">
   <title>Dashboard Admin - Gudang | Kleanly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../public/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../../public/css/Tampilan_Dashboard_Admin_Pesanan.css">
-  <link rel="stylesheet" href="../../../public/css/komponen.css">
-  <link rel="stylesheet" href="../../../public/css/admin.css">
-  <link rel="icon" type="image/x-icon" href="../../../public/img/Logo_Kleanly.png">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Pesanan.css">
+  <link rel="stylesheet" href="/css/komponen.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+  <style>
+    .gudang-layout {
+      display: grid; grid-template-columns: minmax(0, 1.75fr) 360px; gap: 24px; align-items: start;
+    }
+    .gudang-layout .gudang-box { margin-bottom: 0; }
+    .gudang-layout .item-grid {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    .gudang-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+    .gudang-head .sub-title { margin-bottom: 0; }
+    .gudang-inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .gudang-inline-form .admin-input { min-width: 130px; padding: 7px 11px; font-size: 13px; background: #fff; }
+    .gudang-inline-form .btn-admin { padding: 7px 14px; font-size: 13px; }
+    .stepper {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 6px;
+      background: #f1f5f9; border-radius: 999px; padding: 4px 8px;
+    }
+    .stepper-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: var(--teal); color: #fff; font-weight: 800; font-size: 16px; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .stepper-btn:hover { opacity: 0.9; }
+    .stepper-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+    .stepper-val { font-size: 15px; font-weight: 800; min-width: 28px; text-align: center; color: var(--dark); }
+    .badge-warn {
+      display: inline-block; background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    .badge-ok {
+      display: inline-block; background: #dcfce7; color: #166534; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    .badge-busy {
+      display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; margin-top: 4px;
+    }
+    .alat-status-select {
+      width: 100%; margin-top: 6px; padding: 4px 6px; font-size: 12px;
+      border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
+    }
+    .btn-hapus-item {
+      margin-top: 8px; width: 100%; background: #fff; color: #dc2626;
+      border: 1px solid #fecaca; border-radius: 6px; padding: 4px 8px;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-hapus-item:hover { background: #fee2e2; }
+    .btn-hapus-item:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Model A: Sticky Sidebar Catatan Barang */
+    .catatan-sidebar {
+      position: sticky; top: 90px; max-height: calc(100vh - 110px);
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .catatan-sidebar h3 {
+      font-size: 18px; font-weight: 800; margin: 0; padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0; color: var(--dark);
+    }
+    .catatan-sidebar .catatan-form {
+      flex-direction: column; gap: 8px; margin-bottom: 0;
+    }
+    .catatan-sidebar .catatan-form .admin-input { min-width: 0; width: 100%; }
+    .catatan-sidebar .catatan-list {
+      overflow-y: auto; flex: 1; padding-right: 4px; margin: 0;
+    }
+    .catatan-sidebar .catatan-item {
+      flex-direction: column; align-items: flex-start; gap: 4px;
+    }
+    @media (max-width: 1024px) {
+      .gudang-layout { grid-template-columns: 1fr; }
+      .catatan-sidebar { position: static; max-height: 440px; }
+    }
+  </style>
 </head>
 <body>
 
   <nav>
     <div class="Logo">
-      <img src="../../../public/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+      <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
     </div>
     <ul class="nav-links">
-      <li><a href="Dashboard_Admin_Karyawan.html">Karyawan</a></li>
-      <li><a href="Dashboard_Admin_Penugasan.html">Penugasan</a></li>
-      <li><a href="Dashboard_Admin_Pesanan.html">Pesanan</a></li>
-      <li><a href="Dashboard_Admin_Gudang.html" class="nav-active">Gudang</a></li>
+      <li><a href="/admin/karyawan">Karyawan</a></li>
+      <li><a href="/admin/penugasan">Penugasan</a></li>
+      <li><a href="/admin/pesanan">Pesanan</a></li>
+      <li><a href="/admin/gudang" class="nav-active">Gudang</a></li>
     </ul>
     <div class="Akun">
       <p>{{nama_pengguna}}</p>
       <button class="btn-akun">
-        <img src="../../../public/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+        <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
       </button>
       <button type="button" class="btn-keluar" data-keluar>Keluar</button>
     </div>
@@ -57,30 +136,47 @@
     </div>
   </section>
 
-  <!-- Gudang & Catatan Barang -->
+  <!-- Gudang (Kiri) & Catatan Barang Sticky Sidebar (Kanan) -->
   <main class="admin-main">
     <h2 class="section-title">Gudang</h2>
 
-    <div class="gudang-box">
-      <div class="gudang-group">
-        <h3 class="sub-title">Alat yang tersedia</h3>
-        <div class="item-grid" id="alatGrid"></div>
+    <div class="gudang-layout">
+      <div class="gudang-box">
+        <div class="gudang-group">
+          <div class="gudang-head">
+            <h3 class="sub-title">Alat yang tersedia</h3>
+            <form class="gudang-inline-form" id="formTambahAlat">
+              <input type="text" class="admin-input" id="alatNama" placeholder="Nama unit alat baru" required>
+              <input type="number" class="admin-input" id="alatTarif" placeholder="Tarif pakai (Rp)" min="0" step="1000" value="10000" style="max-width:130px;">
+              <button type="submit" class="btn-admin">+ Tambah Alat</button>
+            </form>
+          </div>
+          <div class="item-grid" id="alatGrid"></div>
+        </div>
+
+        <div class="gudang-group">
+          <div class="gudang-head">
+            <h3 class="sub-title">Bahan yang tersedia</h3>
+            <form class="gudang-inline-form" id="formTambahBahan">
+              <input type="text" class="admin-input" id="bahanNama" placeholder="Nama bahan baru" required>
+              <input type="number" class="admin-input" id="bahanStok" placeholder="Stok" min="0" step="1" value="5" style="max-width:90px;">
+              <input type="number" class="admin-input" id="bahanMin" placeholder="Min." min="0" step="1" value="3" style="max-width:90px;">
+              <button type="submit" class="btn-admin">+ Tambah Bahan</button>
+            </form>
+          </div>
+          <div class="item-grid" id="bahanGrid"></div>
+        </div>
       </div>
 
-      <div class="gudang-group">
-        <h3 class="sub-title">Bahan yang tersedia</h3>
-        <div class="item-grid" id="bahanGrid"></div>
-      </div>
-    </div>
-
-    <h2 class="section-title">Catatan barang</h2>
-    <div class="catatan-card">
-      <form class="catatan-form" id="catatanForm">
-        <input type="text" class="admin-input" id="catatanBarang" placeholder="Nama barang (misal: Sapu, Cairan Pel)" required>
-        <input type="text" class="admin-input" id="catatanKet" placeholder="Keterangan (misal: Keluar 2 unit untuk tim A)" required>
-        <button type="submit" class="btn-admin">Tambah Catatan</button>
-      </form>
-      <ul class="catatan-list" id="catatanList"></ul>
+      <aside class="catatan-sidebar">
+        <h3>Catatan Barang</h3>
+        <form class="catatan-form" id="catatanForm">
+          <input type="text" class="admin-input" id="catatanBarang" placeholder="Nama barang (misal: Sapu)" required>
+          <input type="text" class="admin-input" id="catatanKet" placeholder="Keterangan (misal: Keluar 2 unit)" required>
+          <button type="submit" class="btn-admin" style="width:100%;">Tambah Catatan</button>
+        </form>
+        <ul class="catatan-list" id="catatanList"></ul>
+      </aside>
     </div>
   </main>
 
@@ -88,7 +184,7 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-logo">
-        <img src="../../../public/assets/imgGroup480959551.png" alt="Kleanly">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
       </div>
       <nav class="footer-nav">
         <a href="#">Home</a>
@@ -98,18 +194,19 @@
         <a href="#">Testimoni</a>
       </nav>
       <div class="footer-socials">
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
       </div>
       <div class="footer-copyright">
-        <img src="../../../public/assets/imgCopyright.svg" alt="Copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
         <span>2026 Ilmu Komputer UNJ All rights reserved</span>
       </div>
     </div>
   </footer>
 
-  <script src="../../../public/js/admin_kalender.js"></script>
-  <script src="../../../public/js/admin_gudang.js"></script>
+  <script src="/js/admin_kalender.js"></script>
+  <script src="/js/admin_gudang.js"></script>
+  <script src="/js/sesi.js"></script>
 </body>
 </html>
