@@ -50,90 +50,114 @@ button {
    2. HEADER DAN NAVBAR
 ========================================= */
 
+/* Header publik mengikuti pola header staf:
+   bar identitas (hijau) -> navbar (putih) dengan tombol di sisi kanan.
+   Ukuran, jarak samping (4%), dan font disamakan dengan .staf-header. */
+
 .header {
     width: 100%;
-    min-height: 105px;
+    display: grid;
+    grid-template-columns: 4% 1fr auto 4%;
     background-color: var(--white);
-    display: flex;
-    flex-direction: column;
+    border-bottom: 1px solid var(--border);
     position: relative;
     z-index: 10;
 }
 
-.header-brand {
+.header .header-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
     width: 100%;
-    height: 52px;
+    min-height: 58px;
+    padding: 7px 4%;
     background-color: var(--primary);
     display: flex;
     align-items: center;
-    padding: 5px 35px;
-    gap: 12px;
+    gap: 10px;
 }
 
-.header-brand img {
-    width: 38px;
-    height: 38px;
+.header .header-brand img {
+    width: 42px;
+    height: 42px;
     object-fit: contain;
+    flex-shrink: 0;
 }
 
-.brand-text span {
+.header .brand-text {
+    display: block;
+}
+
+.header .brand-text span {
     display: block;
     color: var(--white);
     font-size: 10px;
-    line-height: 1.4;
+    font-weight: 400;
+    line-height: 1.35;
 }
 
-.brand-text h2 {
+.header .brand-text h2 {
+    margin: 0;
     color: var(--yellow);
     font-size: 19px;
     font-weight: 700;
     line-height: 1.2;
 }
 
-.navbar {
-    width: 100%;
-    min-height: 53px;
+.header .navbar {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 44px;
+    padding: 0;
     display: flex;
     align-items: center;
-    padding: 0 35px;
-    border-bottom: 1px solid var(--border);
+    justify-content: flex-start;
+    overflow-x: auto;
+    white-space: nowrap;
+    background-color: var(--white);
 }
 
-.navbar ul {
+.header .navbar ul {
     display: flex;
     align-items: center;
     gap: 25px;
+    margin: 0;
+    padding: 0;
     list-style: none;
 }
 
-.navbar ul li a {
-    font-size: 11px;
+.header .navbar ul li a {
+    font-size: 10px;
     color: #536767;
-    transition: 0.3s;
+    transition: 0.2s;
 }
 
-.navbar ul li a:hover,
-.navbar ul li a.active {
+.header .navbar ul li a:hover,
+.header .navbar ul li a.active {
     color: var(--primary);
     font-weight: 600;
 }
 
-.header-buttons {
-    position: absolute;
-    right: 35px;
-    bottom: 10px;
+.header .header-buttons {
+    grid-column: 3;
+    grid-row: 2;
+    position: static;
     display: flex;
     align-items: center;
     gap: 12px;
+    padding: 0 0 0 20px;
+    background-color: var(--white);
 }
+
 
 .btn-login,
 .btn-recruitment {
-    padding: 7px 20px;
-    border-radius: 8px;
-    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 6px;
+    font-size: 10px;
     font-weight: 600;
-    transition: 0.3s;
+    line-height: 1.5;
+    white-space: nowrap;
+    transition: 0.2s;
 }
 
 .btn-login {
@@ -408,11 +432,6 @@ button {
     flex: 1;
 }
 
-.announcement-date {
-    font-size: 10px;
-    color: var(--gray);
-}
-
 .announcement-info h3 {
     font-size: 12px;
     font-weight: 600;
@@ -487,22 +506,7 @@ button {
 ========================================= */
 
 .footer {
-    background-color: var(--dark);
     color: var(--white);
-    padding: 30px 4.5% 0;
-}
-
-.footer-container {
-    display: grid;
-    grid-template-columns: 2fr 0.8fr 0.8fr 1.2fr;
-    gap: 35px;
-    padding-bottom: 25px;
-}
-
-.footer-about h2 {
-    font-size: 17px;
-    color: var(--yellow);
-    margin-bottom: 10px;
 }
 
 .footer-about p {
@@ -512,30 +516,18 @@ button {
     line-height: 1.8;
 }
 
-.footer-column h3 {
-    font-size: 11px;
-    margin-bottom: 9px;
-}
-
 .footer-column ul {
     list-style: none;
 }
 
 .footer-column ul li {
-    margin-bottom: 6px;
     font-size: 10px;
     color: #c3d8d7;
 }
 
-.footer-column ul li a:hover {
-    color: var(--yellow);
-}
-
 .footer-bottom {
     border-top: 1px solid rgba(255,255,255,0.15);
-    padding: 12px 0;
     text-align: center;
-    font-size: 9px;
     color: #b7d0cf;
 }
 
@@ -595,41 +587,8 @@ button {
     background-color: var(--dark);
 }
 
-
-/* Form umum */
-
-.form-group {
-    margin-bottom: 18px;
-}
-
 .form-group label {
     display: block;
-    font-size: 12px;
-    font-weight: 600;
-    margin-bottom: 7px;
-}
-
-.form-group input,
-.form-group select,
-.form-group textarea {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    font-family: inherit;
-    font-size: 12px;
-    outline: none;
-}
-
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-    border-color: var(--primary);
-}
-
-.form-group textarea {
-    min-height: 120px;
-    resize: vertical;
 }
 
 
@@ -638,26 +597,6 @@ button {
 ========================================= */
 
 @media screen and (max-width: 900px) {
-
-    .header {
-        min-height: auto;
-    }
-
-    .navbar {
-        padding: 12px 20px;
-        overflow-x: auto;
-    }
-
-    .navbar ul {
-        gap: 18px;
-        white-space: nowrap;
-    }
-
-    .header-buttons {
-        position: static;
-        padding: 10px 20px;
-        justify-content: flex-end;
-    }
 
     .hero {
         padding: 30px;
@@ -672,10 +611,6 @@ button {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .footer-container {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
 }
 
 
@@ -684,35 +619,6 @@ button {
 ========================================= */
 
 @media screen and (max-width: 600px) {
-
-    .header-brand {
-        padding: 8px 18px;
-    }
-
-    .brand-text span {
-        font-size: 9px;
-    }
-
-    .brand-text h2 {
-        font-size: 16px;
-    }
-
-    .navbar {
-        padding: 12px 18px;
-    }
-
-    .navbar ul {
-        gap: 18px;
-    }
-
-    .navbar ul li a {
-        font-size: 10px;
-    }
-
-    .header-buttons {
-        justify-content: flex-start;
-        padding: 10px 18px;
-    }
 
     .hero {
         flex-direction: column;
@@ -789,25 +695,8 @@ button {
         font-size: 16px;
     }
 
-    .footer {
-        padding: 25px 20px 0;
-    }
-
-    .footer-container {
-        grid-template-columns: 1fr 1fr;
-        gap: 25px 15px;
-    }
-
     .footer-about {
         grid-column: span 2;
-    }
-
-    .footer-about h2 {
-        font-size: 16px;
-    }
-
-    .footer-column h3 {
-        font-size: 11px;
     }
 
 }
@@ -1636,318 +1525,592 @@ button {
 
 
 /* =========================================
-   16. HALAMAN DANUS
+   16. HALAMAN DANUSAN
+   Danus, Detail Produk, Checkout, Konfirmasi Pesanan.
+   Header, footer, dan banner memakai komponen publik
+   (.header, .footer), jadi hanya isi halaman di sini.
 ========================================= */
 
-.danus-section {
-    padding: 35px 3.5%;
-    background-color: #ffffff;
-    min-height: 550px;
+/* ---------- Dasar halaman ---------- */
+
+body.danusan {
+    --gutter: 4.5%;
+    --pad-y: 40px;
+    background-color: #f8fbfb;
 }
 
+.danusan [hidden] { display: none !important; }
 
-/* TOOLBAR DANUS */
-
-.danus-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    margin-bottom: 22px;
+.danus-page-banner,
+.checkout-hero {
+    padding: calc(var(--pad-y) - 5px) var(--gutter);
+    color: var(--white);
+    background: linear-gradient(110deg, var(--primary), var(--secondary));
 }
 
+.danus-page-banner h1,
+.checkout-hero h1 { margin-bottom: 5px; font-size: 28px; }
 
-/* FILTER KATEGORI */
+.danus-banner-breadcrumb,
+.checkout-hero p { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #d8eeee; }
 
-.danus-filter {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    flex-wrap: wrap;
+.danus-banner-breadcrumb span:empty::before { content: "›"; }
+
+.danus-page,
+.detail-page,
+.checkout-container,
+.confirmation-main { min-height: 450px; padding: var(--pad-y) var(--gutter); }
+
+/* ---------- Kartu, tombol, dan badge bersama ---------- */
+
+.danus-information-item,
+.danus-card-new,
+.detail-product-layout,
+.detail-extra > div,
+.checkout-card,
+.confirmation-success,
+.confirmation-card,
+.confirmation-payment-card {
+    background-color: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
 }
+
+.btn-add-new,
+.btn-detail-new,
+.btn-checkout-new,
+.detail-add-button,
+.checkout-submit,
+.upload-proof-button,
+.copy-order-button,
+.back-danus-button,
+.back-home-button {
+    display: inline-block;
+    padding: 10px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-add-new,
+.detail-add-button,
+.checkout-submit,
+.upload-proof-button,
+.back-danus-button { background-color: var(--primary); color: var(--white); }
+
+.btn-add-new:hover,
+.detail-add-button:hover,
+.checkout-submit:hover,
+.upload-proof-button:hover,
+.back-danus-button:hover { background-color: var(--dark); }
+
+.btn-detail-new,
+.copy-order-button,
+.back-home-button { background-color: var(--white); border-color: var(--primary); color: var(--primary); }
+
+.btn-detail-new:hover,
+.copy-order-button:hover,
+.back-home-button:hover { background-color: #e5f3f2; }
+
+.btn-checkout-new { background-color: var(--yellow); color: var(--dark); }
+.btn-checkout-new:hover { background-color: #f0cc00; }
+
+.btn-add-new:disabled,
+.detail-add-button:disabled { background-color: #cfdcdc; color: var(--gray); cursor: not-allowed; }
+
+.stock-badge { display: inline-block; padding: 3px 11px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.stock-available { background-color: #e0f5e9; color: #25844d; }
+.stock-low { background-color: #fff2d8; color: #a87516; }
+.stock-empty { background-color: #fde8e8; color: #c0392b; }
+
+/* ---------- Katalog Danus ---------- */
+
+.danus-information,
+.detail-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
+
+.danus-information { margin-bottom: 18px; }
+
+.danus-information-item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+
+.danus-information-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background-color: #e5f3f2;
+    font-size: 20px;
+}
+
+.danus-information-item h4 { font-size: 13px; color: var(--primary); }
+.danus-information-item p { font-size: 13px; }
+.danus-information-item small { font-size: 12px; color: var(--gray); }
+
+.danus-stock-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; font-size: 13px; }
+
+.danus-toolbar-new { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 22px; }
+
+.danus-filter { display: flex; flex-wrap: wrap; gap: 9px; }
 
 .danus-filter-btn {
     padding: 8px 17px;
     border: 1px solid var(--border);
     border-radius: 20px;
-    background-color: #ffffff;
+    background-color: var(--white);
     color: var(--text);
-    font-family: inherit;
-    font-size: 11px;
+    font-size: 13px;
     cursor: pointer;
     transition: 0.3s;
 }
 
-.danus-filter-btn:hover {
-    background-color: #e5f3f2;
-    color: var(--primary);
-}
-
-.danus-filter-btn.active {
-    background-color: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-}
-
-
-/* SEARCH PRODUK */
+.danus-filter-btn:hover { background-color: #e5f3f2; color: var(--primary); }
+.danus-filter-btn.active { background-color: var(--primary); border-color: var(--primary); color: var(--white); }
 
 .danus-search {
     display: flex;
     align-items: center;
+    gap: 8px;
     width: 210px;
     height: 40px;
     padding: 0 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background-color: #ffffff;
-    gap: 8px;
+    background-color: var(--white);
 }
 
-.danus-search span {
-    color: var(--gray);
-    font-size: 20px;
-}
+.danus-search span { font-size: 20px; color: var(--gray); }
+.danus-search input { width: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; color: var(--text); }
+.danus-search input::placeholder { color: #a0aaaa; }
 
-.danus-search input {
-    width: 100%;
-    border: none;
-    outline: none;
-    font-family: inherit;
-    font-size: 11px;
-    color: var(--text);
-}
+.danus-container-new { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px 15px; }
 
-.danus-search input::placeholder {
-    color: #a0aaaa;
-}
+.danus-card-new { display: flex; flex-direction: column; overflow: hidden; transition: 0.3s; }
+.danus-card-new:hover { transform: translateY(-4px); box-shadow: 0 5px 18px rgba(0, 75, 73, 0.1); }
 
+.danus-image-new { height: 155px; overflow: hidden; background-color: #ccebea; }
 
-/* GRID PRODUK */
+.danus-image-new img,
+.detail-image-box img { width: 100%; height: 100%; object-fit: cover; }
 
-.danus-container {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px 15px;
-}
+.danus-info-new { display: flex; flex: 1; flex-direction: column; gap: 5px; padding: 13px; }
+.danus-info-new h3 { font-size: 14px; }
+.danus-info-new .stock-badge { align-self: flex-start; }
+.danus-price-new { font-size: 14px; font-weight: 700; color: var(--primary); }
+.stock-description { font-size: 12px; color: var(--gray); }
 
+.btn-add-new,
+.btn-detail-new { width: 100%; padding: 8px 12px; font-size: 12px; }
+.btn-add-new { margin-top: auto; }
 
-/* CARD PRODUK */
+.danus-empty-message { padding: 30px 0; text-align: center; font-size: 13px; color: var(--gray); }
 
-.danus-card {
-    background-color: #ffffff;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    transition: 0.3s;
-}
-
-.danus-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 5px 15px rgba(0, 75, 73, 0.10);
-}
-
-
-/* GAMBAR PRODUK */
-
-.danus-image {
-    width: 100%;
-    height: 155px;
-    background-color: #ccebea;
-    overflow: hidden;
-}
-
-.danus-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: 0.3s;
-}
-
-.danus-card:hover .danus-image img {
-    transform: scale(1.04);
-}
-
-
-/* INFORMASI PRODUK */
-
-.danus-info {
-    padding: 12px;
-}
-
-.danus-info h3 {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 5px;
-}
-
-.danus-price {
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--primary);
-    margin-bottom: 9px;
-}
-
-
-/* TOMBOL TAMBAH */
-
-.btn-add-product {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 7px;
-    background-color: var(--primary);
-    color: #ffffff;
-    font-family: inherit;
-    font-size: 10px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.btn-add-product:hover {
-    background-color: var(--secondary);
-    transform: translateY(-2px);
-}
-
-
-/* KERANJANG */
-
-.danus-cart {
+.danus-cart-new {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 15px;
     margin-top: 25px;
     padding: 15px 20px;
-    background: linear-gradient(
-        110deg,
-        #005b59,
-        #008c89
-    );
     border-radius: 12px;
-    color: #ffffff;
+    color: var(--white);
+    background: linear-gradient(110deg, var(--dark), var(--secondary));
 }
 
-.cart-information {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 12px;
+.cart-information-new { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; font-size: 13px; }
+.cart-icon { font-size: 17px; }
+
+/* ---------- Detail Produk ---------- */
+
+.detail-back { display: inline-block; margin-bottom: 18px; font-size: 13px; font-weight: 600; color: var(--primary); }
+.detail-back:hover { color: var(--secondary); }
+
+.detail-product-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-bottom: 22px; padding: 25px; }
+
+.detail-image-box {
+    position: relative;
+    align-self: start;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: #ccebea;
 }
 
-.cart-icon {
-    font-size: 17px;
-}
-
-.cart-information strong {
-    font-weight: 700;
-}
-
-
-/* TOMBOL CHECKOUT */
-
-.btn-checkout {
-    padding: 11px 20px;
-    background-color: #ffdc00;
-    color: #263b35;
-    border: none;
-    border-radius: 7px;
-    font-family: inherit;
+.detail-category {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background-color: var(--yellow);
+    color: var(--dark);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
+}
+
+.detail-product-info { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.detail-label { font-size: 11px; font-weight: 600; letter-spacing: 0.5px; color: var(--secondary); }
+.detail-product-info h1 { font-size: 26px; line-height: 1.3; }
+.detail-product-info h3 { font-size: 14px; }
+.detail-price { font-size: 22px; font-weight: 700; color: var(--primary); }
+.detail-stock { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--gray); }
+.detail-divider { height: 1px; background-color: var(--border); }
+.detail-description { font-size: 13px; line-height: 1.8; color: var(--gray); }
+
+.detail-quantity { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; }
+
+.quantity-control { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; }
+.quantity-control button { width: 36px; border: 0; background-color: var(--light); color: var(--primary); font-size: 18px; cursor: pointer; }
+.quantity-control input { width: 50px; border: 0; outline: 0; text-align: center; font: inherit; font-size: 13px; appearance: textfield; }
+
+.detail-subtotal { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.detail-subtotal strong { font-size: 18px; color: var(--primary); }
+
+.detail-checkout-link { text-align: center; font-size: 13px; font-weight: 600; color: var(--primary); }
+.detail-message { min-height: 18px; text-align: center; font-size: 12px; color: #c0392b; }
+.detail-message.success { color: #25844d; }
+
+.detail-extra > div { padding: 18px; }
+.detail-extra span { font-size: 22px; }
+.detail-extra h4 { margin: 6px 0 4px; font-size: 14px; color: var(--primary); }
+.detail-extra p { font-size: 12px; color: var(--gray); }
+
+.detail-not-found { grid-column: 1 / -1; padding: 40px 0; text-align: center; }
+.detail-not-found h2 { margin-bottom: 6px; font-size: 18px; color: var(--primary); }
+.detail-not-found p { margin-bottom: 14px; font-size: 13px; color: var(--gray); }
+.detail-not-found a { font-size: 13px; font-weight: 600; color: var(--primary); }
+
+/* ---------- Checkout ---------- */
+
+.checkout-container,
+.confirmation-content { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 22px; align-items: start; }
+
+.checkout-left,
+.confirmation-left { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+.checkout-card,
+.confirmation-card,
+.confirmation-payment-card { padding: 20px; }
+
+.checkout-card h2,
+.confirmation-card h2,
+.confirmation-payment-card > h2 { margin-bottom: 15px; font-size: 16px; color: var(--primary); }
+
+.empty-cart,
+.empty-order { padding: 20px; text-align: center; font-size: 13px; color: var(--gray); }
+.empty-cart a { font-weight: 600; color: var(--primary); }
+
+.checkout-cart-item {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.checkout-cart-item:last-child { padding-bottom: 0; border-bottom: 0; }
+
+.cart-product-image {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: #dceeee;
+    font-size: 10px;
+    color: var(--gray);
+}
+
+.cart-product-image img { width: 100%; height: 100%; object-fit: cover; }
+.cart-product-info strong { font-size: 13px; }
+.cart-product-info p { font-size: 12px; color: var(--gray); }
+
+.cart-quantity { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+
+.cart-quantity button {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--white);
+    color: var(--primary);
+    cursor: pointer;
+}
+
+.cart-subtotal { min-width: 85px; text-align: right; font-size: 13px; color: var(--primary); }
+.cart-remove { border: 0; background: none; font-size: 12px; color: #c0392b; cursor: pointer; }
+
+.checkout-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 15px; }
+.checkout-form-group { margin-bottom: 15px; }
+.checkout-form-group:last-child { margin-bottom: 0; }
+.checkout-form-group label { display: block; margin-bottom: 7px; font-size: 12px; font-weight: 600; }
+.checkout-form-group label span { color: #e74c3c; }
+.checkout-form-group small { display: block; margin-top: 5px; font-size: 11px; color: var(--gray); }
+
+.checkout-form-group input,
+.checkout-form-group select,
+.checkout-form-group textarea,
+.readonly-field {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    outline: 0;
+    background-color: var(--white);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.checkout-form-group input:focus,
+.checkout-form-group select:focus,
+.checkout-form-group textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.08); }
+
+.checkout-form-group textarea { resize: vertical; }
+.readonly-field { background-color: var(--light); color: var(--gray); }
+
+.receive-options,
+.payment-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+.receive-option,
+.payment-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
     cursor: pointer;
     transition: 0.3s;
 }
 
-.btn-checkout:hover {
-    background-color: #f1c900;
-    transform: translateY(-2px);
+.receive-option input,
+.payment-option input { margin-top: 4px; accent-color: var(--primary); }
+.receive-option strong,
+.payment-option strong { font-size: 13px; }
+.receive-option p,
+.payment-option p { font-size: 12px; color: var(--gray); }
+
+.receive-option.selected,
+.payment-option.selected { border-color: var(--primary); background-color: #e8f4f2; }
+
+.receive-detail { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+.receive-detail h3 { margin-bottom: 12px; font-size: 14px; }
+.delivery-detail { display: none; }
+
+.delivery-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 12px; }
+.delivery-title h3 { margin: 0; }
+.delivery-title span { font-size: 11px; color: var(--gray); }
+
+.delivery-schedule,
+.summary-warning { padding: 9px 12px; border-radius: 8px; background-color: #fff2d8; color: #a87516; font-size: 12px; }
+.delivery-schedule { margin-bottom: 12px; }
+
+.order-summary { position: sticky; top: 20px; }
+
+.summary-item { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; font-size: 13px; }
+.summary-divider { height: 1px; margin: 12px 0; background-color: var(--border); }
+.summary-total { display: flex; justify-content: space-between; font-size: 15px; }
+.summary-total strong:last-child { color: var(--primary); }
+
+.summary-receive { margin: 15px 0; padding: 12px; border-radius: 8px; background-color: var(--light); }
+.summary-receive strong { font-size: 13px; }
+.summary-receive p { font-size: 12px; }
+.summary-receive small { font-size: 11px; color: var(--gray); }
+
+.summary-info { display: flex; gap: 8px; margin-bottom: 12px; font-size: 12px; color: var(--gray); }
+.summary-info span { color: var(--primary); }
+.summary-warning { margin-bottom: 15px; font-size: 11px; }
+
+.checkout-submit { width: 100%; }
+.back-to-danus { display: block; margin-top: 12px; text-align: center; font-size: 12px; font-weight: 600; color: var(--primary); }
+
+/* ---------- Konfirmasi Pesanan ---------- */
+
+.confirmation-breadcrumb { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; font-size: 12px; color: var(--gray); }
+.confirmation-breadcrumb a { color: var(--primary); }
+
+.confirmation-success { margin-bottom: 18px; padding: 30px 20px; text-align: center; }
+.confirmation-success h1 { margin-bottom: 5px; font-size: 24px; }
+.confirmation-success > p { font-size: 13px; color: var(--gray); }
+
+.success-icon,
+.cash-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background-color: #e0f5e9;
+    color: #25844d;
+    font-size: 28px;
+    font-weight: 700;
 }
 
-
-/* RESPONSIVE TABLET */
-
-@media screen and (max-width: 900px) {
-
-    .danus-container {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    .danus-image {
-        height: 140px;
-    }
-
-    .danus-section {
-        padding: 30px 4%;
-    }
-
+.order-code-box {
+    display: inline-block;
+    min-width: 260px;
+    margin-top: 18px;
+    padding: 14px 26px;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    background-color: #e8f4f2;
 }
 
+.order-code-box span,
+.order-code-box p { font-size: 12px; color: var(--gray); }
+.order-code-box h2 { font-size: 24px; letter-spacing: 1px; color: var(--primary); }
 
-/* RESPONSIVE HANDPHONE */
+.confirmation-notice {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background-color: #e3f1ff;
+    color: #2671b8;
+    font-size: 13px;
+}
 
-@media screen and (max-width: 600px) {
+.notice-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #2671b8;
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+}
 
-    .danus-section {
-        padding: 25px 18px;
-    }
+.confirmation-item { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.confirmation-item span { margin-left: 6px; color: var(--gray); }
 
-    .danus-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 15px;
-    }
+.confirmation-total { display: flex; justify-content: space-between; margin-top: 12px; font-size: 15px; font-weight: 700; }
+.confirmation-total strong { color: var(--primary); }
 
-    .danus-filter {
-        gap: 7px;
-    }
+.receive-badge { display: inline-block; margin-bottom: 12px; padding: 4px 12px; border-radius: 20px; background-color: #e8f4f2; color: var(--primary); font-size: 11px; font-weight: 600; }
 
-    .danus-filter-btn {
-        padding: 7px 12px;
-        font-size: 10px;
-    }
+.confirmation-detail { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.confirmation-detail:last-child { border-bottom: 0; }
+.confirmation-detail span { font-size: 11px; color: var(--gray); }
 
-    .danus-search {
-        width: 100%;
-    }
+.delivery-information { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.delivery-information h3 { margin-bottom: 4px; font-size: 14px; color: var(--primary); }
 
-    .danus-container {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
+.confirmation-payment-card { position: sticky; top: 20px; text-align: center; }
 
-    .danus-image {
-        height: 125px;
-    }
+.qris-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 22px 10px;
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    background-color: var(--light);
+}
 
-    .danus-info {
-        padding: 10px;
-    }
+.qris-symbol { font-size: 70px; line-height: 1; color: var(--primary); }
+.qris-placeholder span { font-size: 11px; color: var(--gray); }
 
-    .danus-info h3 {
-        font-size: 11px;
-    }
+.payment-amount-label { margin-top: 15px; font-size: 12px; color: var(--gray); }
+.payment-amount { font-size: 24px; color: var(--primary); }
 
-    .danus-price {
-        font-size: 11px;
-    }
+.payment-timer {
+    display: flex;
+    flex-direction: column;
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 8px;
+    background-color: #fff2d8;
+    color: #a87516;
+    font-size: 12px;
+}
 
-    .danus-cart {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 15px;
-    }
+.payment-timer strong { font-size: 20px; }
+.payment-timer .timer-expired { color: #c0392b; }
 
-    .cart-information {
-        justify-content: center;
-        font-size: 10px;
-    }
+.upload-proof-button { display: block; }
+.proof-file-name,
+.payment-warning { margin-top: 8px; font-size: 11px; color: var(--gray); word-break: break-word; }
 
-    .btn-checkout {
-        width: 100%;
-    }
+.cash-payment-panel { padding: 10px 0; }
+.cash-payment-panel h3 { margin-bottom: 4px; font-size: 14px; }
+.cash-payment-panel p { font-size: 12px; color: var(--gray); }
+.cash-payment-panel span { display: inline-block; margin-top: 10px; padding: 3px 11px; border-radius: 20px; background-color: #e0f5e9; color: #25844d; font-size: 11px; font-weight: 600; }
 
+.copy-order-button { width: 100%; margin-top: 15px; }
+.confirmation-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+/* ---------- Responsive tablet ---------- */
+
+@media (max-width: 900px) {
+    body.danusan { --gutter: 30px; }
+
+    .checkout-container,
+    .confirmation-content { grid-template-columns: 1fr; }
+
+    .order-summary,
+    .confirmation-payment-card { position: static; }
+}
+
+/* ---------- Responsive handphone ---------- */
+
+@media (max-width: 600px) {
+    body.danusan { --gutter: 20px; --pad-y: 32px; }
+
+    .danus-page-banner h1,
+    .checkout-hero h1 { font-size: 24px; }
+
+    .danus-toolbar-new { flex-direction: column; align-items: stretch; gap: 13px; }
+    .danus-filter { gap: 7px; }
+    .danus-filter-btn { padding: 7px 12px; font-size: 11px; }
+    .danus-search { width: 100%; }
+
+    .danus-container-new { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .danus-image-new { height: 125px; }
+    .danus-info-new { padding: 10px; }
+    .danus-info-new h3,
+    .danus-price-new { font-size: 12px; }
+
+    .danus-cart-new { flex-direction: column; align-items: stretch; padding: 15px; }
+    .cart-information-new { justify-content: center; font-size: 12px; }
+    .btn-checkout-new { width: 100%; }
+
+    .detail-product-layout { grid-template-columns: 1fr; gap: 18px; padding: 15px; }
+    .detail-product-info h1 { font-size: 21px; }
+    .detail-price { font-size: 19px; }
+
+    .checkout-card,
+    .confirmation-card,
+    .confirmation-payment-card { padding: 16px; }
+
+    .checkout-form-grid,
+    .receive-options,
+    .payment-options { grid-template-columns: 1fr; }
+
+    .checkout-cart-item { grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px 12px; }
+    .cart-product-image { grid-row: 1 / 4; }
+    .cart-product-info { grid-column: 2 / -1; }
+    .cart-subtotal { grid-column: 3; grid-row: 2; }
+    .cart-remove { grid-column: 3; grid-row: 3; justify-self: end; }
+
+    .confirmation-success h1 { font-size: 20px; }
+    .order-code-box { width: 100%; min-width: 0; padding: 14px; }
+    .order-code-box h2 { font-size: 20px; word-break: break-all; }
+    .confirmation-actions a { flex: 1 1 100%; }
 }
 
 
@@ -2303,123 +2466,93 @@ button {
 .login-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    min-height: 465px;
-    background-color: #ffffff;
+    min-height: 560px;
+    background-color: var(--white);
 }
 
-
-/* BAGIAN KIRI: FOTO KAMPUS */
-
+/* Foto kampus */
 .login-image {
     position: relative;
-    min-height: 465px;
     overflow: hidden;
-    background-color: #008c89;
+    background-color: var(--secondary);
 }
 
 .login-image img {
-    width: 100%;
-    height: 100%;
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
 }
 
 .login-image-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-        135deg,
-        rgba(0, 91, 89, 0.72),
-        rgba(0, 145, 139, 0.58)
-    );
+    background: linear-gradient(135deg, rgba(0, 91, 89, 0.72), rgba(0, 145, 139, 0.58));
 }
 
-
-/* BAGIAN KANAN: FORM LOGIN */
-
+/* Kartu login */
 .login-form-area {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 35px;
-    background-color: #ffffff;
+    padding: 40px;
 }
-
-
-/* CARD LOGIN */
 
 .login-card {
     width: 100%;
-    max-width: 370px;
-    padding: 28px 24px;
-    background: linear-gradient(
-        135deg,
-        #006b69,
-        #008c89
-    );
-    border-radius: 16px;
+    max-width: 460px;
+    padding: 26px 22px 34px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
     box-shadow: 0 8px 25px rgba(0, 75, 73, 0.12);
 }
 
-
-/* JUDUL LOGIN */
-
-.login-heading {
-    margin-bottom: 25px;
-}
+.login-heading { margin-bottom: 22px; }
 
 .login-heading h1 {
-    font-size: 19px;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.5;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
+    color: var(--white);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.35;
 }
 
 .login-heading p {
-    font-size: 9px;
-    color: rgba(255, 255, 255, 0.85);
-    line-height: 1.8;
+    color: var(--white);
+    font-size: 11px;
+    line-height: 1.6;
 }
 
-
-/* GROUP FORM */
-
-.login-form-group {
-    margin-bottom: 19px;
-}
+/* Field */
+.login-form-group { margin-bottom: 20px; }
 
 .login-form-group label {
     display: block;
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 600;
     margin-bottom: 8px;
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 600;
 }
-
-
-/* INPUT LOGIN */
 
 .login-input-wrapper {
     display: flex;
     align-items: center;
-    height: 42px;
-    padding: 0 12px;
-    background-color: #ffffff;
-    border-radius: 10px;
-    gap: 10px;
+    gap: 12px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background-color: var(--white);
     transition: 0.3s;
 }
 
-.login-input-wrapper:focus-within {
-    box-shadow: 0 0 0 3px rgba(255, 220, 0, 0.35);
-}
+.login-input-wrapper:focus-within { box-shadow: 0 0 0 3px rgba(255, 223, 0, 0.35); }
 
 .login-input-icon {
-    color: var(--primary);
-    font-size: 20px;
     flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: var(--primary);
 }
 
 .login-input-wrapper input {
@@ -2428,129 +2561,104 @@ button {
     border: none;
     outline: none;
     background: transparent;
-    font-family: inherit;
-    font-size: 10px;
     color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
 }
 
-.login-input-wrapper input::placeholder {
-    color: #a0aaaa;
-}
-
-
-/* TOMBOL LIHAT PASSWORD */
+.login-input-wrapper input::placeholder { color: #a0aaaa; }
 
 .toggle-password {
+    display: flex;
+    flex-shrink: 0;
+    padding: 4px;
     border: none;
     background: transparent;
     color: var(--primary);
-    font-size: 17px;
     cursor: pointer;
-    padding: 3px;
 }
 
+.toggle-password svg {
+    width: 22px;
+    height: 22px;
+}
 
-/* TOMBOL LOGIN */
+.toggle-password .icon-eye-off,
+.toggle-password.showing .icon-eye { display: none; }
 
+.toggle-password.showing .icon-eye-off { display: block; }
+
+/* Tombol & tautan */
 .btn-login-submit {
     display: block;
     width: 100%;
-    margin-top: 60px;
-    padding: 11px;
+    height: 48px;
+    margin-top: 52px;
     border: none;
-    border-radius: 10px;
-    background-color: #ffdc00;
-    color: #005b59;
+    border-radius: 12px;
+    background-color: var(--yellow);
+    color: var(--dark);
     font-family: inherit;
-    font-size: 19px;
-    font-weight: 800;
+    font-size: 14px;
+    font-weight: 700;
     cursor: pointer;
     transition: 0.3s;
 }
 
 .btn-login-submit:hover {
-    background-color: #f4ca00;
+    background-color: #f0cc00;
     transform: translateY(-2px);
 }
 
-
-/* LUPA PASSWORD */
-
 .forgot-password {
+    margin-top: 12px;
     text-align: center;
-    margin-top: 15px;
 }
 
 .forgot-password a {
     color: rgba(255, 255, 255, 0.75);
-    font-size: 10px;
-    transition: 0.3s;
+    font-size: 12px;
+    transition: color 0.3s;
 }
 
 .forgot-password a:hover {
-    color: #ffffff;
+    color: var(--white);
     text-decoration: underline;
 }
 
-
-/* TOMBOL LOGIN HEADER AKTIF */
-
 .header-buttons .btn-login.active {
+    border-color: var(--primary);
     background-color: #e5f3f2;
     color: var(--primary);
-    border-color: var(--primary);
 }
 
-
-/* RESPONSIVE TABLET */
-
-@media screen and (max-width: 900px) {
-
+@media (max-width: 900px) {
     .login-section {
         grid-template-columns: 0.8fr 1.2fr;
+        min-height: 520px;
     }
 
-    .login-image {
-        min-height: 430px;
-    }
-
-    .login-form-area {
-        padding: 25px;
-    }
-
+    .login-form-area { padding: 30px; }
 }
 
-
-/* RESPONSIVE HANDPHONE */
-
-@media screen and (max-width: 600px) {
-
+@media (max-width: 760px) {
     .login-section {
         grid-template-columns: 1fr;
+        min-height: 0;
     }
 
-    .login-image {
-        min-height: 190px;
-    }
-
-    .login-form-area {
-        padding: 35px 20px;
-    }
+    .login-image { min-height: 190px; }
+    .login-form-area { padding: 28px 20px; }
 
     .login-card {
         max-width: 100%;
-        padding: 25px 20px;
+        padding: 22px 18px 28px;
     }
 
-    .login-heading h1 {
-        font-size: 18px;
-    }
-
-    .btn-login-submit {
-        margin-top: 35px;
-    }
-
+    .login-heading h1 { font-size: 21px; }
+    .btn-login-submit { margin-top: 36px; }
 }
+
 
 /* =================================
    HEADER IDENTITAS BEMP
@@ -3697,11 +3805,6 @@ button {
     cursor: pointer;
 }
 
-
-.orders-search, .verification-search { position: relative; width: 145px; }
-.orders-search input, .verification-search input { width: 100%; padding-right: 26px; }
-.orders-search span, .verification-search span { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); line-height: 1; color: #00847e; }
-
 @media (max-width: 900px) {
     .orders-page .orders-layout { flex-direction: column; }
     .orders-page .orders-sidebar { width: 100%; min-width: 0; padding: 10px 15px; }
@@ -4000,7 +4103,6 @@ button {
     .verification-page .verification-footer p,
     .verification-page .verification-footer a { font-size: 13px; }
 }
-
 
 
 /* =========================================================
@@ -4304,44 +4406,15 @@ button {
 }
 
 .staf-calendar-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 9px;
-    color: #526b69;
     font-size: 9px;
 }
 
 .staf-calendar-head strong {
     color: #193b3a;
-    font-size: 10px;
 }
 
 .staf-calendar {
-    display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 5px 3px;
-    text-align: center;
-}
-
-.staf-calendar span {
-    min-height: 19px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #536767;
-    font-size: 9px;
-    border-radius: 50%;
-}
-
-.staf-calendar .day-name {
-    color: #718080;
-    font-weight: 600;
-}
-
-.staf-calendar .today {
-    color: #fff;
-    background: #1684d7;
 }
 
 .staf-event {
@@ -4890,7 +4963,7 @@ body.staf-page {
 }
 
 /* STYLE SEKRETARIS
-   
+
 
 /* Judul grup "SEKRETARIS" di sidebar: jarak dari grup UMUM */
 .sekretaris-sidebar-title {
@@ -4910,4 +4983,1174 @@ body.staf-page {
     height: 23px;
     border-radius: 5px;
     background: linear-gradient(135deg, #d6ecec, #a6d3d3);
+}
+
+
+/* =========================================================
+   HEADER PUBLIK - UKURAN DESKTOP
+   Disamakan dengan header staf (brand 13/23px, menu & tombol 14px).
+   Tidak mengubah ukuran font pada layar mobile.
+========================================================= */
+
+
+/* Header publik: menu & tombol ditumpuk pada layar <= 1100px agar menu tidak terpotong */
+@media screen and (max-width: 1100px) {
+
+    .header {
+        grid-template-columns: 4% 1fr 4%;
+    }
+
+    .header .navbar {
+        grid-column: 2;
+        padding: 0;
+        min-height: 40px;
+    }
+
+    .header .navbar ul {
+        gap: 18px;
+    }
+
+    .header .header-buttons {
+        grid-column: 2;
+        grid-row: 3;
+        justify-content: flex-end;
+        padding: 8px 0 10px;
+    }
+
+}
+
+@media screen and (max-width: 600px) {
+
+    .header {
+        grid-template-columns: 18px 1fr 18px;
+    }
+
+    .header .header-brand {
+        padding: 8px 18px;
+    }
+
+    .header .navbar {
+        padding: 12px 0;
+    }
+
+    .header .header-buttons {
+        justify-content: flex-start;
+        padding: 8px 0 10px;
+    }
+
+}
+
+
+/* =========================================================
+   19. PENYERAGAMAN HALAMAN PUBLIK DENGAN HALAMAN STAF
+   Penyempurnaan ukuran teks, jarak, footer, dan responsivitas.
+========================================================= */
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    min-height: 100vh;
+}
+
+.header,
+.header-brand,
+.navbar,
+.header-buttons,
+.hero,
+.section,
+.announcement-section,
+.recruitment-section,
+.footer,
+.page-banner,
+.about-section,
+.vision-mission-section,
+.organization-section,
+.work-section,
+.announcement-page,
+.feedback-section,
+.calendar-dashboard,
+.login-section {
+    min-width: 0;
+}
+
+.header .navbar ul {
+    min-width: max-content;
+}
+
+.hero-content,
+.hero-image,
+.about-content,
+.about-image,
+.feedback-description,
+.feedback-form-container,
+.footer-about,
+.footer-column {
+    min-width: 0;
+}
+
+/* Ukuran desktop disamakan dengan skala teks halaman staf */
+@media (min-width: 761px) {
+    body {
+        font-size: 15px;
+        line-height: 1.65;
+    }
+
+    .header .brand-text span { font-size: 13px; }
+    .header .brand-text h2 { font-size: 23px; }
+    .header .navbar ul li a,
+    .header .btn-login,
+    .header .btn-recruitment { font-size: 14px; }
+
+    .hero-content h1 { font-size: 34px; }
+    .hero-content p { font-size: 14px; }
+    .hero-label { font-size: 12px; }
+    .btn-primary, .btn-outline { font-size: 13px; }
+
+    .section,
+    .announcement-section,
+    .recruitment-section {
+        padding-left: 4.5%;
+        padding-right: 4.5%;
+    }
+
+    .section-heading h2,
+    .organization-heading h2 { font-size: 23px; }
+
+    .see-all,
+    .program-info a,
+    .announcement-link,
+    .work-info a,
+    .announcement-read-more { font-size: 13px; }
+
+    .program-info h3,
+    .announcement-info h3,
+    .work-info h3 { font-size: 15px; }
+
+    .program-info p,
+    .announcement-date,
+    .announcement-info p,
+    .work-info p { font-size: 13px; }
+
+    .page-banner h1 { font-size: 32px; }
+    .breadcrumb { font-size: 13px; }
+
+    .about-content h2,
+    .feedback-description h2 { font-size: 28px; }
+    .about-content p,
+    .feedback-description p { font-size: 14px; }
+
+    .vision-title h3,
+    .mission-title h3 { font-size: 20px; }
+    .vision-card p,
+    .mission-card p { font-size: 13px; }
+
+    .organization-card h3,
+    .work-info h3,
+    .announcement-item-content h3 { font-size: 15px; }
+    .organization-card p,
+    .announcement-item-content p { font-size: 13px; }
+
+    .filter-btn,
+    .announcement-filter-btn { font-size: 13px; }
+
+    .calendar-welcome h1 { font-size: 30px; }
+    .calendar-welcome p,
+    .calendar-section-title p { font-size: 13px; }
+    .calendar-section-title h2 { font-size: 22px; }
+    .calendar-stat-info h3 { font-size: 27px; }
+    .calendar-stat-info p,
+    .calendar-stat-info a,
+    .calendar-event-info h3,
+    .calendar-event-info p { font-size: 13px; }
+}
+
+/* Footer publik menggunakan proporsi dan tipografi footer staf */
+.footer {
+    padding: 28px 4.5% 0;
+    background-color: #004c4b;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 2fr .8fr .8fr 1.2fr;
+    gap: 30px;
+    padding-bottom: 25px;
+}
+
+.footer-about h2 {
+    margin: 0 0 8px;
+    color: #ffdf00;
+    font-size: 18px;
+}
+
+.footer-about p,
+.footer-column ul li,
+.footer-column ul li a {
+    color: #c3d8d7;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.footer-column h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.footer-column ul li {
+    margin: 0 0 5px;
+}
+
+.footer-column ul li a {
+    display: inline-block;
+    text-decoration: none;
+    transition: color .2s ease;
+}
+
+.footer-column ul li a:hover {
+    color: #ffdf00;
+}
+
+.footer-bottom {
+    padding: 13px 0;
+    font-size: 12px;
+}
+
+/* Jarak dan ukuran bagian utama dibuat konsisten */
+.about-section,
+.vision-mission-section,
+.organization-section,
+.work-section,
+.announcement-page,
+.feedback-section,
+.calendar-dashboard {
+    padding-left: 4.5%;
+    padding-right: 4.5%;
+}
+
+.about-section,
+.organization-section,
+.work-section,
+.announcement-page,
+.calendar-dashboard {
+    padding-top: 40px;
+    padding-bottom: 40px;
+}
+
+.vision-mission-section { padding-top: 35px; padding-bottom: 35px; }
+.feedback-section { padding-top: 50px; padding-bottom: 50px; }
+
+/* Tablet */
+@media (max-width: 900px) {
+    .footer-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 25px 22px;
+    }
+
+    .footer-about { grid-column: 1 / -1; }
+
+    .hero { gap: 24px; }
+    .hero-content { width: 52%; }
+    .hero-image { width: 44%; }
+
+    .about-section,
+    .vision-mission-section,
+    .organization-section,
+    .work-section,
+    .announcement-page,
+    .feedback-section,
+    .calendar-dashboard {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .feedback-container { gap: 30px; }
+    .organization-container { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Handphone */
+@media (max-width: 600px) {
+    .header {
+        grid-template-columns: 18px minmax(0, 1fr) 18px;
+    }
+
+    .header .header-brand {
+        padding: 9px 18px;
+        gap: 9px;
+    }
+
+    .header .header-brand img {
+        width: 38px;
+        height: 38px;
+    }
+
+    .header .brand-text span { font-size: 9px; }
+    .header .brand-text h2 { font-size: 18px; }
+
+    .header .navbar {
+        width: 100%;
+        min-width: 0;
+        padding: 10px 0;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .header .navbar ul {
+        gap: 18px;
+        padding: 0 2px;
+    }
+
+    .header .navbar ul li a { font-size: 11px; }
+
+    .header .header-buttons {
+        grid-column: 2;
+        grid-row: 3;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 7px 0 11px;
+    }
+
+    .btn-login, .btn-recruitment {
+        padding: 7px 12px;
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 28px 20px;
+        gap: 20px;
+    }
+
+    .hero-content h1 { font-size: 25px; }
+    .hero-content p { font-size: 12px; }
+    .hero-image { height: 175px; }
+
+    .section,
+    .announcement-section,
+    .recruitment-section,
+    .about-section,
+    .vision-mission-section,
+    .organization-section,
+    .work-section,
+    .announcement-page,
+    .feedback-section,
+    .calendar-dashboard {
+        padding: 28px 20px;
+    }
+
+    .section-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .section-heading h2,
+    .organization-heading h2 { font-size: 18px; }
+
+    .see-all { font-size: 11px; white-space: nowrap; }
+
+    .program-container,
+    .work-container {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .program-image,
+    .work-image { height: 175px; }
+
+    .announcement-card {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 12px;
+    }
+
+    .announcement-link {
+        margin-left: 85px;
+        white-space: normal;
+    }
+
+    .recruitment-content {
+        align-items: flex-start;
+        padding: 20px;
+    }
+
+    .page-banner { padding: 28px 20px; }
+    .page-banner h1 { font-size: 24px; }
+
+    .about-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
+    }
+
+    .about-image { width: 100%; height: 190px; }
+    .about-content h2 { font-size: 21px; }
+    .about-content p { font-size: 12px; line-height: 1.85; }
+
+    .vision-mission-container { grid-template-columns: 1fr; gap: 14px; }
+    .vision-card, .mission-card { padding: 20px; }
+
+    .organization-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .organization-photo { height: 145px; }
+
+    .announcement-item {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .announcement-item-image {
+        width: 100%;
+        height: 175px;
+    }
+
+    .announcement-meta { flex-wrap: wrap; gap: 7px; }
+
+    .feedback-container {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .feedback-description h2 { font-size: 22px; }
+    .feedback-description p { font-size: 12px; }
+
+    .calendar-stat-container { grid-template-columns: 1fr; gap: 12px; }
+    .calendar-stat-card:last-child { grid-column: auto; }
+    .calendar-stat-card { padding: 17px; }
+    .calendar-welcome h1 { font-size: 22px; }
+    .calendar-detail { padding: 15px; }
+
+    .footer {
+        padding: 25px 20px 0;
+    }
+
+    .footer-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 15px;
+        padding-bottom: 22px;
+    }
+
+    .footer-about { grid-column: 1 / -1; }
+    .footer-about h2 { font-size: 17px; }
+    .footer-about p,
+    .footer-column ul li,
+    .footer-column ul li a { font-size: 11px; }
+
+    .footer-column h3 { font-size: 12px; }
+    .footer-bottom { font-size: 10px; }
+}
+
+/* Layar sangat kecil */
+@media (max-width: 360px) {
+    .header .navbar ul { gap: 14px; }
+    .header .navbar ul li a { font-size: 10px; }
+    .organization-container { grid-template-columns: 1fr; }
+    .footer-container { column-gap: 10px; }
+}
+
+
+/* =========================================================
+   20. HALAMAN OPEN RECRUITMENT DAN FORMULIR PENDAFTARAN
+   open-recruitment.html & formulir-pendaftaran.html
+========================================================= */
+
+/* Header */
+.header .btn-recruitment.active { background-color: var(--dark); }
+
+/* Hero & banner (gradien sama dengan .hero) */
+.recruitment-hero,
+.registration-banner {
+    padding: 35px 4.5%;
+    background: linear-gradient(110deg, var(--primary), var(--secondary));
+    color: var(--white);
+}
+
+.recruitment-hero-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.recruitment-hero-content {
+    width: 50%;
+    min-width: 0;
+}
+
+.recruitment-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding: 5px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 20px;
+    background-color: rgba(255, 255, 255, 0.16);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--yellow);
+    animation: recruitmentPulse 1.8s infinite;
+}
+
+@keyframes recruitmentPulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255, 223, 0, 0.55); }
+    70%  { box-shadow: 0 0 0 8px rgba(255, 223, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 223, 0, 0); }
+}
+
+.recruitment-hero-content h1 {
+    margin-bottom: 12px;
+    font-size: 27px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.recruitment-hero-content h1 span {
+    display: block;
+    color: var(--yellow);
+}
+
+.recruitment-hero-content > p {
+    max-width: 480px;
+    margin-bottom: 18px;
+    color: #e1f2f1;
+    font-size: 12px;
+}
+
+/* Periode & tombol daftar (tinggi disamakan) */
+.recruitment-period,
+.btn-recruitment-apply {
+    min-height: 58px;
+    vertical-align: middle;
+}
+
+.recruitment-period {
+    display: inline-flex;
+    flex-direction: column;
+    justify-content: center;
+    margin-right: 6px;
+    padding: 8px 18px;
+    border-left: 4px solid var(--yellow);
+    border-radius: 10px;
+    background-color: rgba(0, 76, 75, 0.35);
+}
+
+.recruitment-period span {
+    color: #d6eeee;
+    font-size: 10px;
+}
+
+.recruitment-period strong {
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.btn-recruitment-apply {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0 24px;
+    border-radius: 10px;
+    background-color: var(--yellow);
+    color: var(--dark);
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.btn-recruitment-apply:hover { background-color: #f0cc00; }
+.btn-recruitment-apply span { transition: transform 0.3s; }
+.btn-recruitment-apply:hover span { transform: translateX(4px); }
+
+.recruitment-hero-image {
+    width: 45%;
+    height: 240px;
+    border-radius: 13px;
+    background: #b4dfdd;
+    overflow: hidden;
+}
+
+.recruitment-hero-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Persyaratan & alur */
+.recruitment-info,
+.recruitment-divisions,
+.registration-page { padding: 40px 4.5%; }
+
+.recruitment-divisions,
+.registration-page { background-color: var(--light); }
+
+.recruitment-info-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.recruitment-info-card {
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.recruitment-info-card h2 {
+    position: relative;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    color: var(--primary);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.recruitment-info-card h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 38px;
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--yellow);
+}
+
+.recruitment-requirements,
+.recruitment-steps {
+    padding: 0;
+    list-style: none;
+}
+
+.recruitment-requirements li,
+.recruitment-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.recruitment-requirements li + li,
+.recruitment-steps li + li { margin-top: 14px; }
+
+.recruitment-requirements li { align-items: flex-start; }
+
+.requirement-check,
+.step-number {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.requirement-check {
+    border: 1px solid var(--border);
+    background-color: var(--light);
+    color: var(--primary);
+}
+
+.step-number {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+/* Informasi divisi */
+.recruitment-section-heading { margin-bottom: 22px; }
+
+.recruitment-section-heading h2 {
+    margin-bottom: 4px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.recruitment-section-heading p {
+    max-width: 520px;
+    color: var(--gray);
+    font-size: 12px;
+}
+
+.recruitment-division-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.recruitment-division-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 12px;
+    background-color: var(--white);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.recruitment-division-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 107, 104, 0.12);
+}
+
+.recruitment-division-card h3 {
+    margin-bottom: 8px;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.recruitment-division-card p {
+    flex-grow: 1;
+    margin-bottom: 14px;
+    color: var(--gray);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.recruitment-division-card a {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.recruitment-division-card a:hover { color: var(--secondary); }
+
+/* Banner formulir */
+.registration-banner h1 {
+    margin-bottom: 6px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.registration-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: #d8eeee;
+    font-size: 11px;
+}
+
+.registration-breadcrumb a:hover { color: var(--yellow); }
+
+/* Kartu formulir */
+.registration-container {
+    max-width: 860px;
+    margin: 0 auto;
+}
+
+.registration-card {
+    padding: 30px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--white);
+}
+
+.registration-progress {
+    display: flex;
+    margin-bottom: 24px;
+}
+
+.progress-step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.progress-step:not(:first-child)::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background-color: var(--border);
+}
+
+.progress-step span {
+    position: relative;
+    z-index: 1;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background-color: var(--white);
+    color: var(--gray);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.progress-step p {
+    margin-top: 7px;
+    color: var(--gray);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.progress-step.active span {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.progress-step.active p {
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.registration-notice {
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    border-left: 4px solid var(--yellow);
+    border-radius: 7px;
+    background-color: var(--light);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Field */
+.registration-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 20px;
+}
+
+.registration-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.registration-field.full-width { grid-column: 1 / -1; }
+
+.registration-field > label,
+.registration-file-item label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.registration-field > label span { color: #e74c3c; }
+
+.registration-field > label small {
+    color: var(--gray);
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.registration-field > :is(input, select, textarea) {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background-color: var(--white);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+    transition: 0.3s;
+}
+
+.registration-field > :is(input, select) { height: 44px; }
+
+.registration-field > textarea {
+    min-height: 135px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.registration-field ::placeholder { color: #a0aaaa; }
+
+.registration-field > :is(input, select, textarea):focus,
+.registration-file-item input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 128, 128, 0.08);
+}
+
+/* Unggah dokumen */
+.registration-upload {
+    padding: 18px;
+    border: 1px dashed var(--secondary);
+    border-radius: 10px;
+    background-color: var(--light);
+}
+
+.registration-upload h3 {
+    margin-bottom: 2px;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.registration-upload > p {
+    margin-bottom: 14px;
+    color: var(--gray);
+    font-size: 11px;
+}
+
+.registration-file-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.registration-file-item { min-width: 0; }
+
+.registration-file-item input {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background-color: var(--white);
+    color: var(--gray);
+    font-family: inherit;
+    font-size: 11px;
+    outline: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.registration-file-item input::file-selector-button {
+    margin-right: 10px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--primary);
+    color: var(--white);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.registration-file-item input::file-selector-button:hover { background-color: var(--dark); }
+
+/* Pesan validasi & tombol */
+.registration-message {
+    display: none;
+    margin-top: 18px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.registration-message.error,
+.registration-message.success { display: block; }
+
+.registration-message.error {
+    border: 1px solid #f5c2bd;
+    background-color: #fdecea;
+    color: #b3261e;
+}
+
+.registration-message.success {
+    border: 1px solid #b8e0d2;
+    background-color: #e8f6f1;
+    color: var(--dark);
+}
+
+.registration-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.btn-registration-cancel,
+.btn-registration-submit {
+    padding: 12px 25px;
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-registration-cancel {
+    background-color: var(--white);
+    color: var(--primary);
+}
+
+.btn-registration-cancel:hover {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.btn-registration-submit {
+    background-color: var(--primary);
+    color: var(--white);
+}
+
+.btn-registration-submit:hover {
+    border-color: var(--secondary);
+    background-color: var(--secondary);
+    transform: translateY(-2px);
+}
+
+/* Desktop */
+@media (min-width: 761px) {
+    .recruitment-status { font-size: 12px; }
+    .recruitment-hero-content h1 { font-size: 34px; }
+    .recruitment-hero-content > p { font-size: 14px; }
+
+    .recruitment-period,
+    .btn-recruitment-apply { min-height: 76px; }
+
+    .recruitment-period { padding: 10px 22px; }
+    .recruitment-period span { font-size: 12px; }
+    .recruitment-period strong { font-size: 17px; }
+
+    .btn-recruitment-apply {
+        padding: 0 30px;
+        font-size: 17px;
+    }
+
+    .recruitment-info-card h2 { font-size: 20px; }
+
+    .recruitment-requirements li,
+    .recruitment-steps li,
+    .recruitment-section-heading p { font-size: 14px; }
+
+    .recruitment-section-heading h2 { font-size: 23px; }
+    .recruitment-division-card h3 { font-size: 16px; }
+
+    .recruitment-division-card p,
+    .recruitment-division-card a { font-size: 13px; }
+
+    .registration-banner h1 { font-size: 30px; }
+
+    .registration-breadcrumb,
+    .progress-step p,
+    .registration-notice,
+    .registration-field > label,
+    .registration-file-item label,
+    .registration-field > :is(input, select, textarea),
+    .registration-message,
+    .btn-registration-cancel,
+    .btn-registration-submit { font-size: 13px; }
+
+    .registration-upload h3 { font-size: 15px; }
+
+    .registration-upload > p,
+    .registration-file-item input,
+    .registration-file-item input::file-selector-button { font-size: 12px; }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .recruitment-hero-container { gap: 24px; }
+    .recruitment-hero-content { width: 54%; }
+
+    .recruitment-hero-image {
+        width: 42%;
+        height: 210px;
+    }
+
+    .recruitment-hero,
+    .recruitment-info,
+    .recruitment-divisions,
+    .registration-banner,
+    .registration-page {
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .recruitment-hero { padding-top: 30px; padding-bottom: 30px; }
+
+    .recruitment-division-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .registration-card { padding: 26px; }
+}
+
+/* Handphone */
+@media (max-width: 600px) {
+    .recruitment-hero,
+    .registration-banner { padding: 28px 20px; }
+
+    .recruitment-info,
+    .recruitment-divisions,
+    .registration-page { padding: 28px 20px; }
+
+    .recruitment-hero-container {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    .recruitment-hero-content,
+    .recruitment-hero-image { width: 100%; }
+
+    .recruitment-hero-image { height: 175px; }
+    .recruitment-hero-content h1 { font-size: 25px; }
+
+    .recruitment-period {
+        display: flex;
+        min-height: 0;
+        margin: 0 0 12px;
+    }
+
+    .btn-recruitment-apply {
+        width: 100%;
+        min-height: 54px;
+        padding: 0 22px;
+        font-size: 14px;
+    }
+
+    .recruitment-info-container { gap: 16px; }
+    .recruitment-info-card { padding: 20px; }
+    .recruitment-section-heading h2 { font-size: 18px; }
+    .recruitment-division-grid { gap: 14px; }
+    .registration-banner h1 { font-size: 21px; }
+    .registration-card { padding: 20px 16px; }
+    .progress-step p { font-size: 10px; }
+
+    .recruitment-info-container,
+    .recruitment-division-grid,
+    .registration-form-grid,
+    .registration-file-grid { grid-template-columns: 1fr; }
+
+    .registration-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .btn-registration-cancel,
+    .btn-registration-submit { width: 100%; }
 }
