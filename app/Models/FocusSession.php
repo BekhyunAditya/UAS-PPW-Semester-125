@@ -8,11 +8,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FocusSession extends Model
 {
     protected $fillable = [
+        'user_id',
+        'task_id',
+        'schedule_block_id',
         'started_at',
         'ended_at',
         'method',
         'session_status',
-    ];   
+    ];
 
     protected function casts(): array
     {
@@ -37,4 +40,3 @@ class FocusSession extends Model
         return $this->belongsTo(ScheduleBlock::class);
     }
 }
-
