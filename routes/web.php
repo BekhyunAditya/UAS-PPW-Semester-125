@@ -68,6 +68,9 @@ Route::post('/membership/subscribe', [MembershipController::class, 'subscribe'])
 Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
 Route::post('/recipes/{id}/bookmark', [BookmarkController::class, 'toggle'])->name('bookmarks.toggle');
 
+Route::post('/recipes/{id}/reviews', [App\Http\Controllers\ReviewController::class, 'store'])->name('reviews.store');
+Route::delete('/reviews/{id}', [App\Http\Controllers\ReviewController::class, 'destroy'])->name('reviews.destroy');
+
 // Studio Kreator (Tambah, Edit, Hapus Resep)
 Route::get('/creator', [App\Http\Controllers\CreatorController::class, 'index'])->name('creator.index');
 Route::post('/creator', [App\Http\Controllers\CreatorController::class, 'store'])->name('creator.store');

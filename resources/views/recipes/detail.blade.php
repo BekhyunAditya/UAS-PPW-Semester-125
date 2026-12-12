@@ -257,7 +257,73 @@
         <div class="recipe-instructions-text">{{ $recipe->instructions }}</div>
     </div>
 </div>
+@php
+    $reviews = \App\Models\Review::with('user')
+        ->where('recipe_id', $recipe->id)
+        ->orderByDesc('id')
+        ->get();
+    $avgRating = $reviews->count() > 0 ? round($reviews->avg('rating'), 1) : 0;
+@endphp
 
+<!-- Bagian Rating & Ulasan Pengguna -->
+<div class="content-panel" style="margin-top:18px; min-height:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h4 style="margin:0; font-size:18px;">
+            ⭐ Rating &amp; Ulasan Pengguna ({{ $reviews->count() }} Ulasan)
+        </h4>
+        <span class="badge-tag badge-prem" style="margin:0; font-size:12.5px;">
+            Rata-rata: {{ $reviews->count() > 0 ? $avgRating . ' / 5.0 ★' : 'Belum ada rating' }}
+        </span>
+    </div>
+
+    @if(session('success'))
+        <div class="alert-ok">{{ session('success') }}</div>
+    @endif
+
+    @auth
+        <form method="POST" action="{{ route('reviews.store', $recipe->id) }}" style="background:var(--box-cream); border:1.5px solid var(--border-soft); border-radius:10px; padding:14px; margin-bottom:16px;">
+            @csrf
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+                <label style="font-size:13px; font-weight:700;">Beri Penilaian:</label>
+                <select name="rating" required style="width:auto; margin:0; padding:6px 12px;">
+                    <option value="5">⭐⭐⭐⭐⭐ (5 - Sangat Lezat)</option>
+                    <option value="4">⭐⭐⭐⭐ (4 - Enak)</option>
+                    <option value="3">⭐⭐⭐ (3 - Cukup)</option>
+                    <option value="2">⭐⭐ (2 - Kurang)</option>
+                    <option value="1">⭐ (1 - Tidak Cocok)</option>
+                </select>
+            </div>
+            <textarea name="comment" rows="2" placeholder="Bagikan pengalaman memasak resep ini..." required style="width:100%; padding:9px 12px; border:1.5px solid var(--border-soft); border-radius:8px; font-size:13.5px; margin-bottom:10px;"></textarea>
+            <button type="submit" class="btn btn-brown" style="padding:8px 18px;">Kirim Ulasan</button>
+        </form>
+    @else
+        <p style="font-size:13.5px; color:var(--muted-text); margin-bottom:14px;">
+            <a href="{{ route('login') }}" style="color:var(--brown-text); font-weight:700;">Login</a> untuk memberikan rating dan ulasan pada resep ini.
+        </p>
+    @endauth
+
+    @forelse($reviews as $rev)
+        <div style="padding:12px 0; border-top:1px solid var(--border-soft); display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+            <div>
+                <div style="font-size:13.5px; font-weight:800; color:var(--brown-text);">
+                    {{ $rev->user->name ?? 'Pengguna' }}
+                    <span style="color:#c59b43; margin-left:6px;">{{ str_repeat('★', $rev->rating) }}{{ str_repeat('☆', 5 - $rev->rating) }}</span>
+                </div>
+                <p style="font-size:14px; color:var(--brown-text); margin-top:4px; line-height:1.55;">{{ $rev->comment }}</p>
+            </div>
+
+            @if(auth()->check() && (auth()->user()->role === 'admin' || (int) auth()->id() === (int) $rev->user_id))
+                <form method="POST" action="{{ route('reviews.destroy', $rev->id) }}" style="margin:0;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger" style="padding:4px 10px; font-size:11.5px;">Hapus</button>
+                </form>
+            @endif
+        </div>
+    @empty
+        <p style="font-size:13.5px; color:var(--muted-text);">Belum ada ulasan untuk resep ini. Jadilah yang pertama mengulas!</p>
+    @endforelse
+</div>
 <script src="https://cdn.jsdelivr.net/npm/plyr@3.8.5/dist/plyr.polyfilled.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -16,9 +16,15 @@
 /public/build
 /public/hot
 /public/storage
+/public/uploads/videos/*
+!/public/uploads/videos/.gitkeep
 /storage/*.key
+/storage/app/public/proofs/*
 /storage/pail
 /vendor
 Homestead.json
 Homestead.yaml
 Thumbs.db
+.env
+.env.backup
+.phpunit.result.cache
