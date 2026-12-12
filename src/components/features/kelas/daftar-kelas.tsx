@@ -346,7 +346,7 @@ export function DaftarKelas({
 
                     <div className="kelas-kartu__kaki">
                       {sudahGabung ? (
-                        <Link href={`/classes/${item.id}`} className="kelas-kartu__buka">
+                        <Link href={`/classes/${item.id}`} className="btn btn--secondary btn--sm">
                           Buka kelas
                           <ChevronRight size={15} aria-hidden="true" />
                         </Link>

@@ -141,7 +141,10 @@ export function RingkasanKelas({
                   >
                     <div className="kelas-tenggat-baris__utama">
                       <div className="kelas-tenggat-baris__atas">
-                        <span className="kelas-lencana kelas-lencana--netral">
+                        <span
+                          className="kelas-lencana kelas-lencana--netral kelas-lencana--potong"
+                          title={item.subclassName}
+                        >
                           {item.subclassName}
                         </span>
                         <span

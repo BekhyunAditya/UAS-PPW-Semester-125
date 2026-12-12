@@ -294,7 +294,8 @@
      `overflow-x`, dan membuat dokumen bisa digeser mendatar di ponsel. */
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Tujuh hari, Senin sampai Minggu (`LABEL_HARI_SINGKAT` di muat-dashboard.ts). */
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--ds-space-1);
   margin: 0;
   padding: 0;
@@ -1238,10 +1239,10 @@
 }
 
 @media (max-width: 560px) {
-  /* Enam hari tidak muat di ponsel. Alih-alih memecah jadi dua baris yang
+  /* Tujuh hari tidak muat di ponsel. Alih-alih memecah jadi dua baris yang
      memutus urutan minggu, pita digeser mendatar. */
   .ds .meja-minggu {
-    grid-template-columns: repeat(6, minmax(64px, 1fr));
+    grid-template-columns: repeat(7, minmax(64px, 1fr));
     gap: var(--ds-space-2);
     overflow-x: auto;
     padding-bottom: var(--ds-space-2);
