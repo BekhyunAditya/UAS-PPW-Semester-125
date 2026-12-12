@@ -307,6 +307,42 @@
   color: var(--ds-color-ink-muted);
 }
 
+/* --- Halaman 1: notifikasi pengingat tugas --- */
+.ds .profil-notifikasi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  padding-top: var(--ds-space-4);
+  border-top: var(--ds-border-thin) dashed var(--ds-color-rule-dashed);
+}
+
+.ds .profil-notifikasi__judul {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-ink);
+}
+
+.ds .profil-notifikasi__baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.ds .profil-notifikasi__catatan {
+  margin: 0;
+  font-family: var(--ds-font-mono);
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ds-color-ink-muted);
+}
+
 /* --- Halaman 2: peran kelas --- */
 .ds .profil-peran__daftar {
   display: flex;

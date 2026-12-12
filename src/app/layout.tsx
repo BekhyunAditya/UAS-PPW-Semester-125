@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
@@ -58,6 +58,19 @@ export const metadata: Metadata = {
     template: "%s | Klass",
   },
   description: "Satu tempat untuk materi, jadwal, dan tugas kelasmu.",
+  // iOS: ikon dan nama saat "Add to Home Screen", dibuka tanpa bilah Safari.
+  appleWebApp: {
+    capable: true,
+    title: "Klass",
+    statusBarStyle: "default",
+  },
+  icons: {
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#fdfdfb",
 };
 
 const fontVariables = [

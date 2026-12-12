@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { NavbarAplikasi } from "@/components/features/navigasi/navbar-aplikasi";
+import { AjakanNotifikasi } from "@/components/features/notifikasi/ajakan-notifikasi";
 import { getMySession } from "@/server/controllers/session";
 
 /**
@@ -26,6 +27,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
         <NavbarSesiAplikasi />
       </Suspense>
       {children}
+      <AjakanNotifikasi />
     </div>
   );
 }

@@ -14,11 +14,12 @@ Buku punya **empat halaman dalam dua bentangan**:
 | 3       | kiri, lembar belakang | update terbaru + jadwal                  |
 | 4       | kanan, dasar          | pintasan ke kelas                        |
 
-| Berkas            | Jenis  | Isi                                            |
-| ----------------- | ------ | ---------------------------------------------- |
-| `buku-profil.tsx` | client | Buku empat halaman + navigasi sticky note sisi |
-| `ubah-profil.tsx` | client | Dialog ubah nama + avatar (`PATCH /profile`)   |
-| `data-contoh.ts`  | server | Kelas, peran, catatan, dan jadwal (sementara)  |
+| Berkas                     | Jenis  | Isi                                                           |
+| -------------------------- | ------ | ------------------------------------------------------------- |
+| `buku-profil.tsx`          | client | Buku empat halaman + navigasi sticky note sisi                |
+| `ubah-profil.tsx`          | client | Dialog ubah nama + avatar (`PATCH /profile`)                  |
+| `notifikasi-pengingat.tsx` | client | Tombol aktifkan/matikan notifikasi pengingat tugas (web push) |
+| `data-contoh.ts`           | server | Kelas, peran, catatan, dan jadwal (sementara)                 |
 
 Aturannya:
 

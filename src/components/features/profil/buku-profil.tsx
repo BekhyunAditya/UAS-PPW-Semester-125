@@ -10,6 +10,7 @@ import { Lencana } from "@/components/shared/lencana";
 import { TombolKeluar } from "@/components/shared/tombol-keluar";
 import { cn } from "@/lib/utils";
 
+import { NotifikasiPengingat } from "./notifikasi-pengingat";
 import type { CatatanProfil, JadwalProfil, KelasProfil, TugasProfil } from "./tipe";
 import { UbahProfil } from "./ubah-profil";
 
@@ -146,6 +147,8 @@ export function BukuProfil({
                 bio={bio ?? null}
               />
             </div>
+
+            <NotifikasiPengingat />
 
             <div className="profil-keluar">
               <p className="profil-keluar__catatan">

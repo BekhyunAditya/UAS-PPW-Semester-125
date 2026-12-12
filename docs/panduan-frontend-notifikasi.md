@@ -201,11 +201,11 @@ Uji di HP butuh HTTPS, jadi baru bisa di `beta.klass.my.id`. iPhone wajib iOS 16
 
 ## Checklist
 
-- [ ] `src/app/manifest.ts` dan ikon 192 dan 512
-- [ ] `public/sw.js` tanpa cache offline, membaca `title`, `body`, `url`, `tag`
-- [ ] Header `Cache-Control` untuk `/sw.js` (kabari Zaki, `next.config.ts`)
-- [ ] `src/lib/push.ts`: aktifkan, matikan, cek dukungan
-- [ ] Tombol notifikasi dengan lima keadaan di tabel atas, dipanggil dari klik
-- [ ] Petunjuk "Add to Home Screen" untuk iPhone
-- [ ] Matikan langganan saat logout
+- [x] `src/app/manifest.ts` dan ikon 192 dan 512
+- [x] `public/sw.js` tanpa cache offline, membaca `title`, `body`, `url`, `tag`
+- [x] Header `Cache-Control` untuk `/sw.js` (kabari Zaki, `next.config.ts`)
+- [x] `src/lib/push.ts`: aktifkan, matikan, cek dukungan
+- [x] Tombol notifikasi dengan lima keadaan di tabel atas, dipanggil dari klik
+- [x] Petunjuk "Add to Home Screen" untuk iPhone
+- [x] Matikan langganan saat logout
 - [ ] Dicoba di laptop dengan `npm run worker`
