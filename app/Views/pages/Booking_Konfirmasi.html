@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="base-url" content="{{base_url}}">
+  <meta name="base-url" content="{{base_url}}">
+  <meta name="csrf-token" content="{{csrf_token}}">
   <title>Booking Kleanly - Ringkasan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -100,17 +101,13 @@
         <!-- Kolom 3: Subtotal Biaya -->
         <div class="summary-col summary-col--subtotal">
           <h2 class="summary-col__title">Subtotal Biaya</h2>
-          <div class="summary-col__body summary-col__body--notice">
-            <p>
-              PERHITUNGAN MASIH<br />
-              DALAM TAHAP PERGANTIAN<br />
-              OLEH DEVELOPER
-            </p>
+          <div class="summary-col__body" id="estimasiBiaya">
+            <p>Menghitung estimasi biaya...</p>
           </div>
           <div class="summary-col__action">
             <button type="button" class="btn-lanjut" id="btnLanjut">Lanjut</button>
-            <p id="catatanLanjut" hidden style="margin-top:10px;font-size:14px"></p>
           </div>
+          <p id="catatanLanjut" role="status" hidden style="margin-top:10px;font-size:13px;line-height:1.4;width:100%;text-align:right"></p>
         </div>
       </article>
     </section>

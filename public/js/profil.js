@@ -183,6 +183,18 @@
         return div.innerHTML;
     }
 
+    function labelStatus(status) {
+        var map = {
+            menunggu_pembayaran: 'Menunggu Pembayaran',
+            dibayar: 'Dibayar',
+            ditugaskan: 'Ditugaskan',
+            dikerjakan: 'Dikerjakan',
+            selesai: 'Selesai',
+            dibatalkan: 'Dibatalkan'
+        };
+        return map[status] || status || '-';
+    }
+
     function renderRiwayat(items) {
         var list = document.getElementById('riwayatList');
         if (!list) return;
@@ -193,17 +205,24 @@
         }
 
         list.innerHTML = items.map(function (item) {
+            var jadwal = item.tanggal ? escapeHtml(item.tanggal) : '-';
+            if (item.jam_mulai) {
+                jadwal += ' (' + escapeHtml(String(item.jam_mulai).slice(0, 5)) + ')';
+            }
             return (
-                '<div class="d-flex align-items-center bg-white rounded-3 p-3 shadow-sm border" style="gap: 16px;">' +
-                  '<div style="min-width: 150px; font-size: 13px; line-height: 1.6; border-right: 1px solid #cbd5e1; padding-right: 16px;">' +
+                '<div class="d-flex flex-wrap align-items-center bg-white rounded-3 p-3 shadow-sm border" style="gap: 16px;">' +
+                  '<div style="min-width: 170px; font-size: 13px; line-height: 1.6; border-right: 1px solid #cbd5e1; padding-right: 16px;">' +
+                    (item.kode ? '<div style="font-size: 12px; color: #64748b;">' + escapeHtml(item.kode) + '</div>' : '') +
                     '<div>Tipe Lokasi <strong>' + escapeHtml(item.tipe_lokasi || '-') + '</strong></div>' +
                     '<div>Ukuran <strong>' + escapeHtml(item.ukuran || '-') + '</strong></div>' +
                     '<div>Tingkat Kotor <strong>' + escapeHtml(item.tingkat_kotor || '-') + '</strong></div>' +
                   '</div>' +
-                  '<div style="min-width: 100px; font-size: 14px; font-weight: 700; border-right: 1px solid #cbd5e1; padding-right: 16px; text-align: center;">' +
-                    formatRupiah(item.total_harga || item.harga) +
+                  '<div style="min-width: 120px; font-size: 14px; font-weight: 700; border-right: 1px solid #cbd5e1; padding-right: 16px; text-align: center;">' +
+                    '<div>' + formatRupiah(item.total_harga || item.harga) + '</div>' +
+                    '<div class="mt-1"><span class="badge bg-secondary-subtle text-dark fw-semibold" style="font-size: 11px;">' + escapeHtml(labelStatus(item.status)) + '</span></div>' +
                   '</div>' +
-                  '<div style="font-size: 13px; color: #334155; flex: 1;">' +
+                  '<div style="font-size: 13px; color: #334155; flex: 1; min-width: 180px;">' +
+                    '<div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Jadwal: ' + jadwal + '</div>' +
                     escapeHtml(item.alamat || '-') +
                   '</div>' +
                 '</div>'

@@ -3,28 +3,166 @@ namespace App\Controllers\Api;
 
 use App\Core\Auth;
 use App\Core\Controller;
-use App\Core\Database;
+use App\Models\Pengaturan;
+use App\Models\Pesanan;
 
 class PesananController extends Controller
 {
     // GET /api/riwayat — riwayat pesanan milik pelanggan yang sedang login
     public function riwayat(): void
     {
-        $userId = (int) Auth::pengguna()['id'];
-        $sql = 'SELECT p.id, p.kode, p.tanggal, p.jam_mulai, p.alamat, p.total_harga, p.status,
-                       l.jenis_tempat AS tipe_lokasi, l.nama AS ukuran, tk.nama AS tingkat_kotor
-                FROM pesanan p
-                LEFT JOIN layanan l ON l.id = p.layanan_id
-                LEFT JOIN tingkat_kotor tk ON tk.id = p.tingkat_kotor_id
-                WHERE p.pelanggan_id = ?
-                ORDER BY p.id DESC';
-        $daftar = Database::kueri($sql, [$userId])->fetchAll();
-        $this->sukses('Riwayat pemesanan', $daftar);
+        $this->sukses('Riwayat pemesanan', Pesanan::riwayatPelanggan((int) Auth::pengguna()['id']));
     }
 
-    // POST /api/pesanan/estimasi — belum diimplementasikan (menunggu model Pesanan::hitungHarga)
+    // POST /api/pesanan/estimasi — menghitung harga dari pilihan booking, tanpa menyimpan
     public function estimasi(): void
     {
-        $this->gagal('Estimasi harga belum diimplementasikan', 501);
+        if ($this->request->jsonRusak()) {
+            $this->gagal('Body JSON tidak valid', 400);
+            return;
+        }
+
+        $p      = $this->pilihan();
+        $errors = $this->validasiPilihan($p);
+        if ($errors) {
+            $this->gagal('Validasi gagal', 422, $errors);
+            return;
+        }
+
+        $hasil = Pesanan::dariPilihan($p['jenis_tempat'], $p['ukuran'], $p['kondisi']);
+        $this->sukses('Estimasi harga berhasil dihitung', $this->ringkasHarga($hasil));
+    }
+
+    // POST /api/pesanan — membuat pesanan (pelanggan, butuh token CSRF)
+    public function store(): void
+    {
+        if ($this->request->jsonRusak()) {
+            $this->gagal('Body JSON tidak valid', 400);
+            return;
+        }
+
+        $p      = $this->pilihan();
+        $errors = $this->validasiPilihan($p);
+
+        $alamat  = $this->teks('alamat');
+        $nama    = $this->teks('nama_pemesan');
+        $telepon = $this->teks('no_telepon');
+        $catatan = $this->teks('catatan');
+        $tanggal = $this->teks('tanggal');
+        $waktu   = Pesanan::slotWaktu($this->teks('waktu'));
+
+        if ($nama === '' || mb_strlen($nama) > 64) {
+            $errors['nama_pemesan'] = 'Nama pemesan wajib diisi (maksimal 64 karakter)';
+        }
+        if (!preg_match('/^[0-9+][0-9\s-]{7,18}$/', $telepon)) {
+            $errors['no_telepon'] = 'Nomor telepon tidak valid (hanya angka, minimal 8 digit)';
+        }
+        if (mb_strlen($alamat) < 10 || mb_strlen($alamat) > 255) {
+            $errors['alamat'] = 'Alamat lengkap 10 sampai 255 karakter';
+        }
+        if (mb_strlen($catatan) > 500) {
+            $errors['catatan'] = 'Catatan maksimal 500 karakter';
+        }
+        if ($waktu === null) {
+            $errors['waktu'] = 'Waktu pembersihan tidak valid';
+        }
+        if (!Pesanan::tanggalValid($tanggal, Pengaturan::semua())) {
+            $errors['tanggal'] = 'Pesanan minimal dibuat H+1 (mulai besok)';
+        }
+        if ($errors) {
+            $this->gagal('Validasi gagal', 422, $errors);
+            return;
+        }
+
+        // Kolom nama dan telepon per pesanan belum ada di tabel pesanan, jadi disimpan di catatan
+        $isiCatatan = 'Pemesan: ' . $nama . ' | Telp: ' . $telepon . ($catatan !== '' ? "\n" . $catatan : '');
+
+        $pesanan = Pesanan::buatDariBooking((int) Auth::pengguna()['id'], [
+            'jenis_tempat' => $p['jenis_tempat'],
+            'ukuran'       => $p['ukuran'],
+            'kondisi'      => $p['kondisi'],
+            'tanggal'      => $tanggal,
+            'jam_mulai'    => $waktu[0],
+            'jam_selesai'  => $waktu[1],
+            'alamat'       => $alamat,
+            'catatan'      => $isiCatatan,
+        ]);
+
+        $pesanan['redirect'] = url('/profil') . '#riwayat';
+        $this->sukses('Pesanan berhasil dibuat', $pesanan, 201);
+    }
+
+    // GET /api/pesanan/{id} — detail pesanan (pemilik atau Admin)
+    public function show(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->gagal('Pesanan tidak ditemukan', 404);
+            return;
+        }
+
+        $pesanan = Pesanan::detail((int) $id);
+        if (!$pesanan) {
+            $this->gagal('Pesanan tidak ditemukan', 404);
+            return;
+        }
+
+        $user = Auth::pengguna();
+        if ($user['role'] !== 'admin' && (int) $pesanan['pelanggan_id'] !== (int) $user['id']) {
+            $this->gagal('Tidak punya akses ke pesanan ini', 403);
+            return;
+        }
+
+        $this->sukses('Detail pesanan', $pesanan);
+    }
+
+    // ------------------------------------------------------------------
+
+    /** Membaca satu input sebagai teks (nilai bukan teks dianggap kosong). */
+    private function teks(string $kunci): string
+    {
+        $nilai = $this->request->input($kunci, '');
+        return is_string($nilai) ? trim($nilai) : '';
+    }
+
+    private function pilihan(): array
+    {
+        return [
+            'jenis_tempat' => $this->teks('jenis_tempat'),
+            'ukuran'       => $this->teks('ukuran'),
+            'kondisi'      => $this->teks('kondisi'),
+        ];
+    }
+
+    private function validasiPilihan(array $p): array
+    {
+        $errors = [];
+        if (!in_array($p['jenis_tempat'], Pesanan::JENIS_TEMPAT, true)) {
+            $errors['jenis_tempat'] = 'Jenis tempat harus rumah, kantor, atau acara';
+        }
+        if (!in_array($p['ukuran'], Pesanan::UKURAN, true)) {
+            $errors['ukuran'] = 'Ukuran harus kecil, sedang, atau besar';
+        }
+        if (!array_key_exists($p['kondisi'], Pesanan::KONDISI)) {
+            $errors['kondisi'] = 'Kondisi harus biasa, sedang, atau sangat';
+        }
+        return $errors;
+    }
+
+    private function ringkasHarga(array $hasil): array
+    {
+        $h = $hasil['harga'];
+        return [
+            'layanan'            => $hasil['layanan']['nama'],
+            'tingkat_kotor'      => $hasil['tingkat']['nama'],
+            'dasar'              => $h['dasar'],
+            'faktor_kotor'       => $h['faktor_kotor'],
+            'subtotal'           => $h['subtotal'],
+            'biaya_tambahan'     => $h['biaya_tambahan'],
+            'total_harga'        => $h['total_harga'],
+            'petugas_disarankan' => $h['petugas_disarankan'],
+            'skema_bayar'        => $h['skema_bayar'],
+            'dp'                 => $h['dp'],
+            'pelunasan'          => $h['pelunasan'],
+        ];
     }
 }

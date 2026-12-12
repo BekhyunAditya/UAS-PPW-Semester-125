@@ -33,6 +33,8 @@ $router->post('/api/profil/password', [ProfilController::class, 'password'], ['a
 $router->get('/api/layanan',        [LayananController::class, 'index']);
 $router->get('/api/layanan/{id}',   [LayananController::class, 'show']);
 
-// Riwayat & estimasi pesanan (butuh login)
+// Pesanan: riwayat, estimasi, buat pesanan, dan detail (butuh login)
 $router->get('/api/riwayat',           [PesananController::class, 'riwayat'],  ['auth']);
 $router->post('/api/pesanan/estimasi', [PesananController::class, 'estimasi'], ['auth']);
+$router->post('/api/pesanan',          [PesananController::class, 'store'],    ['auth', 'role:pelanggan', 'csrf']);
+$router->get('/api/pesanan/{id}',      [PesananController::class, 'show'],     ['auth']);
