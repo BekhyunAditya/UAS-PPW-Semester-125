@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 import {
@@ -18,7 +19,7 @@ import type {
 } from "@/components/features/profil/tipe";
 import { MemuatKlass } from "@/components/shared/memuat-klass";
 import { ringkasTeksTautan } from "@/lib/tautan-ringkas";
-import { listAssignmentsByClass } from "@/server/controllers/assignment";
+import { getMyClassProgress, listAssignmentsByClass } from "@/server/controllers/assignment";
 import { listMyClassRequests, listMyClasses } from "@/server/controllers/class";
 import { getMyClassAccess } from "@/server/controllers/class-access";
 import { listClassMembers } from "@/server/controllers/class-member";
@@ -55,6 +56,11 @@ export default function HalamanProfil() {
   );
 }
 
+/** Jumlah kelas yang dirinci. Kelas lain tetap tampil di pintasan tanpa angka. */
+const BATAS_KELAS_RINCI = 8;
+/** Rentang jadwal terdekat yang dibaca dari kalender. */
+const HARI_JADWAL = 14;
+
 function waktuSekarangMs(): number {
   return Date.now();
 }
@@ -68,35 +74,50 @@ async function IsiProfil() {
     ]),
   );
 
-  // Muat rincian peran, jumlah anggota, materi terbaru, tugas, dan pertemuan 14 hari ke depan untuk maks 8 kelas.
+  // Rincian (peran, anggota, materi, tugas, progres pribadi, pertemuan 14 hari ke depan)
+  // dimuat untuk paling banyak BATAS_KELAS_RINCI kelas supaya profil tetap cepat.
+  // `allSettled`: satu kelas yang gagal (mis. baru diarsipkan) tidak menjatuhkan profil.
   const sekarangMs = waktuSekarangMs();
   const hariIniKunci = kunciHariIniJakarta();
-  const batasKalenderKunci = addDays(hariIniKunci, 13);
+  const batasKalenderKunci = addDays(hariIniKunci, HARI_JADWAL - 1);
 
-  const kelasDetail = await forPage(() =>
-    Promise.all(
-      hasilKelas.items.slice(0, 8).map(async (item) => {
-        const [akses, subkelas, anggota, materi, tugas, pertemuan] = await Promise.all([
-          getMyClassAccess(item.id),
-          listSubclasses(item.id, { limit: 100 }),
-          listClassMembers(item.id, new URLSearchParams({ limit: "1" })),
-          listMaterialsByClass(item.id, { limit: 3 }),
-          listAssignmentsByClass(item.id, { limit: 20 }),
-          getScheduleCalendar(item.id, { from: hariIniKunci, to: batasKalenderKunci }),
-        ]);
+  const hasilRinci = await Promise.allSettled(
+    hasilKelas.items.slice(0, BATAS_KELAS_RINCI).map(async (item) => {
+      // Controller dipanggil langsung, bukan lewat `forPage()`: kelas yang ditolak
+      // cukup dilewati, tidak memindahkan seluruh halaman ke /forbidden.
+      const [akses, subkelas, anggota, materi, tugas, progresSaya, pertemuan] = await Promise.all([
+        getMyClassAccess(item.id),
+        listSubclasses(item.id, { limit: 100 }),
+        listClassMembers(item.id, new URLSearchParams({ limit: "1" })),
+        listMaterialsByClass(item.id, { limit: 3 }),
+        // Urut tenggat terlama dulu, jadi ambil sebanyak mungkin supaya tugas
+        // mendatang tidak terpotong oleh tugas lama.
+        listAssignmentsByClass(item.id, { limit: 100 }),
+        getMyClassProgress(item.id),
+        getScheduleCalendar(item.id, { from: hariIniKunci, to: batasKalenderKunci }),
+      ]);
 
-        return {
-          kelas: item,
-          akses,
-          subkelas: subkelas.data,
-          totalAnggota: anggota.meta.total,
-          materi: materi.data,
-          tugas: tugas.data,
-          pertemuan,
-        };
-      }),
-    ),
+      return {
+        kelas: item,
+        akses,
+        subkelas: subkelas.data,
+        totalAnggota: anggota.meta.total,
+        materi: materi.data,
+        tugas: tugas.data,
+        selesai: new Set(
+          progresSaya.items.filter((p) => p.status === "done").map((p) => p.assignmentId),
+        ),
+        pertemuan,
+      };
+    }),
   );
+  const kelasDetail = hasilRinci.flatMap((hasil) => {
+    if (hasil.status === "fulfilled") return [hasil.value];
+    // Sinyal internal Next.js (mis. prerender dengan Cache Components) wajib diteruskan;
+    // hanya galat sungguhan yang dilewati.
+    unstable_rethrow(hasil.reason);
+    return [];
+  });
 
   const kelasProfil: KelasProfil[] = hasilKelas.items.map((item) => {
     const detail = kelasDetail.find((d) => d.kelas.id === item.id);
@@ -105,6 +126,7 @@ async function IsiProfil() {
       .filter((sub) => pjIds.has(sub.id))
       .map((sub) => sub.name);
 
+    // Tanpa rincian, peran PJ tidak diketahui; `role` dari daftar kelas tetap benar untuk admin.
     const peran: PeranProfil =
       item.role === "admin" ? "Admin kelas" : pjSubkelas.length > 0 ? "PJ" : "Anggota";
 
@@ -113,11 +135,13 @@ async function IsiProfil() {
       nama: item.name,
       peran,
       pjSubkelas: pjSubkelas.length > 0 ? pjSubkelas : undefined,
-      anggota: detail?.totalAnggota ?? 0,
+      anggota: detail ? detail.totalAnggota : null,
       aktivitas:
         item.status === "archived"
           ? "Diarsipkan"
-          : `${detail?.subkelas.length ?? 0} subkelas aktif`,
+          : detail
+            ? `${detail.subkelas.length} subkelas aktif`
+            : "Buka kelas untuk melihat isinya",
       waktu: formatTanggal(item.updatedAt),
       warna: warnaDariId(item.id),
     };
@@ -142,6 +166,11 @@ async function IsiProfil() {
       isi: labelStatus,
       waktu: formatTanggal(ajuan.updatedAt),
       jenis: "anggota",
+      // Kelas yang sudah aktif langsung dibuka; yang lain dipantau dari Meja.
+      href:
+        ajuan.status === "active" || ajuan.status === "archived"
+          ? `/classes/${ajuan.id}`
+          : "/dashboard",
       waktuMs: Date.parse(ajuan.updatedAt) || 0,
     });
   }
@@ -156,16 +185,21 @@ async function IsiProfil() {
         isi: `${m.title} (${petaSub.get(m.subclassId) ?? "Subkelas"})`,
         waktu: formatTanggal(m.createdAt),
         jenis: "materi",
+        href: `/classes/${kelas.id}/materials/${m.id}`,
         waktuMs: Date.parse(m.createdAt) || 0,
       });
     }
-    for (const t of tugas.slice(0, 2)) {
+    const tugasTerbaru = [...tugas].sort(
+      (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
+    );
+    for (const t of tugasTerbaru.slice(0, 2)) {
       catatanMentah.push({
         id: `tugas-${t.id}`,
         judul: `Tugas baru di ${kelas.name}`,
         isi: `${t.title} (${petaSub.get(t.subclassId) ?? "Subkelas"})`,
         waktu: formatTanggal(t.createdAt),
         jenis: "tugas",
+        href: `/classes/${kelas.id}/progress`,
         waktuMs: Date.parse(t.createdAt) || 0,
       });
     }
@@ -179,14 +213,14 @@ async function IsiProfil() {
       return rest;
     });
 
-  // Tugas terbaru lintas kelas diurutkan dari tenggat terdekat
+  // Tugas mendatang yang BELUM kamu tandai selesai, diurutkan dari tenggat terdekat
   const tugasMentah: (TugasProfil & { dueMs: number })[] = [];
 
-  for (const { kelas, subkelas, tugas } of kelasDetail) {
+  for (const { kelas, subkelas, tugas, selesai } of kelasDetail) {
     const petaSub = new Map(subkelas.map((s) => [s.id, s.name]));
     for (const t of tugas) {
       const dueMs = Date.parse(t.dueAt);
-      if (Number.isNaN(dueMs) || dueMs < sekarangMs) continue;
+      if (Number.isNaN(dueMs) || dueMs < sekarangMs || selesai.has(t.id)) continue;
       tugasMentah.push({
         id: t.id,
         classId: kelas.id,
@@ -220,6 +254,7 @@ async function IsiProfil() {
       if (jarak < 0) continue;
       jadwalMentah.push({
         id: `${sesi.scheduleId}-${sesi.originalDate}`,
+        classId: kelas.id,
         hari: jarak === 0 ? "Hari ini" : jarak === 1 ? "Besok" : formatTanggalSingkatYmd(sesi.date),
         jam: sesi.startTime,
         kelas: kelas.name,
@@ -254,7 +289,11 @@ async function IsiProfil() {
       kelas={kelasProfil}
       catatan={catatan}
       tugas={tugasProfil}
+      totalTugas={tugasMentah.length}
       jadwal={jadwalProfil}
+      totalJadwal={jadwalMentah.length}
+      hariJadwal={HARI_JADWAL}
+      kelasTidakTermuat={hasilRinci.length - kelasDetail.length}
     />
   );
 }

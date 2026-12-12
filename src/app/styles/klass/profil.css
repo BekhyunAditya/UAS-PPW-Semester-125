@@ -194,12 +194,38 @@
 }
 
 .ds .profil-subjudul {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
   margin: 0 0 var(--ds-space-2);
   font-family: var(--ds-font-mono);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: var(--ds-tracking-wide);
   text-transform: uppercase;
+  color: var(--ds-color-ink-muted);
+}
+
+/* Counter di samping subjudul ("Tugas terdekat 7"), bentuknya seperti counter tab kelas. */
+.ds .profil-subjudul__jumlah {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  font-size: 10px;
+  color: var(--ds-color-ink);
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-pill);
+}
+
+.ds .profil-sisa {
+  margin: var(--ds-space-2) 0 0;
+  font-family: var(--ds-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.03em;
   color: var(--ds-color-ink-muted);
 }
 
@@ -415,6 +441,22 @@
   grid-template-columns: 26px minmax(0, 1fr);
   gap: var(--ds-space-3);
   align-items: start;
+  margin: calc(-1 * var(--ds-space-1));
+  padding: var(--ds-space-1);
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--ds-radius-xs);
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .profil-catatan__baris:hover {
+  background-color: var(--ds-color-paper-well);
+}
+
+.ds .profil-catatan__baris:focus-visible,
+.ds .profil-jadwal__tautan:focus-visible {
+  outline: 2px solid var(--ds-color-border-ink);
+  outline-offset: 2px;
 }
 
 .ds .profil-catatan__ikon {
@@ -429,6 +471,7 @@
 }
 
 .ds .profil-catatan__judul {
+  display: block;
   margin: 0;
   font-size: var(--ds-text-sm);
   font-weight: 700;
@@ -436,6 +479,7 @@
 }
 
 .ds .profil-catatan__isi {
+  display: block;
   margin: 2px 0 0;
   font-size: var(--ds-text-sm);
   line-height: 1.5;
@@ -519,6 +563,24 @@
 .ds .profil-jadwal__baris--terdekat {
   background-color: var(--ds-color-primary);
   border-left-color: var(--ds-color-border-ink);
+}
+
+/* Baris jadwal menaut ke halaman jadwal kelasnya, sama seperti baris tugas. */
+.ds .profil-jadwal__tautan {
+  color: inherit;
+  text-decoration: none;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .profil-jadwal__tautan:hover {
+  background-color: var(--ds-color-warning-soft);
+  transform: translateX(2px);
+}
+
+.ds .profil-jadwal__tautan.profil-jadwal__baris--terdekat:hover {
+  background-color: var(--ds-color-primary-hover);
 }
 
 .ds .profil-jadwal__waktu {

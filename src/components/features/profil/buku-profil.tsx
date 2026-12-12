@@ -44,7 +44,14 @@ type BukuProfilProps = {
   kelas: KelasProfil[];
   catatan: CatatanProfil[];
   tugas: TugasProfil[];
+  /** Jumlah seluruh tugas mendatang yang belum selesai, sebelum dipotong. */
+  totalTugas: number;
   jadwal: JadwalProfil[];
+  /** Jumlah seluruh pertemuan dalam `hariJadwal` hari ke depan, sebelum dipotong. */
+  totalJadwal: number;
+  hariJadwal: number;
+  /** Kelas yang rinciannya gagal dimuat; tugas dan jadwalnya tidak ikut tampil. */
+  kelasTidakTermuat: number;
 };
 
 /**
@@ -61,7 +68,11 @@ export function BukuProfil({
   kelas,
   catatan,
   tugas,
+  totalTugas,
   jadwal,
+  totalJadwal,
+  hariJadwal,
+  kelasTidakTermuat,
 }: BukuProfilProps) {
   const [bentangan, setBentangan] = useState<Bentangan>("identitas");
   const [berbalik, setBerbalik] = useState(false);
@@ -189,7 +200,8 @@ export function BukuProfil({
                         <Lencana variant={nadaPeran[item.peran]}>{item.peran}</Lencana>
                       </span>
                       <span className="profil-shortcut__meta">
-                        {item.anggota} anggota · {item.aktivitas}
+                        {item.anggota !== null ? `${item.anggota} anggota · ` : ""}
+                        {item.aktivitas}
                       </span>
                     </a>
                   </li>
@@ -224,7 +236,9 @@ export function BukuProfil({
               </header>
 
               <div className="profil-tugas">
-                <h3 className="profil-subjudul">Tugas terdekat</h3>
+                <h3 className="profil-subjudul">
+                  Tugas terdekat <JumlahSubjudul jumlah={totalTugas} />
+                </h3>
                 {tugas.length > 0 ? (
                   <ul className="profil-tugas__daftar">
                     {tugas.map((item) => (
@@ -251,40 +265,55 @@ export function BukuProfil({
                   </ul>
                 ) : (
                   <p className="profil-peran__catatan">
-                    Belum ada tugas dengan tenggat mendatang di kelasmu.
+                    Tidak ada tugas mendatang yang belum kamu selesaikan.
                   </p>
                 )}
+                <SisaDaftar tampil={tugas.length} total={totalTugas} />
               </div>
 
               <div className="profil-jadwal">
-                <h3 className="profil-subjudul">Jadwal terdekat</h3>
+                <h3 className="profil-subjudul">
+                  Jadwal terdekat <JumlahSubjudul jumlah={totalJadwal} />
+                </h3>
                 {jadwal.length > 0 ? (
                   <ul className="profil-jadwal__daftar">
                     {jadwal.map((item) => (
-                      <li
-                        key={item.id}
-                        className={cn(
-                          "profil-jadwal__baris",
-                          item.terdekat && "profil-jadwal__baris--terdekat",
-                        )}
-                      >
-                        <span className="profil-jadwal__waktu">
-                          <Clock size={11} strokeWidth={2.4} aria-hidden="true" />
-                          {item.hari} · {item.jam}
-                        </span>
-                        <span className="profil-jadwal__kelas">{item.kelas}</span>
-                        <span className="profil-jadwal__ruang">
-                          <Layers size={10} strokeWidth={2.4} aria-hidden="true" />
-                          {[item.subkelas, labelStatusJadwal[item.status], item.catatan]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
+                      <li key={item.id}>
+                        <Link
+                          href={`/classes/${item.classId}/schedule`}
+                          className={cn(
+                            "profil-jadwal__baris",
+                            "profil-jadwal__tautan",
+                            item.terdekat && "profil-jadwal__baris--terdekat",
+                          )}
+                        >
+                          <span className="profil-jadwal__waktu">
+                            <Clock size={11} strokeWidth={2.4} aria-hidden="true" />
+                            {item.hari} · {item.jam}
+                          </span>
+                          <span className="profil-jadwal__kelas">{item.kelas}</span>
+                          <span className="profil-jadwal__ruang">
+                            <Layers size={10} strokeWidth={2.4} aria-hidden="true" />
+                            {[item.subkelas, labelStatusJadwal[item.status], item.catatan]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        </Link>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="profil-peran__catatan">Belum ada jadwal mingguan tercatat.</p>
+                  <p className="profil-peran__catatan">
+                    Tidak ada jadwal dalam {hariJadwal} hari ke depan.
+                  </p>
                 )}
+                <SisaDaftar tampil={jadwal.length} total={totalJadwal} />
+                {kelasTidakTermuat > 0 ? (
+                  <p className="profil-peran__catatan" role="status">
+                    {kelasTidakTermuat} kelas gagal dimuat, jadi tugas dan jadwalnya belum tampil.
+                    Muat ulang halaman untuk mencoba lagi.
+                  </p>
+                ) : null}
               </div>
 
               {tugasTerdekat ? (
@@ -319,15 +348,17 @@ export function BukuProfil({
                   {catatan.map((item) => {
                     const Ikon = ikonCatatan[item.jenis];
                     return (
-                      <li key={item.id} className="profil-catatan__baris">
-                        <span className="profil-catatan__ikon" aria-hidden="true">
-                          <Ikon size={13} strokeWidth={2.2} />
-                        </span>
-                        <div>
-                          <p className="profil-catatan__judul">{item.judul}</p>
-                          <p className="profil-catatan__isi">{item.isi}</p>
-                          <span className="profil-catatan__waktu">{item.waktu}</span>
-                        </div>
+                      <li key={item.id}>
+                        <Link href={item.href} className="profil-catatan__baris">
+                          <span className="profil-catatan__ikon" aria-hidden="true">
+                            <Ikon size={13} strokeWidth={2.2} />
+                          </span>
+                          <span>
+                            <span className="profil-catatan__judul">{item.judul}</span>
+                            <span className="profil-catatan__isi">{item.isi}</span>
+                            <span className="profil-catatan__waktu">{item.waktu}</span>
+                          </span>
+                        </Link>
                       </li>
                     );
                   })}
@@ -380,5 +411,25 @@ export function BukuProfil({
         {diIdentitas ? "Halaman 1–2 dari 4" : "Halaman 3–4 dari 4"}
       </p>
     </div>
+  );
+}
+
+/** Counter kecil di samping subjudul, mis. "Tugas terdekat (7)". */
+function JumlahSubjudul({ jumlah }: { jumlah: number }) {
+  if (jumlah === 0) return null;
+  return (
+    <span className="profil-subjudul__jumlah" aria-label={`${jumlah} item`}>
+      {jumlah}
+    </span>
+  );
+}
+
+/** Penanda bahwa daftar dipotong. Tiap baris menaut ke kelasnya, tempat daftar lengkapnya. */
+function SisaDaftar({ tampil, total }: { tampil: number; total: number }) {
+  if (total <= tampil) return null;
+  return (
+    <p className="profil-sisa">
+      Menampilkan {tampil} dari {total}. Buka kelasnya untuk melihat semua.
+    </p>
   );
 }
