@@ -19,6 +19,9 @@
   --btn-indigo: #4046d8;
   --btn-indigo-hover: #3339c4;
   --card-shadow: 0 8px 24px rgba(15, 65, 115, 0.12);
+  --btn-dark: #2e6477;
+  --yellow: #f8ff69;
+  --font-main: 'Mona Sans', system-ui, sans-serif;
 }
 
 html,
@@ -41,112 +44,104 @@ body {
   );
 }
 
-/* Navbar */
-.navbar {
+/* ── NAVBAR (Disalin dari main.css) ── */
+.max-canvas {
+  max-width: 1622px;
+  margin: 0 auto;
   width: 100%;
-  background-color: var(--bg-nav);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-  position: sticky;
-  top: 0;
-  z-index: 10;
 }
 
-.navbar__inner {
-  max-width: 1360px;
-  margin: 0 auto;
-  padding: 12px 32px;
+.navbar-wrapper {
+  background: #fff;
+  box-shadow: 0 4px 35px 6px rgba(0, 0, 0, .13);
+  border-radius: 0 0 10px 10px;
+  font-family: var(--font-main);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
+}
+
+.navbar {
+  height: 75px;
+  padding: 0 43px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
 }
 
-/* Brand Logo */
-.brand {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-  padding-right: 14px;
-  padding-bottom: 4px;
-  flex-shrink: 0;
+.brand-logo {
+  height: 55px;
+  display: block;
 }
 
-.brand__text {
-  font-family: "Fredoka", "Poppins", sans-serif;
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
-  color: var(--brand-blue);
-  line-height: 1;
-}
-
-.brand__swoosh {
-  position: absolute;
-  left: -2px;
-  bottom: -2px;
-  width: calc(100% + 4px);
-  height: 30px;
-  pointer-events: none;
-}
-
-/* Nav Links */
-.nav {
+.nav-links {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 36px;
-  flex-wrap: wrap;
+  gap: 3.5rem;
 }
 
-.nav__link {
+.nav-item {
+  font-size: 18px;
+  color: #000;
   text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--text-dark);
-  padding: 7px 22px;
-  border-radius: 9999px;
-  transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.nav__link:hover {
-  background-color: rgba(253, 244, 112, 0.45);
+.nav-item:hover,
+.nav-item.active {
+  color: var(--btn-dark);
+  font-weight: 600;
 }
 
-.nav__link--active {
-  background-color: var(--active-yellow);
+.btn-nav-booking {
+  background: var(--yellow);
+  color: #000;
+  font-size: 18px;
   font-weight: 700;
+  padding: 8px 32px;
+  border-radius: 17px;
+  text-decoration: none;
+  transition: opacity .2s;
 }
 
-/* User Profile */
+.btn-nav-booking:hover {
+  opacity: .9;
+  color: #000;
+}
+
 .user-profile {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  gap: 14px;
+  text-decoration: none;
+  color: #000;
 }
 
-.user-profile__name {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text-muted);
+.user-name {
+  font-size: 15px;
 }
 
-.user-profile__avatar {
-  width: 34px;
-  height: 34px;
+.user-avatar {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
   border-radius: 50%;
-  overflow: hidden;
-  border: 1.5px solid #e4e4e7;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.user-profile__avatar svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  background: none;
+  border: none;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.menu-toggle .bar {
+  width: 25px;
+  height: 3px;
+  background: #333;
+  border-radius: 2px;
 }
 
 /* Main Content */
@@ -369,34 +364,39 @@ body {
 }
 
 /* Responsive Design */
-@media (max-width: 900px) {
-  .navbar__inner {
-    padding: 12px 20px;
+@media (max-width: 768px) {
+  .navbar {
+    padding: 0 20px;
   }
 
-  .nav {
-    gap: 12px;
+  .menu-toggle {
+    display: flex;
   }
 
-  .nav__link {
-    padding: 6px 14px;
-    font-size: 0.88rem;
+  .nav-links {
+    display: none !important;
+    position: absolute;
+    top: 75px;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    padding: 1.5rem 0;
+    gap: 1.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+    z-index: 100;
+  }
+
+  .nav-links.active {
+    display: flex !important;
+  }
+
+  .user-name {
+    display: none;
   }
 }
 
 @media (max-width: 720px) {
-  .navbar__inner {
-    flex-wrap: wrap;
-  }
-
-  .nav {
-    order: 3;
-    width: 100%;
-    justify-content: center;
-    padding-top: 6px;
-    border-top: 1px solid #f4f4f5;
-  }
-
   .main {
     padding: 36px 16px 48px;
   }

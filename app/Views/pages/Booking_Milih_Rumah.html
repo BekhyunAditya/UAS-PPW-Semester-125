@@ -5,25 +5,42 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="base-url" content="{{base_url}}">
     <title>Booking - Rumah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Booking_Rumah.css">
     <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
-    <nav>
-        <div class="Logo"><a href="/beranda"><img src="/img/Logo_Kleanly.png" height="40" alt="Kleanly"></a></div>
-        <ul class="nav-links">
-            <li> <a href="/beranda">Beranda</a></li>
-            <li> <a href="/layanan">Layanan</a></li>
-            <li> <a href="/booking/rumah" style="background-color: yellow; border-radius: 20px; padding-left: 2pc; padding-right: 2pc;">Booking</a></li>
-            <li> <a href="/kepegawaian">Kepegawaian</a></li>
-            <li> <a href="/beranda#testimoni">Testimoni</a></li>
-        </ul>
-        <div class="Akun">
-            <p>{{nama_pengguna}}</p>
-            <button class="btn-akun" title="Profil saya" onclick="window.location.href='{{base_url}}/profil'"><img src="/img/Placeholder_face.jpeg"></button>
-        </div>
-    </nav>
+
+    <header class="navbar-wrapper sticky-top">
+        <nav class="navbar max-canvas d-flex align-items-center justify-content-between">
+            <a href="/beranda" class="logo-link">
+                <img src="/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+            </a>
+
+            <div class="nav-links d-flex align-items-center">
+                <a href="/beranda" class="nav-item">Home</a>
+                <a href="/layanan" class="nav-item">Layanan</a>
+                <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
+                <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
+                <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+            </div>
+
+            <a href="{{base_url}}/profil" class="user-profile d-flex align-items-center text-decoration-none">
+                <span class="user-name">{{nama_pengguna}}</span>
+                <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
+            </a>
+
+    
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </nav>
+    </header>
 
     <div class="Booking-Rumah">
         <h1>Booking Kleanly</h1>
@@ -47,7 +64,16 @@
             </button>
         </div>
     </div>
-    
+
     <script src="/js/booking.js"></script>
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
 </body>
 </html>

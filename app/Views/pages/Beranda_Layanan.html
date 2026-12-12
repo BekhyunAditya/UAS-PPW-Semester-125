@@ -5,54 +5,70 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="base-url" content="{{base_url}}">
     <title>Layanan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/bootstrap.min.css">
     <link rel="stylesheet" href="/css/Tampilan_Layanan.css">
     <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
-    <nav>
-        <div class="Logo"><a href="/beranda"><img src="/img/Logo_Kleanly.png" height="40" alt="Kleanly"></a></div>
-        <ul class="nav-links">
-            <li> <a href="/beranda">Beranda</a></li>
-            <li> <a href="/layanan">Layanan</a></li>
-            <li> <a href="/booking/rumah" style="background-color: yellow; border-radius: 20px; padding-left: 2pc; padding-right: 2pc;">Booking</a></li>
-            <li> <a href="/kepegawaian">Kepegawaian</a></li>
-            <li> <a href="/beranda#testimoni">Testimoni</a></li>
-            
-        </ul>
-        <div class="Akun">
-            <p>{{nama_pengguna}}</p>
-            <button class="btn-akun" title="Profil saya" onclick="window.location.href='{{base_url}}/profil'"><img src="/img/Placeholder_face.jpeg"></button>
-        </div>
-    </nav>
+    <!-- Navigation Bar (Disalin dari main.html) -->
+    <header class="navbar-wrapper sticky-top">
+        <nav class="navbar max-canvas d-flex align-items-center justify-content-between">
+            <a href="/beranda" class="logo-link">
+                <img src="/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+            </a>
+
+            <div class="nav-links d-flex align-items-center">
+                <a href="/beranda" class="nav-item">Home</a>
+                <a href="/layanan" class="nav-item active">Layanan</a>
+                <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
+                <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
+                <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+            </div>
+
+            <a href="{{base_url}}/profil" class="user-profile d-flex align-items-center text-decoration-none">
+                <span class="user-name">{{nama_pengguna}}</span>
+                <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
+            </a>
+
+            <!-- Mobile Menu Toggle Button -->
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </nav>
+    </header>
+
     <section class="hero-layanan-kleanly py-1">
         <div class="container-fluid px-0 d-flex align-items-center justify-content-between gap-5">
             <div class="Gambar-kiri">
-                <img src="/img/Gambar_kiri.png">                
+                <img src="/img/Gambar_kiri.png">
             </div>
             <div class="Kata-hero">
                 <h1 style="font-size: 40px;">Rumah? Kantor? Event?</h1>
                 <h2 style="font-weight: 900;font-size: 55px;">Semuanya bisa!</h2>
                 <br>
-                <p style="font-size: 20px;">Ini adalah halaman layanan </p>      
+                <p style="font-size: 20px;">Ini adalah halaman layanan </p>
             </div>
             <div class="Gambar-kanan">
                 <img src="/img/Gambar_kanan.png">
             </div>
         </div>
     </section>
+
     <section class="hero-layanan-kleanly-kartu-pilihan py-4">
         <div class="layanan-button d-flex justify-content-center align-items-center gap-4 flex-wrap">
             <div class="layanan-button">
                 <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','rumah','Rumah','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Kiri.png"><br><br>
                     <p style="font-size: 20px;font-weight: bold;">Rumah</p>
-       
                 </button>
-        
                 <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','kantor','Kantor','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Tengah.png"><br><br>
-                    <p style="font-size: 20px;font-weight: bold;">Kantor</p>   
+                    <p style="font-size: 20px;font-weight: bold;">Kantor</p>
                 </button>
                 <button class="klik-gambar-layanan" onclick="Booking.pilih('jenis_tempat','acara','Event','/booking/ukuran')">
                     <img src="/img/Gambar_Layanan_Kanan.png"><br><br>
@@ -61,26 +77,27 @@
             </div>
         </div>
     </section>
+
     <section class="hero-layanan-kleanly-order-express">
         <div class="order-express d-flex justify-content-center align-items-center gap-4 flex-wrap">
-               <div class="container-oe">
-                     <div class="OE-Text">
-                        <p style="font-size: 32px;font-weight: bold;">Perlu Pembersihan Cepat?</p>
-                        <p style="font-size: 40px;font-weight: 800;">ORDER EXPRESS!</p>
-                        <p style="font-size: 20px;font-weight: bold;">Ini buat layanan</p>
-                    </div>
-                    <div class="OE-Gambar">
-                        <img src="/img/Grup_Gambar.png">
-                    </div>
-               </div>
+            <div class="container-oe">
+                <div class="OE-Text">
+                    <p style="font-size: 32px;font-weight: bold;">Perlu Pembersihan Cepat?</p>
+                    <p style="font-size: 40px;font-weight: 800;">ORDER EXPRESS!</p>
+                    <p style="font-size: 20px;font-weight: bold;">Ini buat layanan</p>
+                </div>
+                <div class="OE-Gambar">
+                    <img src="/img/Grup_Gambar.png">
+                </div>
+            </div>
         </div>
     </section>
+
     <section class="hero-layanan-kleanly-booking">
         <div class="booking d-flex justify-content-center align-items-center gap-4 flex-wrap">
             <div class="container-book">
                 <div class="book-gambar">
                     <img src="/img/Grup_Gambar.png">
-
                 </div>
                 <div class="book-text">
                     <p style="font-size: 32px;font-weight: bold;">Sudah Siap</p>
@@ -89,31 +106,37 @@
                     <br>
                     <button class="btn-book" onclick="window.location.href='{{base_url}}/booking/rumah'">Booking</button>
                 </div>
-
             </div>
         </div>
     </section>
+
     <footer class="footer-layanan py-3">
         <div class="logo-footer">
             <img src="/img/Logo_Kleanly.png">
-            
         </div>
         <ul class="foot-links">
-            <li> <a href="/beranda">Beranda</a></li>
-            <li> <a href="/layanan">Layanan</a></li>
-            <li> <a href="/kepegawaian">Kepegawaian</a></li>
-            <li> <a href="/beranda#testimoni">Testimoni</a></li>
+            <li><a href="/beranda">Beranda</a></li>
+            <li><a href="/layanan">Layanan</a></li>
+            <li><a href="/kepegawaian">Kepegawaian</a></li>
+            <li><a href="/beranda#testimoni">Testimoni</a></li>
         </ul>
         <div class="foot-logos">
             <img src="/img/Facebook.png">
             <img src="/img/X.png">
             <img src="/img/Google.png">
         </div>
-        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved  </p>
+        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved </p>
     </footer>
 
-
-
     <script src="/js/booking.js"></script>
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.querySelector('.nav-links');
+        if (menuToggle && navLinks) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
 </body>
 </html>

@@ -1,3 +1,9 @@
+:root {
+    --btn-dark: #2e6477;
+    --yellow: #f8ff69;
+    --font-main: 'Mona Sans', system-ui, sans-serif;
+}
+
 * {
     padding: 0;
     margin: 0;
@@ -23,67 +29,116 @@ body {
     background-attachment: fixed;
 }
 
-/* ================= NAVBAR ================= */
-nav {
-    font-size: 20px;
+.max-canvas {
+    max-width: 1622px;
+    margin: 0 auto;
     width: 100%;
-    padding: 1rem 2rem;
-    background-color: rgba(255, 255, 255, 0.85); /* Latar semi-transparan agar teks hitam navbar tetap kontras */
-    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-    backdrop-filter: blur(15px);
-    display: flex;
-    align-items: center;
-    box-sizing: border-box;
+}
+
+.navbar-wrapper {
+    background: #fff;
+    box-shadow: 0 4px 35px 6px rgba(0, 0, 0, .13);
+    border-radius: 0 0 10px 10px;
+    font-family: var(--font-main);
+}
+
+.navbar {
+    height: 75px;
+    padding: 0 43px;
+}
+
+.brand-logo {
+    height: 55px;
 }
 
 .nav-links {
-    display: flex;
-    list-style: none;
-    gap: 6rem;
-    margin: 0 auto;
-    padding: 10px;
+    gap: 3.5rem;
 }
 
-.nav-links a {
+.nav-item {
+    font-size: 18px;
+    color: #000;
     text-decoration: none;
-    color: black;
-    font-weight: bold;
-    padding: 10px;
-    border-radius: 8px;
-    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.nav-links a:hover {
-    background-color: rgb(55, 52, 52);
-    color: white;
+.nav-item:hover,
+.nav-item.active {
+    color: var(--btn-dark);
+    font-weight: 600;
 }
 
-.Akun {
-    display: flex;
-    gap: 10px;
-    align-items: center;
+.btn-nav-booking {
+    background: var(--yellow);
+    color: #000;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 8px 32px;
+    border-radius: 17px;
+    transition: opacity .2s;
 }
 
-.Akun p {
-    margin: 0;
-    font-weight: bold;
+.btn-nav-booking:hover {
+    opacity: .9;
+    color: #000;
 }
 
-.btn-akun {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: none;
-    background: transparent;
-    cursor: pointer;
+.user-profile {
+    gap: 14px;
+    color: #000;
 }
 
-.btn-akun img {
-    height: 36px;
-    width: 36px;
+.user-name {
+    font-size: 15px;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
     object-fit: cover;
-    border-radius: 50%;
+}
+
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 5px;
+}
+
+.menu-toggle .bar {
+    width: 25px;
+    height: 3px;
+    background: #333;
+    border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex;
+    }
+
+    .nav-links {
+        display: none !important;
+        position: absolute;
+        top: 75px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        padding: 1.5rem 0;
+        gap: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+        z-index: 100;
+    }
+
+    .nav-links.active {
+        display: flex !important;
+    }
+
+    .user-name {
+        display: none;
+    }
 }
 
 .Booking-Rumah {
@@ -95,18 +150,20 @@ nav {
     align-items: center;
     justify-content: center;
 }
+
 .Booking-Rumah h1 {
     font-weight: bold;
     font-size: 55px;
     padding: 20px;
 }
+
 .btn-for-chs {
     width: 75%;
-    display: flex;              /* Wajib ada agar gap berfungsi */
+    display: flex;
     flex-direction: column;
     padding: 30px 60px;
-
 }
+
 .btn-choose {
     border: none;
     gap: 20px;
@@ -116,17 +173,16 @@ nav {
     text-align: center;
     align-items: center;
     width: 100%;
-  
 }
 
 .btn-choose h2 {
     font-size: 40px;
     font-weight: bolder;
-    background-color: #ffffff; /* Wajib ada warna background supaya bentuk kotaknya terlihat jelas */
+    background-color: #ffffff;
     border-radius: 9px;
     padding: 10px 20px;
-    margin: 0;                 /* Hapus margin bawaan <h2> Bootstrap agar posisi rata tengah */
-    display: inline-flex;      /* Supaya isi di dalam kotak rapi di tengah */
+    margin: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
