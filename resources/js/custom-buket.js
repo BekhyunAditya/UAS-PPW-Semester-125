@@ -4,8 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
         maxFlowers: 15,
         basePrice: 150000,
         totalFlowers: 0,
-        wrapperName: 'Korean Style Wrapping',
-        zoomScale: 1
+        wrapperName: 'Korean Style Wrapping'
     };
 
     const formatRupiah = (num) => 'Rp' + num.toLocaleString('id-ID');
@@ -65,7 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.totalFlowers > state.maxFlowers) {
                 resetAllFlowers();
             }
-            document.getElementById('maxFlowerCount').textContent = state.maxFlowers;
+            const maxCountEl = document.getElementById('maxFlowerCount');
+            if (maxCountEl) maxCountEl.textContent = state.maxFlowers;
             updateOrderSummary();
         });
     });
@@ -78,7 +78,13 @@ document.addEventListener('DOMContentLoaded', () => {
             sum += parseInt(el.textContent, 10);
         });
         state.totalFlowers = sum;
-        document.getElementById('currentFlowerCount').textContent = sum;
+        const currentCountEl = document.getElementById('currentFlowerCount');
+        if (currentCountEl) currentCountEl.textContent = sum;
+
+        document.querySelectorAll('.flower-card').forEach((card) => {
+            const qty = parseInt(card.querySelector('.qty-val')?.textContent || '0', 10) || 0;
+            card.classList.toggle('has-qty', qty > 0);
+        });
 
         if (sum > 0 && alertBox) {
             alertBox.style.display = 'none';
@@ -108,21 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    function updateFlowerCounter() {
-        let sum = 0;
-        document.querySelectorAll('.flower-card').forEach((card) => {
-            const qty = parseInt(card.querySelector('.qty-val').textContent, 10) || 0;
-            sum += qty;
-            card.classList.toggle('has-qty', qty > 0);
-        });
-        state.totalFlowers = sum;
-        document.getElementById('currentFlowerCount').textContent = sum;
-
-        if (sum > 0 && alertBox) {
-            alertBox.style.display = 'none';
-        }
-    }
-
     document.getElementById('btnToWrapper').addEventListener('click', () => {
         if (state.totalFlowers < 1) {
             alertBox.style.display = 'flex';
@@ -137,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         updateFlowerCounter();
     }
-    document.getElementById('btnResetFlowers').addEventListener('click', resetAllFlowers);
+    document.getElementById('btnResetFlowers')?.addEventListener('click', resetAllFlowers);
 
     document.querySelectorAll('.wrapper-card').forEach((card) => {
         card.addEventListener('click', () => {
@@ -163,24 +154,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const btnResetWrapper = document.getElementById('btnResetWrapper');
-    if (btnResetWrapper) {
-        btnResetWrapper.addEventListener('click', () => {
-            const wrappers = document.querySelectorAll('.wrapper-card');
-            wrappers.forEach((w, idx) => w.classList.toggle('selected', idx === 0));
-            state.wrapperName = wrappers[0] ? wrappers[0].dataset.wrapper : 'Korean Style Wrapping';
+    function resetWrapperSelection() {
+        const wrappers = document.querySelectorAll('.wrapper-card');
+        wrappers.forEach((w, idx) => w.classList.toggle('selected', idx === 0));
+        state.wrapperName = wrappers[0] ? wrappers[0].dataset.wrapper : 'Korean Style Wrapping';
 
-            const colors = document.querySelectorAll('.color-chip');
-            colors.forEach((c, idx) => c.classList.toggle('selected', idx === 0));
+        const colors = document.querySelectorAll('.color-chip');
+        colors.forEach((c, idx) => c.classList.toggle('selected', idx === 0));
 
-            document.querySelectorAll('.addon-checkbox').forEach((cb) => {
-                cb.checked = false;
-                cb.closest('.addon-card').classList.remove('selected');
-            });
-
-            updateOrderSummary();
+        document.querySelectorAll('.addon-checkbox').forEach((cb) => {
+            cb.checked = false;
+            cb.closest('.addon-card').classList.remove('selected');
         });
+
+        updateOrderSummary();
     }
+
+    document.getElementById('btnResetWrapper')?.addEventListener('click', resetWrapperSelection);
 
     function updateOrderSummary() {
         const selectedSize = document.querySelector('.size-card.selected');
@@ -210,17 +200,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (summarySubtotal) summarySubtotal.textContent = formatRupiah(basePrice + wrapperPrice + addonsPrice);
     }
 
-    const applyZoom = (stageId, delta) => {
-        state.zoomScale = Math.min(1.4, Math.max(0.7, state.zoomScale + delta));
-        const stage = document.getElementById(stageId);
-        if (stage) stage.style.transform = `scale(${state.zoomScale})`;
-    };
-
-    document.getElementById('zoomInBtn').addEventListener('click', () => applyZoom('bouquetPreviewStage', 0.1));
-    document.getElementById('zoomOutBtn').addEventListener('click', () => applyZoom('bouquetPreviewStage', -0.1));
-    document.getElementById('zoomInWrapBtn').addEventListener('click', () => applyZoom('wrapperPreviewStage', 0.1));
-    document.getElementById('zoomOutWrapBtn').addEventListener('click', () => applyZoom('wrapperPreviewStage', -0.1));
-
     const btnAddToCart = document.getElementById('btnAddToCart');
     if (btnAddToCart) {
         btnAddToCart.addEventListener('click', () => {
@@ -233,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // 2. Reset wizard ke kondisi awal
             resetAllFlowers();
-            if (btnResetWrapper) btnResetWrapper.click();
+            resetWrapperSelection();
 
             const noteInput = document.getElementById('floristNote');
             if (noteInput) noteInput.value = '';
@@ -243,7 +222,8 @@ document.addEventListener('DOMContentLoaded', () => {
             state.sizeName = 'Medium Bouquet';
             state.maxFlowers = 15;
             state.basePrice = 150000;
-            document.getElementById('maxFlowerCount').textContent = 15;
+            const maxCountReset = document.getElementById('maxFlowerCount');
+            if (maxCountReset) maxCountReset.textContent = 15;
 
             goToStep(1);
 
