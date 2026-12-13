@@ -110,8 +110,8 @@
                                 <option value="all">Semua Kategori</option>
                                 <option value="Bouquet">Buket</option>
                                 <option value="Flower">Bunga</option>
-                                <option value="Wrapper">Wrapper</option>
-                                <option value="Accessory">Accessory</option>
+                                <option value="Wrapper">Pembungkus</option>
+                                <option value="Accessory">Aksesoris</option>
                             </select>
                             <span class="material-symbols-outlined select-arrow">keyboard_arrow_down</span>
                         </div>
