@@ -35,14 +35,6 @@
             ['name' => 'Besar', 'data_size' => 'Buket Besar', 'max' => 20, 'price' => 200000, 'img' => 'size-large.jpg', 'best' => false, 'selected' => false],
         ];
 
-        $wrappers = [
-            ['label' => 'Pembungkus<br>Gaya Korea', 'value' => 'Pembungkus Gaya Korea', 'price' => 0, 'img' => 'wrap-korean.png', 'selected' => true],
-            ['label' => 'Pembungkus<br>Plastik Bening', 'value' => 'Pembungkus Plastik Bening', 'price' => 0, 'img' => 'wrap-cellophane.png', 'selected' => false],
-            ['label' => 'Pembungkus<br>Kertas Kraft', 'value' => 'Pembungkus Kertas Kraft', 'price' => 0, 'img' => 'wrap-kraft.png', 'selected' => false],
-            ['label' => 'Pembungkus<br>Kain', 'value' => 'Pembungkus Kain', 'price' => 10000, 'img' => 'wrap-fabric.png', 'selected' => false],
-            ['label' => 'Pembungkus<br>Kertas Koran', 'value' => 'Pembungkus Kertas Koran', 'price' => 0, 'img' => 'wrap-newspaper.png', 'selected' => false],
-        ];
-
         $wrapperColors = [
             ['name' => 'Putih', 'hex' => '#FFFFFF', 'border' => '#D1D5DB', 'selected' => true],
             ['name' => 'Biru', 'hex' => '#93C5FD', 'border' => null, 'selected' => false],
@@ -53,11 +45,14 @@
             ['name' => 'Ungu Muda', 'hex' => '#D8B4FE', 'border' => null, 'selected' => false],
         ];
 
-        $addons = [
-            ['name' => 'Pita', 'price' => 5000, 'img' => 'addon-ribbon.png'],
-            ['name' => 'Untaian Mutiara', 'price' => 8000, 'img' => 'addon-pearl-string.png'],
-            ['name' => 'Kupu-kupu Buatan', 'price' => 10000, 'img' => 'addon-butterflies.png'],
-            ['name' => 'Serbuk Kilau', 'price' => 5000, 'img' => 'addon-glitter.png'],
+        $wrapperColors = [
+            ['name' => 'Putih', 'hex' => '#FFFFFF', 'border' => '#D1D5DB', 'selected' => true],
+            ['name' => 'Biru', 'hex' => '#93C5FD', 'border' => null, 'selected' => false],
+            ['name' => 'Cokelat', 'hex' => '#A47551', 'border' => null, 'selected' => false],
+            ['name' => 'Hijau', 'hex' => '#86EFAC', 'border' => null, 'selected' => false],
+            ['name' => 'Merah Muda', 'hex' => '#F9A8D4', 'border' => null, 'selected' => false],
+            ['name' => 'Krem', 'hex' => '#FDF3DC', 'border' => '#E5D5B5', 'selected' => false],
+            ['name' => 'Ungu Muda', 'hex' => '#D8B4FE', 'border' => null, 'selected' => false],
         ];
     @endphp
 
@@ -226,18 +221,22 @@
 
                         <!-- 1. Jenis Wrapping -->
                         <h3 class="sub-section-title">1. Jenis Pembungkus</h3>
-                        <div class="wrapper-grid">
-                            @foreach ($wrappers as $wrap)
-                                <div class="wrapper-card {{ $wrap['selected'] ? 'selected' : '' }}"
-                                     data-wrapper="{{ $wrap['value'] }}"
-                                     data-wrapper-price="{{ $wrap['price'] }}">
+                            <div class="wrapper-grid">
+                            @forelse ($wrappers as $index => $wrap)
+                                <div class="wrapper-card {{ $index === 0 ? 'selected' : '' }}"
+                                     data-wrapper="{{ $wrap->custom_name }}"
+                                     data-wrapper-price="{{ $wrap->custom_price }}">
                                     <div class="check-badge">&#10003;</div>
                                     <div class="wrapper-photo-slot">
-                                        <img src="{{ asset('images/' . $wrap['img']) }}" alt="{{ $wrap['value'] }}" onerror="this.style.display='none';">
+                                        @if ($wrap->img_option)
+                                            <img src="{{ asset('images/' . $wrap->img_option) }}" alt="{{ $wrap->custom_name }}" onerror="this.style.display='none';">
+                                        @endif
                                     </div>
-                                    <h4>{!! $wrap['label'] !!}</h4>
+                                    <h4>{{ $wrap->custom_name }}</h4>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p style="color:#6E5D65;">Belum ada pembungkus tersedia.</p>
+                            @endforelse
                         </div>
 
                         <hr class="panel-divider">
@@ -261,23 +260,27 @@
 
                         <!-- 3. Add-ons (Bisa pilih lebih dari 1) -->
                         <h3 class="sub-section-title">3. Aksesoris Tambahan <span class="optional-tag">(Opsional, bisa pilih lebih dari satu)</span></h3>
-                        <div class="addons-grid">
-                            @foreach ($addons as $addon)
+                            <div class="addons-grid">
+                            @forelse ($addons as $addon)
                                 <label class="addon-card">
                                     <input type="checkbox"
                                            class="addon-checkbox"
-                                           value="{{ $addon['name'] }}"
-                                           data-addon-price="{{ $addon['price'] }}">
+                                           value="{{ $addon->custom_name }}"
+                                           data-addon-price="{{ $addon->custom_price }}">
                                     <div class="addon-photo-slot">
-                                        <img src="{{ asset('images/' . $addon['img']) }}" alt="{{ $addon['name'] }}" onerror="this.style.display='none';">
+                                        @if ($addon->img_option)
+                                            <img src="{{ asset('images/' . $addon->img_option) }}" alt="{{ $addon->custom_name }}" onerror="this.style.display='none';">
+                                        @endif
                                     </div>
                                     <div class="addon-info">
-                                        <h4>{{ $addon['name'] }}</h4>
-                                        <span class="addon-price">+Rp{{ number_format($addon['price'], 0, ',', '.') }}</span>
+                                        <h4>{{ $addon->custom_name }}</h4>
+                                        <span class="addon-price">+Rp{{ number_format($addon->custom_price, 0, ',', '.') }}</span>
                                     </div>
                                     <div class="addon-check">&#10003;</div>
                                 </label>
-                            @endforeach
+                            @empty
+                                <p style="color:#6E5D65;">Belum ada aksesoris tersedia.</p>
+                            @endforelse
                         </div>
                     </div>
 

@@ -91,7 +91,7 @@
                     </div>
 
                     <div class="forgot-password">
-                        <a href="#" class="auth-link">Lupa kata sandi?</a>
+                        <a href="{{ route('password.request') }}" class="auth-link">Lupa kata sandi?</a>
                     </div>
 
                     <!-- Banner Error di Bawah (di atas tombol Masuk) -->

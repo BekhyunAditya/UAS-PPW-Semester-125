@@ -27,6 +27,11 @@ Route::post('/signup', [AuthController::class, 'register']);
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::get('/lupa-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/lupa-password', [AuthController::class, 'checkEmail'])->name('password.check');
+Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/custom-buket', [CustomOptionsController::class, 'index'])->name('custom-buket');

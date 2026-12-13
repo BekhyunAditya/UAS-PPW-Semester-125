@@ -24,17 +24,48 @@ class CustomOptionSeeder extends Seeder
             ['specialty','Bunga Matahari','Kebahagiaan dan keceriaan.','img_custom/Matahari.svg'],
         ];
 
+        $wrappers = [
+            ['Pembungkus Gaya Korea','Pembungkus khas gaya Korea.',0,'img_custom/gaya-korea.svg'],
+            ['Pembungkus Plastik Bening','Pembungkus plastik transparan.',0,'img_custom/plastik-bening.svg'],
+            ['Pembungkus Kertas Kraft','Pembungkus kertas kraft.',0,'img_custom/kertas-kraft.svg'],
+            ['Pembungkus Kain','Pembungkus kain premium.',10000,'img_custom/kain.svg'],
+            ['Pembungkus Kertas Koran','Pembungkus kertas koran vintage.',0,'img_custom/kertas-koran.svg'],
+        ];
+
+        $addons = [
+            ['Pita','Pita penghias buket.',5000,'img_custom/pita.svg'],
+            ['Untaian Mutiara','Untaian mutiara elegan.',8000,'img_custom/mutiara.svg'],
+            ['Kupu-kupu Buatan','Hiasan kupu-kupu.',10000,'img_custom/kupu-buatan.svg'],
+            ['Serbuk Kilau','Serbuk kilau (glitter).',5000,'img_custom/Serbuk-Kilau.jpg'],
+        ];
+
         $i = 1;
         foreach ($flowers as [$cat, $name, $desc, $img]) {
             custom_options::create([
-                'id_custom'       => 'FLW' . str_pad($i++, 3, '0', STR_PAD_LEFT),
-                'option_category' => 'flower',
-                'flower_category' => $cat,
-                'custom_name'     => $name,
-                'description'     => $desc,
-                'custom_price'    => 15000,
-                'img_option'      => $img,
-                'is_available'    => true,
+                'id_custom' => 'FLW' . str_pad($i++, 3, '0', STR_PAD_LEFT),
+                'option_category' => 'flower', 'flower_category' => $cat,
+                'custom_name' => $name, 'description' => $desc,
+                'custom_price' => 15000, 'img_option' => $img, 'is_available' => true,
+            ]);
+        }
+
+        $i = 1;
+        foreach ($wrappers as [$name, $desc, $price, $img]) {
+            custom_options::create([
+                'id_custom' => 'WRP' . str_pad($i++, 3, '0', STR_PAD_LEFT),
+                'option_category' => 'wrapper',
+                'custom_name' => $name, 'description' => $desc,
+                'custom_price' => $price, 'img_option' => $img, 'is_available' => true,
+            ]);
+        }
+
+        $i = 1;
+        foreach ($addons as [$name, $desc, $price, $img]) {
+            custom_options::create([
+                'id_custom' => 'ACC' . str_pad($i++, 3, '0', STR_PAD_LEFT),
+                'option_category' => 'accessory',
+                'custom_name' => $name, 'description' => $desc,
+                'custom_price' => $price, 'img_option' => $img, 'is_available' => true,
             ]);
         }
     }
