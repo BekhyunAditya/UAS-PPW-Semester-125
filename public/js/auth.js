@@ -59,6 +59,13 @@ const loginForm = document.getElementById("login-form");
 if (loginForm) {
     const loginMessage = document.getElementById("login-message");
     const query = new URLSearchParams(window.location.search);
+
+    // Database resets do not clear browser localStorage. Offer a one-time
+    // URL flag to remove the saved email/role shortcuts from this browser.
+    if (query.get("clear-saved") === "1") {
+        localStorage.removeItem(PETRIDE_SAVED_ACCOUNTS_KEY);
+    }
+
     const courierPortalLogin = query.get("role") === "courier";
     petRideRenderSavedAccounts(courierPortalLogin ? "courier" : null);
 
