@@ -17,7 +17,7 @@ export const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !password) {
-      showToast('Masukkan email dan password Anda.', 'error');
+      showToast('Masukkan email dan password kamu.', 'error');
       return;
     }
     setSubmitting(true);
@@ -46,20 +46,17 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-[#F5F2EC] relative overflow-x-hidden pt-5 pb-24 md:py-12 px-4 flex flex-col items-center justify-start sm:justify-center">
       <div className="w-full max-w-md bg-white border border-[#DDDDDD] rounded-3xl p-5 sm:p-8 shadow-editorial relative z-10 hero-stagger my-auto">
-        <div className="flex items-center justify-between mb-3 sm:mb-5">
+        <div className="flex items-center justify-between mb-2 sm:mb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525252] hover:text-[#171717]"
+            className="inline-flex items-center gap-1.5 min-h-[44px] -my-2 text-xs font-semibold text-[#525252] hover:text-[#171717]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Beranda
           </Link>
         </div>
 
         <div className="space-y-1 mb-5 sm:mb-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">
-            AKUN TRIPSTAY
-          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">Masuk ke TripStay</h1>
           <p className="text-sm text-[#525252]">
             Masuk untuk mengelola reservasi villa, tiket wisata, dan pembayaran Midtrans.
@@ -71,7 +68,7 @@ export const LoginPage: React.FC = () => {
             <label htmlFor="login-email" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Email
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
               <Mail className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="login-email"
@@ -79,7 +76,7 @@ export const LoginPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="email@contoh.com"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -88,7 +85,7 @@ export const LoginPage: React.FC = () => {
             <label htmlFor="login-password" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Password
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
               <Lock className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="login-password"
@@ -96,28 +93,28 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan password"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
 
           <div className="flex items-center justify-between text-xs pt-1">
-            <label htmlFor="remember-me" className="inline-flex items-center gap-2 text-[#525252]">
+            <label htmlFor="remember-me" className="inline-flex items-center gap-2 text-[#525252] min-h-[44px]">
               <input
                 id="remember-me"
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
-                className="rounded border-[#DDDDDD] accent-[#171717]"
+                className="rounded border-[#949490] accent-[#171717]"
               />
               Ingat sesi saya
             </label>
             <button
               type="button"
               onClick={() =>
-                showToast('Hubungi admin@tripstay.test untuk reset kata sandi akun.', 'info')
+                showToast('Hubungi support@tripstay.me untuk reset kata sandi akun.', 'info')
               }
-              className="font-semibold text-[#C22D15] hover:underline"
+              className="min-h-[44px] font-semibold text-[#C22D15] hover:underline"
             >
               Lupa password?
             </button>

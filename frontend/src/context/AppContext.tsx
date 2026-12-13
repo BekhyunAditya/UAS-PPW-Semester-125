@@ -299,7 +299,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast(`Akun ${user.name} berhasil dibuat!`);
         return true;
       } catch (err) {
-        const msg = err instanceof ApiError ? err.message : 'Registrasi gagal. Periksa input Anda.';
+        const msg = err instanceof ApiError ? err.message : 'Registrasi gagal. Periksa input kamu.';
         showToast(msg, 'error');
         return false;
       }
@@ -324,7 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } catch {
       // Ignore storage errors.
     }
-    showToast('Anda telah keluar dari akun.', 'info');
+    showToast('Kamu telah keluar dari akun.', 'info');
     await refreshData();
   }, [refreshData, showToast]);
 

@@ -40,7 +40,6 @@ class AdminController extends Controller
         $reviewCount = Review::count();
         $averageRating = $reviewCount > 0 ? round((float) Review::avg('rating'), 1) : 0.0;
 
-        // Build 6-month real series ending current month.
         $monthlySeries = [];
         for ($i = 5; $i >= 0; $i--) {
             $monthStart = Carbon::now()->startOfMonth()->subMonths($i);
@@ -64,7 +63,7 @@ class AdminController extends Controller
             ];
         }
 
-        // Batched real per-property performance (single bookings query + paid payments join).
+        // Preload bookings and paid sums once to avoid N+1 per hotel.
         $hotels = Hotel::with('rooms')->get();
         $allRoomIds = $hotels->flatMap(fn (Hotel $h) => $h->rooms->pluck('id'))->all();
         $allVillaBookings = empty($allRoomIds)
@@ -93,7 +92,7 @@ class AdminController extends Controller
             ];
         })->sortByDesc('bookings_count')->values()->all();
 
-        // Next 7-day occupancy grid derived from active holds in a single batched query.
+        // Preload 7-day active holds once to avoid N+1 per hotel/day.
         $days = [];
         for ($d = 0; $d < 7; $d++) {
             $days[] = Carbon::today()->addDays($d)->format('Y-m-d');

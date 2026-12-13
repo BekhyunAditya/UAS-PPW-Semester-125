@@ -17,7 +17,7 @@ export const RegisterPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) {
-      showToast('Lengkapi nama lengkap dan email Anda.', 'error');
+      showToast('Lengkapi nama lengkap dan email kamu.', 'error');
       return;
     }
     if (password.length < 6) {
@@ -42,20 +42,17 @@ export const RegisterPage: React.FC = () => {
   return (
     <div className="min-h-[calc(100dvh-4rem)] bg-[#F5F2EC] relative overflow-x-hidden pt-5 pb-24 md:py-12 px-4 flex flex-col items-center justify-start sm:justify-center">
       <div className="w-full max-w-md bg-white border border-[#DDDDDD] rounded-3xl p-5 sm:p-8 shadow-editorial relative z-10 hero-stagger my-auto">
-        <div className="flex items-center justify-between mb-3 sm:mb-5">
+        <div className="flex items-center justify-between mb-2 sm:mb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#525252] hover:text-[#171717]"
+            className="inline-flex items-center gap-1.5 min-h-[44px] -my-2 text-xs font-semibold text-[#525252] hover:text-[#171717]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Beranda
           </Link>
         </div>
 
         <div className="space-y-1 mb-5 sm:mb-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">
-            DAFTAR AKUN BARU
-          </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">Buat Akun TripStay</h1>
           <p className="text-sm text-[#525252]">
             Daftar gratis untuk memesan villa dan paket wisata serta memantau status transaksi.
@@ -67,7 +64,7 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="reg-name" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Nama Lengkap
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
               <User className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="reg-name"
@@ -75,8 +72,8 @@ export const RegisterPage: React.FC = () => {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nama lengkap Anda"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                placeholder="Nama lengkap kamu"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -85,7 +82,7 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="reg-email" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Email
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
               <Mail className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="reg-email"
@@ -94,7 +91,7 @@ export const RegisterPage: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="email@contoh.com"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -103,7 +100,7 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="reg-phone" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Nomor Telepon
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
               <Phone className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="reg-phone"
@@ -111,7 +108,7 @@ export const RegisterPage: React.FC = () => {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="08xxxxxxxxxx"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -120,7 +117,7 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="reg-password" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Password (min. 6 karakter)
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
               <Lock className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="reg-password"
@@ -129,7 +126,7 @@ export const RegisterPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimal 6 karakter"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -138,7 +135,7 @@ export const RegisterPage: React.FC = () => {
             <label htmlFor="reg-confirm" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Konfirmasi Password
             </label>
-            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
               <Lock className="w-4 h-4 text-[#525252]" aria-hidden="true" />
               <input
                 id="reg-confirm"
@@ -147,7 +144,7 @@ export const RegisterPage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Ulangi password"
-                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#525252]/70"
+                className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
               />
             </div>
           </div>
@@ -157,13 +154,13 @@ export const RegisterPage: React.FC = () => {
             disabled={submitting}
             className="w-full py-3 sm:py-3.5 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white font-semibold text-sm transition-all shadow-sm"
           >
-            {submitting ? 'Mendaftarkan...' : 'Daftar Sekarang'}
+            {submitting ? 'Mendaftarkan...' : 'Buat Akun'}
           </button>
         </form>
 
         <p className="mt-4 sm:mt-6 text-center text-xs text-[#525252]">
           Sudah punya akun?{' '}
-          <Link to="/login" className="font-bold text-[#171717] hover:text-[#D9381E] underline">
+          <Link to="/login" className="font-bold text-[#C22D15] hover:underline">
             Masuk di sini
           </Link>
         </p>

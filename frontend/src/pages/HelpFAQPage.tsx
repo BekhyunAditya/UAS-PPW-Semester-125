@@ -37,64 +37,83 @@ export const HelpFAQPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
-            PUSAT DUKUNGAN 24/7
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717]">
             Bantuan &amp; FAQ
           </h1>
+          <p className="text-sm text-[#525252] mt-1">
+            Jawaban seputar pemesanan, pembayaran Midtrans, dan pembatalan di TripStay.
+          </p>
         </div>
 
-        <div className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-[#DDDDDD] bg-white focus-within:border-[#171717]">
-          <Search className="w-4 h-4 text-[#D9381E]" aria-hidden="true" />
+        <label
+          htmlFor="faq-search"
+          className="flex items-center gap-3 px-4 py-3.5 rounded-2xl border border-[#949490] bg-white focus-within:border-[#171717]"
+        >
+          <span className="sr-only">Cari pertanyaan bantuan</span>
+          <Search className="w-4 h-4 text-[#D9381E] shrink-0" aria-hidden="true" />
           <input
+            id="faq-search"
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Cari pertanyaan..."
-            aria-label="Cari pertanyaan bantuan"
-            className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#737373]"
+            className="w-full min-w-0 bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
           />
-        </div>
+        </label>
 
         <div className="space-y-3">
           <h2 className="font-display text-xl font-bold text-[#171717]">
             Pertanyaan yang sering diajukan
           </h2>
-          {filteredFaqs.map((faq) => {
-            const isOpen = openId === faq.id;
-            return (
-              <div
-                key={faq.id}
-                className="bg-white border border-[#DDDDDD] rounded-2xl overflow-hidden transition-all"
+          {filteredFaqs.length === 0 ? (
+            <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 text-center space-y-2">
+              <p className="font-semibold text-[#171717] text-sm">
+                Pertanyaan tidak ditemukan untuk kata kunci tersebut.
+              </p>
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="px-4 min-h-[44px] rounded-xl bg-[#F5F2EC] text-xs font-semibold text-[#171717]"
               >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenId(isOpen ? '' : faq.id)}
-                  className="w-full flex items-center justify-between gap-4 p-5 text-left"
+                Tampilkan Semua FAQ
+              </button>
+            </div>
+          ) : (
+            filteredFaqs.map((faq) => {
+              const isOpen = openId === faq.id;
+              return (
+                <div
+                  key={faq.id}
+                  className="bg-white border border-[#DDDDDD] rounded-2xl overflow-hidden transition-all"
                 >
-                  <span className="font-display text-base sm:text-lg font-bold text-[#171717]">
-                    {faq.question}
-                  </span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={`w-4 h-4 text-[#525252] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#D9381E]' : ''
-                    }`}
-                  />
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-5 text-sm text-[#525252] leading-relaxed border-t border-[#DDDDDD]/60 pt-3">
-                    {faq.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenId(isOpen ? '' : faq.id)}
+                    className="w-full flex items-center justify-between gap-4 p-5 text-left"
+                  >
+                    <span className="font-display text-base sm:text-lg font-bold text-[#171717]">
+                      {faq.question}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-4 h-4 text-[#525252] shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#D9381E]' : ''
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 text-sm text-[#525252] leading-relaxed border-t border-[#DDDDDD]/60 pt-3">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
         </div>
 
         <button
@@ -119,7 +138,7 @@ export const HelpFAQPage: React.FC = () => {
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Contoh: Perubahan tanggal check-in"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
           <div>
@@ -132,7 +151,7 @@ export const HelpFAQPage: React.FC = () => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Jelaskan kendala atau pertanyaan kamu..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
           <button

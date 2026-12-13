@@ -10,7 +10,7 @@ type FilterTab = 'all' | 'villa' | 'wisata';
 type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'rating';
 
 export const SearchPage: React.FC = () => {
-  const { villas, wisataList } = useApp();
+  const { villas, wisataList, isLoading, error, refreshData } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialTab = (searchParams.get('type') as FilterTab) || 'all';
@@ -114,38 +114,39 @@ export const SearchPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-[#FAF9F6] pb-20 md:pb-16">
-      {/* Header & Filter Bar */}
-      <section className="bg-white border-b border-[#E5E4DE] py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="min-h-[calc(100dvh-4rem)] bg-[#FAF9F6] pb-24 md:pb-16">
+      <section className="bg-white border-b border-[#E5E4DE] py-7 sm:py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#C22D15]">
-              PENCARIAN &amp; EKSPLORASI
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#161616] mt-1">
-              Temukan penginapan &amp; wisata terbaik.
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#161616]">
+              Cari villa dan tiket wisata.
             </h1>
           </div>
 
           <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6] focus-within:border-[#161616] focus-within:bg-white transition-colors">
-              <Search className="w-4 h-4 text-[#D9381E] shrink-0" />
+            <label
+              htmlFor="search-q"
+              className="flex-1 flex items-center gap-3 px-4 py-3 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#161616] focus-within:bg-white transition-colors"
+            >
+              <span className="sr-only">Cari villa, lokasi, atau wisata</span>
+              <Search className="w-4 h-4 text-[#D9381E] shrink-0" aria-hidden="true" />
               <input
+                id="search-q"
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Cari villa, lokasi (Puncak, Bandung, Bali), atau wisata..."
-                className="w-full bg-transparent text-sm text-[#161616] placeholder:text-[#737373]"
+                className="w-full min-w-0 bg-transparent text-sm text-[#161616] placeholder:text-[#595959]"
               />
-            </div>
+            </label>
 
-            <div className="flex items-center gap-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl border border-[#E5E4DE] bg-white">
-                <SlidersHorizontal className="w-4 h-4 text-[#525252]" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:flex items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl border border-[#949490] bg-white min-w-0">
+                <SlidersHorizontal className="w-4 h-4 text-[#525252] shrink-0" aria-hidden="true" />
                 <select
                   value={regionFilter}
                   onChange={(e) => setRegionFilter(e.target.value)}
-                  className="bg-transparent text-sm font-medium text-[#161616]"
+                  className="w-full bg-transparent text-sm font-medium text-[#161616]"
                   aria-label="Filter wilayah"
                 >
                   {regions.map((r) => (
@@ -156,24 +157,23 @@ export const SearchPage: React.FC = () => {
                 </select>
               </div>
 
-              <div className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl border border-[#E5E4DE] bg-white">
-                <ArrowUpDown className="w-4 h-4 text-[#525252]" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-3 rounded-xl border border-[#949490] bg-white min-w-0">
+                <ArrowUpDown className="w-4 h-4 text-[#525252] shrink-0" aria-hidden="true" />
                 <select
                   value={sort}
                   onChange={(e) => setSort(e.target.value as SortMode)}
-                  className="bg-transparent text-sm font-medium text-[#161616]"
+                  className="w-full bg-transparent text-sm font-medium text-[#161616]"
                   aria-label="Urutkan hasil"
                 >
                   <option value="recommended">Urutkan: Pilihan</option>
-                  <option value="price-asc">Harga ↑ Termurah</option>
-                  <option value="price-desc">Harga ↓ Tertinggi</option>
+                  <option value="price-asc">Harga: Terendah ke Tertinggi</option>
+                  <option value="price-desc">Harga: Tertinggi ke Terendah</option>
                   <option value="rating">Rating Tertinggi</option>
                 </select>
               </div>
             </div>
           </div>
 
-          {/* Filter Pills matching Screen 05 */}
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -185,31 +185,46 @@ export const SearchPage: React.FC = () => {
               <button
                 key={pill.key}
                 type="button"
+                aria-pressed={tab === pill.key}
                 onClick={() => handleTabChange(pill.key)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                className={`px-4 min-h-[44px] md:min-h-0 py-2 rounded-xl text-xs font-semibold transition-all ${
                   tab === pill.key
                     ? 'bg-[#161616] text-white shadow-sm'
-                    : 'bg-[#F4F2EC] text-[#666662] hover:text-[#161616]'
+                    : 'bg-[#F4F2EC] text-[#525252] hover:text-[#161616]'
                 }`}
               >
                 {pill.label}
               </button>
             ))}
-            <span className="ml-auto text-xs text-[#666662]">
+            <span className="ml-auto text-xs text-[#525252]">
               Menampilkan <strong className="text-[#161616]">{filtered.length}</strong> hasil
             </span>
           </div>
         </div>
       </section>
 
-      {/* Results Grid */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        {filtered.length === 0 ? (
-          <div className="bg-white border border-[#E5E4DE] rounded-2xl p-12 text-center space-y-3">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+        {isLoading && combinedItems.length === 0 ? (
+          <div className="bg-white border border-[#E5E4DE] rounded-2xl p-6 sm:p-10 text-center">
+            <p className="text-sm font-semibold text-[#525252]">Memuat daftar villa dan wisata...</p>
+          </div>
+        ) : error && combinedItems.length === 0 ? (
+          <div className="bg-[#FDF0EC] border border-[#D9381E]/40 rounded-2xl p-6 sm:p-10 text-center space-y-3">
+            <p className="text-sm font-medium text-[#9E2A2B]">Gagal memuat katalog: {error}</p>
+            <button
+              type="button"
+              onClick={() => refreshData()}
+              className="px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold"
+            >
+              Muat Ulang
+            </button>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-white border border-[#E5E4DE] rounded-2xl p-6 sm:p-10 text-center space-y-3">
             <p className="font-display text-2xl font-bold text-[#161616]">
               Belum ada hasil yang cocok.
             </p>
-            <p className="text-sm text-[#666662]">
+            <p className="text-sm text-[#525252]">
               Coba ubah kata kunci pencarian atau reset filter wilayah.
             </p>
             <button
@@ -219,7 +234,7 @@ export const SearchPage: React.FC = () => {
                 setRegionFilter('Semua');
                 handleTabChange('all');
               }}
-              className="mt-2 px-5 py-2.5 rounded-xl bg-[#D9381E] text-white text-sm font-semibold"
+              className="mt-2 px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold"
             >
               Reset Filter
             </button>

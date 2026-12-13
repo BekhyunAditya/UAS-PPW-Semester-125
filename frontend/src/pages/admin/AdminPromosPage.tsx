@@ -6,7 +6,7 @@ import { useApp } from '../../context/AppContext';
 import { Promo } from '../../types';
 
 export const AdminPromosPage: React.FC = () => {
-  const { adminPromos: promos, addPromo, updatePromo, togglePromoStatus, deletePromo, showToast } = useApp();
+  const { adminPromos: promos, isLoading, addPromo, updatePromo, togglePromoStatus, deletePromo, showToast } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Promo | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Promo | null>(null);
@@ -121,20 +121,24 @@ export const AdminPromosPage: React.FC = () => {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider"
+          className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Buat Promo
         </button>
       }
     >
-      {promos.length === 0 ? (
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
+      {isLoading && promos.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
+          <p className="text-sm font-semibold text-[#525252]">Memuat daftar promo...</p>
+        </div>
+      ) : promos.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
           <p className="font-display text-lg font-bold text-[#171717]">Belum ada voucher</p>
           <button
             type="button"
             onClick={openAdd}
-            className="px-4 py-2.5 rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
+            className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
           >
             Buat Promo Pertama
           </button>
@@ -146,7 +150,7 @@ export const AdminPromosPage: React.FC = () => {
               key={p.id}
               className="bg-white border border-[#DDDDDD] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
             >
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2.5">
                   <h2 className="font-mono text-xl font-bold text-[#D9381E]">{p.code}</h2>
                   <span
@@ -165,25 +169,25 @@ export const AdminPromosPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold shrink-0">
                 <button
                   type="button"
                   onClick={() => openEdit(p)}
-                  className="text-[#171717] hover:text-[#D9381E]"
+                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl border border-[#949490] text-[#171717] hover:border-[#171717]"
                 >
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => togglePromoStatus(p.id)}
-                  className="text-[#525252] hover:text-[#171717]"
+                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl border border-[#949490] text-[#525252] hover:text-[#171717] hover:border-[#171717]"
                 >
                   {p.status === 'Aktif' ? 'Nonaktifkan' : 'Aktifkan'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(p)}
-                  className="text-[#C22D15] hover:underline"
+                  className="px-3 min-h-[44px] inline-flex items-center rounded-xl border border-[#949490] text-[#C22D15] hover:border-[#C22D15]"
                 >
                   Hapus
                 </button>
@@ -210,7 +214,7 @@ export const AdminPromosPage: React.FC = () => {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="LIBURSERU20"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm uppercase font-bold"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm uppercase font-bold"
             />
           </div>
 
@@ -225,11 +229,11 @@ export const AdminPromosPage: React.FC = () => {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Diskon liburan panjang"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="promo-type" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Tipe
@@ -238,7 +242,7 @@ export const AdminPromosPage: React.FC = () => {
                 id="promo-type"
                 value={discountType}
                 onChange={(e) => setDiscountType(e.target.value as 'percent' | 'fixed')}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
               >
                 <option value="percent">Persentase (%)</option>
                 <option value="fixed">Nominal (Rp)</option>
@@ -256,12 +260,12 @@ export const AdminPromosPage: React.FC = () => {
                 max={discountType === 'percent' ? 100 : undefined}
                 value={discountValue}
                 onChange={(e) => setDiscountValue(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="promo-min" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Min. Transaksi (Rp)
@@ -272,7 +276,7 @@ export const AdminPromosPage: React.FC = () => {
                 min={0}
                 value={minTransaction}
                 onChange={(e) => setMinTransaction(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             {discountType === 'percent' && (
@@ -286,7 +290,7 @@ export const AdminPromosPage: React.FC = () => {
                   min={0}
                   value={maxDiscount}
                   onChange={(e) => setMaxDiscount(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
                 />
               </div>
             )}
@@ -302,7 +306,7 @@ export const AdminPromosPage: React.FC = () => {
               required
               value={validUntilDate}
               onChange={(e) => setValidUntilDate(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 

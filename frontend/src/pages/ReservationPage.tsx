@@ -34,15 +34,15 @@ export const ReservationPage: React.FC = () => {
   if (!villa && !wisata) {
     if (isLoading) {
       return (
-        <div className="min-h-[60vh] flex items-center justify-center px-4">
+        <div className="min-h-[60dvh] flex items-center justify-center px-4 pb-24 md:pb-12">
           <p className="text-sm font-semibold text-[#525252]">Memuat data reservasi...</p>
         </div>
       );
     }
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+      <div className="min-h-[60dvh] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
         <h1 className="font-display text-2xl font-bold text-[#171717]">Item reservasi tidak ditemukan</h1>
-        <Link to="/search" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+        <Link to="/search" className="px-5 min-h-[44px] inline-flex items-center rounded-xl bg-[#171717] text-white text-sm font-semibold">
           Cari Properti Lain
         </Link>
       </div>
@@ -80,18 +80,18 @@ export const ReservationPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#161616] hover:text-[#D9381E]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#161616] hover:text-[#C22D15]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Kembali
           </button>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">
             LANGKAH 1 DARI 2
           </span>
         </div>
@@ -102,7 +102,6 @@ export const ReservationPage: React.FC = () => {
 
         <form onSubmit={handleContinue} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 space-y-6">
-            {/* Selected Item Summary Card matching Screen 07 */}
             <div className="bg-white border border-[#E5E4DE] rounded-2xl p-4 sm:p-5 flex gap-4 items-center">
               <img
                 src={itemImage}
@@ -116,24 +115,23 @@ export const ReservationPage: React.FC = () => {
                   <h2 className="font-display text-lg font-bold text-[#161616] truncate">
                     {itemName}
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF0EC] text-[#C22D15] text-[11px] font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FDF0EC] text-[#C22D15] text-[11px] font-bold shrink-0">
                     Dipilih
                   </span>
                 </div>
                 <p className="text-xs text-[#525252] inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#D9381E]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
                   {itemLocation}
                 </p>
                 <p className="text-sm font-bold text-[#161616]">
                   {formatIDR(unitPrice)}
-                  <span className="text-xs font-normal text-[#666662]">
+                  <span className="text-xs font-normal text-[#525252]">
                     {itemType === 'villa' ? '/malam' : '/orang'}
                   </span>
                 </p>
               </div>
             </div>
 
-            {/* Interactive Date Picker / Availability Calendar */}
             <div className="space-y-2">
               <h3 className="font-display text-xl font-bold text-[#161616]">
                 {itemType === 'villa' ? 'Tanggal Menginap' : 'Tanggal Kunjungan'}
@@ -150,20 +148,19 @@ export const ReservationPage: React.FC = () => {
               />
             </div>
 
-            {/* Guests & Notes */}
             <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-6 space-y-5">
               <div>
-                <label className="block text-sm font-bold text-[#161616] mb-2">
+                <p className="block text-sm font-bold text-[#161616] mb-2">
                   Jumlah Tamu
-                </label>
-                <div className="flex items-center justify-between px-4 py-3 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6]">
+                </p>
+                <div className="flex items-center justify-between px-4 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6]">
                   <button
                     type="button"
                     onClick={() => setGuests((g) => Math.max(1, g - 1))}
-                    className="w-9 h-9 rounded-lg bg-white border border-[#E5E4DE] flex items-center justify-center hover:border-[#161616]"
+                    className="w-11 h-11 rounded-lg bg-white border border-[#949490] flex items-center justify-center hover:border-[#161616]"
                     aria-label="Kurangi tamu"
                   >
-                    <Minus className="w-4 h-4" />
+                    <Minus className="w-4 h-4" aria-hidden="true" />
                   </button>
                   <span className="text-sm font-bold text-[#161616]">{guests} Orang</span>
                   <button
@@ -171,32 +168,32 @@ export const ReservationPage: React.FC = () => {
                     onClick={() =>
                       setGuests((g) => Math.min(villa ? villa.maxGuests : 20, g + 1))
                     }
-                    className="w-9 h-9 rounded-lg bg-white border border-[#E5E4DE] flex items-center justify-center hover:border-[#161616]"
+                    className="w-11 h-11 rounded-lg bg-white border border-[#949490] flex items-center justify-center hover:border-[#161616]"
                     aria-label="Tambah tamu"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-sm font-bold text-[#161616] mb-2">
+                <label htmlFor="res-notes" className="block text-sm font-bold text-[#161616] mb-2">
                   Catatan <span className="text-xs font-normal text-[#525252]">(opsional)</span>
                 </label>
                 <textarea
+                  id="res-notes"
                   rows={3}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Permintaan khusus, jam perkiraan tiba, atau kebutuhan tambahan..."
-                  className="w-full px-4 py-3 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6] text-sm text-[#161616] placeholder:text-[#737373] focus:border-[#161616] focus:bg-white"
+                  className="w-full px-4 py-3 rounded-xl border border-[#949490] bg-[#FAF9F6] text-sm text-[#161616] placeholder:text-[#595959] focus:border-[#161616] focus:bg-white"
                 />
               </div>
             </div>
           </div>
 
-          {/* Summary Sidebar */}
           <aside className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="bg-white border border-[#E5E4DE] rounded-2xl p-6 shadow-editorial space-y-5">
+            <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-6 shadow-editorial space-y-5">
               <h3 className="font-display text-xl font-bold text-[#161616]">
                 Ringkasan Reservasi
               </h3>

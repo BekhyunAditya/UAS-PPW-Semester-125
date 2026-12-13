@@ -112,15 +112,15 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
   }
 
   return (
-    <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 space-y-5">
+    <div className="bg-white border border-[#E5E4DE] rounded-2xl p-3 sm:p-5 space-y-5">
       <div className="flex items-center justify-between">
         <button
           type="button"
           onClick={handlePrevMonth}
-          className="w-8 h-8 rounded-lg border border-[#E5E4DE] flex items-center justify-center text-[#161616] hover:bg-[#F4F2EC] transition-colors"
+          className="w-11 h-11 rounded-lg border border-[#949490] flex items-center justify-center text-[#161616] hover:bg-[#F4F2EC] transition-colors"
           aria-label="Bulan sebelumnya"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
         <h4 className="font-display text-lg font-bold capitalize text-[#161616]">
           {monthLabel}
@@ -128,14 +128,14 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         <button
           type="button"
           onClick={handleNextMonth}
-          className="w-8 h-8 rounded-lg border border-[#E5E4DE] flex items-center justify-center text-[#161616] hover:bg-[#F4F2EC] transition-colors"
+          className="w-11 h-11 rounded-lg border border-[#949490] flex items-center justify-center text-[#161616] hover:bg-[#F4F2EC] transition-colors"
           aria-label="Bulan berikutnya"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1.5 text-center">
+      <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((w) => (
           <div key={w} className="text-[11px] font-semibold uppercase tracking-wider text-[#525252] py-1">
             {w}
@@ -151,18 +151,27 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
           const isEnd = cell.dateStr === checkOut;
           const isInRange = checkIn && checkOut && cell.dateStr > checkIn && cell.dateStr < checkOut;
           const isSelected = isStart || isEnd;
+          const statusText = isBooked
+            ? 'Penuh'
+            : isPast
+            ? 'Sudah lewat'
+            : isSelected
+            ? 'Dipilih'
+            : 'Tersedia';
 
           return (
             <button
               key={cell.dateStr}
               type="button"
               disabled={isPast || isBooked}
+              aria-pressed={isSelected}
+              aria-label={`${formatShortDate(cell.dateStr)} (${statusText})`}
               onClick={() => handleDayClick(cell.dateStr)}
-              className={`h-9 rounded-lg text-sm font-medium transition-all duration-150 ${
+              className={`min-h-[44px] rounded-lg text-sm font-medium transition-all duration-150 ${
                 isBooked
-                  ? 'bg-[#FDF0EC] text-[#C22D15]/80 line-through cursor-not-allowed'
+                  ? 'bg-[#FDF0EC] text-[#9E2A2B] line-through cursor-not-allowed'
                   : isPast
-                  ? 'text-[#525252]/40 cursor-not-allowed'
+                  ? 'bg-[#F5F2EC]/60 text-[#737373] cursor-not-allowed'
                   : isSelected
                   ? 'bg-[#171717] text-white font-bold shadow-sm'
                   : isInRange
@@ -191,7 +200,6 @@ export const AvailabilityCalendar: React.FC<AvailabilityCalendarProps> = ({
         </span>
       </div>
 
-      {/* Selected summary fields */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div className="px-3.5 py-2.5 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6]">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-[#525252]">

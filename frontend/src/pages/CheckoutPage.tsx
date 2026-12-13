@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Tag, CreditCard, Landmark, Wallet, QrCode, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Tag, CreditCard, Landmark, Wallet, QrCode, CheckCircle2, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { PaymentMethod } from '../types';
 import { api, ApiError } from '../services/api';
@@ -82,7 +82,7 @@ export const CheckoutPage: React.FC = () => {
 
   if (!bookingDraft) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+      <div className="min-h-[70dvh] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
         <h1 className="font-display text-3xl font-bold text-[#171717]">
           Belum ada reservasi aktif
         </h1>
@@ -91,9 +91,9 @@ export const CheckoutPage: React.FC = () => {
         </p>
         <Link
           to="/search"
-          className="px-6 py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold transition-colors"
+          className="px-6 min-h-[44px] inline-flex items-center rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold transition-colors"
         >
-          Jelajahi Penginapan
+          Cari Villa &amp; Wisata
         </Link>
       </div>
     );
@@ -102,13 +102,13 @@ export const CheckoutPage: React.FC = () => {
   if (!villa && !wisata) {
     if (isLoading) {
       return (
-        <div className="min-h-[60vh] flex items-center justify-center px-4">
+        <div className="min-h-[60dvh] flex items-center justify-center px-4 pb-24 md:pb-12">
           <p className="text-sm font-semibold text-[#525252]">Memuat ringkasan checkout...</p>
         </div>
       );
     }
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+      <div className="min-h-[70dvh] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
         <h1 className="font-display text-2xl font-bold text-[#171717]">
           Properti reservasi tidak ditemukan
         </h1>
@@ -121,7 +121,7 @@ export const CheckoutPage: React.FC = () => {
             setBookingDraft(null);
             navigate('/search');
           }}
-          className="px-6 py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold"
+          className="px-6 min-h-[44px] rounded-xl bg-[#171717] text-white text-sm font-semibold"
         >
           Reset Draf &amp; Cari Ulang
         </button>
@@ -223,18 +223,18 @@ export const CheckoutPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717] hover:text-[#D9381E]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#171717] hover:text-[#C22D15]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Kembali
           </button>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
+          <span className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">
             LANGKAH 2 DARI 2
           </span>
         </div>
@@ -251,19 +251,20 @@ export const CheckoutPage: React.FC = () => {
                 height={96}
                 className="w-24 h-24 rounded-xl object-cover shrink-0"
               />
-              <div className="space-y-1 flex-1">
+              <div className="space-y-1 flex-1 min-w-0">
                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
                   RINGKASAN PESANAN
                 </p>
-                <h2 className="font-display text-xl font-bold text-[#171717]">{itemName}</h2>
+                <h2 className="font-display text-xl font-bold text-[#171717] truncate">{itemName}</h2>
                 <p className="text-xs text-[#525252]">
                   {formatDateRange(bookingDraft.checkIn, bookingDraft.checkOut)} &bull;{' '}
                   {bookingDraft.guests} Orang
                 </p>
                 <div className="flex items-center gap-3 pt-1">
                   <span className="text-sm font-bold text-[#171717]">{formatIDR(subtotal)}</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#F5D45F] text-xs font-bold text-[#171717]">
-                    ★ {itemRating > 0 ? itemRating.toFixed(1) : 'Baru'}
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5D45F] text-xs font-bold text-[#171717]">
+                    <Star className="w-3 h-3 fill-[#171717] text-[#171717]" aria-hidden="true" />
+                    {itemRating > 0 ? itemRating.toFixed(1) : 'Baru'}
                   </span>
                 </div>
               </div>
@@ -271,29 +272,29 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-6 space-y-3">
               <label htmlFor="promo-input" className="flex items-center gap-2 text-sm font-bold text-[#171717]">
-                <Tag className="w-4 h-4 text-[#D9381E]" />
+                <Tag className="w-4 h-4 text-[#D9381E]" aria-hidden="true" />
                 Punya kode promo?
               </label>
-              <div className="flex gap-2.5">
+              <div className="flex flex-col sm:flex-row gap-2.5">
                 <input
                   id="promo-input"
                   type="text"
                   value={promoInput}
                   onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                   placeholder="Masukkan kode promo (contoh: WEEKEND10)"
-                  className="flex-1 px-4 py-3 rounded-xl border border-[#E5E4DE] bg-[#FAF9F6] text-sm font-semibold uppercase tracking-wide text-[#171717] placeholder:normal-case placeholder:font-normal placeholder:text-[#525252] focus:bg-white"
+                  className="min-w-0 flex-1 px-4 py-3 rounded-xl border border-[#949490] bg-[#FAF9F6] text-sm font-semibold uppercase tracking-wide text-[#171717] placeholder:normal-case placeholder:font-normal placeholder:text-[#595959] focus:bg-white"
                 />
                 <button
                   type="button"
                   onClick={() => handleApplyPromo()}
-                  className="px-6 py-3 rounded-xl bg-[#F5F2EC] hover:bg-[#171717] hover:text-white text-sm font-bold text-[#171717] transition-colors"
+                  className="px-6 min-h-[44px] py-3 rounded-xl bg-[#F5F2EC] hover:bg-[#171717] hover:text-white text-sm font-bold text-[#171717] transition-colors shrink-0"
                 >
                   Pakai
                 </button>
               </div>
               {activePromo && discount > 0 && (
                 <p className="text-xs font-semibold text-[#171717] inline-flex items-center gap-1.5 bg-[#FEF8E2] px-3 py-1.5 rounded-lg">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D9381E]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
                   Promo {activePromo.code} aktif, hemat {formatIDR(discount)}.
                 </p>
               )}
@@ -306,7 +307,7 @@ export const CheckoutPage: React.FC = () => {
                       key={p.id}
                       type="button"
                       onClick={() => handleApplyPromo(p.code)}
-                      className="text-xs font-semibold px-2.5 py-1 rounded-md border border-[#E5E4DE] bg-[#FAF9F6] hover:border-[#C22D15] text-[#525252] hover:text-[#C22D15] transition-colors"
+                      className="text-xs font-semibold px-3.5 min-h-[44px] inline-flex items-center rounded-xl border border-[#949490] bg-[#FAF9F6] hover:border-[#C22D15] text-[#525252] hover:text-[#C22D15] transition-colors"
                     >
                       {p.code}
                     </button>
@@ -323,10 +324,10 @@ export const CheckoutPage: React.FC = () => {
                   return (
                     <label
                       key={pm.label}
-                      className={`flex items-center gap-3.5 p-4 rounded-xl border transition-all ${
+                      className={`flex items-center gap-3.5 p-4 rounded-xl border transition-all cursor-pointer ${
                         active
                           ? 'border-[#171717] bg-[#FAF9F6] shadow-sm'
-                          : 'border-[#E5E4DE] bg-white hover:border-[#171717]/40'
+                          : 'border-[#949490] bg-white hover:border-[#171717]'
                       }`}
                     >
                       <input
@@ -336,7 +337,7 @@ export const CheckoutPage: React.FC = () => {
                         onChange={() => setPaymentMethod(pm.label)}
                         className="accent-[#D9381E] w-4 h-4"
                       />
-                      <Icon className="w-4 h-4 text-[#D9381E]" />
+                      <Icon className="w-4 h-4 text-[#D9381E]" aria-hidden="true" />
                       <span className="text-sm font-medium text-[#171717]">{pm.label}</span>
                     </label>
                   );
@@ -346,7 +347,7 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <aside className="lg:col-span-5 lg:sticky lg:top-24">
-            <div className="bg-white border border-[#E5E4DE] rounded-2xl p-6 shadow-editorial space-y-5">
+            <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-6 shadow-editorial space-y-5">
               <h3 className="font-display text-xl font-bold text-[#171717]">Rincian Biaya</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between">
@@ -357,7 +358,7 @@ export const CheckoutPage: React.FC = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#525252]">Diskon promo</span>
-                  <span className="font-semibold text-[#D9381E]">
+                  <span className="font-semibold text-[#C22D15]">
                     {discount > 0 ? `- ${formatIDR(discount)}` : 'Rp0'}
                   </span>
                 </div>
@@ -374,8 +375,8 @@ export const CheckoutPage: React.FC = () => {
               </div>
 
               {!currentUser && (
-                <p className="text-xs text-[#9A5B13] bg-[#FEF8E2] border border-[#F5D45F] rounded-xl p-3">
-                  Anda perlu masuk ke akun TripStay terlebih dahulu sebelum memproses pembayaran Midtrans.
+                <p className="text-xs text-[#7C480D] bg-[#FEF8E2] border border-[#F5D45F] rounded-xl p-3">
+                  Kamu perlu masuk ke akun TripStay terlebih dahulu sebelum memproses pembayaran Midtrans.
                 </p>
               )}
 

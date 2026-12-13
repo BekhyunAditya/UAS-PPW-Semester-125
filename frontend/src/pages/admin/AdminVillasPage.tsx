@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, Pencil, Trash2, Check } from 'lucide-react';
+import { Plus, Pencil, Trash2, Check, Star } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ConfirmModal, Modal } from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
@@ -7,7 +7,7 @@ import { Villa } from '../../types';
 import { formatIDR } from '../../utils/format';
 
 export const AdminVillasPage: React.FC = () => {
-  const { adminVillas: villas, addVilla, updateVilla, deleteVilla, verifyVilla } = useApp();
+  const { adminVillas: villas, isLoading, addVilla, updateVilla, deleteVilla, verifyVilla } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Villa | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Villa | null>(null);
@@ -88,8 +88,7 @@ export const AdminVillasPage: React.FC = () => {
           pricePerNight: numericPrice,
           image,
           gallery: [image],
-          description:
-            description.trim() || 'Villa pilihan dengan kenyamanan lengkap dan pemandangan indah.',
+          description: description.trim(),
           facilities: finalFacilities,
           maxGuests: guestCap,
           bedrooms: bedroomCount,
@@ -121,21 +120,25 @@ export const AdminVillasPage: React.FC = () => {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider transition-colors"
+          className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider transition-colors"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Tambah Villa
         </button>
       }
     >
-      {villas.length === 0 ? (
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
+      {isLoading && villas.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
+          <p className="text-sm font-semibold text-[#525252]">Memuat daftar properti villa...</p>
+        </div>
+      ) : villas.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
           <p className="font-display text-lg font-bold text-[#171717]">Belum ada properti villa</p>
           <p className="text-xs text-[#525252]">Tambahkan unit villa pertama untuk mulai menerima reservasi.</p>
           <button
             type="button"
             onClick={openAdd}
-            className="px-4 py-2.5 rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
+            className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
           >
             Tambah Villa Pertama
           </button>
@@ -147,17 +150,22 @@ export const AdminVillasPage: React.FC = () => {
               key={v.id}
               className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0">
                 <img
                   src={v.image}
                   alt={v.name}
                   width={96}
                   height={80}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.src = '/images/villa-sunset.jpg';
+                  }}
                   className="w-24 h-20 rounded-xl object-cover shrink-0"
                 />
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-lg font-bold text-[#171717]">{v.name}</h2>
+                    <h2 className="font-display text-lg font-bold text-[#171717] truncate">{v.name}</h2>
                     {v.status && (
                       <span
                         className={`px-2 py-0.5 rounded-md text-[11px] font-bold uppercase ${
@@ -175,19 +183,20 @@ export const AdminVillasPage: React.FC = () => {
                     <span className="text-sm font-bold text-[#D9381E]">
                       {formatIDR(v.pricePerNight)}/malam
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#171717]">
-                      ★ {v.rating > 0 ? v.rating.toFixed(1) : 'Baru'}
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#171717]">
+                      <Star className="w-3 h-3 fill-[#F5D45F] text-[#F5D45F]" aria-hidden="true" />
+                      {v.rating > 0 ? v.rating.toFixed(1) : 'Baru'}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {v.status !== 'active' && (
                   <button
                     type="button"
                     onClick={() => verifyVilla(v.id, 'active')}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#171717] text-white text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl bg-[#171717] text-white text-xs font-semibold"
                   >
                     <Check className="w-3.5 h-3.5" aria-hidden="true" />
                     Aktifkan
@@ -196,7 +205,7 @@ export const AdminVillasPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => openEdit(v)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#171717] text-xs font-semibold text-[#171717]"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] hover:border-[#171717] text-xs font-semibold text-[#171717]"
                 >
                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   Edit
@@ -204,7 +213,7 @@ export const AdminVillasPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(v)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#C22D15]"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] hover:border-[#C22D15] text-xs font-semibold text-[#C22D15]"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Hapus
@@ -232,11 +241,11 @@ export const AdminVillasPage: React.FC = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Villa Harmoni Alam"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="villa-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Lokasi
@@ -248,7 +257,7 @@ export const AdminVillasPage: React.FC = () => {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Ubud, Bali"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             <div>
@@ -259,7 +268,7 @@ export const AdminVillasPage: React.FC = () => {
                 id="villa-reg"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
               >
                 <option value="Jawa Barat">Jawa Barat</option>
                 <option value="Bali">Bali</option>
@@ -269,8 +278,8 @@ export const AdminVillasPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
-            <div className="col-span-3 sm:col-span-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
               <label htmlFor="villa-price" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Harga/Malam
               </label>
@@ -281,7 +290,7 @@ export const AdminVillasPage: React.FC = () => {
                 min={100000}
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             <div>
@@ -296,7 +305,7 @@ export const AdminVillasPage: React.FC = () => {
                 max={255}
                 value={bedrooms}
                 onChange={(e) => setBedrooms(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             <div>
@@ -311,7 +320,7 @@ export const AdminVillasPage: React.FC = () => {
                 max={255}
                 value={maxGuests}
                 onChange={(e) => setMaxGuests(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
           </div>
@@ -326,7 +335,7 @@ export const AdminVillasPage: React.FC = () => {
               value={facilitiesText}
               onChange={(e) => setFacilitiesText(e.target.value)}
               placeholder="Wi-Fi, AC, Kolam Renang"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 
@@ -338,7 +347,7 @@ export const AdminVillasPage: React.FC = () => {
               id="villa-img"
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
             >
               <option value="/images/villa-sunset.jpg">Villa Sunset View</option>
               <option value="/images/villa-forest.jpg">Villa Green Forest</option>
@@ -354,10 +363,11 @@ export const AdminVillasPage: React.FC = () => {
             <textarea
               id="villa-desc"
               rows={3}
+              required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Deskripsi singkat villa..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 

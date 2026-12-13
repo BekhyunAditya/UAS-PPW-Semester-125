@@ -21,6 +21,7 @@
   summary,
   select:not(:disabled),
   label[for],
+  label:has(input[type="checkbox"]:not(:disabled), input[type="radio"]:not(:disabled)),
   input[type="checkbox"]:not(:disabled),
   input[type="radio"]:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -36,10 +37,10 @@
     cursor: not-allowed;
   }
 
-  /* High-contrast keyboard focus ring across all surfaces. */
   :focus-visible {
     outline: 2px solid #171717;
     outline-offset: 2px;
+    box-shadow: 0 0 0 4px #ffffff;
   }
 }
 

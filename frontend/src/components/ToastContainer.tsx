@@ -29,16 +29,18 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={toast.id}
+            role={toast.type === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto flex items-start gap-3 bg-[#161616] text-white px-4 py-3 rounded-xl shadow-editorial-hover ${accent} animate-fade-slide-up`}
           >
-            <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#F5D45F]" />
+            <Icon className="w-4 h-4 mt-0.5 shrink-0 text-[#F5D45F]" aria-hidden="true" />
             <p className="text-sm leading-snug flex-1">{toast.message}</p>
             <button
+              type="button"
               onClick={() => dismissToast(toast.id)}
-              className="text-white/60 hover:text-white transition-colors"
+              className="min-w-[44px] min-h-[44px] -m-2 inline-flex items-center justify-center text-white/75 hover:text-white transition-colors"
               aria-label="Tutup notifikasi"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         );

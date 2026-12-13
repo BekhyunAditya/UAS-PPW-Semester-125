@@ -62,24 +62,24 @@ export const PaymentSuccessPage: React.FC = () => {
   const isFailed = paymentStatus === 'failed' || reservation?.status === 'Dibatalkan';
 
   return (
-    <div className="min-h-[80vh] bg-[#F5F2EC] flex items-center justify-center px-4 pt-10 pb-24 md:py-12">
-      <div className="w-full max-w-md bg-white border border-[#DDDDDD] rounded-3xl p-8 text-center shadow-editorial space-y-6 hero-stagger">
+    <div className="min-h-[80dvh] bg-[#F5F2EC] flex items-center justify-center px-4 pt-10 pb-24 md:py-12">
+      <div className="w-full max-w-md bg-white border border-[#DDDDDD] rounded-3xl p-5 sm:p-8 text-center shadow-editorial space-y-6 hero-stagger">
         <div
           className={`w-16 h-16 rounded-full text-white flex items-center justify-center mx-auto shadow-sm ${
             isPaid ? 'bg-[#1B5E43]' : isFailed ? 'bg-[#9E2A2B]' : 'bg-[#171717]'
           }`}
         >
           {isPaid ? (
-            <Check className="w-8 h-8 stroke-[2.5]" />
+            <Check className="w-8 h-8 stroke-[2.5]" aria-hidden="true" />
           ) : isFailed ? (
-            <AlertCircle className="w-8 h-8" />
+            <AlertCircle className="w-8 h-8" aria-hidden="true" />
           ) : (
-            <Clock className="w-8 h-8" />
+            <Clock className="w-8 h-8" aria-hidden="true" />
           )}
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="font-display text-3xl font-bold text-[#171717]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">
             {syncing
               ? 'Memverifikasi Pembayaran...'
               : isPaid
@@ -90,12 +90,12 @@ export const PaymentSuccessPage: React.FC = () => {
           </h1>
           <p className="text-sm text-[#525252]">
             {syncing
-              ? 'Sedang mengecek status transaksi langsung dari Midtrans Sandbox.'
+              ? 'Sedang memeriksa status pembayaran di Midtrans.'
               : isPaid
-              ? 'Reservasi Anda telah tercatat di database dan E-Voucher siap digunakan.'
+              ? 'Reservasi kamu sudah dikonfirmasi. Simpan kode booking di bawah untuk proses check-in.'
               : isFailed
               ? 'Transaksi dibatalkan atau melewati batas waktu pembayaran.'
-              : 'Jika Anda baru saja menyelesaikan pembayaran di Midtrans, tekan cek ulang status.'}
+              : 'Jika kamu baru saja menyelesaikan pembayaran di Midtrans, tekan cek ulang status.'}
           </p>
         </div>
 
@@ -111,7 +111,7 @@ export const PaymentSuccessPage: React.FC = () => {
               <p className="text-[11px] font-bold uppercase tracking-widest text-[#525252]">
                 KODE BOOKING
               </p>
-              <p className="font-mono text-2xl font-bold text-[#D9381E] mt-0.5">
+              <p className="font-mono text-2xl font-bold text-[#C22D15] mt-0.5">
                 {reservation.bookingCode}
               </p>
             </div>
@@ -135,21 +135,21 @@ export const PaymentSuccessPage: React.FC = () => {
               type="button"
               onClick={syncNow}
               disabled={syncing}
-              className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white font-semibold text-sm transition-colors"
             >
-              <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden="true" />
               Cek Status Pembayaran
             </button>
           )}
           <Link
             to="/orders"
-            className="block w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white font-semibold text-sm transition-colors"
+            className="flex items-center justify-center w-full min-h-[44px] py-3 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white font-semibold text-sm transition-colors"
           >
             Lihat Riwayat Pesanan
           </Link>
           <Link
             to="/"
-            className="block w-full py-2.5 text-sm font-semibold text-[#D9381E] hover:underline"
+            className="flex items-center justify-center w-full min-h-[44px] text-sm font-semibold text-[#C22D15] hover:underline"
           >
             Kembali ke Beranda
           </Link>

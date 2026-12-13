@@ -54,13 +54,32 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const drawerPanelRef = useRef<HTMLDivElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
+    drawerCloseRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDrawerOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+      if (e.key === 'Tab' && drawerPanelRef.current) {
+        const focusable = drawerPanelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);
@@ -134,8 +153,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-[#F5F2EC] text-[#171717]">
-      {/* Standalone Admin Top Header */}
+    <div className="min-h-dvh bg-[#F5F2EC] text-[#171717]">
       <header className="sticky top-0 z-30 bg-white border-b border-[#DDDDDD]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -145,9 +163,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               onClick={() => setDrawerOpen(true)}
               aria-expanded={drawerOpen}
               aria-label="Buka menu navigasi admin"
-              className="lg:hidden p-2 rounded-lg border border-[#DDDDDD] text-[#171717] hover:bg-[#F5F2EC]"
+              className="lg:hidden min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#949490] text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
             >
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Menu className="w-4 h-4" aria-hidden="true" />
+              <span>Menu</span>
             </button>
             <BrandLogo size="sm" to="/admin" />
             <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-md bg-[#F5D45F] text-[#171717] text-[11px] font-bold uppercase tracking-wider">
@@ -164,7 +183,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             )}
             <Link
               to="/"
-              className="px-3.5 py-2 rounded-lg border border-[#DDDDDD] text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
+              className="min-h-[44px] px-3.5 inline-flex items-center rounded-lg border border-[#949490] text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
             >
               Lihat Situs
             </Link>
@@ -172,7 +191,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         </div>
       </header>
 
-      {/* Mobile Drawer */}
       {drawerOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden bg-[#171717]/50 flex"
@@ -180,25 +198,32 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           aria-modal="true"
           aria-label="Navigasi Admin"
         >
-          <div className="w-72 max-w-[85vw] bg-white h-full p-5 overflow-y-auto border-r border-[#DDDDDD] space-y-5">
+          <div
+            ref={drawerPanelRef}
+            className="w-72 max-w-[85vw] bg-white h-full p-5 overflow-y-auto border-r border-[#DDDDDD] space-y-5"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-[#DDDDDD]">
               <span className="font-display text-lg font-bold text-[#171717]">Menu Admin</span>
               <button
+                ref={drawerCloseRef}
                 type="button"
                 onClick={() => {
                   setDrawerOpen(false);
                   triggerRef.current?.focus();
                 }}
                 aria-label="Tutup menu admin"
-                className="p-2 rounded-lg border border-[#DDDDDD] text-[#171717] hover:bg-[#F5F2EC]"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg border border-[#949490] text-[#171717] hover:bg-[#F5F2EC]"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
             {navContent}
           </div>
-          <div
-            className="flex-1"
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Tutup menu admin"
+            className="flex-1 bg-transparent"
             onClick={() => {
               setDrawerOpen(false);
               triggerRef.current?.focus();
@@ -207,19 +232,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         </div>
       )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
         <div className="flex flex-col lg:flex-row gap-7 items-start">
           <aside className="hidden lg:block w-64 shrink-0 bg-white border border-[#DDDDDD] rounded-2xl p-4 shadow-sm sticky top-24">
             {navContent}
           </aside>
 
           <div className="flex-1 min-w-0 w-full space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm">
               <div>
-                <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">
-                  MANAJEMEN TRIPSTAY
-                </p>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-1">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">
                   {title}
                 </h1>
                 {subtitle && <p className="text-sm text-[#525252] mt-1">{subtitle}</p>}

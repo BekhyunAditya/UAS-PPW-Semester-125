@@ -50,13 +50,12 @@ export const Navbar: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <BrandLogo />
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-7" aria-label="Navigasi utama">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7" aria-label="Navigasi utama">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className={`text-sm font-medium transition-colors duration-200 ${
+                className={`text-sm font-medium whitespace-nowrap transition-colors duration-200 ${
                   isActivePath(item.to)
                     ? 'text-[#D9381E] font-semibold'
                     : 'text-[#525252] hover:text-[#171717]'
@@ -68,7 +67,7 @@ export const Navbar: React.FC = () => {
             {currentUser?.role === 'admin' && (
               <Link
                 to="/admin"
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border transition-colors ${
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 transition-colors ${
                   location.pathname.startsWith('/admin')
                     ? 'bg-[#171717] text-white border-[#171717]'
                     : 'border-[#E5E4DE] text-[#525252] hover:border-[#171717] hover:text-[#171717]'
@@ -80,29 +79,28 @@ export const Navbar: React.FC = () => {
             )}
           </nav>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               to="/favorites"
-              className="relative p-2 rounded-lg text-[#525252] hover:text-[#D9381E] hover:bg-[#FAF9F6] transition-colors"
+              className="relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#525252] hover:text-[#C22D15] hover:bg-[#FAF9F6] transition-colors"
               aria-label="Daftar Favorit"
               title="Daftar Favorit"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-5 h-5" aria-hidden="true" />
               {favorites.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#D9381E]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#D9381E]" />
               )}
             </Link>
 
             <Link
               to="/notifications"
-              className="relative p-2 rounded-lg text-[#525252] hover:text-[#161616] hover:bg-[#FAF9F6] transition-colors"
+              className="relative min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-[#525252] hover:text-[#161616] hover:bg-[#FAF9F6] transition-colors"
               aria-label="Notifikasi"
               title="Notifikasi"
             >
-              <Bell className="w-5 h-5" />
+              <Bell className="w-5 h-5" aria-hidden="true" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9381E] text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D9381E] text-white text-[10px] font-bold flex items-center justify-center">
                   {unreadNotificationsCount}
                 </span>
               )}
@@ -149,17 +147,17 @@ export const Navbar: React.FC = () => {
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-expanded={mobileOpen}
-              className="md:hidden p-2 rounded-lg border border-[#E5E4DE] text-[#171717] hover:bg-[#FAF9F6]"
-              aria-label="Toggle menu"
+              className="lg:hidden min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#949490] text-xs font-semibold text-[#171717] hover:bg-[#FAF9F6]"
+              aria-label="Buka atau tutup menu navigasi"
             >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+              <span>{mobileOpen ? 'Tutup' : 'Menu'}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="md:hidden border-t border-[#E5E4DE] bg-white px-4 py-4 space-y-2 animate-fade-slide-up">
+          <div className="lg:hidden border-t border-[#E5E4DE] bg-white px-4 py-4 space-y-2 animate-fade-slide-up">
             {navLinks.map((item) => (
               <Link
                 key={item.to}
@@ -177,6 +175,15 @@ export const Navbar: React.FC = () => {
             >
               Voucher Saya
             </Link>
+            {currentUser && (
+              <Link
+                to="/orders"
+                onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#171717] hover:bg-[#F5F2EC]"
+              >
+                Riwayat Pemesanan
+              </Link>
+            )}
             {currentUser?.role === 'admin' && (
               <Link
                 to="/admin"
@@ -218,9 +225,8 @@ export const Navbar: React.FC = () => {
         )}
       </header>
 
-      {/* Mobile Bottom Tab Bar (echoing layout reference 02/05/10/11) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E4DE] grid grid-cols-4 h-16 px-2"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5E4DE] grid grid-cols-4 min-h-[4rem] pb-[env(safe-area-inset-bottom)] px-2"
         aria-label="Navigasi bawah"
       >
         {[
@@ -236,12 +242,12 @@ export const Navbar: React.FC = () => {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
-                  isActive ? 'text-[#D9381E] font-semibold' : 'text-[#525252]'
+                `flex flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition-colors ${
+                  isActive ? 'text-[#C22D15] font-semibold' : 'text-[#525252]'
                 }`
               }
             >
-              <Icon className="w-5 h-5" />
+              <Icon className="w-5 h-5" aria-hidden="true" />
               <span>{item.label}</span>
             </NavLink>
           );

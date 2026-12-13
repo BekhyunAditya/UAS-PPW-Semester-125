@@ -46,7 +46,7 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   if (isLoading && !currentUser) {
     return (
-      <div className="min-h-screen bg-[#F5F2EC] flex items-center justify-center px-4">
+      <div className="min-h-dvh bg-[#F5F2EC] flex items-center justify-center px-4">
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-2 max-w-sm w-full">
           <p className="text-sm font-semibold text-[#171717]">Memeriksa akses admin...</p>
           <p className="text-xs text-[#525252]">Menghubungkan sesi ke server TripStay.</p>
@@ -57,9 +57,8 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   if (!currentUser || currentUser.role !== 'admin') {
     return (
-      <div className="min-h-screen bg-[#F5F2EC] flex items-center justify-center px-4">
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-4 max-w-md w-full">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">AKSES TERBATAS</p>
+      <div className="min-h-dvh bg-[#F5F2EC] flex items-center justify-center px-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-8 text-center space-y-4 max-w-md w-full">
           <h1 className="font-display text-2xl font-bold text-[#171717]">
             Halaman Khusus Admin Operasional
           </h1>
@@ -95,10 +94,16 @@ const AppShell: React.FC = () => {
   const hideChrome = isSplash || isAdmin;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#171717]">
+    <div className="min-h-dvh flex flex-col bg-white text-[#171717]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#171717] focus:text-white focus:rounded-lg focus:text-sm focus:font-semibold"
+      >
+        Lewati ke konten utama
+      </a>
       <ScrollToTop />
       {!hideChrome && <Navbar />}
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/splash" element={<SplashPage />} />
@@ -181,7 +186,7 @@ const AppShell: React.FC = () => {
           <Route
             path="*"
             element={
-              <div className="min-h-[70vh] bg-[#FAF9F6] flex items-center justify-center px-4">
+              <div className="min-h-[70dvh] bg-[#FAF9F6] flex items-center justify-center px-4 pb-24 md:pb-12">
                 <div className="bg-white border border-[#DDDDDD] rounded-3xl p-8 max-w-md w-full text-center space-y-4">
                   <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">404</p>
                   <h1 className="font-display text-3xl font-bold text-[#171717]">Halaman Tidak Ditemukan</h1>

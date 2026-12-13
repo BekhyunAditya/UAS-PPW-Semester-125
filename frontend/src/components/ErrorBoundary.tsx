@@ -15,9 +15,8 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FAF9F6] flex items-center justify-center px-4">
-          <div className="bg-white border border-[#DDDDDD] rounded-3xl p-8 max-w-md w-full text-center space-y-4 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#C22D15]">TERJADI KESALAHAN</p>
+        <div className="min-h-dvh bg-[#FAF9F6] flex items-center justify-center px-4">
+          <div className="bg-white border border-[#DDDDDD] rounded-3xl p-6 sm:p-8 max-w-md w-full text-center space-y-4 shadow-sm">
             <h1 className="font-display text-2xl font-bold text-[#171717]">
               Halaman gagal dimuat
             </h1>

@@ -38,15 +38,15 @@ export const WriteReviewPage: React.FC = () => {
   if (!item) {
     if (isLoading) {
       return (
-        <div className="min-h-[60vh] flex items-center justify-center px-4">
+        <div className="min-h-[60dvh] flex items-center justify-center px-4 pb-24 md:pb-12">
           <p className="text-sm font-semibold text-[#525252]">Memuat halaman ulasan...</p>
         </div>
       );
     }
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
+      <div className="min-h-[60dvh] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
         <h1 className="font-display text-2xl font-bold text-[#171717]">Properti tidak ditemukan</h1>
-        <Link to="/search" className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold">
+        <Link to="/search" className="px-5 min-h-[44px] inline-flex items-center rounded-xl bg-[#171717] text-white text-sm font-semibold">
           Kembali ke Pencarian
         </Link>
       </div>
@@ -82,14 +82,14 @@ export const WriteReviewPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
         <button
           type="button"
           onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717] hover:text-[#D9381E]"
+          className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#171717] hover:text-[#C22D15]"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           Kembali
         </button>
 
@@ -103,14 +103,15 @@ export const WriteReviewPage: React.FC = () => {
             height={80}
             className="w-20 h-20 rounded-xl object-cover shrink-0"
           />
-          <div className="space-y-1">
-            <h2 className="font-display text-lg font-bold text-[#171717]">{item.name}</h2>
+          <div className="space-y-1 min-w-0 flex-1">
+            <h2 className="font-display text-lg font-bold text-[#171717] truncate">{item.name}</h2>
             <p className="text-xs text-[#525252] inline-flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-[#D9381E]" />
+              <MapPin className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
               {item.location}
             </p>
-            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#171717]">
-              ★ {item.rating > 0 ? item.rating.toFixed(1) : 'Baru'}
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF8E2] text-xs font-bold text-[#171717]">
+              <Star className="w-3 h-3 fill-[#F5D45F] text-[#F5D45F]" aria-hidden="true" />
+              {item.rating > 0 ? item.rating.toFixed(1) : 'Baru'}
             </span>
           </div>
         </div>
@@ -118,11 +119,11 @@ export const WriteReviewPage: React.FC = () => {
         {!currentUser ? (
           <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 text-center space-y-3">
             <p className="text-sm text-[#525252]">
-              Masuk dengan akun yang sudah memesan tempat ini untuk mengirim ulasan terverifikasi.
+              Masuk dengan akun yang sudah memesan tempat ini untuk menulis ulasan.
             </p>
             <Link
               to="/login"
-              className="inline-block px-5 py-2.5 rounded-xl bg-[#171717] text-white text-xs font-semibold"
+              className="inline-flex items-center px-5 min-h-[44px] rounded-xl bg-[#171717] text-white text-xs font-semibold"
             >
               Masuk Akun
             </Link>
@@ -134,7 +135,7 @@ export const WriteReviewPage: React.FC = () => {
             </p>
             <Link
               to="/orders"
-              className="inline-block px-5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-xs font-semibold text-[#171717]"
+              className="inline-flex items-center px-5 min-h-[44px] rounded-xl border border-[#949490] bg-[#FAF9F6] text-xs font-semibold text-[#171717]"
             >
               Lihat Riwayat Pemesanan
             </Link>
@@ -142,7 +143,7 @@ export const WriteReviewPage: React.FC = () => {
         ) : (
           <form
             onSubmit={handleSubmit}
-            className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-8 space-y-6"
+            className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-8 space-y-6"
           >
             {eligibleOrders.length > 1 && !paramResId && (
               <div>
@@ -153,7 +154,7 @@ export const WriteReviewPage: React.FC = () => {
                   id="review-order-select"
                   value={effectiveResId}
                   onChange={(e) => setSelectedResId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-sm font-medium text-[#171717]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] text-sm font-medium text-[#171717]"
                 >
                   {eligibleOrders.map((ord) => (
                     <option key={ord.id} value={ord.id}>
@@ -178,12 +179,13 @@ export const WriteReviewPage: React.FC = () => {
                       onClick={() => setRating(star)}
                       onMouseEnter={() => setHoverRating(star)}
                       onMouseLeave={() => setHoverRating(0)}
-                      className="p-1 transition-transform hover:scale-110"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center transition-transform hover:scale-110"
                       aria-label={`Beri ${star} bintang`}
                     >
                       <Star
+                        aria-hidden="true"
                         className={`w-9 h-9 transition-colors ${
-                          active ? 'fill-[#F5D45F] text-[#F5D45F]' : 'text-[#DDDDDD]'
+                          active ? 'fill-[#F5D45F] text-[#F5D45F]' : 'text-[#949490]'
                         }`}
                       />
                     </button>
@@ -203,7 +205,7 @@ export const WriteReviewPage: React.FC = () => {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Apa yang paling kamu sukai? Kebersihan, lokasi, suasana, atau pelayanannya?"
-                className="w-full px-4 py-3 rounded-xl border border-[#DDDDDD] bg-[#FAF9F6] text-sm text-[#171717] placeholder:text-[#737373] focus:border-[#171717] focus:bg-white"
+                className="w-full px-4 py-3 rounded-xl border border-[#949490] bg-[#FAF9F6] text-sm text-[#171717] placeholder:text-[#595959] focus:border-[#171717] focus:bg-white"
               />
             </div>
 

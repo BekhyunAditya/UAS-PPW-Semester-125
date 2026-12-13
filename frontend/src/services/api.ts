@@ -606,7 +606,6 @@ export const api = {
     });
   },
 
-  // Admin endpoints
   async fetchAdminDashboard() {
     const res = await request<{ data: AdminDashboardData }>('/admin/dashboard');
     return res.data;

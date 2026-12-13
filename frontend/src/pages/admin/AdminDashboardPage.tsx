@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, Download } from 'lucide-react';
+import { Plus, Download, Star } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
 import { BookingStatus } from '../../types';
@@ -42,6 +42,13 @@ export const AdminDashboardPage: React.FC = () => {
   const maxBookings = Math.max(1, ...monthlySeries.map((m) => m.bookings));
   const propertyPerf = adminDashboard?.property_performance ?? [];
   const occupancy = adminDashboard?.occupancy_calendar;
+  const [selectedSlot, setSelectedSlot] = useState<{
+    hotelName: string;
+    date: string;
+    occupied: boolean;
+    bookingCode?: string | null;
+    status?: string | null;
+  } | null>(null);
 
   const handleExportCsv = () => {
     if (reservations.length === 0) {
@@ -56,11 +63,11 @@ export const AdminDashboardPage: React.FC = () => {
     return (
       <AdminLayout
         title="Ringkasan Operasional"
-        subtitle="Memuat metrik database, jadwal okupansi, dan transaksi terbaru."
+        subtitle="Memuat metrik reservasi, jadwal okupansi, dan transaksi terbaru."
       >
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-2">
-          <p className="text-sm font-semibold text-[#171717]">Mengambil data dari server...</p>
-          <p className="text-xs text-[#525252]">Menghubungkan ke MySQL melalui api.tripstay.me.</p>
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-2">
+          <p className="text-sm font-semibold text-[#171717]">Memuat data terbaru dari server...</p>
+          <p className="text-xs text-[#525252]">Mengambil ringkasan villa, wisata, dan reservasi.</p>
         </div>
       </AdminLayout>
     );
@@ -69,26 +76,26 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <AdminLayout
       title="Ringkasan Operasional"
-      subtitle="Data real-time properti villa, destinasi wisata, reservasi, dan pendapatan tercatat."
+      subtitle="Ringkasan data villa, destinasi wisata, reservasi, dan pendapatan tercatat."
       action={
         <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/villas"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Tambah Villa
           </Link>
           <Link
             to="/admin/wisata"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Tambah Wisata
           </Link>
           <Link
             to="/admin/promos"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
+            className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white text-xs font-semibold text-[#171717] hover:bg-[#F5F2EC]"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Buat Voucher
@@ -96,7 +103,7 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-[#2c2c2c]"
+            className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-[#2c2c2c]"
           >
             <Download className="w-3.5 h-3.5 text-[#F5D45F]" aria-hidden="true" />
             Ekspor CSV
@@ -104,22 +111,18 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       }
     >
-      {/* 4 Real KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 space-y-1.5 shadow-sm">
-          <span className="inline-block w-8 h-1.5 rounded-full bg-[#D9381E]" />
           <p className="text-xs font-semibold text-[#525252]">Total Pendapatan Lunas</p>
           <p className="font-display text-2xl font-bold text-[#171717]">{formatIDR(totalRevenue)}</p>
         </div>
 
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 space-y-1.5 shadow-sm">
-          <span className="inline-block w-8 h-1.5 rounded-full bg-[#F5D45F]" />
           <p className="text-xs font-semibold text-[#525252]">Reservasi Aktif</p>
           <p className="font-display text-3xl font-bold text-[#171717]">{activeReservations}</p>
         </div>
 
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 space-y-1.5 shadow-sm">
-          <span className="inline-block w-8 h-1.5 rounded-full bg-[#A8D9FB]" />
           <p className="text-xs font-semibold text-[#525252]">Properti Villa &amp; Wisata</p>
           <p className="font-display text-3xl font-bold text-[#171717]">
             {(adminDashboard?.total_villas ?? villas.length) +
@@ -128,7 +131,6 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
 
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 space-y-1.5 shadow-sm">
-          <span className="inline-block w-8 h-1.5 rounded-full bg-[#171717]" />
           <p className="text-xs font-semibold text-[#525252]">Rata-rata Ulasan ({reviewCount})</p>
           <p className="font-display text-3xl font-bold text-[#171717]">
             {avgRating > 0 ? `${avgRating.toFixed(1)} / 5` : 'Belum ada'}
@@ -136,15 +138,14 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Trend + Property Performance */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="lg:col-span-7 bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div>
             <h2 className="font-display text-xl font-bold text-[#171717]">
               Berapa banyak reservasi tercatat dalam 6 bulan terakhir?
             </h2>
             <p className="text-xs text-[#525252]">
-              Dihitung langsung dari tabel bookings &amp; payments MySQL
+              Jumlah reservasi aktif dan selesai tiap bulan.
             </p>
           </div>
 
@@ -155,43 +156,47 @@ export const AdminDashboardPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => refreshData()}
-                  className="text-xs font-semibold text-[#D9381E] underline"
+                  className="text-xs font-semibold text-[#C22D15] underline min-h-[44px]"
                 >
                   Muat ulang data
                 </button>
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-6 gap-3 items-end h-48 pt-4">
-              {monthlySeries.map((item) => {
-                const pct = Math.max(8, Math.round((item.bookings / maxBookings) * 100));
-                return (
-                  <div
-                    key={item.month}
-                    className="flex flex-col items-center gap-2 h-full justify-end"
-                  >
-                    <span className="text-xs font-bold text-[#171717]">{item.bookings}</span>
-                    <div className="w-full max-w-[44px] bg-[#F5F2EC] rounded-t-xl overflow-hidden flex items-end h-32 border border-[#DDDDDD]">
-                      <div
-                        style={{ height: `${pct}%` }}
-                        className="w-full bg-[#D9381E] rounded-t-xl transition-all duration-300"
-                        title={`${item.month}: ${item.bookings} reservasi, ${formatIDR(item.revenue)}`}
-                      />
+            <div className="overflow-x-auto">
+              <div className="grid grid-cols-6 gap-3 items-end h-48 pt-4 min-w-[380px]">
+                {monthlySeries.map((item) => {
+                  const pct =
+                    item.bookings === 0
+                      ? 0
+                      : Math.max(8, Math.round((item.bookings / maxBookings) * 100));
+                  return (
+                    <div
+                      key={item.month}
+                      className="flex flex-col items-center gap-2 h-full justify-end"
+                    >
+                      <span className="text-xs font-bold text-[#171717]">{item.bookings}</span>
+                      <div className="w-full max-w-[44px] bg-[#F5F2EC] rounded-t-xl overflow-hidden flex items-end h-32 border border-[#DDDDDD]">
+                        <div
+                          style={{ height: `${pct}%` }}
+                          className="w-full bg-[#D9381E] rounded-t-xl transition-all duration-300"
+                        />
+                      </div>
+                      <span className="text-xs font-semibold text-[#525252]">
+                        {item.short_month}
+                      </span>
                     </div>
-                    <span className="text-xs font-semibold text-[#525252]">
-                      {item.short_month}
-                    </span>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
 
-        <div className="lg:col-span-5 bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="lg:col-span-5 bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-[#171717]">Performa Properti</h2>
-            <Link to="/admin/villas" className="text-xs font-semibold text-[#D9381E] hover:underline">
+            <Link to="/admin/villas" className="text-xs font-semibold text-[#C22D15] hover:underline min-h-[44px] inline-flex items-center">
               Kelola villa
             </Link>
           </div>
@@ -202,14 +207,17 @@ export const AdminDashboardPage: React.FC = () => {
             <div className="space-y-4">
               {propertyPerf.map((prop, idx) => {
                 const maxProp = Math.max(1, propertyPerf[0]?.bookings_count || 1);
-                const barPct = Math.max(10, Math.round((prop.bookings_count / maxProp) * 100));
+                const barPct =
+                  prop.bookings_count === 0
+                    ? 0
+                    : Math.max(10, Math.round((prop.bookings_count / maxProp) * 100));
                 return (
                   <div key={prop.id} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold text-[#171717]">
+                    <div className="flex items-center justify-between text-sm gap-2">
+                      <span className="font-semibold text-[#171717] truncate">
                         0{idx + 1} {prop.name}
                       </span>
-                      <span className="text-xs font-bold text-[#171717]">
+                      <span className="text-xs font-bold text-[#171717] shrink-0">
                         {prop.bookings_count} pesanan
                       </span>
                     </div>
@@ -231,16 +239,15 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Real Occupancy Calendar Widget (from Figma admin-page) */}
       {occupancy && occupancy.rows.length > 0 && (
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-xl font-bold text-[#171717]">
                 Kalender Okupansi 7 Hari ke Depan
               </h2>
               <p className="text-xs text-[#525252]">
-                Status kamar harian langsung dari reservasi aktif di database
+                Ketuk sel untuk melihat detail kode reservasi tiap tanggal.
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs text-[#525252]">
@@ -248,7 +255,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <span className="w-3 h-3 rounded bg-[#171717] inline-block" /> Terisi
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-[#F5F2EC] border border-[#DDDDDD] inline-block" /> Tersedia
+                <span className="w-3 h-3 rounded bg-[#F5F2EC] border border-[#949490] inline-block" /> Tersedia
               </span>
             </div>
           </div>
@@ -271,20 +278,26 @@ export const AdminDashboardPage: React.FC = () => {
                     <td className="py-2.5 pr-4 font-semibold text-[#171717]">{row.hotel_name}</td>
                     {row.slots.map((slot) => (
                       <td key={slot.date} className="py-2 px-1.5 text-center">
-                        <span
-                          title={
-                            slot.occupied
-                              ? `${slot.booking_code} (${slot.status})`
-                              : `${slot.date}: Tersedia`
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedSlot({
+                              hotelName: row.hotel_name,
+                              date: slot.date,
+                              occupied: slot.occupied,
+                              bookingCode: slot.booking_code,
+                              status: slot.status,
+                            })
                           }
-                          className={`inline-block w-full py-1.5 rounded-md font-semibold ${
+                          aria-label={`${row.hotel_name} ${slot.date}: ${slot.occupied ? `Terisi ${slot.booking_code}` : 'Kosong'}`}
+                          className={`w-full min-h-[36px] py-1.5 px-2 rounded-md font-semibold transition-opacity hover:opacity-90 ${
                             slot.occupied
                               ? 'bg-[#171717] text-white'
-                              : 'bg-[#F5F2EC] text-[#525252] border border-[#DDDDDD]'
+                              : 'bg-[#F5F2EC] text-[#525252] border border-[#949490]'
                           }`}
                         >
                           {slot.occupied ? 'Terisi' : 'Kosong'}
-                        </span>
+                        </button>
                       </td>
                     ))}
                   </tr>
@@ -292,16 +305,33 @@ export const AdminDashboardPage: React.FC = () => {
               </tbody>
             </table>
           </div>
+
+          {selectedSlot && (
+            <div className="p-3.5 rounded-xl bg-[#F5F2EC] border border-[#DDDDDD] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <p className="text-[#171717]">
+                <strong>{selectedSlot.hotelName}</strong> ({selectedSlot.date}):{' '}
+                {selectedSlot.occupied
+                  ? `Terisi oleh ${selectedSlot.bookingCode || 'reservasi aktif'} (${selectedSlot.status || 'aktif'})`
+                  : 'Kamar tersedia untuk dipesan.'}
+              </p>
+              <button
+                type="button"
+                onClick={() => setSelectedSlot(null)}
+                className="font-semibold text-[#C22D15] hover:underline"
+              >
+                Tutup
+              </button>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Recent Reservations Table + Quick Status Action */}
-      <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+      <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="font-display text-xl font-bold text-[#171717]">Reservasi Terbaru</h2>
           <Link
             to="/admin/reservations"
-            className="text-xs font-semibold text-[#D9381E] hover:underline"
+            className="text-xs font-semibold text-[#C22D15] hover:underline min-h-[44px] inline-flex items-center"
           >
             Lihat semua reservasi
           </Link>
@@ -364,12 +394,11 @@ export const AdminDashboardPage: React.FC = () => {
         )}
       </div>
 
-      {/* Bottom Row: Active Promos + Recent Reviews */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-[#171717]">Voucher Aktif</h2>
-            <Link to="/admin/promos" className="text-xs font-semibold text-[#D9381E] hover:underline">
+            <Link to="/admin/promos" className="text-xs font-semibold text-[#C22D15] hover:underline min-h-[44px] inline-flex items-center">
               Kelola voucher
             </Link>
           </div>
@@ -398,7 +427,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 shadow-sm space-y-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <h2 className="font-display text-xl font-bold text-[#171717]">Ulasan Tamu Terbaru</h2>
           {reviews.length === 0 ? (
             <p className="text-sm text-[#525252]">Belum ada ulasan masuk dari tamu.</p>
@@ -411,7 +440,10 @@ export const AdminDashboardPage: React.FC = () => {
                 >
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-[#171717]">{rev.userName}</span>
-                    <span className="font-bold text-[#9A5B13]">★ {rev.rating}/5</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-[#7C480D]">
+                      <Star className="w-3.5 h-3.5 fill-[#F5D45F] text-[#F5D45F]" aria-hidden="true" />
+                      {rev.rating}/5
+                    </span>
                   </div>
                   <p className="text-xs text-[#525252]">{rev.comment}</p>
                 </div>

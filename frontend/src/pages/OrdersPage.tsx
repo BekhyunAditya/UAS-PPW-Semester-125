@@ -16,7 +16,7 @@ const STATUS_STYLE: Record<BookingStatus, string> = {
 };
 
 export const OrdersPage: React.FC = () => {
-  const { reservations, currentUser, cancelReservation, resumePayment } = useApp();
+  const { reservations, currentUser, isLoading, error, refreshData, cancelReservation, resumePayment } = useApp();
   const navigate = useNavigate();
   const [tab, setTab] = useState<OrderTab>('all');
   const [selectedOrder, setSelectedOrder] = useState<Reservation | null>(null);
@@ -65,29 +65,26 @@ export const OrdersPage: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-[70vh] bg-[#FAF9F6] flex flex-col items-center justify-center px-4 text-center space-y-4">
+      <div className="min-h-[70dvh] bg-[#FAF9F6] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
         <h1 className="font-display text-3xl font-bold text-[#171717]">Masuk untuk melihat pesanan</h1>
         <p className="text-sm text-[#525252] max-w-md">
           Riwayat reservasi villa, tiket wisata, dan status pembayaran Midtrans tampil setelah kamu masuk ke akun TripStay.
         </p>
         <Link
           to="/login"
-          className="px-6 py-3 rounded-xl bg-[#171717] text-white text-sm font-semibold hover:bg-[#2c2c2c]"
+          className="px-6 min-h-[44px] inline-flex items-center rounded-xl bg-[#171717] text-white text-sm font-semibold hover:bg-[#2c2c2c]"
         >
-          Masuk Sekarang
+          Masuk ke Akun
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#C22D15]">
-            AKTIVITAS PERJALANAN
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717]">
             Riwayat Pemesanan
           </h1>
         </div>
@@ -103,11 +100,12 @@ export const OrdersPage: React.FC = () => {
             <button
               key={t.key}
               type="button"
+              aria-pressed={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+              className={`px-4 min-h-[44px] md:min-h-0 py-2 rounded-xl text-xs font-semibold transition-all ${
                 tab === t.key
                   ? 'bg-[#171717] text-white'
-                  : 'bg-white border border-[#DDDDDD] text-[#525252] hover:text-[#171717]'
+                  : 'bg-white border border-[#949490] text-[#525252] hover:text-[#171717]'
               }`}
             >
               {t.label}
@@ -116,40 +114,61 @@ export const OrdersPage: React.FC = () => {
         </div>
 
         <div className="space-y-4">
-          {userOrders.length === 0 ? (
-            <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
+          {isLoading && reservations.length === 0 ? (
+            <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
+              <p className="text-sm font-semibold text-[#525252]">Memuat riwayat pemesanan...</p>
+            </div>
+          ) : error && reservations.length === 0 ? (
+            <div className="bg-[#FDF0EC] border border-[#D9381E]/40 rounded-2xl p-6 text-center space-y-3">
+              <p className="text-sm font-medium text-[#9E2A2B]">Gagal memuat pesanan: {error}</p>
+              <button
+                type="button"
+                onClick={() => refreshData()}
+                className="px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-semibold"
+              >
+                Muat Ulang
+              </button>
+            </div>
+          ) : userOrders.length === 0 ? (
+            <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-10 text-center space-y-3">
               <p className="font-display text-xl font-bold text-[#171717]">
                 Belum ada riwayat pemesanan.
               </p>
               <Link
                 to="/search"
-                className="inline-block px-5 py-2.5 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold transition-colors"
+                className="inline-flex items-center px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-sm font-semibold transition-colors"
               >
-                Cari Penginapan
+                Cari Villa &amp; Wisata
               </Link>
             </div>
           ) : (
             userOrders.map((order) => {
               const canReview =
                 (order.status === 'Dikonfirmasi' || order.status === 'Selesai') && !order.reviewed;
+              const fallbackOrderImg = order.itemType === 'villa' ? '/images/villa-sunset.jpg' : '/images/wisata-dreamland.jpg';
               return (
                 <div
                   key={order.id}
                   className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center justify-between hover:shadow-editorial transition-shadow"
                 >
-                  <div className="flex gap-4 items-center">
+                  <div className="flex gap-4 items-center min-w-0">
                     <img
                       src={order.itemImage}
                       alt={order.itemName}
                       width={96}
                       height={96}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        e.currentTarget.src = fallbackOrderImg;
+                      }}
                       className="w-24 h-24 rounded-xl object-cover shrink-0"
                     />
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0 flex-1">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#525252]">
                         {order.bookingCode}
                       </p>
-                      <h2 className="font-display text-lg font-bold text-[#171717]">
+                      <h2 className="font-display text-lg font-bold text-[#171717] truncate">
                         {order.itemName}
                       </h2>
                       <p className="text-xs text-[#525252] inline-flex items-center gap-1.5">
@@ -171,12 +190,12 @@ export const OrdersPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DDDDDD]">
+                  <div className="flex flex-wrap sm:flex-col items-center sm:items-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#DDDDDD] shrink-0">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setSelectedOrder(order)}
-                        className="px-4 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#171717] text-xs font-semibold text-[#171717]"
+                        className="px-4 min-h-[44px] rounded-xl border border-[#949490] hover:border-[#171717] text-xs font-semibold text-[#171717]"
                       >
                         Detail
                       </button>
@@ -185,7 +204,7 @@ export const OrdersPage: React.FC = () => {
                           type="button"
                           disabled={payingOrderId === order.id}
                           onClick={() => handlePayPending(order)}
-                          className="px-4 py-2 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+                          className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
                         >
                           {payingOrderId === order.id ? 'Membuka...' : 'Bayar Sekarang'}
                         </button>
@@ -194,7 +213,7 @@ export const OrdersPage: React.FC = () => {
                     {canReview && (
                       <Link
                         to={`/review/${order.itemType}/${order.itemId}?resId=${order.id}`}
-                        className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#F5D45F] text-[#171717] text-xs font-bold hover:brightness-95"
+                        className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl bg-[#F5D45F] text-[#171717] text-xs font-bold hover:brightness-95"
                       >
                         <Star className="w-3.5 h-3.5" aria-hidden="true" />
                         Tulis Ulasan
@@ -204,7 +223,7 @@ export const OrdersPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setCancelTarget(order)}
-                        className="px-3 py-1.5 text-xs font-semibold text-[#C22D15] hover:underline"
+                        className="px-3 min-h-[44px] text-xs font-semibold text-[#C22D15] hover:underline"
                       >
                         Batalkan
                       </button>

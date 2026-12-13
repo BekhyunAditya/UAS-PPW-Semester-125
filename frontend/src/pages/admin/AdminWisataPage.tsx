@@ -7,7 +7,7 @@ import { Wisata } from '../../types';
 import { formatIDR } from '../../utils/format';
 
 export const AdminWisataPage: React.FC = () => {
-  const { adminWisata: wisataList, addWisata, updateWisata, deleteWisata } = useApp();
+  const { adminWisata: wisataList, isLoading, addWisata, updateWisata, deleteWisata } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Wisata | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Wisata | null>(null);
@@ -82,7 +82,7 @@ export const AdminWisataPage: React.FC = () => {
           ticketPrice: priceNum,
           openHours,
           image,
-          description: description.trim() || 'Destinasi wisata unggulan dengan fasilitas pengunjung lengkap.',
+          description: description.trim(),
           facilities: finalFacilities,
           featured: true,
         });
@@ -112,21 +112,25 @@ export const AdminWisataPage: React.FC = () => {
         <button
           type="button"
           onClick={openAdd}
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider"
+          className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           Tambah Destinasi
         </button>
       }
     >
-      {wisataList.length === 0 ? (
-        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
+      {isLoading && wisataList.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
+          <p className="text-sm font-semibold text-[#525252]">Memuat daftar destinasi wisata...</p>
+        </div>
+      ) : wisataList.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
           <p className="font-display text-lg font-bold text-[#171717]">Belum ada destinasi wisata</p>
           <p className="text-xs text-[#525252]">Tambahkan destinasi wisata agar traveler dapat memesan tiket.</p>
           <button
             type="button"
             onClick={openAdd}
-            className="px-4 py-2.5 rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
+            className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
           >
             Tambah Destinasi Pertama
           </button>
@@ -138,16 +142,21 @@ export const AdminWisataPage: React.FC = () => {
               key={w.id}
               className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
             >
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 min-w-0">
                 <img
                   src={w.image}
                   alt={w.name}
                   width={96}
                   height={80}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.src = '/images/wisata-dreamland.jpg';
+                  }}
                   className="w-24 h-20 rounded-xl object-cover shrink-0"
                 />
-                <div className="space-y-1">
-                  <h2 className="font-display text-lg font-bold text-[#171717]">{w.name}</h2>
+                <div className="space-y-1 min-w-0 flex-1">
+                  <h2 className="font-display text-lg font-bold text-[#171717] truncate">{w.name}</h2>
                   <p className="text-xs text-[#525252]">
                     {w.location} &bull; {w.openHours}
                   </p>
@@ -157,11 +166,11 @@ export const AdminWisataPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => openEdit(w)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#171717] text-xs font-semibold text-[#171717]"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] hover:border-[#171717] text-xs font-semibold text-[#171717]"
                 >
                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   Edit
@@ -169,7 +178,7 @@ export const AdminWisataPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setDeleteTarget(w)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#DDDDDD] hover:border-[#D9381E] text-xs font-semibold text-[#C22D15]"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] hover:border-[#C22D15] text-xs font-semibold text-[#C22D15]"
                 >
                   <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Hapus
@@ -196,11 +205,11 @@ export const AdminWisataPage: React.FC = () => {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="wis-loc" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Lokasi
@@ -211,7 +220,7 @@ export const AdminWisataPage: React.FC = () => {
                 required
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             <div>
@@ -222,7 +231,7 @@ export const AdminWisataPage: React.FC = () => {
                 id="wis-reg"
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
               >
                 <option value="Bali">Bali</option>
                 <option value="Jawa Barat">Jawa Barat</option>
@@ -232,7 +241,7 @@ export const AdminWisataPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="wis-price" className="block text-xs font-semibold mb-1 text-[#171717]">
                 Tiket Masuk (Rp)
@@ -244,7 +253,7 @@ export const AdminWisataPage: React.FC = () => {
                 min={5000}
                 value={ticketPrice}
                 onChange={(e) => setTicketPrice(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
             <div>
@@ -256,7 +265,7 @@ export const AdminWisataPage: React.FC = () => {
                 type="text"
                 value={openHours}
                 onChange={(e) => setOpenHours(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
               />
             </div>
           </div>
@@ -270,7 +279,7 @@ export const AdminWisataPage: React.FC = () => {
               type="text"
               value={facilitiesText}
               onChange={(e) => setFacilitiesText(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 
@@ -282,7 +291,7 @@ export const AdminWisataPage: React.FC = () => {
               id="wis-img"
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm bg-white"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
             >
               <option value="/images/wisata-dreamland.jpg">Pantai Dreamland</option>
               <option value="/images/wisata-kawah.jpg">Kawah Putih</option>
@@ -297,10 +306,11 @@ export const AdminWisataPage: React.FC = () => {
             <textarea
               id="wis-desc"
               rows={3}
+              required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Deskripsi singkat destinasi wisata..."
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
 

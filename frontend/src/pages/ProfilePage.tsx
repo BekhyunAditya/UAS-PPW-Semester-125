@@ -20,7 +20,6 @@ export const ProfilePage: React.FC = () => {
     currentUser,
     updateProfile,
     logout,
-    loginAsDemo,
     unreadNotificationsCount,
     notifEnabled,
     setNotifEnabled,
@@ -37,20 +36,16 @@ export const ProfilePage: React.FC = () => {
 
   if (!currentUser) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold text-[#161616]">Anda belum masuk</h1>
-        <p className="text-sm text-[#666662]">Masuk ke akun TripStay untuk melihat profil dan pesanan.</p>
+      <div className="min-h-[70dvh] flex flex-col items-center justify-center px-4 pb-24 md:pb-12 text-center space-y-4">
+        <h1 className="font-display text-3xl font-bold text-[#161616]">Kamu belum masuk</h1>
+        <p className="text-sm text-[#525252]">Masuk ke akun TripStay untuk melihat profil dan pesanan.</p>
         <div className="flex gap-3">
-          <Link to="/login" className="px-6 py-3 rounded-xl bg-[#161616] text-white text-sm font-semibold">
-            Masuk
+          <Link to="/login" className="px-6 min-h-[44px] inline-flex items-center rounded-xl bg-[#161616] text-white text-sm font-semibold">
+            Masuk ke Akun
           </Link>
-          <button
-            type="button"
-            onClick={() => loginAsDemo('user')}
-            className="px-6 py-3 rounded-xl border border-[#E5E4DE] bg-white text-sm font-semibold"
-          >
-            Masuk Demo
-          </button>
+          <Link to="/register" className="px-6 min-h-[44px] inline-flex items-center rounded-xl border border-[#949490] bg-white text-sm font-semibold text-[#161616]">
+            Daftar Akun
+          </Link>
         </div>
       </div>
     );
@@ -84,21 +79,20 @@ export const ProfilePage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 space-y-6">
         <h1 className="font-display text-3xl font-bold text-[#161616]">Profil Pengguna</h1>
 
-        {/* User Card matching Screen 11 */}
-        <div className="bg-white border border-[#E5E4DE] rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-4">
+        <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div className="flex items-center gap-4 min-w-0">
             <div className="w-16 h-16 rounded-2xl bg-[#161616] text-white font-display text-xl font-bold flex items-center justify-center shrink-0">
               {getInitials(currentUser.name)}
             </div>
-            <div>
-              <h2 className="font-display text-xl font-bold text-[#161616]">
+            <div className="min-w-0 flex-1">
+              <h2 className="font-display text-xl font-bold text-[#161616] truncate">
                 {currentUser.name}
               </h2>
-              <p className="text-sm text-[#666662]">{currentUser.email}</p>
+              <p className="text-sm text-[#525252] truncate">{currentUser.email}</p>
               <button
                 type="button"
                 onClick={() => {
@@ -107,19 +101,18 @@ export const ProfilePage: React.FC = () => {
                   setPhone(currentUser.phone);
                   setEditOpen(true);
                 }}
-                className="mt-1.5 text-xs font-bold text-[#D9381E] hover:underline"
+                className="mt-1 min-h-[44px] -my-2 inline-flex items-center text-xs font-bold text-[#C22D15] hover:underline"
               >
-                Edit Profil &rsaquo;
+                Edit Profil
               </button>
             </div>
           </div>
 
-          <span className="self-start sm:self-center px-3 py-1 rounded-full bg-[#FEF8E2] text-[11px] font-bold uppercase tracking-wider text-[#161616]">
+          <span className="self-start sm:self-center shrink-0 px-3 py-1 rounded-full bg-[#FEF8E2] text-[11px] font-bold uppercase tracking-wider text-[#161616]">
             {currentUser.role === 'admin' ? 'Administrator' : 'Member TripStay'}
           </span>
         </div>
 
-        {/* Menu List */}
         <div className="space-y-2.5">
           {menuItems.map((item) => {
             const Icon = item.icon;
@@ -131,7 +124,7 @@ export const ProfilePage: React.FC = () => {
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-[#F4F2EC] flex items-center justify-center text-[#161616] group-hover:bg-[#D9381E] group-hover:text-white transition-colors">
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <span className="text-sm font-semibold text-[#161616]">{item.label}</span>
                 </div>
@@ -141,7 +134,7 @@ export const ProfilePage: React.FC = () => {
                       {item.badge}
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-[#525252]" />
+                  <ChevronRight className="w-4 h-4 text-[#525252]" aria-hidden="true" />
                 </div>
               </Link>
             );
@@ -154,11 +147,11 @@ export const ProfilePage: React.FC = () => {
           >
             <div className="flex items-center gap-3.5">
               <div className="w-9 h-9 rounded-xl bg-[#F4F2EC] flex items-center justify-center text-[#161616]">
-                <Settings className="w-4 h-4" />
+                <Settings className="w-4 h-4" aria-hidden="true" />
               </div>
               <span className="text-sm font-semibold text-[#161616]">Pengaturan Akun</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-[#525252]" />
+            <ChevronRight className="w-4 h-4 text-[#525252]" aria-hidden="true" />
           </button>
 
           <button
@@ -167,15 +160,15 @@ export const ProfilePage: React.FC = () => {
               await logout();
               navigate('/login');
             }}
-            className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-[#E5E4DE] hover:border-[#D9381E] text-[#D9381E] transition-colors"
+            className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-[#E5E4DE] hover:border-[#C22D15] text-[#C22D15] transition-colors"
           >
             <div className="flex items-center gap-3.5">
               <div className="w-9 h-9 rounded-xl bg-[#FDF0EC] flex items-center justify-center">
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
               </div>
               <span className="text-sm font-semibold">Keluar</span>
             </div>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -189,7 +182,7 @@ export const ProfilePage: React.FC = () => {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E4DE] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
           <div>
@@ -199,7 +192,7 @@ export const ProfilePage: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E4DE] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
           <div>
@@ -209,7 +202,7 @@ export const ProfilePage: React.FC = () => {
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E4DE] text-sm"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
           <button
@@ -223,10 +216,10 @@ export const ProfilePage: React.FC = () => {
       </Modal>
 
       <Modal open={settingsOpen} onClose={() => setSettingsOpen(false)} title="Pengaturan Akun">
-        <label className="flex items-center justify-between p-4 rounded-xl bg-[#FAF9F6] border border-[#E5E4DE] cursor-pointer">
+        <label className="flex items-center justify-between p-4 rounded-xl bg-[#FAF9F6] border border-[#949490] cursor-pointer">
           <div>
             <p className="text-sm font-semibold text-[#161616]">Notifikasi Promo &amp; Check-in</p>
-            <p className="text-xs text-[#666662]">Terima info diskon terbaru dan pengingat jadwal</p>
+            <p className="text-xs text-[#525252]">Terima info diskon terbaru dan pengingat jadwal</p>
           </div>
           <input
             type="checkbox"

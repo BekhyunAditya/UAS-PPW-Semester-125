@@ -4,19 +4,19 @@ import { ArrowLeft, Bell, CheckCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const NotificationsPage: React.FC = () => {
-  const { notifications, markNotificationRead, markAllNotificationsRead } = useApp();
+  const { notifications, isLoading, markNotificationRead, markAllNotificationsRead } = useApp();
   const navigate = useNavigate();
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen pb-24 md:pb-16 py-8">
+    <div className="bg-[#FAF9F6] min-h-dvh pt-6 sm:pt-8 pb-24 md:pb-16">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-[#171717] hover:text-[#D9381E]"
+            className="inline-flex items-center gap-2 min-h-[44px] text-sm font-semibold text-[#171717] hover:text-[#C22D15]"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Kembali
           </button>
 
@@ -24,9 +24,9 @@ export const NotificationsPage: React.FC = () => {
             <button
               type="button"
               onClick={markAllNotificationsRead}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C22D15] hover:underline"
+              className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-bold text-[#C22D15] hover:underline"
             >
-              <CheckCheck className="w-4 h-4" />
+              <CheckCheck className="w-4 h-4" aria-hidden="true" />
               Tandai semua dibaca
             </button>
           )}
@@ -34,8 +34,12 @@ export const NotificationsPage: React.FC = () => {
 
         <h1 className="font-display text-3xl font-bold text-[#171717]">Notifikasi</h1>
 
-        {notifications.length === 0 ? (
-          <div className="bg-white border border-[#DDDDDD] rounded-2xl p-10 text-center space-y-3">
+        {isLoading && notifications.length === 0 ? (
+          <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
+            <p className="text-sm font-semibold text-[#525252]">Memuat notifikasi...</p>
+          </div>
+        ) : notifications.length === 0 ? (
+          <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-10 text-center space-y-3">
             <Bell className="w-9 h-9 text-[#525252] mx-auto" aria-hidden="true" />
             <h2 className="font-display text-xl font-bold text-[#171717]">Belum ada notifikasi</h2>
             <p className="text-sm text-[#525252]">
@@ -43,9 +47,9 @@ export const NotificationsPage: React.FC = () => {
             </p>
             <Link
               to="/search"
-              className="inline-block px-5 py-2.5 rounded-xl bg-[#171717] text-white text-xs font-semibold"
+              className="inline-flex items-center px-5 min-h-[44px] rounded-xl bg-[#171717] text-white text-xs font-semibold"
             >
-              Jelajahi Penginapan
+              Cari Villa &amp; Wisata
             </Link>
           </div>
         ) : (
