@@ -136,7 +136,7 @@
                         <ul class="terms-list">
                             <li>Pastikan nomor HP penerima aktif supaya kurir bisa menghubungi.</li>
                             <li>Kalau penerima tidak ada di tempat, kurir menunggu sebentar lalu menghubungi pemesan.</li>
-                            <li>Periksa kondisi buket saat diterima. Kirim foto ke kami bila ada yang tidak sesuai.</li>
+                            <li>Periksa kondisi buket saat diterima. Laporkan kerusakan atau ketidaksesuaian pesanan beserta foto buket dalam batas waktu yang ditentukan melalui kontak yang tertera pada poin 6 (Kontak dan Bantuan)</li>
                         </ul>
                     </section>
 
