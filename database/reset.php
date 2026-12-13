@@ -51,9 +51,9 @@ try {
         );
     }
 
-    echo "Reset verification: 0 user accounts and 0 remember-me sessions found.\\n";
-    echo "Database ready: " . (realpath($databasePath) ?: $databasePath) . "\\n";
+    echo "Reset verification: 0 user accounts and 0 remember-me sessions found.\n";
+    echo "Database ready: " . (realpath($databasePath) ?: $databasePath) . "\n";
 } catch (Throwable $error) {
-    fwrite(STDERR, "Database reset verification failed: " . $error->getMessage() . "\\n");
+    fwrite(STDERR, "Database reset verification failed: " . $error->getMessage() . "\n");
     exit(1);
 }
