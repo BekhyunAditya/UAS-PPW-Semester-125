@@ -34,7 +34,7 @@
                 <h2>FLOWERSHOP</h2>
                 <h1>Rangkai buket impianmu, <span class='highlight'>pantau sampai tiba</span></h1>
 
-                <p>Pilih dari katalog atau rancang sendiri buketmu dengan preview langsung. Status pesanan bisa dicek kapan saja, tanpa menunggu balasan chat.</p>
+                <p>Pilih dari katalog atau rancang sendiri buketmu. Status pesanan bisa dicek kapan saja, tanpa menunggu balasan chat.</p>
 
                 <div class='hero-btn'>
                     <a href='{{ url("/catalogue") }}' class='katalog-btn'>Lihat katalog</a>
@@ -78,7 +78,7 @@
                 $badgeLabel = match (true) {
                     $isOut => 'Stok Habis',
                     $item->status === 'low' => 'Stok Terbatas',
-                    $item->status === 'best' || $isBestSeller => 'Best Seller',
+                    $item->status === 'best' || $isBestSeller => 'Terlaris',
                     default => 'Stok Tersedia',
                 };
             @endphp
@@ -161,7 +161,7 @@
             <div class="carapesan-card">
                 <div class="nomor">1</div>
                 <h3>Pilih buket</h3>
-                <p>Pilih dari katalog atau rancang sendiri lewat halaman custom dengan preview langsung.</p>
+                <p>Pilih dari katalog atau rancang sendiri lewat halaman kustom</p>
             </div>
 
             <div class="carapesan-card">
@@ -201,7 +201,7 @@
 
                 <div class="faq-answer">
                     <p>
-                        Kamu bisa memilih buket siap kirim melalui menu Katalog atau merancang sendiri di menu Custom Buket, lalu menambahkannya ke keranjang. Setelah masuk ke akunmu, lengkapi detail pemesanan, tulis isi kartu ucapan jika diperlukan, pilih metode pengambilan/pengiriman, dan selesaikan pembayaran.
+                        Kamu bisa memilih buket siap kirim melalui menu Katalog atau merancang sendiri di menu Buket Kustom, lalu menambahkannya ke keranjang. Setelah masuk ke akunmu, lengkapi detail pemesanan, tulis isi kartu ucapan jika diperlukan, pilih metode pengambilan/pengiriman, dan selesaikan pembayaran.
                     </p>
                 </div>
             </div>
@@ -227,7 +227,7 @@
 
                 <div class="faq-answer">
                     <p>
-                        Untuk buket pada Katalog yang berstatus Stok Tersedia, pesanan diproses pada hari yang sama setelah pembayaran terverifikasi. Sementara itu, untuk pesanan Custom Buket atau pesanan dalam jumlah banyak membutuhkan waktu pengerjaan sekitar 2–4 hari tergantung tingkat kerumitan rangkaian.
+                        Untuk buket pada Katalog yang berstatus Stok Tersedia, pesanan diproses pada hari yang sama setelah pembayaran terverifikasi. Sementara itu, untuk pesanan Buket Kustom atau pesanan dalam jumlah banyak membutuhkan waktu pengerjaan sekitar 2–4 hari tergantung tingkat kerumitan rangkaian.
                     </p>
                 </div>
             </div>

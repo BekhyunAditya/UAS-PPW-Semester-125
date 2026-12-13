@@ -55,8 +55,7 @@
                         <p class="section-intro">Untuk memesan, kamu perlu masuk atau mendaftar akun terlebih dahulu. Pesanan baru dibuat dan diproses setelah pembayaran berhasil.</p>
                         <ul class="terms-list">
                             <li>Harga yang tampil di ringkasan pesanan sudah termasuk semua buket dan kartu ucapan yang kamu pilih.</li>
-                            <li>Pembayaran dilakukan lewat metode yang tersedia di halaman pembayaran.</li>
-                            <li>Pesanan yang belum dibayar sampai batas waktu pembayaran akan dibatalkan otomatis.</li>
+                            <li>Pembayaran dilakukan lewat metode yang tersedia di halaman pembayaran.</li> 
                         </ul>
                     </section>
 
@@ -83,7 +82,7 @@
                         </div>
                         <p class="section-intro">Buket dibuat segar setelah pembayaran, jadi perubahan dan pembatalan dibatasi.</p>
                         <ul class="terms-list">
-                            <li>Perubahan alamat, tanggal, atau kartu ucapan bisa dilakukan sebelum buket mulai dirangkai.</li>
+                            <li>Perubahan alamat, tanggal pengiriman, atau isi kartu ucapan dapat diajukan sebelum buket mulai dirangkai dengan menghubungi kontak yang tertera pada poin 6 (Kontak dan Bantuan).</li>
                             <li>Setelah status pesanan masuk tahap merangkai, pesanan tidak bisa dibatalkan.</li>
                             <li>Kalau toko yang membatalkan, dana dikembalikan penuh lewat metode pembayaran yang sama.</li>
                         </ul>
@@ -102,7 +101,7 @@
                         <p class="section-intro">Bunga adalah produk alami, jadi bentuk dan warnanya bisa sedikit berbeda dari foto.</p>
                         <ul class="terms-list">
                             <li>Kalau ada bunga yang stoknya habis, kami mengganti dengan bunga sejenis yang warna dan nuansanya serupa.</li>
-                            <li>Laporkan kerusakan atau ketidaksesuaian dalam batas waktu setelah buket diterima, sertakan foto buket.</li>
+                            <li>Laporkan kerusakan atau ketidaksesuaian pesanan beserta foto buket dalam batas waktu yang ditentukan melalui kontak yang tertera pada poin 6 (Kontak dan Bantuan).</li>
                             <li>Perawatan: letakkan di tempat sejuk dan ganti air setiap hari supaya bunga lebih awet.</li>
                         </ul>
                     </section>

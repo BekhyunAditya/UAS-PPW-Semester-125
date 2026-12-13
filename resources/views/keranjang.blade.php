@@ -47,9 +47,10 @@
                     'id'      => $c->id_product ?? ('custom-' . $c->id),
                     'name'    => $c->name,
                     'price'   => $c->price,
-                    'img'     => $c->img ?: 'Florea-logo.png',   // custom tidak punya gambar
+                    'img'     => $c->img ?: 'Florea-logo.png',
                     'qty'     => $c->qty,
                     'stock'   => 99,
+                    'notes'   => $c->notes,
                 ];
             }
             $savedAddresses = [];
@@ -97,6 +98,16 @@
                                             <div>
                                                 <h3 class="item-name">{{ $item['name'] }}</h3>
                                                 <p class="item-price">Rp{{ number_format($item['price'], 0, ',', '.') }}</p>
+
+                                                @if (!empty($item['notes']))
+                                                    <ul class="item-custom-notes" style="margin:6px 0 0;padding-left:16px;font-size:12px;color:#6E5D65;line-height:1.6;">
+                                                        @foreach (explode(';', $item['notes']) as $part)
+                                                            @if (trim($part) !== '')
+                                                                <li>{{ trim($part) }}</li>
+                                                            @endif
+                                                        @endforeach
+                                                    </ul>
+                                                @endif
                                             </div>
                                             <div class="quantity-picker">
                                                 <button type="button" class="quantity-button quantity-minus">
@@ -377,13 +388,13 @@
                     gift_count:      meta.giftCardCount || 0,
                     gift_total:      meta.giftCardTotal || 0,
                     shipping_cost:   meta.shippingCost || 0,
-                    delivery_method: meta.deliveryMethod || 'delivery',
+                    delivery_method: document.querySelector('input[name="delivery-method"]:checked')?.value || meta.deliveryMethod || 'delivery',
                     address:         meta.address || '',
-                    recipient_name:  meta.recipientName || '',
-                    recipient_phone: meta.recipientPhone || '',
-                    delivery_date:   meta.date || '',
-                    delivery_time:   meta.time || '',
-                    courier_note:    meta.courierNote || '',
+                    recipient_name:  document.getElementById('recipient-name')?.value.trim() || meta.recipientName || '',
+                    recipient_phone: document.getElementById('recipient-phone')?.value.trim() || meta.recipientPhone || '',
+                    delivery_date:   document.getElementById('delivery-date')?.value || meta.date || '',
+                    delivery_time:   document.getElementById('delivery-time')?.value || meta.time || '',
+                    courier_note:    document.getElementById('courier-note')?.value.trim() || meta.courierNote || '',
                 };
                 for (const [k, v] of Object.entries(metaFields)) {
                     const inp = document.createElement('input');

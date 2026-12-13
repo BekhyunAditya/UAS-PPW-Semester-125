@@ -34,7 +34,7 @@
             <ul class="menu-navbar">
                 <li><a href="{{ url('/beranda') }}" class="nav-link {{ request()->is('beranda*') ? 'active' : '' }}">Beranda</a></li>
                 <li><a href="{{ url('/catalogue') }}" class="nav-link {{ request()->is('catalogue*') ? 'active' : '' }}">Katalog</a></li>
-                <li><a href="{{ url('/custom-buket') }}" class="nav-link {{ request()->is('custom-buket*') ? 'active' : '' }}">Custom Buket</a></li>
+                <li><a href="{{ url('/custom-buket') }}" class="nav-link {{ request()->is('custom-buket*') ? 'active' : '' }}">Kustom Buket</a></li>
                 <li><a href="{{ url('/beranda#cara-pesan') }}" class="nav-link">Cara Pesan</a></li>
                 <li class="mobile-only-item"><a href="{{ url('/profile') }}" class="nav-link {{ request()->is('profile') ? 'active' : '' }}">Profil</a></li>
                 <li><a href="{{ url('/profile?tab=riwayat') }}" class="nav-link">Pesananku</a></li>

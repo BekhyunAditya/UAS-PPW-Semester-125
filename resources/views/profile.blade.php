@@ -224,6 +224,23 @@
                                 $oShip = (int) ($order->shipping_cost ?? 0);
                                 $oGift = max($order->total_price - $oSub - $oShip, 0);
 
+                                                                // Info pengiriman + progress
+                                $isPickup = ($order->fulfillment_method ?? 'delivery') === 'pickup';
+
+                                // No resi otomatis (hanya untuk pengiriman); pickup = '-'
+                                $trackingNo   = $isPickup ? '-' : ('FLR' . strtoupper(substr(md5($order->id_order), 0, 10)));
+                                $recipientNm  = $order->recipient_name ?? $u->name;
+                                $shippingAddr = $isPickup ? '-' : ($order->delivery_address ?: 'Alamat pengiriman');
+
+                                // 4 tahap, +25% per tahap
+                                $stage = match ($order->status) {
+                                    'selesai'               => 4,
+                                    'dikirim', 'siap'       => 3,
+                                    'diproses', 'dirangkai' => 2,
+                                    default                 => 1, // diterima
+                                };
+                                $progress = $stage * 25;
+
                                 // Siapkan data order untuk Pop-up Modal
                                 $orderPayload = [
                                     'id_order'       => $order->id_order,
@@ -232,16 +249,19 @@
                                     'date'           => \Carbon\Carbon::parse($order->order_date)->locale('id')->translatedFormat('d F Y, H:i') . ' WIB',
                                     'short_date'     => \Carbon\Carbon::parse($order->order_date)->locale('id')->translatedFormat('d M Y, H:i') . ' WIB',
                                     'items'          => $itemsData,
-                                    'courier'        => $order->courier ?? 'Kurir Toko / Reguler',
-                                    'tracking_no'    => $order->tracking_number ?? '-',
-                                    'recipient_name' => $order->recipient_name ?? $u->name,
+                                    'is_pickup'      => $isPickup,
+                                    'courier'        => $isPickup ? 'Ambil di Toko' : ($order->courier ?? 'Kurir Toko / Reguler'),
+                                    'tracking_no'    => $trackingNo,
+                                    'recipient_name' => $recipientNm,
                                     'recipient_phone'=> $order->recipient_phone ?? ($u->no_phone ?? '-'),
-                                    'shipping_addr'  => $order->shipping_address ?? ($addresses->where('is_primary', true)->first()->address ?? 'Alamat pengiriman'),
+                                    'shipping_addr'  => $shippingAddr,
                                     'payment_method' => strtoupper($order->payment_method),
                                     'subtotal'       => 'Rp. ' . number_format($oSub, 0, ',', '.'),
                                     'gift_card'      => $oGift > 0 ? 'Rp. ' . number_format($oGift, 0, ',', '.') : null,
                                     'shipping_cost'  => 'Rp. ' . number_format($oShip, 0, ',', '.'),
                                     'total'          => 'Rp. ' . number_format($order->total_price, 0, ',', '.'),
+                                    'stage'          => $stage,
+                                    'progress'       => $progress,
                                 ];
                             @endphp
 
@@ -515,6 +535,10 @@
 
                 <h4 class="modal-section-title">Info pengiriman</h4>
                 <div class="shipping-grid">
+                    <span class="ship-label">Penerima</span>
+                    <span class="ship-colon">:</span>
+                    <span class="ship-val" id="detailRecipientName">-</span>
+
                     <span class="ship-label">Kurir</span>
                     <span class="ship-colon">:</span>
                     <span class="ship-val" id="detailCourier">-</span>

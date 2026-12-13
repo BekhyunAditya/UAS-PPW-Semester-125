@@ -44,10 +44,9 @@
                     <ol class="toc-list">
                         <li><a href="#bagian-1" class="toc-link active"><span class="toc-num">1</span><span>Langkah pembayaran</span></a></li>
                         <li><a href="#bagian-2" class="toc-link"><span class="toc-num">2</span><span>Metode pembayaran</span></a></li>
-                        <li><a href="#bagian-3" class="toc-link"><span class="toc-num">3</span><span>Batas waktu</span></a></li>
-                        <li><a href="#bagian-4" class="toc-link"><span class="toc-num">4</span><span>Konfirmasi pembayaran</span></a></li>
-                        <li><a href="#bagian-5" class="toc-link"><span class="toc-num">5</span><span>Pembayaran gagal</span></a></li>
-                        <li><a href="#bagian-6" class="toc-link"><span class="toc-num">6</span><span>Bantuan</span></a></li>
+                        <li><a href="#bagian-3" class="toc-link"><span class="toc-num">3</span><span>Konfirmasi pembayaran</span></a></li>
+                        <li><a href="#bagian-4" class="toc-link"><span class="toc-num">4</span><span>Pembayaran gagal</span></a></li>
+                        <li><a href="#bagian-5" class="toc-link"><span class="toc-num">5</span><span>Bantuan</span></a></li>
                     </ol>
                 </aside>
 
@@ -85,14 +84,14 @@
                                 <span class="step-num">4</span>
                                 <div class="step-body">
                                     <h3>Selesaikan pembayaran</h3>
-                                    <p>Bayar sesuai nominal yang tertera sebelum batas waktu berakhir.</p>
+                                    <p>Bayar sesuai nominal yang tertera.</p>
                                 </div>
                             </li>
                             <li class="step-item">
                                 <span class="step-num">5</span>
                                 <div class="step-body">
                                     <h3>Pantau status pesanan</h3>
-                                    <p>Setelah pembayaran berhasil, pesanan dibuat dan statusnya bisa dilihat di halaman pesanan.</p>
+                                    <p>Setelah pembayaran berhasil, pesanan dibuat dan statusnya bisa dilihat di halaman riwayat pesanan.</p>
                                 </div>
                             </li>
                         </ol>
@@ -141,31 +140,12 @@
                                 <span class="method-pill">Kartu kredit</span>
                             </div>
                         </div>
-
-                        <ul class="terms-list">
-                            <li>E-wallet: kamu diarahkan ke aplikasinya untuk menyetujui pembayaran.</li>
-                            <li>Virtual Account: kamu mendapat nomor VA untuk dibayar lewat ATM, m-banking, atau internet banking.</li>
-                            <li>Kartu kredit: masukkan data kartu di halaman pembayaran yang aman.</li>
-                        </ul>
                     </section>
 
                     <!-- 3 -->
                     <section id="bagian-3" class="terms-section">
                         <div class="section-heading">
                             <span class="section-num">3</span>
-                            <h2>Batas waktu</h2>
-                        </div>
-                        <p class="section-intro">Selesaikan pembayaran sebelum batas waktu habis. Sisa waktunya tampil di halaman pembayaran.</p>
-                        <div class="info-callout">
-                            <span class="material-symbols-outlined">info</span>
-                            <span>Kalau batas waktu habis sebelum kamu membayar, pesanan belum dibuat. Kamu perlu mengulang dari keranjang.</span>
-                        </div>
-                    </section>
-
-                    <!-- 4 -->
-                    <section id="bagian-4" class="terms-section">
-                        <div class="section-heading">
-                            <span class="section-num">4</span>
                             <h2>Konfirmasi pembayaran</h2>
                         </div>
                         <p class="section-intro">Pembayaran dikonfirmasi otomatis. Setelah berhasil, kamu melihat halaman pembayaran berhasil dan status pesanan berubah.</p>
@@ -176,10 +156,10 @@
                         </ul>
                     </section>
 
-                    <!-- 5 -->
-                    <section id="bagian-5" class="terms-section">
+                    <!-- 4 -->
+                    <section id="bagian-4" class="terms-section">
                         <div class="section-heading">
-                            <span class="section-num">5</span>
+                            <span class="section-num">4</span>
                             <h2>Pembayaran gagal</h2>
                         </div>
                         <p class="section-intro">Kalau pembayaran gagal atau saldo terpotong tapi status belum berubah, coba langkah berikut:</p>
@@ -190,10 +170,10 @@
                         </ul>
                     </section>
 
-                    <!-- 6 -->
-                    <section id="bagian-6" class="terms-section">
+                    <!-- 5 -->
+                    <section id="bagian-5" class="terms-section">
                         <div class="section-heading">
-                            <span class="section-num">6</span>
+                            <span class="section-num">5</span>
                             <h2>Bantuan</h2>
                         </div>
                         <p class="section-intro">Butuh bantuan soal pembayaran? Hubungi kami.</p>

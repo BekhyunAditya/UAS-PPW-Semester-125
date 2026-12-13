@@ -143,14 +143,14 @@
                             <div class="size-card-info">
                                 <h3>{{ $size['name'] }}</h3>
                                 <span class="size-count">({{ $size['max'] }} bunga)</span>
-                                <p class="size-price">Start from Rp.{{ number_format($size['price'], 0, ',', '.') }}</p>
+                                <p class="size-price">Mulai dari Rp{{ number_format($size['price'], 0, ',', '.') }}</p>
                             </div>
                         </div>
                     @endforeach
                 </div>
 
                 <div class="step-actions-center">
-                    <button type="button" class="cb-btn-solid" onclick="goToStep(2)">Next: Pilih Bunga favoritmu!</button>
+                    <button type="button" class="cb-btn-solid" onclick="goToStep(2)">Next: Pilih Bunga favoritmu</button>
                 </div>
             </div>
 
@@ -375,6 +375,60 @@
         </div>
     </main>
 
+    <script>
+        (function () {
+            const btn = document.getElementById('btnAddToCart');
+            if (!btn) return;
+
+            btn.addEventListener('click', () => {
+                if (typeof window.checkLoginBeforeOrder === 'function' && !window.checkLoginBeforeOrder()) return;
+
+                const sizeName = document.getElementById('summarySizeName')?.textContent.trim() || 'Custom Bouquet';
+                const price    = parseInt((document.getElementById('summarySubtotal')?.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
+                const wrapper  = document.getElementById('summaryWrapperName')?.textContent.trim() || '';
+                const addons   = document.getElementById('summaryAddonsName')?.textContent.trim() || '';
+                const note     = document.getElementById('floristNote')?.value.trim() || '';
+
+                // detail bunga: kumpulkan jenis + jumlah tangkai yang dipilih
+                const flowerParts = [];
+                document.querySelectorAll('#step-2 .flower-type-card').forEach(card => {
+                    const qty = parseInt(card.querySelector('.qty-val')?.textContent || '0', 10) || 0;
+                    if (qty > 0) {
+                        const name = card.dataset.flowerName || 'Bunga';
+                        flowerParts.push(`${qty} ${name}`);
+                    }
+                });
+                const bungaDetail = flowerParts.length
+                    ? flowerParts.join(', ')
+                    : (document.getElementById('summaryFlowerCount')?.textContent.trim() || '');
+
+                // Ukuran dihapus; pakai detail bunga
+                const notes = `Bunga: ${bungaDetail}; Pembungkus: ${wrapper}; Aksesoris: ${addons}`
+                            + (note ? `; Catatan: ${note}` : '');
+
+                fetch('/keranjang/add-custom', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ name: 'Custom Buket - ' + sizeName, price: price, notes: notes }),
+                })
+                .then(r => r.json())
+                .then(d => {
+                    const badge = document.querySelector('.cart-badge');
+                    if (badge && typeof d.count !== 'undefined') {
+                        badge.textContent = d.count;
+                        badge.style.display = d.count > 0 ? '' : 'none';
+                    }
+                })
+                .catch(() => {
+                    if (window.showToast) showToast({ type: 'error', title: 'Gagal', message: 'Gagal menambahkan ke keranjang.' });
+                });
+            }, true);
+        })();
+    </script>
     @include('footer')
 </body>
 </html>

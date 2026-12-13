@@ -66,6 +66,8 @@ class PaymentController extends Controller
             'order_type'         => $validated['order_type'] ?? 'catalog',
             'fulfillment_method' => $fulfillment,
             'delivery_address'   => $address,
+            'recipient_name'     => $meta['recipient_name'] ?? $user->name,          // <- tambah
+            'recipient_phone'    => $meta['recipient_phone'] ?? ($user->no_phone ?? null), // <- tambah
             'status'             => 'diterima',
             'payment_status'     => 'paid',
             'payment_method'     => $validated['metode_pembayaran'],
