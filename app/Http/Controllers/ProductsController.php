@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Products;
 use App\Models\custom_options;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class ProductsController extends Controller
 {
@@ -70,7 +69,6 @@ class ProductsController extends Controller
         return view('admin-catalog', compact('products'));
     }
 
-
     // ==========================================
     // MENAMBAHKAN BARANG
     // ==========================================
@@ -106,11 +104,9 @@ class ProductsController extends Controller
                 'description' => $validated['description'] ?? null,
                 'product_price' => $validated['product_price'],
                 'img_product' => $image,
-
                 'stock' => 0,
                 'min_stock' => 10,
                 'cost_price' => 0,
-                'discount_percent' => 0,
                 'status' => 'out',
                 'is_available' => false,
             ]);
@@ -140,7 +136,6 @@ class ProductsController extends Controller
                 'custom_price' => $validated['product_price'],
                 'img_option' => $image,
                 'cost_price' => 0,
-                'discount_percent' => 0,
                 'stock' => 0,
                 'min_stock' => 10,
                 'unit' => 'pcs',
@@ -152,7 +147,6 @@ class ProductsController extends Controller
             ->route('admin-catalog')
             ->with('success', 'Barang berhasil ditambahkan!');
     }
-
 
     // ==========================================
     // EDIT BARANG
@@ -267,7 +261,6 @@ class ProductsController extends Controller
             ->with('success', 'Barang berhasil diperbarui!');
     }
 
-
     // ==========================================
     // HAPUS BARANG
     // ==========================================
@@ -283,14 +276,7 @@ class ProductsController extends Controller
                     ->with('error', 'Barang tidak dapat dihapus karena sudah digunakan dalam riwayat pesanan.');
             }
 
-            DB::transaction(function () use ($item) {
-                DB::table('promotion_items')
-                    ->where('item_type', 'product')
-                    ->where('item_id', $item->id_product)
-                    ->delete();
-
-                $item->delete();
-            });
+            $item->delete();
 
         } else {
             $item = custom_options::findOrFail($id);
@@ -302,14 +288,7 @@ class ProductsController extends Controller
                     ->with('error', 'Barang tidak dapat dihapus karena sudah digunakan dalam riwayat pesanan.');
             }
 
-            DB::transaction(function () use ($item) {
-                DB::table('promotion_items')
-                    ->where('item_type', 'custom_option')
-                    ->where('item_id', $item->id_custom)
-                    ->delete();
-
-                $item->delete();
-            });
+            $item->delete();
         }
 
         if ($image && file_exists(public_path('images/' . $image))) {
@@ -320,7 +299,6 @@ class ProductsController extends Controller
             ->route('admin-catalog')
             ->with('success', 'Barang berhasil dihapus!');
     }
-
 
     // ==========================================
     // STATUS STOK
@@ -354,7 +332,6 @@ class ProductsController extends Controller
 
         return 'available';
     }
-
 
     // ==========================================
     // GENERATE ID
@@ -395,7 +372,6 @@ class ProductsController extends Controller
 
         return $prefix . str_pad($number, 3, '0', STR_PAD_LEFT);
     }
-
 
     // ==========================================
     // UPLOAD GAMBAR

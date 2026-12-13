@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', () => {
     const tableBody = document.getElementById('pricingTableBody');
     const editOverlay = document.getElementById('editPriceModalOverlay');
@@ -5,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const editCostInput = document.getElementById('editCostInput');
     const editSellInput = document.getElementById('editSellInput');
     const editMarginPreview = document.getElementById('editMarginPreview');
-    const editDiscountInput = document.getElementById('editDiscountInput');
 
     function calcMargin(cost, sell) {
         if (sell <= 0) return 0;
@@ -52,7 +52,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         editCostInput.value = row.dataset.cost;
         editSellInput.value = row.dataset.price;
-        editDiscountInput.value = row.dataset.discount;
 
         syncMarginPreview();
 

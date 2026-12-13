@@ -192,10 +192,8 @@
 
                 @csrf
 
-                <input type="hidden" id="newStockProductId" name="product_id">
-
                 <!-- Nama Produk Bouquet: searchable dropdown -->
-               <!-- Searchable Dropdown Semua Kategori -->
+                <!-- Searchable Dropdown Semua Kategori -->
             <div class="form-group">
                 <label for="newStockName">Nama Produk</label>
 
@@ -245,6 +243,7 @@
                         <option value="Bouquet">Buket</option>
                         <option value="Flower">Bunga</option>
                         <option value="Wrapper">Pembungkus</option>
+                        <option value="Accessory">Aksesoris</option>
                     </select>
                 </div>
 
