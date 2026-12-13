@@ -72,27 +72,27 @@
         $salesDays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
         $recentOrders = [
-            ['id' => '#ORD-145', 'customer' => 'Nazwa I.', 'items' => '1× Pink Roses Bouquet', 'total' => 'Rp350.000', 'date' => '14 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
-            ['id' => '#ORD-144', 'customer' => 'Nazwa I.', 'items' => '1× White Lily Bundle', 'total' => 'Rp275.000', 'date' => '13 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
-            ['id' => '#ORD-143', 'customer' => 'Nazwa I.', 'items' => '1× Sunflower Joy', 'total' => 'Rp220.000', 'date' => '12 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
-            ['id' => '#ORD-142', 'customer' => 'Nazwa I.', 'items' => '1× Tulip Garden Mix', 'total' => 'Rp310.000', 'date' => '11 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
-            ['id' => '#ORD-141', 'customer' => 'Nazwa I.', 'items' => "1× Baby's Breath Vase", 'total' => 'Rp190.000', 'date' => '10 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
-            ['id' => '#ORD-140', 'customer' => 'Nazwa I.', 'items' => '1× Red Rose Dozen', 'total' => 'Rp450.000', 'date' => '9 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
-            ['id' => '#ORD-139', 'customer' => 'Nazwa I.', 'items' => '1× Lavender Bundle', 'total' => 'Rp180.000', 'date' => '8 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
-            ['id' => '#ORD-138', 'customer' => 'Nazwa I.', 'items' => '1× Peony Blush Box', 'total' => 'Rp520.000', 'date' => '7 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
+            ['id' => '#ORD-145', 'customer' => 'Nazwa I.', 'items' => '1× Buket Mawar Pink', 'total' => 'Rp350.000', 'date' => '14 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
+            ['id' => '#ORD-144', 'customer' => 'Nazwa I.', 'items' => '1× Buket Lili Putih', 'total' => 'Rp275.000', 'date' => '13 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
+            ['id' => '#ORD-143', 'customer' => 'Nazwa I.', 'items' => '1× Keceriaan Bunga Matahari', 'total' => 'Rp220.000', 'date' => '12 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
+            ['id' => '#ORD-142', 'customer' => 'Nazwa I.', 'items' => '1× Rangkaian Tulip', 'total' => 'Rp310.000', 'date' => '11 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
+            ['id' => '#ORD-141', 'customer' => 'Nazwa I.', 'items' => "1× Vas Bunga Baby's Breath", 'total' => 'Rp190.000', 'date' => '10 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
+            ['id' => '#ORD-140', 'customer' => 'Nazwa I.', 'items' => '1× Buket 12 Mawar Merah', 'total' => 'Rp450.000', 'date' => '9 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
+            ['id' => '#ORD-139', 'customer' => 'Nazwa I.', 'items' => '1× Ikat Bunga Lavender', 'total' => 'Rp180.000', 'date' => '8 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
+            ['id' => '#ORD-138', 'customer' => 'Nazwa I.', 'items' => '1× Kotak Bunga Peony', 'total' => 'Rp520.000', 'date' => '7 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
         ];
 
         $topSelling = [
-            ['name' => 'Pink Roses Bouquet', 'sold' => 42, 'percent' => 82, 'img' => 'Scarlet Romance.png'],
-            ['name' => 'Pink Roses Bouquet', 'sold' => 42, 'percent' => 82, 'img' => 'Meadow Fresh.png'],
-            ['name' => 'Pink Roses Bouquet', 'sold' => 42, 'percent' => 82, 'img' => 'Golden Sunshine.png'],
-            ['name' => 'Pink Roses Bouquet', 'sold' => 42, 'percent' => 82, 'img' => 'Rustic Memories.png'],
+            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Scarlet Romance.png'],
+            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Meadow Fresh.png'],
+            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Golden Sunshine.png'],
+            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Rustic Memories.png'],
         ];
 
         $inventoryAlerts = [
-            ['name' => 'Pink Roses', 'left' => '5 items left'],
-            ['name' => 'Pink Roses', 'left' => '5 items left'],
-            ['name' => 'Pink Roses', 'left' => '5 items left'],
+            ['name' => 'Mawar Pink', 'left' => '5 items left'],
+            ['name' => 'Mawar Pink', 'left' => '5 items left'],
+            ['name' => 'Mawar Pink', 'left' => '5 items left'],
         ];
     @endphp
 

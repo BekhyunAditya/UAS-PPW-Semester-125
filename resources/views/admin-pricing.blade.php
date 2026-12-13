@@ -120,7 +120,7 @@
                                 <option value="all">Semua Kategori</option>
                                 <option value="Bouquet">Buket</option>
                                 <option value="Flower">Bunga</option>
-                                <option value="Wrapper">Wrapper</option>
+                                <option value="Wrapper">Pembungkus</option>
                             </select>
                             <span class="material-symbols-outlined select-arrow">keyboard_arrow_down</span>
                         </div>

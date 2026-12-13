@@ -27,7 +27,7 @@
             ['key' => 'all', 'label' => 'Semua'],
             ['key' => 'buket', 'label' => 'Buket'],
             ['key' => 'bunga-satuan', 'label' => 'Bunga Satuan'],
-            ['key' => 'wrapper', 'label' => 'Wrapper'],
+            ['key' => 'wrapper', 'label' => 'pembungkus'],
             ['key' => 'accessory', 'label' => 'Aksesoris'],
         ];
     @endphp
@@ -36,7 +36,7 @@
         <div class="dashboard-topbar">
             <div class="greeting-box">
                 <h1>Katalog</h1>
-                <p>Kelola semua produk, bunga, wrapper, dan aksesoris di tokomu.</p>
+                <p>Kelola semua produk, bunga, pembungkus, dan aksesoris di tokomu.</p>
             </div>
 
             <div class="user-dropdown">
@@ -172,7 +172,7 @@
                         <select name="category" id="prodCategory">
                             <option value="buket">Buket</option>
                             <option value="bunga-satuan">Bunga Satuan</option>
-                            <option value="wrapper">Wrapper</option>
+                            <option value="wrapper">Pembungkus</option>
                             <option value="accessory">Aksesoris</option>
                         </select>
                     </div>
@@ -190,7 +190,7 @@
 
                 <div class="form-group">
                     <label for="prodDesc">Deskripsi Produk</label>
-                    <textarea name="description" id="prodDesc" rows="3" placeholder="Tuliskan detail bunga, ukuran, bahan wrapper, atau aksesoris..."></textarea>
+                    <textarea name="description" id="prodDesc" rows="3" placeholder="Tuliskan detail bunga, ukuran, bahan Pembungkus, atau aksesoris..."></textarea>
                 </div>
 
                 <div class="form-group">

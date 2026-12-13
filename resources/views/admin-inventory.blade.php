@@ -16,7 +16,8 @@
         'resources/css/admin.css',
         'resources/css/admin-inventory.css',
         'resources/js/global.js',
-        'resources/js/admin-inventory.js'
+        'resources/js/admin-inventory.js',
+        'resources/js/admin-select.js'
     ])
 </head>
 
@@ -26,14 +27,14 @@
     <main class="admin-main">
         <div class="dashboard-topbar">
             <div class="greeting-box">
-                <h1>Stok</h1>
+                <h1>Inventory</h1>
                 <p>Pantau stok bunga di tokomu.</p>
             </div>
 
             <div class="user-dropdown">
                 <button type="button" class="dropdown-btn" onclick="this.parentElement.classList.toggle('open')">
                     <span class="user-avatar">N</span>
-                    <span>Admin Florist</span>
+                    <span>Nazwa Ismi Z.</span>
                     <span class="material-symbols-outlined arrow-down">keyboard_arrow_down</span>
                 </button>
                 <div class="dropdown-menu">
@@ -47,8 +48,17 @@
 
         <section class="inventory-summary-grid">
             @foreach ($stockSummary as $card)
+                @php
+                    // Label kartu ringkasan dalam bahasa Indonesia
+                    $summaryLabels = [
+                        'summaryTotal'   => 'Total produk',
+                        'summaryLow'     => 'Stok rendah',
+                        'summaryEmpty'   => 'Stok habis',
+                        'summaryRestock' => 'Perlu isi ulang',
+                    ];
+                @endphp
                 <div class="inventory-summary-card">
-                    <span class="summary-card-label">{{ $card['label'] }}</span>
+                    <span class="summary-card-label">{{ $summaryLabels[$card['id']] ?? $card['label'] }}</span>
                     <strong class="summary-card-value" id="{{ $card['id'] }}">{{ $card['value'] }}</strong>
                 </div>
             @endforeach
@@ -78,6 +88,15 @@
                     <tbody id="inventoryTableBody">
                         @foreach ($stockItems as $index => $item)
                             @php
+                                // Nama kategori ditampilkan dalam bahasa Indonesia
+                                $categoryLabels = [
+                                    'Bouquet'  => 'Buket',
+                                    'Flower'   => 'Bunga',
+                                    'Wrapper'  => 'Pembungkus',
+                                    'Accessory'=> 'Aksesori',
+                                ];
+                                $categoryText = $categoryLabels[$item['category']] ?? $item['category'];
+
                                 if ($item['stock'] == 0) {
                                     $statusClass = 'out';
                                     $statusText = 'Habis';
@@ -99,7 +118,7 @@
                                 data-min="{{ $item['min_stock'] }}"
                             >
                                 <td class="col-product">{{ $item['name'] }}</td>
-                                <td>{{ $item['category'] }}</td>
+                                <td>{{ $categoryText }}</td>
                                 <td class="col-stock">{{ $item['stock'] }}</td>
                                 <td class="col-min">{{ $item['min_stock'] }}</td>
                                 <td class="col-status">
@@ -119,7 +138,7 @@
     <div class="admin-modal-overlay" id="restockModalOverlay">
         <div class="admin-modal-box">
             <div class="admin-modal-header">
-                <h2>Isi Ulang Produk</h2>
+                <h2>Isi Ulang Stok</h2>
                 <button type="button" class="modal-close-btn" data-close-modal="restockModalOverlay">
                     <span class="material-symbols-outlined">close</span>
                 </button>
@@ -173,7 +192,7 @@
 
                 @csrf
 
-                <input type="hidden" id="newStockProductId" name="item_id">
+                <input type="hidden" id="newStockProductId" name="product_id">
 
                 <!-- Nama Produk Bouquet: searchable dropdown -->
                <!-- Searchable Dropdown Semua Kategori -->
@@ -196,23 +215,23 @@
                     name="item_id"
                 >
 
-              <datalist id="productOptions">
+                <datalist id="productOptions">
 
-                    {{-- Bouquet dari products --}}
-                    @foreach ($products as $product)
+                    <!-- Produk Bouquet dari tabel products -->
+                    @foreach (($products ?? []) as $product)
                         <option
-                            value="{{ $product->name_product }}"
-                            data-id="{{ $product->id_product }}"
+                            value="{{ data_get($product, 'name_product') }}"
+                            data-id="{{ data_get($product, 'id_product') }}"
                             data-category="Bouquet">
                         </option>
                     @endforeach
 
-                    {{-- Flower dan Wrapper dari custom_options --}}
-                    @foreach ($customOptions as $item)
+                    <!-- Flower dan Wrapper dari inventory_items -->
+                    @foreach (($inventoryItems ?? $stockItems ?? []) as $item)
                         <option
-                            value="{{ $item->custom_name }}"
-                            data-id="{{ $item->id_custom }}"
-                            data-category="{{ ucfirst(strtolower($item->option_category)) }}">
+                            value="{{ data_get($item, 'name') }}"
+                            data-id="{{ data_get($item, 'id') }}"
+                            data-category="{{ data_get($item, 'category') }}">
                         </option>
                     @endforeach
 
@@ -222,10 +241,10 @@
                 <!-- Kategori -->
                 <div class="form-group">
                     <label for="newStockCategory">Kategori</label>
-                    <select id="newStockCategory" name="category" required>
+                    <select id="newStockCategory" name="category" required data-custom-select="default">
                         <option value="Bouquet">Buket</option>
                         <option value="Flower">Bunga</option>
-                        <option value="Wrapper">Wrapper</option>
+                        <option value="Wrapper">Pembungkus</option>
                     </select>
                 </div>
 

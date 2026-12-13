@@ -264,24 +264,26 @@
                                             <h4>{{ $d->product->name_product ?? 'Custom Buket' }}</h4>
                                             <p>{{ $d->item_qty }} barang x Rp. {{ number_format($d->item_price, 0, ',', '.') }}</p>
                                             @if ($d->custom_notes)
-                                                <p style="font-size:11.5px;color:#9a8a91;">{{ $d->custom_notes }}</p>
+                                                <p class="order-note">{{ $d->custom_notes }}</p>
                                             @endif
                                         </div>
                                         <div class="order-price">Rp. {{ number_format($d->item_price * $d->item_qty, 0, ',', '.') }}</div>
                                     </div>
                                 @endforeach
 
-                                <div class="order-card-actions" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-top:14px; padding-top:12px; border-top:1px solid #F0E6EB;">
-                                    <div style="font-size:13px; color:#6E5D65;">
+                                <div class="order-card-footer">
+                                    <div class="order-card-payment">
                                         <span>{{ strtoupper($order->payment_method) }} · {{ $order->payment_status === 'paid' ? 'Lunas' : 'Belum bayar' }}</span>
-                                        <span style="margin:0 6px;">|</span>
-                                        <strong style="font-size:14px; color:#2B1922;">Total: Rp. {{ number_format($order->total_price, 0, ',', '.') }}</strong>
+                                        <span class="order-card-sep">|</span>
+                                        <strong class="order-card-total">Total: Rp. {{ number_format($order->total_price, 0, ',', '.') }}</strong>
                                     </div>
 
-                                    <div style="display:flex; gap:10px;">
+                                    <div class="order-card-buttons">
                                         <button type="button" class="btn-outline-pink btn-open-detail">Lihat Detail Transaksi</button>
                                         @if (!$isDone)
                                             <button type="button" class="btn-solid-pink btn-open-lacak">Lacak Pesanan</button>
+                                        @else
+                                            <button type="button" class="btn-solid-pink btn-open-ulasan">Beri Ulasan / Pengaduan</button>
                                         @endif
                                     </div>
                                 </div>
@@ -291,6 +293,74 @@
                                 Belum ada pesanan. Yuk mulai pilih buket di katalog!
                             </p>
                         @endforelse
+
+                        {{-- ====== DATA DUMMY PESANAN BERHASIL (HAPUS BLOK INI SAJA) ====== --}}
+                        <div class="order-card" data-status="berhasil" data-order='{"id_order":"ORD-DEMO1","status":"selesai","is_done":true,"date":"05 Desember 2026, 14:20 WIB","short_date":"05 Des 2026, 14:20 WIB","items":[{"name":"Buket Bunga Mawar Merah","qty":1,"price":"Rp. 250.000","notes":"","img":""}],"courier":"Kurir Toko","tracking_no":"-","recipient_name":"Nazwa Ismi Z.","recipient_phone":"0812-3456-7890","shipping_addr":"Jl. Melati No. 12, Bandung","payment_method":"MANDIRI","subtotal":"Rp. 250.000","gift_card":null,"shipping_cost":"Rp. 0","total":"Rp. 250.000"}'>
+                            <div class="order-card-top">
+                                <div class="order-meta">
+                                    <span class="status-badge badge-success">Berhasil</span>
+                                    <span class="order-date">05 Des 2026</span>
+                                </div>
+                                <span class="order-invoice">ORD-DEMO1</span>
+                            </div>
+
+                            <div class="order-card-body">
+                                <div class="order-thumb"></div>
+                                <div class="order-product-info">
+                                    <h4>Buket Bunga Mawar Merah</h4>
+                                    <p>1 barang x Rp. 250.000</p>
+                                </div>
+                                <div class="order-price">Rp. 250.000</div>
+                            </div>
+
+                            <div class="order-card-footer">
+                                <div class="order-card-payment">
+                                    <span>MANDIRI · Lunas</span>
+                                    <span class="order-card-sep">|</span>
+                                    <strong class="order-card-total">Total: Rp. 250.000</strong>
+                                </div>
+
+                                <div class="order-card-buttons">
+                                    <button type="button" class="btn-outline-pink btn-open-detail">Lihat Detail Transaksi</button>
+                                    <button type="button" class="btn-solid-pink btn-open-ulasan">Beri Ulasan</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="order-card" data-status="berhasil" data-order='{"id_order":"ORD-DEMO2","status":"selesai","is_done":true,"date":"28 November 2026, 10:05 WIB","short_date":"28 Nov 2026, 10:05 WIB","items":[{"name":"Papan Bunga Ucapan","qty":1,"price":"Rp. 450.000","notes":"Tulisan: Selamat Wisuda","img":""}],"courier":"Kurir Toko","tracking_no":"-","recipient_name":"Nazwa Ismi Z.","recipient_phone":"0812-3456-7890","shipping_addr":"Jl. Melati No. 12, Bandung","payment_method":"BCA","subtotal":"Rp. 450.000","gift_card":null,"shipping_cost":"Rp. 0","total":"Rp. 450.000"}'>
+                            <div class="order-card-top">
+                                <div class="order-meta">
+                                    <span class="status-badge badge-success">Berhasil</span>
+                                    <span class="order-date">28 Nov 2026</span>
+                                </div>
+                                <span class="order-invoice">ORD-DEMO2</span>
+                            </div>
+
+                            <div class="order-card-body">
+                                <div class="order-thumb"></div>
+                                <div class="order-product-info">
+                                    <h4>Papan Bunga Ucapan</h4>
+                                    <p>1 barang x Rp. 450.000</p>
+                                    <p class="order-note">Tulisan: Selamat Wisuda</p>
+                                </div>
+                                <div class="order-price">Rp. 450.000</div>
+                            </div>
+
+                            <div class="order-card-footer">
+                                <div class="order-card-payment">
+                                    <span>BCA · Lunas</span>
+                                    <span class="order-card-sep">|</span>
+                                    <strong class="order-card-total">Total: Rp. 450.000</strong>
+                                </div>
+
+                                <div class="order-card-buttons">
+                                    <button type="button" class="btn-outline-pink btn-open-detail">Lihat Detail Transaksi</button>
+                                    <button type="button" class="btn-solid-pink btn-open-ulasan">Beri Ulasan</button>
+                                </div>
+                            </div>
+                        </div>
+                        {{-- ====== SELESAI DATA DUMMY ====== --}}
+                        {{-- ====== SELESAI DATA CONTOH ====== --}}
                     </div>
                 </div>
 
@@ -475,6 +545,54 @@
                     <button type="button" class="btn-outline-pink" id="btnSwitchToDetail">Lihat Detail Transaksi</button>
                     <a href="https://wa.me/6281234567890" target="_blank" class="btn-solid-pink" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Chat Penjual</a>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: ULASAN & PENGADUAN ================= -->
+    <div class="modal-overlay" id="modalUlasan">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Ulasan</h3>
+                <button type="button" class="modal-close" data-close-modal>&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="formUlasan">
+                    <p class="ulasan-order-line">Pesanan <strong id="ulasanNoPesanan">-</strong></p>
+
+                    <h4 class="modal-section-title">Jenis pesan</h4>
+                    <div class="ulasan-type-row">
+                        <label class="ulasan-type">
+                            <input type="radio" name="ulasan_type" value="ulasan" checked>
+                            <span>Ulasan</span>
+                        </label>
+                        <label class="ulasan-type">
+                            <input type="radio" name="ulasan_type" value="pengaduan">
+                            <span>Pengaduan</span>
+                        </label>
+                    </div>
+
+                    <h4 class="modal-section-title">Nilai pesanan</h4>
+                    <div class="ulasan-stars" id="ulasanStars">
+                        <button type="button" class="star-btn" data-star="1">&#9733;</button>
+                        <button type="button" class="star-btn" data-star="2">&#9733;</button>
+                        <button type="button" class="star-btn" data-star="3">&#9733;</button>
+                        <button type="button" class="star-btn" data-star="4">&#9733;</button>
+                        <button type="button" class="star-btn" data-star="5">&#9733;</button>
+                    </div>
+
+                    <h4 class="modal-section-title">Tulis pesanmu</h4>
+                    <textarea id="ulasanMessage" class="ulasan-textarea" rows="5"
+                        placeholder="Ceritakan pengalamanmu, atau tulis kendala yang kamu alami." required></textarea>
+
+                    <div class="ulasan-alert" id="ulasanAlert"></div>
+
+                    <div class="modal-footer-actions" style="justify-content:flex-end;">
+                        <button type="button" class="btn-outline-pink" data-close-modal>Batal</button>
+                        <button type="submit" class="btn-solid-pink">Kirim</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
