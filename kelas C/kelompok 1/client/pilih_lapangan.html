@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilih Lapangan | MainYuk!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Plus+Jakarta+Sans:wght@800&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="site-card site-card--full-chrome">
+  <header class="navbar">
+    <a href="index.html" class="logo"><img src="images/logo.jpeg" alt="MainYuk!"></a>
+    <nav class="menu" aria-label="Menu utama">
+      <a href="index.html">Beranda</a>
+      <a href="pilih_lapangan.html" class="active" aria-current="page">Lapangan</a>
+      <a href="booking-berhasil.html">Pesanan</a>
+    </nav>
+    <div class="auth">
+      <a href="login.html" class="login-link">Masuk</a>
+      <a href="login.html" class="register">Daftar</a>
+    </div>
+  </header>
+
+  <main class="page-body">
+    <h1 class="title">Pilih Lapangan</h1>
+    <p class="subtitle">Pilih Lapangan yang Sesuai Dengan Kebutuhanmu!</p>
+
+    <label class="search">
+      <svg class="search__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="10.5" cy="10.5" r="6.5"/>
+        <path d="M15.5 15.5L21 21" stroke-linecap="round"/>
+      </svg>
+      <input type="search" id="cari" placeholder="Cari dan sewa lapangan...">
+    </label>
+
+    <div class="filters" role="group" aria-label="Filter olahraga">
+      <button class="chip is-active" type="button" data-filter="semua">Semua</button>
+      <button class="chip" type="button" data-filter="futsal">Futsal</button>
+      <button class="chip" type="button" data-filter="badminton">Badminton</button>
+      <button class="chip" type="button" data-filter="padel">Padel</button>
+      <button class="chip" type="button" data-filter="minisoccer">Mini Soccer</button>
+    </div>
+
+    <section class="grid" id="daftar" aria-label="Daftar lapangan">
+
+      <article class="court" data-sport="badminton">
+        <img class="court__img" src="images/badminton.jpg" alt="Lapangan Badminton Rawamangun">
+        <div class="court__body">
+          <h2 class="court__name">Badminton Rawamangun</h2>
+          <p class="court__meta"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><strong>4k</strong> (1.2k ulasan)</span></p>
+          <p class="court__meta"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Jakarta Timur</span></p>
+          <div class="court__footer">
+            <p class="court__price">Rp 90.000/jam</p>
+            <a href="booking.html?lapangan=badminton" class="btn">Pesan</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="court" data-sport="minisoccer">
+        <img class="court__img" src="images/mini-soccer.jpg" alt="Lapangan Mini Soccer Rawamangun">
+        <div class="court__body">
+          <h2 class="court__name">Mini Soccer Rawamangun</h2>
+          <p class="court__meta"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><strong>5k</strong> (1.3k ulasan)</span></p>
+          <p class="court__meta"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Jakarta Timur</span></p>
+          <div class="court__footer">
+            <p class="court__price">Rp 80.000/jam</p>
+            <a href="booking.html?lapangan=minisoccer" class="btn">Pesan</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="court" data-sport="padel">
+        <img class="court__img" src="images/padel.jpg" alt="Lapangan Padel Rawamangun">
+        <div class="court__body">
+          <h2 class="court__name">Padel Rawamangun</h2>
+          <p class="court__meta"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><strong>3k</strong> (1.1k ulasan)</span></p>
+          <p class="court__meta"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Jakarta Timur</span></p>
+          <div class="court__footer">
+            <p class="court__price">Rp 150.000/jam</p>
+            <a href="booking.html?lapangan=padel" class="btn">Pesan</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="court" data-sport="futsal">
+        <img class="court__img" src="images/futsal.jpg" alt="Lapangan Futsal Rawamangun">
+        <div class="court__body">
+          <h2 class="court__name">Futsal Rawamangun</h2>
+          <p class="court__meta"><svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><strong>7k</strong> (3.2k ulasan)</span></p>
+          <p class="court__meta"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Jakarta Timur</span></p>
+          <div class="court__footer">
+            <p class="court__price">Rp 50.000/jam</p>
+            <a href="booking.html?lapangan=futsal" class="btn">Pesan</a>
+          </div>
+        </div>
+      </article>
+
+    </section>
+    <p class="empty" id="kosong">Lapangan tidak ditemukan.</p>
+  </main>
+
+</div>
+
+<footer class="footer">
+  <img src="images/logo-2.jpeg" alt="Logo MainYuk!">
+  <p>Main lebih seru bersama MainYuk!</p>
+</footer>
+
+<script>
+  const chips = document.querySelectorAll(".chip");
+  const cards = document.querySelectorAll(".court");
+  const cari = document.getElementById("cari");
+  const kosong = document.getElementById("kosong");
+  let aktif = "semua";
+
+  function tampilkan() {
+    const q = cari.value.trim().toLowerCase();
+    let n = 0;
+    cards.forEach(c => {
+      const cocok = (aktif === "semua" || c.dataset.sport === aktif) &&
+                    c.textContent.toLowerCase().includes(q);
+      c.style.display = cocok ? "" : "none";
+      if (cocok) n++;
+    });
+    kosong.style.display = n ? "none" : "block";
+  }
+
+  chips.forEach(ch => ch.addEventListener("click", () => {
+    chips.forEach(x => x.classList.remove("is-active"));
+    ch.classList.add("is-active");
+    aktif = ch.dataset.filter;
+    tampilkan();
+  }));
+  cari.addEventListener("input", tampilkan);
+</script>
+</body>
+</html>

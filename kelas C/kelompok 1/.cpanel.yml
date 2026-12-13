@@ -1,0 +1,9 @@
+---
+deployment:
+  tasks:
+    - export APPPATH="$HOME/mainyuk" PUBLICPATH="$HOME/public_html"; /bin/mkdir -p "$APPPATH" "$PUBLICPATH"
+    - export APPPATH="$HOME/mainyuk"; /bin/cp -a app bootstrap config database resources routes "$APPPATH/"
+    - export APPPATH="$HOME/mainyuk"; /bin/cp -a artisan composer.json composer.lock package.json vite.config.js "$APPPATH/"
+    - export PUBLICPATH="$HOME/public_html"; /bin/cp -a public/css public/images public/.htaccess public/favicon.ico public/robots.txt "$PUBLICPATH/"
+    - /bin/mkdir -p "$HOME/mainyuk/storage/framework/cache/data" "$HOME/mainyuk/storage/framework/sessions" "$HOME/mainyuk/storage/framework/views" "$HOME/mainyuk/storage/logs" "$HOME/mainyuk/bootstrap/cache"
+    - /bin/rm -f "$HOME/mainyuk/bootstrap/cache/"*.php "$HOME/mainyuk/storage/framework/views/"*.php

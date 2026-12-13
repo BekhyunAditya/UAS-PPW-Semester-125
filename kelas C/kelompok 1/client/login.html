@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Choose Your Arena</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Poppins:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="login-container">
+      <div class="left-section">
+        <div class="overlay"></div>
+
+        <h1>Choose<br />your<br />arena</h1>
+      </div>
+
+      <div class="right-section">
+        <div class="logo">
+          <img src="images/logo.jpeg" alt="Logo" />
+        </div>
+
+        <div class="login-content">
+          <h2>Welcome Back!</h2>
+          <p class="subtitle">Masuk untuk melanjutkan</p>
+          <form action="#" method="POST">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Masukkan Email Anda"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="password">Kata Sandi</label>
+              <div class="password-wrapper">
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Masukkan Kata Sandi Anda"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password"
+                  onclick="togglePassword()"
+                ></button>
+              </div>
+            </div>
+
+            <div class="forgot-password">
+              <a href="#">Lupa kata sandi</a>
+            </div>
+
+            <button href="index.html" type="submit" class="login-button">
+              Masuk
+            </button>
+
+            <div class="divider">
+              <span></span>
+              <p>Atau</p>
+              <span></span>
+            </div>
+
+            <button type="button" class="google-button">
+              <img
+                src="https://i.pinimg.com/1200x/45/20/dd/4520ddfc56208707045c56232e946f7f.jpg"
+                alt="Google"
+              />
+              <span>Masuk dengan akun google</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function togglePassword() {
+        const password = document.getElementById("password");
+
+        if (password.type === "password") {
+          password.type = "text";
+        } else {
+          password.type = "password";
+        }
+      }
+    </script>
+  </body>
+</html>
