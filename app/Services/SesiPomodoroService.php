@@ -231,7 +231,6 @@ class SesiPomodoroService
             $skor['DeskTime'] += 35;
         }
 
-        // Blok Flexible maksimal 25 menit, jadi metode yang lebih panjang tidak ditawarkan.
         if ($jenisPekerjaan === 'flexible') {
             foreach ($skor as $method => $nilai) {
                 if (self::METODE_POMODORO[$method]['focus_minutes'] > 25) {

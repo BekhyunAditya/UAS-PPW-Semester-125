@@ -11,7 +11,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Membuat akun mahasiswa contoh
         $user = User::firstOrCreate(
             ['email' => 'mahasiswa@example.com'],
             [
@@ -20,7 +19,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Membuat jadwal waktu luang mingguan
         $availabilities = [
             ['day_of_week' => 'Senin', 'start_time' => '15:00:00', 'end_time' => '17:00:00'],
             ['day_of_week' => 'Selasa', 'start_time' => '19:00:00', 'end_time' => '21:00:00'],
@@ -37,7 +35,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 3. Membuat contoh tugas
         $tasks = [
             [
                 'title' => 'Laporan Basis Data',

@@ -128,13 +128,6 @@ class KetersediaanService
         return $pengecualian ? (bool) $pengecualian->delete() : false;
     }
 
-    /* Menghasilkan slot kosong. Pengecualian tanggal selalu menggantikan
-     * seluruh pola mingguan pada tanggal tersebut.
-     *
-     * $blokTerpakai bernilai null berarti gunakan blok Berjalan/Selesai
-     * yang sudah tersimpan. Array eksplisit dipakai PenjadwalanService
-     * untuk menyertakan blok yang baru dibuat selama proses rebuild.
-     */
     public function ambilSlotHarian( int $userId, string $tanggal, ?array $blokTerpakai = null ): array {
         try {
             $tanggalObjek = new DateTimeImmutable($tanggal);
@@ -214,10 +207,6 @@ class KetersediaanService
 
         $blokTerpakai = ScheduleBlock::query()->where('user_id', $userId)->whereIn('block_status', ['Terjadwal', 'Berjalan', 'Selesai'])->get()
                         ->filter(function (ScheduleBlock $blok) use ($taskId): bool {
-                // Waktu dari blok aktif milik tugas yang sedang dinilai tetap
-                // dihitung sebagai kapasitas untuk tugas itu sendiri.
-                // Waktu yang sudah dialokasikan ke tugas yang sedang dinilai
-                // tetap menjadi bagian kapasitas tugas itu sendiri.
                 return $taskId === null || (string) $blok->task_id !== (string) $taskId;
             })->values()->all();
 

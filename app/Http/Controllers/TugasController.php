@@ -179,9 +179,6 @@ class TugasController extends Controller
             );
     }
 
-    /* Method internal tetap menghasilkan array agar DashboardController,
-     * JadwalController, dan SesiPomodoroController memiliki satu sumber data.
-     */
     public function ambilDataTugas(Request $request): array
     {
         $userId = $this->idPenggunaSaatIni($request);

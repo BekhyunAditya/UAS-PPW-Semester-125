@@ -14,7 +14,7 @@ class AutentikasiService
         $guard = Auth::guard('web');
 
 
-        $remember = (bool) ($data['remember'] ?? false); //pastikan remember sama dengan di form FE
+        $remember = (bool) ($data['remember'] ?? false); 
 
         if($remember) {
             $guard->setRememberDuration(self::DURASI_REMEMBER_ME);

@@ -144,7 +144,6 @@ class TugasService
         }
 
         if ($statusLama === self::STATUS_SELESAI) {
-            // Mengubah detail tugas selesai tidak otomatis membukanya kembali.
             $tugas->status = self::STATUS_SELESAI;
             $tugas->remaining_minutes = 0;
         } else {
@@ -248,8 +247,6 @@ class TugasService
 
         $tugas->remaining_minutes = max( 0, (int) $tugas->remaining_minutes - $durasiMenit );
 
-        // Sisa estimasi yang mencapai 0 tidak otomatis menandai tugas selesai.
-        // Pengguna tetap harus menandai penyelesaian tugas secara manual.
         $tugas->save();
         $tugas->refresh();
 

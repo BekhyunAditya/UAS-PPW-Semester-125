@@ -58,8 +58,6 @@ class PenjadwalanService
 
             $tugasAktif = Task::query()->where('user_id', $userId)->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '>', 0)->get();
 
-            // Hitung prioritas seluruh tugas terlebih dahulu agar tugas berprioritas
-            // lebih tinggi mendapatkan slot sebelum tugas dengan prioritas lebih rendah.
             foreach ($tugasAktif as $tugas) {
                 $tugas->status = 'Belum Terjadwal';
                 $this->penilaianTugasService->perbaruiPrioritas($tugas, $userId);
@@ -112,8 +110,6 @@ class PenjadwalanService
                     continue;
                 }
 
-                // Menit dari blok Flexible yang sedang berjalan sudah dipesan.
-                // Jangan membuat blok baru untuk menit yang sama ketika rebuild.
                 $sisaUntukDijadwalkan = max(0, $remaining - $alokasiBerjalan);
 
                 if ($sisaUntukDijadwalkan === 0) {
@@ -195,7 +191,6 @@ class PenjadwalanService
             }
 
             if ($blok->end_time <= $sekarang) {
-                // Jangan lepaskan blok yang masih memiliki sesi fokus aktif.
                 if (in_array((string) $blok->id, $idSesiBerjalan, true)) {
                     continue;
                 }
@@ -280,8 +275,6 @@ class PenjadwalanService
             $blok = $this->buatBlok($userId, $tugas, $mulai, $selesai);
             $blokBaru[] = $blok;
 
-            // Nilai balik tetap durasi fokus, sedangkan blok kalender
-            // turut menyediakan jeda 5 menit antar sesi Pomodoro.
             return $durasi;
         }
 
@@ -310,7 +303,6 @@ class PenjadwalanService
                 $sisa -= $durasi;
                 $terjadwal += $durasi;
 
-                // Jeda lima menit di antara blok fokus Flexible.
                 $mulai = $selesai->modify('+5 minutes');
             }
         }

@@ -15,7 +15,6 @@ class DashboardService
     {
         $sekarang = new DateTimeImmutable();
 
-        // Sinkronkan status blok sebelum membaca jadwal terdekat.
         $this->penjadwalanService->daftarJadwal($userId);
 
         $semuaTugas = $this->filterTugasService->daftarTugasTerfilter( $userId, $filter );

@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class Controller
 {
-    //mengambil informasi pengguna yang sedang login.
     protected function penggunaSaatIni(Request $request): ?array
     {
         $penggunaTerautentikasi = $request->user();
@@ -21,7 +20,6 @@ class Controller
             'email' => $penggunaTerautentikasi->email, ];
     }
 
-    // Mengambil ID pengguna yang sedang login.
     protected function idPenggunaSaatIni(Request $request): ?int
     {
         $penggunaTerautentikasi = $this->penggunaSaatIni($request);
