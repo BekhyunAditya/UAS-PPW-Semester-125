@@ -243,7 +243,7 @@ main{
     color: #EBDDE3;
 }
 
-.badge-available {
+.badge.tersedia{
     background-color: #DCFCE7;
     color: #166534;
 }
