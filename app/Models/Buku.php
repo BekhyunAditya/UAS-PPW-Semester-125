@@ -13,7 +13,7 @@ class Buku {
     }
 
     public function find(int $id): array|false {
-        $stmt = $this->db->prepare('SELECT * FROM buku WHERE ID_BUKU = ?');
+        $stmt = $this->db->prepare('SELECT b.*, k.NAMA_KATEGORI FROM buku b JOIN kategori k ON k.ID_KATEGORI = b.ID_KATEGORI WHERE b.ID_BUKU = ?');
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
