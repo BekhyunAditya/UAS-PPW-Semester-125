@@ -11,6 +11,7 @@ $databasePath = __DIR__ . '/petride.sqlite';
 $filesToRemove = [
     $databasePath . '-wal',
     $databasePath . '-shm',
+    $databasePath . '-journal',
     $databasePath,
 ];
 
@@ -39,3 +40,20 @@ foreach ($filesToRemove as $file) {
 echo "\nPrevious database files removed. Recreating an empty PetRide database...\n";
 
 require __DIR__ . '/setup.php';
+
+try {
+    $userCount = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+    $tokenCount = (int) $pdo->query('SELECT COUNT(*) FROM remember_tokens')->fetchColumn();
+
+    if ($userCount !== 0 || $tokenCount !== 0) {
+        throw new RuntimeException(
+            "The new database is not empty (users: {$userCount}, remember tokens: {$tokenCount})."
+        );
+    }
+
+    echo "Reset verification: 0 user accounts and 0 remember-me sessions found.\\n";
+    echo "Database ready: " . (realpath($databasePath) ?: $databasePath) . "\\n";
+} catch (Throwable $error) {
+    fwrite(STDERR, "Database reset verification failed: " . $error->getMessage() . "\\n");
+    exit(1);
+}
