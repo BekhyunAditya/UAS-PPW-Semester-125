@@ -15,6 +15,17 @@ class MidtransService
         $this->isProduction = (bool) config('services.midtrans.is_production');
     }
 
+    private function http()
+    {
+        $client = Http::withBasicAuth($this->serverKey, '')->acceptJson();
+
+        if (!$this->isProduction) {
+            $client = $client->withoutVerifying();
+        }
+
+        return $client;
+    }
+
     private function snapBaseUrl(): string
     {
         return $this->isProduction
@@ -39,8 +50,7 @@ class MidtransService
         }
 
         // Otentikasi Midtrans: Basic Auth, username = server key, password kosong.
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->acceptJson()
+        $response = $this->http()
             ->asJson()
             ->post($this->snapBaseUrl(), $params);
 
@@ -109,8 +119,7 @@ class MidtransService
             return null;
         }
 
-        $response = Http::withBasicAuth($this->serverKey, '')
-            ->acceptJson()
+        $response = $this->http()
             ->get($this->apiBaseUrl() . '/v2/' . $orderId . '/status');
 
         if ($response->failed()) {
