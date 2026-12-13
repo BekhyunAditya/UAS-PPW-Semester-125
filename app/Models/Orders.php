@@ -15,7 +15,8 @@ class Orders extends Model
 
     protected $fillable = [
         'id_order', 'id_user', 'order_type', 'fulfillment_method',
-        'delivery_address', 'status', 'payment_status', 'payment_method',
+        'delivery_address', 'recipient_name', 'recipient_phone',
+        'status', 'payment_status', 'payment_method',
         'total_price', 'shipping_cost', 'order_date',
     ];
 

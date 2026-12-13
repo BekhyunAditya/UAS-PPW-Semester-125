@@ -127,17 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setText('detailTglBeli', data.date);
         renderProductRows('detailProductList', data.items);
 
+        // ---- Info pengiriman: nama penerima & alamat terpisah ----
+        const phone = (data.recipient_phone && data.recipient_phone !== '-') ? ' · ' + data.recipient_phone : '';
+        setText('detailRecipientName', data.recipient_name + phone);
         setText('detailCourier', data.courier);
-        setText('detailTrackingNo', data.tracking_no);
+        setText('detailTrackingNo', data.tracking_no);   // auto untuk pengiriman, '-' untuk pickup
 
         const addrEl = document.getElementById('detailAddress');
-        if (addrEl) {
-            addrEl.innerHTML = `
-                <strong>${data.recipient_name}</strong><br>
-                ${data.recipient_phone}<br>
-                ${data.shipping_addr}
-            `;
-        }
+        if (addrEl) addrEl.textContent = data.shipping_addr;   // alamat saja; pickup = '-'
 
         setText('detailPaymentMethod', data.payment_method);
         setText('detailSubtotal', data.subtotal);
@@ -172,6 +169,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.lacak-step-time').forEach((el) => {
             el.textContent = data.short_date;
         });
+
+        // ---- Progress pesanan: 4 tahap, +25% per tahap ----
+        const progress = (typeof data.progress !== 'undefined') ? data.progress : 25;
+        const bar = document.getElementById('lacakProgressBar');
+        const txt = document.getElementById('lacakProgressText');
+        if (bar) bar.style.width = progress + '%';
+        if (txt) txt.textContent = progress + '%';
 
         modalDetail?.classList.remove('show');
         modalLacak?.classList.add('show');

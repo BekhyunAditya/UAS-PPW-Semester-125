@@ -388,13 +388,13 @@
                     gift_count:      meta.giftCardCount || 0,
                     gift_total:      meta.giftCardTotal || 0,
                     shipping_cost:   meta.shippingCost || 0,
-                    delivery_method: meta.deliveryMethod || 'delivery',
+                    delivery_method: document.querySelector('input[name="delivery-method"]:checked')?.value || meta.deliveryMethod || 'delivery',
                     address:         meta.address || '',
-                    recipient_name:  meta.recipientName || '',
-                    recipient_phone: meta.recipientPhone || '',
-                    delivery_date:   meta.date || '',
-                    delivery_time:   meta.time || '',
-                    courier_note:    meta.courierNote || '',
+                    recipient_name:  document.getElementById('recipient-name')?.value.trim() || meta.recipientName || '',
+                    recipient_phone: document.getElementById('recipient-phone')?.value.trim() || meta.recipientPhone || '',
+                    delivery_date:   document.getElementById('delivery-date')?.value || meta.date || '',
+                    delivery_time:   document.getElementById('delivery-time')?.value || meta.time || '',
+                    courier_note:    document.getElementById('courier-note')?.value.trim() || meta.courierNote || '',
                 };
                 for (const [k, v] of Object.entries(metaFields)) {
                     const inp = document.createElement('input');
