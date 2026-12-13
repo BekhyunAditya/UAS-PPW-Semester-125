@@ -1,0 +1,1129 @@
+{
+  "info": {
+    "_postman_id": "fb5c66c7-89d0-4a98-b67e-42b7e7860790",
+    "name": "TripStay API v1 - UAS Test Suite",
+    "description": "Koleksi uji regresi dan integrasi REST API TripStay v1 (skenario positif dan negatif 401/403/404/422) untuk evaluasi UAS PPW & Basis Data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "createdAt": "2026-12-13T15:54:09.000Z",
+    "updatedAt": "2026-12-13T15:54:10.000Z",
+    "lastUpdatedBy": "56551304",
+    "uid": "56551304-fb5c66c7-89d0-4a98-b67e-42b7e7860790"
+  },
+  "item": [
+    {
+      "name": "01. [Public] Health Check",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('API health success and service name match', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.service).to.eql('tripstay-api');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "8fd734b5-9531-41ed-baa2-b1ad8ebb862f",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-8fd734b5-9531-41ed-baa2-b1ad8ebb862f"
+    },
+    {
+      "name": "02. [Public] List 38 Provinsi",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Returns all 38 Indonesian provinces', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data).to.be.an('array').with.lengthOf(38);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "8aa42178-33e4-4d7b-8980-5bbb111d9e7b",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/regions",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "regions"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-8aa42178-33e4-4d7b-8980-5bbb111d9e7b"
+    },
+    {
+      "name": "03. [Public] List Villa & Hotel",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Returns non-empty villa & hotel catalog', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data).to.be.an('array').and.not.be.empty;",
+              "});",
+              "if (res.data && res.data.length > 0) {",
+              "    pm.environment.set('sample_villa_id', String(res.data[0].id));",
+              "    pm.environment.set('sample_room_id', String(res.data[0].default_room_id));",
+              "}"
+            ]
+          }
+        }
+      ],
+      "id": "0c4340c2-c38a-41d1-a19f-a71d34a40919",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/villas",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "villas"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-0c4340c2-c38a-41d1-a19f-a71d34a40919"
+    },
+    {
+      "name": "04. [Public] Detail Villa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Villa detail includes rooms array', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(String(res.data.id)).to.eql(String(pm.environment.get('sample_villa_id')));",
+              "    pm.expect(res.data.rooms).to.be.an('array').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "0e579d0b-4044-4bac-9076-73984999bd6a",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/villas/{{sample_villa_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "villas",
+            "{{sample_villa_id}}"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-0e579d0b-4044-4bac-9076-73984999bd6a"
+    },
+    {
+      "name": "05. [Public] Check Room Availability",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Room is available for 2 nights in target window', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.available).to.eql(true);",
+              "    pm.expect(res.data.total_nights).to.eql(2);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "0f75faeb-a4f9-4e81-b4c9-5b18b62bf361",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/rooms/{{sample_room_id}}/availability?check_in=2027-08-10&check_out=2027-08-12",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "rooms",
+            "{{sample_room_id}}",
+            "availability"
+          ],
+          "query": [
+            {
+              "key": "check_in",
+              "value": "2027-08-10"
+            },
+            {
+              "key": "check_out",
+              "value": "2027-08-12"
+            }
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-0f75faeb-a4f9-4e81-b4c9-5b18b62bf361"
+    },
+    {
+      "name": "06. [Public] List Destinasi Wisata",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Returns non-empty wisata destinations', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data).to.be.an('array').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "840ade40-da9e-4b5d-9e58-dbcdbff875ad",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/wisata",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "wisata"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-840ade40-da9e-4b5d-9e58-dbcdbff875ad"
+    },
+    {
+      "name": "07. [Public] Validate Voucher (Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Voucher SINGGAH25 calculates discount properly', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.discount_amount).to.be.above(0);",
+              "    pm.expect(res.data.final_total).to.be.below(1500000);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "f7ceafcc-bb6e-4e75-8a78-7b7db7948845",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"SINGGAH25\",\"subtotal\":1500000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/vouchers/validate",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "vouchers",
+            "validate"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-f7ceafcc-bb6e-4e75-8a78-7b7db7948845"
+    },
+    {
+      "name": "08. [Negative] Validate Voucher Tidak Ditemukan (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404', function () { pm.response.to.have.status(404); });",
+              "const res = pm.response.json();",
+              "pm.test('Unknown voucher returns success false', function () {",
+              "    pm.expect(res.success).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "96aa4dde-f02c-4a50-a9d4-8bd9f1673bd4",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"TIDAKADA999\",\"subtotal\":1500000}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/vouchers/validate",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "vouchers",
+            "validate"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-96aa4dde-f02c-4a50-a9d4-8bd9f1673bd4"
+    },
+    {
+      "name": "09. [Auth] Login Customer (Valid)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Customer login returns Bearer token and role', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.token).to.be.a('string').and.not.be.empty;",
+              "    pm.expect(res.data.role).to.eql('Customer');",
+              "});",
+              "pm.environment.set('customer_token', res.data.token);"
+            ]
+          }
+        }
+      ],
+      "id": "81aaa789-4dbc-450c-ad9e-7af4b9a0b476",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{customer_email}}\",\"password\":\"{{demo_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-81aaa789-4dbc-450c-ad9e-7af4b9a0b476"
+    },
+    {
+      "name": "10. [Auth] Get Current Profile",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Profile email matches logged in customer', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.user.email).to.eql(pm.environment.get('customer_email'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "2cd5dedd-4a65-4a6e-98eb-56ad21ebe707",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/auth/me",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-2cd5dedd-4a65-4a6e-98eb-56ad21ebe707"
+    },
+    {
+      "name": "11. [Negative] Login Password Salah (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401', function () { pm.response.to.have.status(401); });",
+              "const res = pm.response.json();",
+              "pm.test('Wrong password rejected cleanly', function () {",
+              "    pm.expect(res.success).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "bc9b3695-ad3b-4082-8207-1b47935e1b7e",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{customer_email}}\",\"password\":\"password_salah_123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-bc9b3695-ad3b-4082-8207-1b47935e1b7e"
+    },
+    {
+      "name": "12. [Negative] Akses Bookings Tanpa Token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 401 when unauthenticated', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "id": "1e2283eb-56dc-4d41-9403-7bd6c709a3d2",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/bookings",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bookings"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-1e2283eb-56dc-4d41-9403-7bd6c709a3d2"
+    },
+    {
+      "name": "13. [Booking] Create Villa Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "const res = pm.response.json();",
+              "pm.test('Booking created with pending status and total_price > 0', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.id).to.be.a('number');",
+              "    pm.expect(res.data.status).to.eql('pending');",
+              "    pm.expect(Number(res.data.total_price)).to.be.above(0);",
+              "});",
+              "pm.environment.set('created_booking_id', String(res.data.id));",
+              "pm.environment.set('created_booking_code', String(res.data.booking_code));"
+            ]
+          }
+        }
+      ],
+      "id": "b87f136a-de6b-43af-bbb6-5a769d5ae206",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"item_type\":\"villa\",\"room_id\":{{sample_room_id}},\"check_in\":\"2027-08-10\",\"check_out\":\"2027-08-12\",\"guests\":2,\"notes\":\"Postman automated test\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/bookings",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bookings"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-b87f136a-de6b-43af-bbb6-5a769d5ae206"
+    },
+    {
+      "name": "14. [Negative] Double Booking Tanggal Bentrok (422)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 422 for overlapping dates', function () { pm.response.to.have.status(422); });",
+              "const res = pm.response.json();",
+              "pm.test('Double booking conflict rejected', function () {",
+              "    pm.expect(res.success).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "95457a80-80a0-4800-bcd6-d9d54f8594b3",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"item_type\":\"villa\",\"room_id\":{{sample_room_id}},\"check_in\":\"2027-08-10\",\"check_out\":\"2027-08-12\",\"guests\":2,\"notes\":\"Duplicate conflict check\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/bookings",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bookings"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-95457a80-80a0-4800-bcd6-d9d54f8594b3"
+    },
+    {
+      "name": "15. [Payment] Create Midtrans Snap Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+              "const res = pm.response.json();",
+              "pm.test('Midtrans Snap token and redirect_url returned', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.snap_token).to.be.a('string').and.not.be.empty;",
+              "    pm.expect(res.data.redirect_url).to.include('midtrans');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "6ff95a0c-1082-4f2c-9b8a-0e49b9915a03",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"booking_id\":{{created_booking_id}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/payments/snap",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "payments",
+            "snap"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-6ff95a0c-1082-4f2c-9b8a-0e49b9915a03"
+    },
+    {
+      "name": "16. [Payment] Get Payment By Booking",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Payment record matches created booking', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(String(res.data.booking_id)).to.eql(String(pm.environment.get('created_booking_id')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "82f881b2-eff6-4422-bcc3-bb6d18485959",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/payments/booking/{{created_booking_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "payments",
+            "booking",
+            "{{created_booking_id}}"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-82f881b2-eff6-4422-bcc3-bb6d18485959"
+    },
+    {
+      "name": "17. [Booking] Cancel Test Booking (Cleanup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Test booking cancelled cleanly', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.status).to.eql('cancelled');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "76f1c0c8-5984-4d96-abb3-54c6be6df466",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/bookings/{{created_booking_id}}/cancel",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "bookings",
+            "{{created_booking_id}}",
+            "cancel"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-76f1c0c8-5984-4d96-abb3-54c6be6df466"
+    },
+    {
+      "name": "18. [Negative] Customer Akses Admin Dashboard (403)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 403 for non-admin customer', function () { pm.response.to.have.status(403); });",
+              "const res = pm.response.json();",
+              "pm.test('Forbidden payload returns success false', function () {",
+              "    pm.expect(res.success).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "55989262-cceb-4c0c-aa09-d750871996d4",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customer_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/dashboard",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "dashboard"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-55989262-cceb-4c0c-aa09-d750871996d4"
+    },
+    {
+      "name": "19. [Partner] Login Partner",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Partner login returns Bearer token and Partner role', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.role).to.eql('Partner');",
+              "    pm.expect(res.data.token).to.be.a('string').and.not.be.empty;",
+              "});",
+              "pm.environment.set('partner_token', res.data.token);"
+            ]
+          }
+        }
+      ],
+      "id": "9fcccbb5-cb3e-4a26-9a3f-4b907f205be0",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{partner_email}}\",\"password\":\"{{demo_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-9fcccbb5-cb3e-4a26-9a3f-4b907f205be0"
+    },
+    {
+      "name": "20. [Partner] List Destinasi Wisata Mitra",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Partner wisata returns array cleanly', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "bb0507b9-edb5-4508-9fff-baea5b2b1bd8",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{partner_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/partner/wisata",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "partner",
+            "wisata"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-bb0507b9-edb5-4508-9fff-baea5b2b1bd8"
+    },
+    {
+      "name": "21. [Admin] Login Super Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Super Admin login returns Bearer token and Super_Admin role', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.role).to.eql('Super_Admin');",
+              "    pm.expect(res.data.token).to.be.a('string').and.not.be.empty;",
+              "});",
+              "pm.environment.set('admin_token', res.data.token);"
+            ]
+          }
+        }
+      ],
+      "id": "1b3eed3f-4126-4827-b952-b450c24ae385",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{admin_email}}\",\"password\":\"{{demo_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-1b3eed3f-4126-4827-b952-b450c24ae385"
+    },
+    {
+      "name": "22. [Admin] System Status & Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "const res = pm.response.json();",
+              "pm.test('Database connected and Midtrans server key configured', function () {",
+              "    pm.expect(res.success).to.eql(true);",
+              "    pm.expect(res.data.database.connected).to.eql(true);",
+              "    pm.expect(res.data.midtrans.server_key_configured).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "id": "17248d28-5dee-4015-8394-ddbc1cd0bbea",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/admin/system-status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "admin",
+            "system-status"
+          ]
+        }
+      },
+      "response": [],
+      "createdAt": "2026-12-13T15:54:10.000Z",
+      "updatedAt": "2026-12-13T15:54:10.000Z",
+      "uid": "56551304-17248d28-5dee-4015-8394-ddbc1cd0bbea"
+    }
+  ]
+}
