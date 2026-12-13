@@ -28,50 +28,7 @@
         ><button data-filter="Dikembalikan">Selesai (1)</button>
       </div>
       <div style="overflow-x: auto">
-        <table>
-          <tr>
-            <th>ID / buku</th>
-            <th>Jatuh tempo</th>
-            <th>Status</th>
-            <th>Tindakan</th>
-          </tr>
-          <tr data-status="Aktif">
-            <td><strong>Laskar Pelangi</strong><br />PJM-026</td>
-            <td>24 Nov 2026</td>
-            <td>Aktif</td>
-            <td>
-              <a href="pengembalian.html">Kembalikan</a> /
-              <a href="perpanjang.html">Perpanjang</a>
-            </td>
-          </tr>
-          <tr data-status="Aktif">
-            <td><strong>Bumi Manusia</strong><br />PJM-025</td>
-            <td>28 Nov 2026</td>
-            <td>Aktif</td>
-            <td>
-              <a href="pengembalian.html">Kembalikan</a> /
-              <a href="perpanjang.html">Perpanjang</a>
-            </td>
-          </tr>
-          <tr data-status="Menunggu">
-            <td><strong>Filosofi Teras</strong><br />PJM-027</td>
-            <td>Belum ditentukan</td>
-            <td>Menunggu</td>
-            <td>
-              <a
-                href="#"
-                data-toast="Pengajuan PJM-027 menunggu pemeriksaan petugas."
-                >Lihat pengajuan</a
-              >
-            </td>
-          </tr>
-          <tr data-status="Dikembalikan">
-            <td><strong>Negeri 5 Menara</strong><br />PJM-020</td>
-            <td>12 Nov 2026</td>
-            <td>Dikembalikan</td>
-            <td><a href="status-pengembalian.html">Lihat pengembalian</a></td>
-          </tr>
-        </table>
+        <table><thead><tr><th>ID / buku</th><th>Jatuh tempo</th><th>Status</th><th>Tindakan</th></tr></thead><tbody id="riwayatPinjam"><tr><td colspan="4">Memuat riwayat...</td></tr></tbody></table>
       </div>
       <div class="note">
         Pengajuan PJM-027 sudah terkirim dan menunggu pemeriksaan petugas. Cek

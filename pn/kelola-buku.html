@@ -28,62 +28,9 @@
         <a class="btn" href="form-buku.html">+ Tambah buku</a>
       </div>
       <div style="overflow-x: auto">
-        <table>
-          <tr>
-            <th>Judul buku</th>
-            <th>Penulis</th>
-            <th>Kategori</th>
-            <th>Stok</th>
-            <th>Tindakan</th>
-          </tr>
-          <tr>
-            <td>Laskar Pelangi</td>
-            <td>Andrea Hirata</td>
-            <td>Fiksi</td>
-            <td>5</td>
-            <td>
-              <a href="form-buku.html">Ubah</a
-              ><span data-admin>
-                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
-              >
-            </td>
-          </tr>
-          <tr>
-            <td>Bumi Manusia</td>
-            <td>Pramoedya A. Toer</td>
-            <td>Sejarah</td>
-            <td>3</td>
-            <td>
-              <a href="form-buku.html">Ubah</a
-              ><span data-admin>
-                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
-              >
-            </td>
-          </tr>
-          <tr>
-            <td>Filosofi Teras</td>
-            <td>Henry Manampiring</td>
-            <td>Pengembangan diri</td>
-            <td>7</td>
-            <td>
-              <a href="form-buku.html">Ubah</a
-              ><span data-admin>
-                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
-              >
-            </td>
-          </tr>
-          <tr>
-            <td>Negeri 5 Menara</td>
-            <td>Ahmad Fuadi</td>
-            <td>Fiksi</td>
-            <td>4</td>
-            <td>
-              <a href="form-buku.html">Ubah</a
-              ><span data-admin>
-                / <a href="#" data-confirm="Hapus buku ini?">Hapus</a></span
-              >
-            </td>
-          </tr>
+        <table id="tableBuku">
+          <thead><tr><th>Judul buku</th><th>Penulis</th><th>Kategori</th><th>Stok</th><th>Tindakan</th></tr></thead>
+          <tbody id="daftarBuku"><tr><td colspan="5">Memuat data buku...</td></tr></tbody>
         </table>
       </div>
       <p class="sub" data-petugas>Petugas tidak dapat menghapus buku.</p>

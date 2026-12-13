@@ -25,47 +25,41 @@
     <main>
       <h1>Tambah / ubah buku</h1>
       <p class="sub">Struktur isian mengikuti data Buku pada ERD.</p>
-      <form data-demo="Data buku disimpan.">
+      <form id="formBuku">
         <div class="grid g2">
           <div>
             <label for="j">Judul buku</label
-            ><input id="j" type="text" placeholder="" value="Laskar Pelangi" />
+            ><input id="j" type="text" placeholder="Judul buku" required />
           </div>
           <div>
             <label for="pn">Penulis buku</label
-            ><input id="pn" type="text" placeholder="" value="Andrea Hirata" />
+            ><input id="pn" type="text" placeholder="Penulis" />
           </div>
           <div>
             <label for="pb">Penerbit buku</label
             ><input
               id="pb"
               type="text"
-              placeholder=""
-              value="Bentang Pustaka"
+              placeholder="Penerbit"
             />
           </div>
           <div>
             <label for="th">Tahun terbit</label
-            ><input id="th" type="number" placeholder="" value="2005" />
+            ><input id="th" type="number" placeholder="Tahun terbit" />
           </div>
           <div>
             <label>Kategori</label
-            ><select>
-              <option>Fiksi</option>
-              <option>Pendidikan</option>
-              <option>Sejarah</option>
-              <option>Pengembangan diri</option>
-            </select>
+            ><select id="kategori" required></select>
           </div>
           <div>
             <label for="gn">Genre buku</label
-            ><input id="gn" type="text" placeholder="" value="Novel" />
+            ><input id="gn" type="text" placeholder="Genre buku" />
           </div>
           <div>
             <label for="st">Stok buku</label
-            ><input id="st" type="number" placeholder="" value="5" />
+            ><input id="st" type="number" min="0" placeholder="Stok" value="0" required />
           </div>
-          <p>ID buku: BK-001<br />Dibuat otomatis untuk data baru.</p>
+          <p id="formMsg" class="err"></p>
         </div>
         <div class="row">
           <a class="btn o" href="kelola-buku.html">Batal</a

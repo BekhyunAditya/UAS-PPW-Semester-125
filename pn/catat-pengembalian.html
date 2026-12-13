@@ -23,42 +23,15 @@
       ><a href="#" data-logout>Keluar</a>
     </nav>
     <main>
-      <h1>Catat pengembalian buku</h1>
-      <p class="sub"></p>
-      <div class="row" style="margin: 0">
-        <input style="flex: 1" placeholder="PJM-018" value="PJM-018" /><button
-          class="btn"
-        >
-          Cari peminjaman
-        </button>
+      <h1>Permintaan pengembalian</h1>
+      <p class="sub">Periksa buku fisik yang sudah diterima, lalu konfirmasi pengembalian untuk memperbarui status dan stok.</p>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Peminjaman</th><th>Anggota</th><th>Judul buku</th><th>Jatuh tempo</th><th>Tanggal pengajuan</th><th>Tindakan</th></tr></thead>
+          <tbody id="daftarPengembalianMenunggu"><tr><td colspan="6">Memuat permintaan pengembalian...</td></tr></tbody>
+        </table>
       </div>
-      <div class="card" style="margin-top: 20px">
-        <h2>PJM-018 · Rani Putri</h2>
-        <p>
-          Buku: Laut Bercerita<br />Jatuh tempo: 10 November 2026<br />Terlambat:
-          4 hari
-        </p>
-      </div>
-      <div class="grid g2">
-        <div>
-          <label for="tk">Tanggal pengembalian</label
-          ><input id="tk" type="text" placeholder="" value="14 November 2026" />
-        </div>
-        <div>
-          <label for="dn">Denda (Rp1.000/hari)</label
-          ><input id="dn" type="text" placeholder="" value="Rp4.000" />
-        </div>
-      </div>
-      <p>
-        Konfirmasi: buku fisik sudah diterima dan data pengembalian sudah
-        diperiksa.
-      </p>
-      <div class="row">
-        <a class="btn o" href="dashboard-petugas.html">Batal</a
-        ><button class="btn" data-toast="Pengembalian dicatat." data-petugas>
-          Catat pengembalian
-        </button>
-      </div>
+      <p class="note">Konfirmasi hanya dilakukan setelah petugas menerima dan memeriksa buku secara fisik. Stok buku akan bertambah setelah konfirmasi berhasil.</p>
     </main>
     <script src="assets/app.js"></script>
   </body>
