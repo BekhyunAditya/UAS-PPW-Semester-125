@@ -7,12 +7,9 @@ use App\Http\Controllers\LapanganController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman publik boleh dibuka tanpa login.
 Route::get('/', [PageController::class, 'beranda'])->name('home');
 Route::get('/pilih-lapangan', [PageController::class, 'pilihLapangan'])->name('pilih-lapangan');
 
-// Halaman booking HARUS login dulu.
-// Kalau belum login, middleware cek.login melempar ke /login
 Route::middleware('cek.login')->group(function () {
     Route::get('/form-booking', [PageController::class, 'formBooking'])->name('form-booking');
     Route::get('/pembayaran/{id_booking}', [PageController::class, 'pembayaran'])->name('pembayaran.show');
@@ -20,21 +17,18 @@ Route::middleware('cek.login')->group(function () {
     Route::get('/pesanan', [PageController::class, 'pesanan'])->name('pesanan');
 });
 
-// Autentikasi pelanggan (tabel user).
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// CRUD lapangan & booking HANYA untuk admin.
 Route::middleware('cek.admin')->group(function () {
     Route::resource('lapangan', LapanganController::class);
     Route::resource('booking', BookingController::class);
     
 });
 
-// Panel Admin terintegrasi dengan database + autentikasi tabel admin.
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminController::class, 'showLogin'])->name('login');
     Route::post('/login', [AdminController::class, 'login'])->name('login.post');

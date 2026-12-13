@@ -6,13 +6,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke
 a{text-decoration:none;color:inherit}
 img[src=""],img:not([src]){display:none}
 
-/* ===== Navigasi halaman (tanpa JS) ===== */
 .page{display:none;min-height:100vh}
 #dashboard{display:flex}
 .page:target{display:flex}
 body:has(.page:target) #dashboard:not(:target){display:none}
 
-/* ===== Sidebar ===== */
 .sidebar{width:210px;background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:28px 14px 22px;position:sticky;top:0;height:100vh;flex-shrink:0}
 .brand{text-align:center;margin-bottom:34px}
 .logo{width:64px;height:64px;border-radius:50%;margin:0 auto 6px;border:2px dashed rgba(255,255,255,.45);overflow:hidden;display:flex;align-items:center;justify-content:center}
@@ -29,7 +27,6 @@ body:has(.page:target) #dashboard:not(:target){display:none}
 .side-bottom .row{display:flex;align-items:center;gap:12px;padding:9px 12px;font-size:12.5px;font-weight:500}
 .side-bottom .row .chev{margin-left:auto;width:14px;height:14px}
 
-/* ===== Main ===== */
 .main{flex:1;min-width:0;padding:22px 32px 30px}
 .topbar{display:flex;align-items:center;gap:16px;margin-bottom:22px}
 .search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:9px 16px;width:min(100%,380px);color:var(--blue)}
@@ -45,7 +42,6 @@ body:has(.page:target) #dashboard:not(:target){display:none}
 .head h1 svg{width:28px;height:28px;color:var(--navy)}
 .head p{font-size:13px;color:var(--blue);margin-top:2px}
 
-/* ===== Kartu statistik ===== */
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
 .stat{background:var(--card);border-radius:14px;padding:16px 18px;display:flex;align-items:center;gap:14px;color:inherit}
 a.stat:hover{background:#d8e3f8}
@@ -53,7 +49,6 @@ a.stat:hover{background:#d8e3f8}
 .stat b{display:block;font-size:20px;font-weight:600;color:var(--navy);line-height:1.2}
 .stat span{font-size:11px;color:var(--ink)}
 
-/* ===== Panel ===== */
 .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .panel-title{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;color:var(--navy);margin-bottom:10px}
 .panel-title svg{width:20px;height:20px}
@@ -64,7 +59,6 @@ a.stat:hover{background:#d8e3f8}
 .sport svg{width:28px;height:28px;color:var(--navy)}
 .sport b{margin-left:auto;font-weight:400}
 
-/* ===== Tabel ===== */
 .tbl{width:100%;border-collapse:collapse;font-size:12px}
 .tbl th{font-weight:600;color:var(--navy);padding:10px 8px;text-align:center;background:var(--card)}
 .tbl td{padding:10px 8px;text-align:center;border-top:1px solid #edf1fa}
@@ -82,13 +76,11 @@ a.stat:hover{background:#d8e3f8}
 .btn-main svg{width:16px;height:16px}
 .btn-main:hover{background:var(--navy2)}
 
-/* ===== Ringkasan pendapatan ===== */
 .income{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .inc{background:var(--card);border-radius:10px;text-align:center;padding:10px 6px}
 .inc small{display:block;font-size:11px;color:var(--ink)}
 .inc b{font-size:16px;font-weight:600;color:var(--navy)}
 
-/* ===== Filter ===== */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .fl{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:11px;font-weight:500;color:var(--navy)}
 .fl svg{width:14px;height:14px}
@@ -98,19 +90,16 @@ a.stat:hover{background:#d8e3f8}
 .fl.grow input{width:100%}
 .filters .btn-main{padding:8px 16px;font-size:11.5px}
 
-/* ===== Foto lapangan ===== */
 .thumb{width:56px;height:34px;border-radius:4px;display:block;margin:0 auto;background:#dbe5f7;border:1px dashed #a9bfea;overflow:hidden}
 .thumb:has(img:not([src=""])){border:0}
 .thumb img{width:100%;height:100%;object-fit:cover}
 
-/* ===== Paginasi ===== */
 .pager{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:22px;font-size:12px}
 .pager a{min-width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px}
 .pager a.sq{border:1px solid #a9bfea;background:#fff;color:var(--navy)}
 .pager a.cur{background:var(--navy);color:#fff}
 .pager svg{width:14px;height:14px}
 
-/* ===== Data pengguna ===== */
 .split{display:grid;grid-template-columns:1.55fr 1fr;gap:0}
 .split>div:first-child{padding-right:28px;border-right:1px solid var(--line)}
 .split>div:last-child{padding-left:28px}
@@ -125,11 +114,9 @@ a.stat:hover{background:#d8e3f8}
 .inc2 .inc b{font-size:16px}
 .tbl.sm{font-size:10.5px}
 
-/* ===== Responsif ===== */
 @media(max-width:1100px){.stats,.income{grid-template-columns:repeat(2,1fr)}.two,.split{grid-template-columns:1fr}.split>div:first-child{padding:0 0 24px;border:0}.split>div:last-child{padding:0}}
 @media(max-width:700px){.sidebar{width:68px;padding:20px 8px}.brand h2,.brand small,.menu a span,.side-bottom span,.side-bottom .chev{display:none}.logo{width:44px;height:44px}.menu a,.side-bottom .row{justify-content:center;padding:11px 0}.main{padding:16px}.stats,.income,.stats3{grid-template-columns:1fr}.head{flex-direction:column}}
 
-/* ===== Edit & Hapus lapangan (tanpa JS) ===== */
 .st{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 body{counter-reset:cAll cOk cBk cMt}
 .i-x:not(:checked){counter-increment:cAll}

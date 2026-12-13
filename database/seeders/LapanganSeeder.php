@@ -9,9 +9,7 @@ class LapanganSeeder extends Seeder
 {
     public function run(): void
     {
-        // id_jenis: JO001 = Futsal, JO002 = Badminton, JO003 = Padel, JO004 = Mini Soccer
-        // Harga mengikuti contoh yang sudah disepakati; lokasi "Cabang 1/2"
-        // hanya data demo — ganti dengan lokasi asli saat data final.
+
         DB::table('lapangan')->insert([
             ['id_lapangan' => 'LP001', 'id_jenis' => 'JO001', 'nama_lapangan' => 'Lapangan Futsal A', 'harga_per_jam' => 150000, 'lokasi' => 'Cabang 1', 'status' => 'tersedia'],
             ['id_lapangan' => 'LP002', 'id_jenis' => 'JO001', 'nama_lapangan' => 'Lapangan Futsal B', 'harga_per_jam' => 150000, 'lokasi' => 'Cabang 2', 'status' => 'tersedia'],

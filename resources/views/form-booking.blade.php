@@ -32,7 +32,6 @@
         padding: 0 40px 60px
     }
 
-    /* HEADER */
     .booking-page .back {
         display: inline-block;
         margin: 28px 0 0 24px;
@@ -57,7 +56,6 @@
         margin: 12px 0 8px 18px
     }
 
-    /* CARD LAPANGAN */
     .booking-page .card {
         display: flex;
         background: var(--gray-bg);
@@ -99,7 +97,6 @@
         height: 26px
     }
 
-    /* SECTION */
     .booking-page .section {
         display: flex;
         gap: 18px;
@@ -149,7 +146,6 @@
         border-color: var(--blue)
     }
 
-    /* SLOT JAM */
     .booking-page .slots {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -204,7 +200,6 @@
         color: var(--blue)
     }
 
-    /* PESAN ERROR */
     .booking-page .error {
         display: none;
         margin: 18px 10px 0 26px;
@@ -221,7 +216,6 @@
         display: block
     }
 
-    /* TOTAL & BUTTON */
     .booking-page .total {
         display: flex;
         justify-content: space-between;

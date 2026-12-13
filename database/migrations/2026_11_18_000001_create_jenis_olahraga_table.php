@@ -4,8 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Tabel jenis_olahraga — sama persis dengan ERD db_mainyuk:
-// id_jenis varchar(5) PK, nama_jenis varchar(30), deskripsi text.
 return new class extends Migration
 {
     public function up(): void

@@ -4,10 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Tabel lapangan — sama persis dengan ERD db_mainyuk:
-// id_lapangan varchar(5) PK, id_jenis varchar(5) FK,
-// nama_lapangan varchar(50), harga_per_jam int,
-// lokasi varchar(255), status varchar(25).
 return new class extends Migration
 {
     public function up(): void

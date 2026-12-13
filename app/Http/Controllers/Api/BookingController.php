@@ -17,9 +17,6 @@ class BookingController extends Controller
     {
     }
 
-    /**
-     * GET /api/booking?status=Menunggu&limit=10&page=1
-     */
     public function index(Request $request): JsonResponse
     {
         $query = Booking::with(['user', 'lapangan.jenisOlahraga', 'latestPembayaran'])
@@ -53,9 +50,6 @@ class BookingController extends Controller
         ], 200);
     }
 
-    /**
-     * POST /api/booking
-     */
     public function store(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -114,9 +108,6 @@ class BookingController extends Controller
         ], 201);
     }
 
-    /**
-     * PATCH /api/booking/{id}
-     */
     public function updateStatus(Request $request, string $id): JsonResponse
     {
         $booking = Booking::find($id);
@@ -142,7 +133,6 @@ class BookingController extends Controller
 
         $statusBaru = $validator->validated()['status'];
 
-        // Kalau sebelumnya Dibatalkan lalu diaktifkan lagi, cek bentrok dulu.
         if ($booking->status === 'Dibatalkan' && $statusBaru !== 'Dibatalkan') {
             $tanggal = Carbon::parse($booking->tanggal)->format('Y-m-d');
 

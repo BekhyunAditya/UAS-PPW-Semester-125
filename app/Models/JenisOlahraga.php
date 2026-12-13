@@ -24,7 +24,6 @@ class JenisOlahraga extends Model
         'deskripsi',
     ];
 
-    // Satu jenis olahraga punya banyak lapangan.
     public function lapangan(): HasMany
     {
         return $this->hasMany(Lapangan::class, 'id_jenis', 'id_jenis');

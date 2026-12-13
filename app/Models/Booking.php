@@ -35,13 +35,11 @@ class Booking extends Model
         'tanggal' => 'date',
     ];
 
-    // Satu booking milik satu user (pelanggan).
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
-    // ...dan satu lapangan.
     public function lapangan(): BelongsTo
     {
         return $this->belongsTo(Lapangan::class, 'id_lapangan', 'id_lapangan');

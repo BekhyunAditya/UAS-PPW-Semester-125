@@ -9,9 +9,7 @@ class BookingSeeder extends Seeder
 {
     public function run(): void
     {
-        // Contoh booking yang sudah disepakati: Andi (U0001) booking
-        // Lapangan Futsal A (LP001) tanggal 2026-11-20 jam 19.00-20.00.
-        // total_harga = 1 jam x Rp150.000 = Rp150.000.
+
         DB::table('booking')->insert([
             [
                 'id_booking' => 'BK001',

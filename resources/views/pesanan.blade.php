@@ -42,7 +42,6 @@
     <script>
     const API_BOOKING_URL = "{{ url('/api/booking') }}";
     const PAYMENT_BASE_URL = "{{ url('/pembayaran') }}";
-    // Riwayat hanya untuk akun yang sedang login.
     const ID_USER = @json($loggedInUser['id_user'] ?? null);
 
     const chips = document.querySelectorAll(".chip");

@@ -32,7 +32,6 @@
     <h1 class="title">Form Booking</h1>
     <p class="subtitle">Lengkapi Detail Pemesanan Kamu</p>
 
-    <!-- Kartu lapangan (diisi otomatis dari pilihan di halaman Pilih Lapangan) -->
     <div class="court-summary">
       <div class="foto"><img id="lFoto" src="images/badminton.jpg" alt="Lapangan"></div>
       <div>
@@ -102,7 +101,6 @@
 </footer>
 
 <script>
-  /* Data lapangan (sama dengan halaman Pilih Lapangan) */
   const DATA = {
     badminton:  { nama: "Badminton Rawamangun",   foto: "images/badminton.jpg",  rating: "4k (1.2k ulasan)", harga: 90000 },
     minisoccer: { nama: "Mini Soccer Rawamangun", foto: "images/mini-soccer.jpg", rating: "5k (1.3k ulasan)", harga: 80000 },
@@ -123,10 +121,8 @@
   durasi.addEventListener("change", hitung);
   hitung();
 
-  /* Tanggal tidak boleh sebelum hari ini */
   document.getElementById("tgl").min = new Date().toISOString().split("T")[0];
 
-  /* Teruskan data ke halaman Booking Berhasil */
   document.getElementById("formBooking").addEventListener("submit", e => {
     e.preventDefault();
     const f = e.target;

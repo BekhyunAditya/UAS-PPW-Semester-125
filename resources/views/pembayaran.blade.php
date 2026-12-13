@@ -523,7 +523,6 @@
 
     function startAutoPoll() {
         if (pollTimer) clearInterval(pollTimer);
-        // BuatQris rate limit api_check_status = 1x / 20 detik; poll aman tiap 25 detik.
         pollTimer = setInterval(() => {
             if (document.visibilityState === "visible") {
                 checkStatus(true);

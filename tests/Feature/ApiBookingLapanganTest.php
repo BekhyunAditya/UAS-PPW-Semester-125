@@ -58,7 +58,7 @@ class ApiBookingLapanganTest extends TestCase
 
     public function test_post_booking_creates_valid_booking_and_rejects_invalid_or_conflicting(): void
     {
-        // Valid 2-hour booking on LP001 (Rp150.000/jam -> Rp300.000)
+
         $created = $this->postJson('/api/booking', [
             'id_user' => 'U0002',
             'id_lapangan' => 'LP001',
@@ -71,7 +71,6 @@ class ApiBookingLapanganTest extends TestCase
             ->assertJsonPath('data.total_harga', 300000)
             ->assertJsonPath('data.status', 'Menunggu');
 
-        // Overlap with BK001 (LP001, 2026-11-20, 19:00-20:00) -> 409 Conflict
         $conflict = $this->postJson('/api/booking', [
             'id_user' => 'U0002',
             'id_lapangan' => 'LP001',
@@ -82,7 +81,6 @@ class ApiBookingLapanganTest extends TestCase
         $conflict->assertStatus(409)
             ->assertJsonPath('success', false);
 
-        // Invalid time order -> 400 Bad Request
         $invalid = $this->postJson('/api/booking', [
             'id_user' => 'U0002',
             'id_lapangan' => 'LP001',
@@ -93,7 +91,6 @@ class ApiBookingLapanganTest extends TestCase
         $invalid->assertStatus(400)
             ->assertJsonPath('success', false);
 
-        // Unavailable field -> 400 Bad Request
         Lapangan::where('id_lapangan', 'LP002')->update(['status' => 'tidak_tersedia']);
         $unavailable = $this->postJson('/api/booking', [
             'id_user' => 'U0002',
@@ -108,20 +105,17 @@ class ApiBookingLapanganTest extends TestCase
 
     public function test_patch_booking_updates_status_and_checks_reactivation_conflict(): void
     {
-        // Not found -> 404
+
         $this->patchJson('/api/booking/BK999', ['status' => 'Dikonfirmasi'])
             ->assertStatus(404);
 
-        // Invalid status -> 400
         $this->patchJson('/api/booking/BK001', ['status' => 'Salah'])
             ->assertStatus(400);
 
-        // Cancel BK001 -> 200
         $this->patchJson('/api/booking/BK001', ['status' => 'Dibatalkan'])
             ->assertStatus(200)
             ->assertJsonPath('data.status', 'Dibatalkan');
 
-        // Book same slot now that BK001 is cancelled -> 201
         $this->postJson('/api/booking', [
             'id_user' => 'U0002',
             'id_lapangan' => 'LP001',
@@ -130,7 +124,6 @@ class ApiBookingLapanganTest extends TestCase
             'jam_selesai' => '20:00',
         ])->assertStatus(201);
 
-        // Reactivating BK001 should now conflict -> 409
         $this->patchJson('/api/booking/BK001', ['status' => 'Dikonfirmasi'])
             ->assertStatus(409);
     }

@@ -28,13 +28,11 @@ class Lapangan extends Model
         'status',
     ];
 
-    // Satu lapangan hanya milik satu jenis olahraga.
     public function jenisOlahraga(): BelongsTo
     {
         return $this->belongsTo(JenisOlahraga::class, 'id_jenis', 'id_jenis');
     }
 
-    // Satu lapangan bisa dibooking berkali-kali (di tanggal/jam berbeda).
     public function booking(): HasMany
     {
         return $this->hasMany(Booking::class, 'id_lapangan', 'id_lapangan');

@@ -23,11 +23,6 @@ class BuatQrisService
         return (bool) config('services.buatqris.test_mode', true);
     }
 
-    /**
-     * Buat transaksi QRIS dinamis melalui endpoint BuatQris (`action=api_create_qris`).
-     *
-     * @return array<string, mixed>
-     */
     public function createQris(
         int $amount,
         string $description,
@@ -69,11 +64,6 @@ class BuatQrisService
         return $json['data'];
     }
 
-    /**
-     * Cek status transaksi QRIS melalui BuatQris (`action=api_check_status`).
-     *
-     * @return array<string, mixed>
-     */
     public function checkStatus(string $transactionId): array
     {
         $this->ensureConfigured();
@@ -88,9 +78,6 @@ class BuatQrisService
         return $json['data'] ?? [];
     }
 
-    /**
-     * Verifikasi header `X-BuatQris-Signature` (format: `sha256=<hex>`).
-     */
     public function verifyWebhookSignature(string $rawBody, string $signatureHeader): bool
     {
         $secret = (string) config('services.buatqris.webhook_secret', '');
@@ -115,10 +102,6 @@ class BuatQrisService
         }
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return array<string, mixed>
-     */
     private function postForm(array $payload): array
     {
         $baseUrl = (string) config('services.buatqris.base_url', 'https://app.buatqris.site/api');
@@ -130,7 +113,6 @@ class BuatQrisService
                 $options['verify'] = $caBundle;
             }
 
-            /** @var Response $response */
             $response = Http::asForm()
                 ->timeout(20)
                 ->withOptions($options)

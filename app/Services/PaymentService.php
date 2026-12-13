@@ -57,9 +57,6 @@ class PaymentService
         return $url;
     }
 
-    /**
-     * Buat transaksi QRIS baru untuk booking (atau kembalikan QRIS pending/success yang masih berlaku).
-     */
     public function createPaymentForBooking(
         Booking $booking,
         ?string $qrisMethod = null,
@@ -151,9 +148,6 @@ class PaymentService
         });
     }
 
-    /**
-     * Sinkronkan status pembayaran dengan API `api_check_status` BuatQris.
-     */
     public function syncPaymentStatus(Pembayaran $pembayaran): Pembayaran
     {
         if ($pembayaran->status === 'success') {
@@ -178,11 +172,6 @@ class PaymentService
         return $this->applyGatewayStatusUpdate($pembayaran, $gatewayData);
     }
 
-    /**
-     * Proses payload webhook dari BuatQris.
-     *
-     * @param  array<string, mixed>  $payload
-     */
     public function handleWebhook(array $payload): ?Pembayaran
     {
         $event = (string) ($payload['event'] ?? '');
@@ -191,7 +180,6 @@ class PaymentService
             return null;
         }
 
-        // Abaikan event penarikan saldo (withdrawal.*) dengan sukses.
         if (str_starts_with($event, 'withdrawal.')) {
             return null;
         }
@@ -217,20 +205,15 @@ class PaymentService
         return $this->applyGatewayStatusUpdate($pembayaran, $payload, $event);
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     private function applyGatewayStatusUpdate(Pembayaran $pembayaran, array $payload, ?string $event = null): Pembayaran
     {
         return DB::transaction(function () use ($pembayaran, $payload, $event) {
-            /** @var Pembayaran $lockedPayment */
             $lockedPayment = Pembayaran::where('id_pembayaran', $pembayaran->id_pembayaran)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $newStatus = $this->resolveStatusFromPayload($payload, $event, $lockedPayment->status);
 
-            // Jangan menurunkan status pembayaran yang sudah sukses.
             if ($lockedPayment->status === 'success') {
                 $newStatus = 'success';
             }
@@ -265,9 +248,6 @@ class PaymentService
         });
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     private function resolveStatusFromPayload(array $payload, ?string $event, string $fallback): string
     {
         return match ($event) {

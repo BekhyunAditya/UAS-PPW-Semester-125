@@ -18,7 +18,6 @@ class BookingController extends Controller
     {
     }
 
-    // GET /booking — daftar semua booking beserta user dan lapangan.
     public function index(): View
     {
         $booking = Booking::with(['user', 'lapangan.jenisOlahraga'])
@@ -29,7 +28,6 @@ class BookingController extends Controller
         return view('booking.index', compact('booking'));
     }
 
-    // GET /booking/create — form tambah booking baru.
     public function create(): View
     {
         $lapangan = Lapangan::with('jenisOlahraga')
@@ -41,7 +39,6 @@ class BookingController extends Controller
         return view('booking.create', compact('lapangan', 'user'));
     }
 
-    // POST /booking — simpan booking baru dengan generate ID & cek bentrok jadwal.
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validateBooking($request, false);
@@ -78,7 +75,6 @@ class BookingController extends Controller
             ->with('sukses', 'Booking berhasil ditambahkan.');
     }
 
-    // GET /booking/{booking} — detail satu booking.
     public function show(Booking $booking): View
     {
         $booking->load(['user', 'lapangan.jenisOlahraga']);
@@ -86,7 +82,6 @@ class BookingController extends Controller
         return view('booking.show', compact('booking'));
     }
 
-    // GET /booking/{booking}/edit — form ubah booking.
     public function edit(Booking $booking): View
     {
         $lapangan = Lapangan::with('jenisOlahraga')->orderBy('nama_lapangan')->get();
@@ -96,7 +91,6 @@ class BookingController extends Controller
         return view('booking.edit', compact('booking', 'lapangan', 'user', 'statusList'));
     }
 
-    // PUT /booking/{booking} — simpan perubahan booking.
     public function update(Request $request, Booking $booking): RedirectResponse
     {
         $data = $this->validateBooking($request, true);
@@ -131,7 +125,6 @@ class BookingController extends Controller
             ->with('sukses', 'Booking berhasil diubah.');
     }
 
-    // DELETE /booking/{booking} — hapus data booking.
     public function destroy(Booking $booking): RedirectResponse
     {
         $booking->delete();

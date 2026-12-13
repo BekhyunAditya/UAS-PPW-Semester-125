@@ -20,9 +20,6 @@ class BookingService
         return Carbon::parse($time)->format('H:i:s');
     }
 
-    /**
-     * Cek bentrok per id_lapangan + tanggal + rentang jam (abaikan booking yang dibatalkan).
-     */
     public function hasScheduleConflict(
         string $idLapangan,
         string $tanggal,
@@ -46,9 +43,6 @@ class BookingService
         return (int) round(($durasiMenit / 60) * $lapangan->harga_per_jam);
     }
 
-    /**
-     * Generate kode PK varchar(5) otomatis, mis. BK001, BK002, dst.
-     */
     public function generateIdBooking(): string
     {
         $maxNumber = Booking::where('id_booking', 'like', 'BK%')

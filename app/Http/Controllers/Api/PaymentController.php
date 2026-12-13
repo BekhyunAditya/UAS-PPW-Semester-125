@@ -20,9 +20,6 @@ class PaymentController extends Controller
     ) {
     }
 
-    /**
-     * POST /api/payment/qris
-     */
     public function createQris(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
@@ -63,9 +60,6 @@ class PaymentController extends Controller
         ], $statusCode);
     }
 
-    /**
-     * GET /api/payment/{id_booking}
-     */
     public function show(string $idBooking): JsonResponse
     {
         $booking = Booking::with(['user', 'lapangan.jenisOlahraga', 'latestPembayaran'])->find($idBooking);
@@ -87,9 +81,6 @@ class PaymentController extends Controller
         ], 200);
     }
 
-    /**
-     * POST /api/payment/{id_booking}/check
-     */
     public function checkStatus(string $idBooking): JsonResponse
     {
         $booking = Booking::find($idBooking);
@@ -125,9 +116,6 @@ class PaymentController extends Controller
         ], 200);
     }
 
-    /**
-     * POST /api/payment/webhook/buatqris
-     */
     public function webhook(Request $request): JsonResponse
     {
         $rawBody = $request->getContent();

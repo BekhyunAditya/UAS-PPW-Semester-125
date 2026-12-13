@@ -3,13 +3,11 @@
 
     <div class="footer-content">
 
-        <!-- LOGO MAINYUK -->
         <div class="footer-logo">
             <img src="{{ asset('images/logo-2.jpeg') }}"
                  alt="Logo MainYuk!">
         </div>
 
-        <!-- SLOGAN -->
         <div class="footer-slogan">
             <h2>
                 Main lebih seru<br>
@@ -17,7 +15,6 @@
             </h2>
         </div>
 
-        <!-- ABOUT US -->
         <div class="footer-section">
             <h3>About Us</h3>
 
@@ -28,7 +25,6 @@
             </div>
         </div>
 
-        <!-- LAYANAN -->
         <div class="footer-section">
             <h3>Layanan</h3>
 
@@ -39,7 +35,6 @@
             </div>
         </div>
 
-        <!-- IKUTI KAMI -->
         <div class="footer-section">
             <h3>Ikuti Kami</h3>
 
@@ -52,10 +47,8 @@
 
     </div>
 
-    <!-- GARIS PEMISAH -->
     <div class="footer-divider"></div>
 
-    <!-- COPYRIGHT -->
     <div class="footer-copyright">
         <p>© 2026 MainYuk! All Rights Reserved.</p>
     </div>

@@ -96,7 +96,6 @@ class PaymentGatewayTest extends TestCase
                 && $request['test'] === '1';
         });
 
-        // Panggilan kedua tanpa force_new harus memakai transaksi pending yang sama.
         $second = $this->postJson('/api/payment/qris', [
             'id_booking' => $booking->id_booking,
         ]);
@@ -213,7 +212,6 @@ class PaymentGatewayTest extends TestCase
             'paid_at' => '2026-12-06T20:05:00+07:00',
         ]);
 
-        // Signature salah -> 401
         $this->call(
             'POST',
             '/api/payment/webhook/buatqris',
@@ -227,7 +225,6 @@ class PaymentGatewayTest extends TestCase
             $payload
         )->assertStatus(401);
 
-        // Signature valid -> 200 & booking dikonfirmasi
         $validSig = 'sha256=' . hash_hmac('sha256', $payload, 'WEBHOOK_SECRET_ABC');
 
         $this->call(

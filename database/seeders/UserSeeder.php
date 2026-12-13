@@ -10,11 +10,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Data yang sama dengan contoh isi manual di phpMyAdmin (17 Nov):
-        // U0001 Andi Pratama dan U0002 Budi Santoso.
-        // Bedanya: di sini password langsung di-hash (Hash::make),
-        // supaya login lewat Laravel nanti bisa cocok.
-        // Password keduanya: 123456.
+
         DB::table('user')->insert([
             [
                 'id_user' => 'U0001',

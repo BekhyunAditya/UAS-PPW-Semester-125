@@ -29,24 +29,21 @@ class WebPagesIntegrationTest extends TestCase
 
     public function test_login_and_register_work_with_user_table(): void
     {
-        // Wrong password rejected
+
         $this->post('/login', [
             'email' => 'andi@mail.com',
             'password' => 'salah',
         ])->assertSessionHasErrors('email');
 
-        // Valid login stores session user
         $this->post('/login', [
             'email' => 'andi@mail.com',
             'password' => '123456',
         ])->assertRedirect('/');
         $this->assertEquals('U0001', session('user.id_user'));
 
-        // Logout clears session
         $this->post('/logout')->assertRedirect('/');
         $this->assertNull(session('user'));
 
-        // Register creates U0003 and logs in
         $this->post('/register', [
             'nama_user' => 'Citra Dewi',
             'username' => 'citra123',

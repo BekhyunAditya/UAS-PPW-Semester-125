@@ -60,7 +60,6 @@
 </footer>
 
 <script>
-  /* Isi detail dari data form booking (kalau ada); kalau tidak, tampil contoh bawaan */
   const p = new URLSearchParams(location.search);
   if (p.get("lapangan")) {
     document.getElementById("vLap").textContent = p.get("lapangan");
