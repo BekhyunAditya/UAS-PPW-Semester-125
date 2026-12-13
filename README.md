@@ -6,10 +6,9 @@ Kleanly adalah website pemesanan jasa kebersihan sekaligus sistem operasional ka
 
 Proyek UAS **Perancangan dan Pemrograman Web**, Program Studi Ilmu Komputer, Universitas Negeri Jakarta (2026).
 
-**Kelompok:** `3` | **Dosen:** 
+**Kelompok:** `3` | **Dosen:*Charlie Apriansyah Hutagalung M. Kom* 
 
-> **Status:** tahap perancangan (wireframe, user flow, struktur MVC, daftar endpoint, ERD). Skema database dan beberapa file inti backend (`Core/Database`, `Core/Model`, `Models/Pesanan`) sudah ditulis dan diuji. Sisa aplikasi dibangun mulai tahap implementasi. Bagian yang belum tersedia ditandai di bawah.
-
+> **Status:** tahap perancangan (wireframe, user flow, struktur MVC, daftar endpoint, ERD). Skema database dan beberapa file inti backend (`Core/Database`, `Core/Model`, `Models/Pesanan`).
 ---
 
 ## Daftar isi
@@ -24,13 +23,11 @@ Proyek UAS **Perancangan dan Pemrograman Web**, Program Studi Ilmu Komputer, Uni
 8. [Struktur repositori](#struktur-repositori)
 9. [Menjalankan database](#menjalankan-database)
 10. [Menjalankan aplikasi](#menjalankan-aplikasi)
-11. [REST API](#rest-api)
-12. [Pengujian](#pengujian)
-13. [Dokumentasi](#dokumentasi)
-14. [Tim dan pembagian peran](#tim-dan-pembagian-peran)
-15. [Alur kerja Git](#alur-kerja-git)
-16. [Roadmap](#roadmap)
-17. [Etika akademik](#etika-akademik)
+11. [Pengujian](#pengujian)
+12. [Dokumentasi](#dokumentasi)
+13. [Tim dan pembagian peran](#tim-dan-pembagian-peran)
+14. [Alur kerja Git](#alur-kerja-git)
+15. [Etika akademik](#etika-akademik)
 
 ## Latar belakang
 
@@ -53,7 +50,6 @@ Kleanly menyatukan keduanya: pelanggan mendapat estimasi harga otomatis dan stat
 2. Penugasan dan pelacakan pengerjaan (status, riwayat, ulasan).
 3. Operasional kantor: gudang (peminjaman alat dan pengeluaran bahan), penggajian karyawan, bagi hasil per order, dan laporan laba rugi.
 
-**Di luar cakupan MVP** (hanya dijelaskan di dokumen rancangan): pilihan kecepatan pengerjaan, layanan pra-acara dan petugas siaga, payment gateway nyata, peta/GPS, chat langsung, aplikasi mobile, absensi harian, BPJS dan pajak penghasilan, kuotasi dan survei lokasi, termin pembayaran, kontrak langganan, garansi bersih ulang, dan beberapa regu dalam satu pesanan. Pembayaran hanya simulasi.
 
 ## Layanan dan cara menghitung harga
 
@@ -131,36 +127,52 @@ Rencana struktur (file yang sudah ada ditandai):
 ```
 kleanly/
 ├── app/
+│   ├── Controllers/
+│   │   ├── Admin/
+│   │   ├── Api/
+│   │   └── Petugas/
 │   ├── Core/
-│   │   ├── Database.php         
-│   │   ├── Model.php            
-│   │   ├── Router.php
+│   │   ├── Auth.php         
+│   │   ├── Autoloader.php            
 │   │   ├── Controller.php
+│   │   ├── Database.php
+│   │   ├── GoogleAuth.php
+│   │   ├── Helpers.php
+│   │   ├── Middleware.php
+│   │   ├── Model.php
 │   │   ├── Request.php
 │   │   ├── Response.php
-│   │   └── Auth.php
+│   │   └── Router.php
 │   ├── Controllers/              # web, dan Api/ untuk JSON
 │   ├── Models/                   # 21 model (Pesanan.php sudah ada, teruji)
-│   └── Views/                    # layouts, pelanggan, admin, petugas, partials
+│   └── Views/                    # admin, auth, legal, pages, auth
 ├── config/
-│   ├── config.example.php
-│   └── config.php                # tidak di-commit
+│   ├── app.php
+│   ├── database.php
+│   └── database.local.php
 ├── database/
-│   ├── schema.sql                # skema 21 tabel (tersedia)
+│   ├── buat_akun_demo.php                # skema 20 tabel (tersedia)
+│   ├── migrasi_alamat.sql
+│   ├── migrasi_foto_profil.sql
+│   ├── migrasi_google.sql
+│   ├── migrasi_karyawan_mandiri.sql
+│   ├── schema.sql
 │   └── seed.sql                  # data demo katalog dan inventaris (tersedia)
 ├── public/
 │   ├── index.php                 # front controller
 │   ├── .htaccess
 │   ├── css/
+│   ├── img/
+│   ├── assets/
+│   ├── uploads/
 │   └── js/
 ├── routes/
 │   ├── web.php
 │   └── api.php
 ├── tests/
-│   └── PesananTest.php           
+│   └── Booking.php           
 ├── docs/
 │   ├── Dokumen-Rancangan-Kleanly.pdf
-│   ├── BE-MVC-Kleanly.md
 │   ├── wireframe/
 │   ├── erd/
 │   ├── postman/
@@ -171,7 +183,7 @@ kleanly/
 
 ## Menjalankan database
 
-Bagian ini sudah bisa dipakai. Kebutuhan: MySQL 8.0.16 ke atas atau MariaDB 10.5 ke atas (versi lebih lama menerima aturan CHECK tetapi tidak menjalankannya).
+Bagian ini sudah bisa dipakai. Kebutuhan: MySQL 8.0.16 ke atas 
 
 ```bash
 # 1. Buat database
@@ -186,7 +198,7 @@ mysql -u root -p kleanly < database/seed.sql
 
 ## Menjalankan aplikasi
 
-Kebutuhan: PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL / MariaDB.
+Kebutuhan: PHP 8.0 atau lebih baru dengan ekstensi `pdo_mysql`, dan MySQL.
 
 **Windows & Linux:**
 ```bash
@@ -211,31 +223,6 @@ Alternatif: taruh folder proyek di `htdocs` (XAMPP) atau `www` (Laragon) dan aks
 
 File `config/database.local.php` dan `config/app.local.php` masuk `.gitignore`. Jangan memasukkan kredensial atau data pribadi nyata ke dalam repositori.
 
-## REST API
-
-Base URL: `/api`. Login membuat sesi PHP (cookie), jadi Postman otomatis mengirim cookie yang sama di request berikutnya. Semua respons berformat JSON:
-
-```json
-{
-  "success": true,
-  "message": "Pesanan berhasil dibuat",
-  "data": { "id": 12, "status": "menunggu_pembayaran", "total_harga": 195000 }
-}
-```
-
-Ringkasan kelompok endpoint (sekitar 60 endpoint; daftar lengkap beserta metode HTTP, akses, dan contoh request/response ada di dokumen rancangan):
-
-| Kelompok | Contoh endpoint |
-| --- | --- |
-| Autentikasi | `POST /api/auth/login`, `GET /api/auth/me` |
-| Katalog | `GET /api/layanan`, `GET /api/area`, `GET /api/tingkat-kotor` |
-| Pesanan | `POST /api/pesanan/estimasi`, `POST /api/pesanan`, `PATCH /api/pesanan/{id}/status` |
-| Penugasan dan karyawan | `POST /api/pesanan/{id}/penugasan`, `GET /api/karyawan`, `GET /api/karyawan/me/tugas` |
-| Gudang | `GET /api/gudang/harian`, `POST /api/pesanan/{id}/pengambilan`, `PATCH /api/peminjaman-alat/{id}/kembali` |
-| Penggajian dan keuangan | `POST /api/slip-gaji/generate`, `GET /api/pesanan/{id}/bagi-hasil`, `GET /api/laporan/laba-rugi` |
-
-Kode status yang dipakai: `200`, `201`, `400`, `401`, `403`, `404`, `409` (bertentangan dengan alur, misalnya Mulai Kerja sebelum pengambilan tercatat), dan `422` (validasi gagal).
-
 ## Pengujian
 
 - **Skrip uji PHP** (sudah ada): `php tests/PesananTest.php` menjalankan 26 skenario tanpa database (hitung harga untuk keempat metode, input tidak valid, transisi status). Dengan variabel `KLEANLY_TEST_DSN` yang menunjuk ke database lokal, 8 skenario database ikut berjalan (`buat()` mengabaikan kolom terlarang, `cari()`, dan parameter yang aman dari SQL injection). Jalankan bagian database hanya di database lokal.
@@ -252,12 +239,12 @@ Kelompok dibagi menjadi Tim Frontend dan Tim Backend. Team Lead bertanggung jawa
 
 | Anggota | NIM | Tim | Tanggung jawab utama |
 | --- | --- | --- | --- |
-| `Muhammad Sakha A.` | `[nim]` | Team Lead (FE dan BE) | Jadwal, repositori, review dan merge, integrasi, presentasi mingguan |
-| `Mufti Ali S.` | `[nim]` | Frontend | Halaman wireframe dan user flow Pelanggan |
-| `Keya Dipa` | `[nim]` | Frontend | Halaman Pelanggan, Admin, dan Petugas, swimlane alur |
-| `Dean` | `[nim]` | Backend | Struktur MVC, Router, Controller, Model |
-| `Pasha` | `[nim]` | Backend | REST API, format respons, Postman |
-| `Evan` | `[nim]` | Backend | Database, ERD, schema.sql, koordinasi dengan tim Basis Data |
+| `Muhammad Sakha Ar-Rafi` | `1313625107` | Team Lead (FE dan BE) | Jadwal, repositori, review dan merge, integrasi, Deployment |
+| `Mufti Ali Syahbana` | `1313625100` | Frontend | Halaman wireframe dan user flow Pelanggan |
+| `Keya Dipa Pratama` | `1313625092` | Frontend | Halaman Pelanggan, Admin, dan Petugas, swimlane alur |
+| `Deandro Fahriell Setiawan` | `1313625105` | Backend | Struktur MVC, Router, Controller, Model |
+| `Muhammad Pasha Hasyamsu` | `1313625094` | Backend | REST API, format respons, Postman |
+| `Evan Adi Pranama` | `1313625090` | Backend | Database, ERD, schema.sql, koordinasi dengan tim Basis Data |
 
 ## Alur kerja Git
 
@@ -265,20 +252,8 @@ Kelompok dibagi menjadi Tim Frontend dan Tim Backend. Team Lead bertanggung jawa
 - Tiap tugas dikerjakan di branch `fitur/<nama-fitur>`, lalu Pull Request ke `dev`.
 - Pull Request di-review minimal oleh satu anggota lain; Team Lead yang merge ke `main`.
 - Format commit: `feat: ...`, `fix: ...`, `docs: ...`.
-- `config/config.php` dan file berisi kredensial masuk `.gitignore`.
+- `config/app.local.php` dan file berisi kredensial masuk `.gitignore`.
 
-## Roadmap
-
-Tandai sesuai kemajuan kelompok.
-
-- [T] Minggu 1: inisiasi, usulan proyek, repositori
-- [T] Minggu 2: analisis kebutuhan dan proses bisnis
-- [ ] Minggu 3: wireframe, user flow, struktur MVC, daftar endpoint, ERD
-- [ ] Minggu 4: implementasi awal (Core, login, katalog, estimasi harga)
-- [ ] Minggu 5: REST API dan pengujian Postman
-- [ ] Minggu 6: penyempurnaan (gudang, penggajian, laporan)
-- [ ] Minggu 7: finalisasi dan dokumentasi
-- [ ] Minggu 8: UAS dan demo
 
 ## Etika akademik
 
