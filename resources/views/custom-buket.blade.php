@@ -35,21 +35,6 @@
             ['name' => 'Besar', 'data_size' => 'Buket Besar', 'max' => 20, 'price' => 200000, 'img' => 'size-large.jpg', 'best' => false, 'selected' => false],
         ];
 
-        $flowers = [
-            ['name' => 'Mawar', 'img' => 'flower-mawar.png'],
-            ['name' => 'Peoni', 'img' => 'flower-peoni.png'],
-            ['name' => 'Tulip', 'img' => 'flower-tulip.png'],
-            ['name' => 'Aster', 'img' => 'flower-aster.png'],
-            ['name' => 'Lili', 'img' => 'flower-lili.png'],
-            ['name' => 'Anggrek', 'img' => 'flower-anggrek.png'],
-            ['name' => 'Kamelia', 'img' => 'flower-kamelia.png'],
-            ['name' => 'Teratai', 'img' => 'flower-teratai.png'],
-            ['name' => 'Anyelir', 'img' => 'flower-anyelir.png'],
-            ['name' => 'Gerbera', 'img' => 'flower-gerbera.png'],
-            ['name' => 'Hortensia', 'img' => 'flower-hortensia.png'],
-            ['name' => 'Bunga Matahari', 'img' => 'flower-matahari.png'],
-        ];
-
         $wrappers = [
             ['label' => 'Pembungkus<br>Gaya Korea', 'value' => 'Pembungkus Gaya Korea', 'price' => 0, 'img' => 'wrap-korean.png', 'selected' => true],
             ['label' => 'Pembungkus<br>Plastik Bening', 'value' => 'Pembungkus Plastik Bening', 'price' => 0, 'img' => 'wrap-cellophane.png', 'selected' => false],
@@ -198,39 +183,27 @@
 
                         <!-- Grid Jenis Bunga -->
                         <div class="flower-type-grid">
-                            @foreach ($flowers as $flower)
-                                @php
-                                    $keyword = match ($flower['name']) {
-                                        'Mawar'          => 'rose',
-                                        'Peoni'          => 'peony',
-                                        'Tulip'          => 'tulip',
-                                        'Aster'          => 'daisy',
-                                        'Lili'           => 'lily',
-                                        'Anggrek'        => 'orchid',
-                                        'Kamelia'        => 'camellia',
-                                        'Teratai'        => 'lotus',
-                                        'Anyelir'        => 'carnation',
-                                        'Gerbera'        => 'gerbera',
-                                        'Hortensia'      => 'hydrangea',
-                                        'Bunga Matahari' => 'sunflower',
-                                        default          => 'flower',
-                                    };
-                                    $imgUrl = 'https://loremflickr.com/300/300/' . $keyword . ',flower?lock=' . ($loop->index + 1);
-                                @endphp
+                            @forelse ($flowers as $flower)
                                 <div class="flower-card flower-type-card"
-                                     data-flower-name="{{ $flower['name'] }}"
-                                     data-flower-img="{{ $imgUrl }}">
+                                     data-flower-id="{{ $flower->id_custom }}"
+                                     data-flower-name="{{ $flower->custom_name }}"
+                                     data-flower-img="{{ $flower->img_option ? asset('images/' . $flower->img_option) : '' }}"
+                                     data-price="{{ $flower->custom_price }}">
                                     <div class="flower-type-img">
-                                        <img src="{{ $imgUrl }}" alt="{{ $flower['name'] }}" loading="lazy" onerror="this.style.display='none';">
+                                        @if ($flower->img_option)
+                                            <img src="{{ asset('images/' . $flower->img_option) }}" alt="{{ $flower->custom_name }}" loading="lazy" onerror="this.style.display='none';">
+                                        @endif
                                     </div>
-                                    <h4 class="flower-type-name">{{ $flower['name'] }}</h4>
+                                    <h4 class="flower-type-name">{{ $flower->custom_name }}</h4>
                                     <div class="qty-control">
                                         <button type="button" class="qty-btn minus">&minus;</button>
                                         <span class="qty-val">0</span>
                                         <button type="button" class="qty-btn plus">+</button>
                                     </div>
                                 </div>
-                            @endforeach
+                            @empty
+                                <p style="color:#6E5D65; padding:20px 0;">Belum ada bunga tersedia. Admin bisa menambahkannya di katalog admin (kategori "Bunga Satuan").</p>
+                            @endforelse
                         </div>
                     </div>
 
