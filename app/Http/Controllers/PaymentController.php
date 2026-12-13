@@ -50,15 +50,15 @@ class PaymentController extends Controller
         }
 
         // Ambil rincian dari session checkout (diisi CartController@checkout)
-        $meta      = session('checkout_meta', []);
-        $giftTotal = (int) ($meta['gift_total'] ?? 0);
-        $shipping  = (int) ($meta['shipping_cost'] ?? 0);
-
-        $subtotal = $cart->sum(fn($i) => $i->price * $i->qty);
-        $total    = $subtotal + $giftTotal + $shipping;
+        $meta        = session('checkout_meta', []);
+        $giftTotal   = (int) ($meta['gift_total'] ?? 0);
+        $shipping    = (int) ($meta['shipping_cost'] ?? 0);
+        $subtotal    = $cart->sum(fn($i) => $i->price * $i->qty);
+        $total       = $subtotal + $giftTotal + $shipping;
 
         $fulfillment = $meta['delivery_method'] ?? ($validated['fulfillment_method'] ?? 'delivery');
-        $address     = $meta['address'] ?? $user->address;
+        $isPickup    = ($fulfillment === 'pickup');
+        $address     = $isPickup ? '-' : ($meta['address'] ?? ($user->address ?? '-'));
 
         $order = Orders::create([
             'id_order'           => $this->generateOrderId(),
@@ -66,8 +66,9 @@ class PaymentController extends Controller
             'order_type'         => $validated['order_type'] ?? 'catalog',
             'fulfillment_method' => $fulfillment,
             'delivery_address'   => $address,
-            'recipient_name'     => $meta['recipient_name'] ?? $user->name,          // <- tambah
-            'recipient_phone'    => $meta['recipient_phone'] ?? ($user->no_phone ?? null), // <- tambah
+            'recipient_name'     => $meta['recipient_name'] ?? $user->name,
+            'recipient_phone'    => $meta['recipient_phone'] ?? ($user->no_phone ?? null),
+            'tracking_number'    => $isPickup ? null : ('FLR' . strtoupper(substr(md5(uniqid()), 0, 10))),
             'status'             => 'diterima',
             'payment_status'     => 'paid',
             'payment_method'     => $validated['metode_pembayaran'],
@@ -76,6 +77,7 @@ class PaymentController extends Controller
             'order_date'         => now(),
         ]);
 
+        // Simpan detail = isi keranjang
         foreach ($cart as $item) {
             order_details::create([
                 'id_detail'    => $this->generateDetailId(),
@@ -88,6 +90,7 @@ class PaymentController extends Controller
             ]);
         }
 
+        // Bersihkan keranjang + meta
         Cart::where('id_user', $uid)->delete();
         session()->forget('checkout_meta');
 
