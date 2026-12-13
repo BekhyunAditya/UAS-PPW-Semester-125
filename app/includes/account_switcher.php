@@ -73,6 +73,38 @@ $accountSwitcherDashboardUrl = $accountSwitcherDashboards[$accountSwitcherRole];
             data-id="Beralih ke akun lain">Switch to another account</p>
         <div class="account-switcher-list" data-account-list></div>
 
+        <section class="account-switcher-login" data-account-login hidden>
+            <p class="account-switcher-login-title"
+                data-en="Enter this account's password to switch:"
+                data-id="Masukkan kata sandi akun ini untuk beralih:">
+                Enter this account's password to switch:
+            </p>
+            <strong class="account-switcher-login-email" data-account-login-email></strong>
+            <form data-account-login-form>
+                <label class="account-switcher-password-label" for="account-switcher-password"
+                    data-en="Password" data-id="Kata sandi">Password</label>
+                <input
+                    id="account-switcher-password"
+                    class="account-switcher-password"
+                    type="password"
+                    data-account-login-password
+                    autocomplete="current-password"
+                    required
+                >
+                <label class="account-switcher-remember">
+                    <input type="checkbox" data-account-login-remember>
+                    <span data-en="Remember me on this device" data-id="Ingat saya di perangkat ini">
+                        Remember me on this device
+                    </span>
+                </label>
+                <p class="account-switcher-login-message" data-account-login-message role="status" aria-live="polite"></p>
+                <button class="account-switcher-submit" type="submit"
+                    data-en="Switch account" data-id="Beralih akun">Switch account</button>
+                <button class="account-switcher-cancel" type="button" data-account-login-cancel
+                    data-en="Cancel" data-id="Batal">Cancel</button>
+            </form>
+        </section>
+
         <button class="account-switcher-add" data-account-add type="button">
             <span class="account-plus" aria-hidden="true">+</span>
             <span data-en="Add another account" data-id="Tambah akun lain">Add another account</span>
