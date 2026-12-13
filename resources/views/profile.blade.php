@@ -225,7 +225,7 @@
                                 $isPickup = ($order->fulfillment_method ?? 'delivery') === 'pickup';
 
                                 // No resi otomatis (hanya untuk pengiriman); pickup = '-'
-                                $trackingNo   = $isPickup ? '-' : ('FLR' . strtoupper(substr(md5($order->id_order), 0, 10)));
+                                $trackingNo = $isPickup ? '-' : ($order->tracking_number ?? '-');
                                 $recipientNm  = $order->recipient_name ?? $u->name;
                                 $shippingAddr = $isPickup ? '-' : ($order->delivery_address ?: 'Alamat pengiriman');
 
