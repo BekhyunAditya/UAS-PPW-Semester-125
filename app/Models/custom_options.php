@@ -25,7 +25,6 @@ class custom_options extends Model
         'img_option',
         'is_available',
         'cost_price',
-        'discount_percent',
         'stock',
         'min_stock',
         'unit',
