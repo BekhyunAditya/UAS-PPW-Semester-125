@@ -3,16 +3,30 @@
 namespace App\Http\Controllers;
 
 use App\Models\Orders;
+use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Address;
 
 class ProfileController extends Controller
 {
+    public function __construct(private MidtransService $midtrans) {}
+
     public function index()
     {
         $uid = Auth::id();
         $orders = Orders::with('details.product')->where('id_user', $uid)->orderByDesc('order_date')->get();
+
+        foreach ($orders as $order) {
+            if ($order->payment_status === 'pending') {
+                try {
+                    $this->midtrans->syncOrderStatus($order);
+                } catch (\Throwable $e) {
+                    // Abaikan error sinkronisasi; tampilkan status terakhir yang tersimpan.
+                }
+            }
+        }
+
         $addresses = Address::where('id_user', $uid)->orderByDesc('is_primary')->get();
         return view('profile', compact('orders', 'addresses'));
     }

@@ -29,6 +29,12 @@
                 <p>Pilih metode pembayaran yang paling nyaman untuk kamu!</p>
             </div>
 
+            @if (session('error'))
+                <div style="background:#fdecea;color:#b71c1c;border:1px solid #f5c6cb;border-radius:12px;padding:14px 18px;margin-bottom:20px;font-size:14px;">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             <form action="{{ route('pembayaran.store') }}" method="POST" class="pembayaran-grid">
                 @csrf
                 <input type="hidden" name="order_type" value="catalog">

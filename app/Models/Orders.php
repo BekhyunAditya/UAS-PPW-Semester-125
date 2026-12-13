@@ -18,6 +18,7 @@ class Orders extends Model
         'delivery_address', 'recipient_name', 'recipient_phone',
         'tracking_number',
         'status', 'payment_status', 'payment_method',
+        'snap_token', 'payment_reference',
         'total_price', 'shipping_cost', 'order_date',
     ];
 

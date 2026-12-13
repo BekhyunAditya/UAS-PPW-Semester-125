@@ -59,7 +59,6 @@ Route::get('/kartu', function () {
 
 
 Route::middleware('auth')->group(function () {
-    // Profile
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/biodata', [ProfileController::class, 'updateBiodata'])->name('profile.biodata');
     Route::post('/profile/alamat', [AddressController::class, 'store'])->name('address.store');
@@ -67,17 +66,21 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile/alamat/{id}', [AddressController::class, 'destroy'])->name('address.destroy');
     Route::delete('/keranjang/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
 
-    // Keranjang
     Route::get('/keranjang', [CartController::class, 'index'])->name('keranjang');
     Route::post('/keranjang/add-custom', [CartController::class, 'addCustom'])->name('cart.addCustom');
     Route::post('/keranjang/add/{id_product}', [CartController::class, 'add'])->name('cart.add');
     Route::post('/keranjang/checkout', [CartController::class, 'checkout'])->name('cart.checkout');
 
-    // Pembayaran
     Route::get('/pembayaran', [PaymentController::class, 'index'])->name('pembayaran');
     Route::post('/pembayaran', [PaymentController::class, 'store'])->name('pembayaran.store');
+    Route::get('/pembayaran/proses/{id}', [PaymentController::class, 'pay'])->name('pembayaran.pay');
     Route::get('/pembayaran/berhasil/{id}', [PaymentController::class, 'success'])->name('pembayaran.success');
 });
+
+
+// Webhook Midtrans (server-to-server, tanpa auth & tanpa CSRF)
+Route::post('/midtrans/notification', [PaymentController::class, 'notification'])
+    ->name('midtrans.notification');
 
 Route::middleware('admin')->group(function () {
     Route::get('/admin-dashboard', function () {

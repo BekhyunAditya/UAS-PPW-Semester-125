@@ -5,11 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Orders;
 use App\Models\order_details;
 use App\Models\Cart;
+use App\Services\MidtransService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
+    public function __construct(private MidtransService $midtrans) {}
+
     public function index()
     {
         $uid  = Auth::id();
@@ -36,7 +40,7 @@ class PaymentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'metode_pembayaran'  => 'required|string|max:50',
+            'metode_pembayaran'  => 'nullable|string|max:50',
             'order_type'         => 'nullable|string|max:50',
             'fulfillment_method' => 'nullable|string|max:50',
         ]);
@@ -49,8 +53,8 @@ class PaymentController extends Controller
             return redirect()->route('keranjang');
         }
 
-        // Ambil rincian dari session checkout (diisi CartController@checkout)
         $meta        = session('checkout_meta', []);
+        $giftCount   = (int) ($meta['gift_count'] ?? 0);
         $giftTotal   = (int) ($meta['gift_total'] ?? 0);
         $shipping    = (int) ($meta['shipping_cost'] ?? 0);
         $subtotal    = $cart->sum(fn($i) => $i->price * $i->qty);
@@ -60,18 +64,20 @@ class PaymentController extends Controller
         $isPickup    = ($fulfillment === 'pickup');
         $address     = $isPickup ? '-' : ($meta['address'] ?? ($user->address ?? '-'));
 
+        $orderId = $this->generateOrderId();
+
         $order = Orders::create([
-            'id_order'           => $this->generateOrderId(),
+            'id_order'           => $orderId,
             'id_user'            => $uid,
             'order_type'         => $validated['order_type'] ?? 'catalog',
             'fulfillment_method' => $fulfillment,
             'delivery_address'   => $address,
             'recipient_name'     => $meta['recipient_name'] ?? $user->name,
             'recipient_phone'    => $meta['recipient_phone'] ?? ($user->no_phone ?? null),
-            'tracking_number'    => $isPickup ? null : ('FLR' . strtoupper(substr(md5(uniqid()), 0, 10))),
-            'status'             => 'diterima',
-            'payment_status'     => 'paid',
-            'payment_method'     => $validated['metode_pembayaran'],
+            'tracking_number'    => null, // diisi setelah pembayaran lunas
+            'status'             => 'menunggu pembayaran',
+            'payment_status'     => 'pending',
+            'payment_method'     => $validated['metode_pembayaran'] ?? 'midtrans',
             'total_price'        => $total,
             'shipping_cost'      => $shipping,
             'order_date'         => now(),
@@ -90,11 +96,98 @@ class PaymentController extends Controller
             ]);
         }
 
-        // Bersihkan keranjang + meta
+        $itemDetails = [];
+        foreach ($cart as $item) {
+            $itemDetails[] = [
+                'id'       => (string) ($item->id_product ?? ('item-' . $item->id)),
+                'price'    => (int) $item->price,
+                'quantity' => (int) $item->qty,
+                'name'     => mb_substr((string) $item->name, 0, 50),
+            ];
+        }
+        if ($giftTotal > 0) {
+            $itemDetails[] = [
+                'id' => 'gift-card', 'price' => $giftTotal, 'quantity' => 1,
+                'name' => 'Kartu Ucapan' . ($giftCount > 1 ? " x{$giftCount}" : ''),
+            ];
+        }
+        if ($shipping > 0) {
+            $itemDetails[] = [
+                'id' => 'shipping', 'price' => $shipping, 'quantity' => 1,
+                'name' => 'Ongkos Kirim',
+            ];
+        }
+
+        $params = [
+            'transaction_details' => [
+                'order_id'     => $order->id_order,
+                'gross_amount' => $total,
+            ],
+            'item_details' => $itemDetails,
+            'customer_details' => [
+                'first_name' => $user->name,
+                'email'      => $user->email,
+                'phone'      => $user->no_phone ?? '',
+            ],
+        ];
+
+        try {
+            $snapToken = $this->midtrans->createSnapToken($params);
+        } catch (\Throwable $e) {
+            $order->details()->delete();
+            $order->delete();
+            Log::error('Midtrans createSnapToken gagal: ' . $e->getMessage());
+
+            return redirect()->route('pembayaran')
+                ->with('error', 'Gagal memulai pembayaran: ' . $e->getMessage());
+        }
+
+        $order->update(['snap_token' => $snapToken]);
+
         Cart::where('id_user', $uid)->delete();
         session()->forget('checkout_meta');
 
-        return redirect()->route('pembayaran.success', $order->id_order);
+        return redirect()->route('pembayaran.pay', $order->id_order);
+    }
+
+    public function pay(string $id)
+    {
+        $order = Orders::findOrFail($id);
+
+        if ($order->id_user !== Auth::user()->id_user) {
+            abort(403);
+        }
+
+        if ($order->payment_status === 'paid') {
+            return redirect()->route('pembayaran.success', $order->id_order);
+        }
+
+        $clientKey = config('services.midtrans.client_key');
+        $isProduction = (bool) config('services.midtrans.is_production');
+
+        return view('pembayaran-proses', compact('order', 'clientKey', 'isProduction'));
+    }
+
+    public function notification(Request $request)
+    {
+        $payload = $request->all();
+
+        if (!$this->midtrans->verifySignature($payload)) {
+            Log::warning('Midtrans signature tidak valid', $payload);
+            return response()->json(['message' => 'invalid signature'], 403);
+        }
+
+        $orderId = $payload['order_id'] ?? null;
+        $order   = Orders::find($orderId);
+
+        if (!$order) {
+            return response()->json(['message' => 'order not found'], 404);
+        }
+
+        // Terapkan status dari webhook (logika sama dengan sinkronisasi Status API)
+        $this->midtrans->applyStatusToOrder($order, $payload);
+
+        return response()->json(['message' => 'ok']);
     }
 
     public function success(string $id)
@@ -103,6 +196,14 @@ class PaymentController extends Controller
 
         if ($order->id_user !== Auth::user()->id_user) {
             abort(403);
+        }
+
+        if ($order->payment_status === 'pending') {
+            try {
+                $this->midtrans->syncOrderStatus($order);
+            } catch (\Throwable $e) {
+                // abaikan
+            }
         }
 
         return view('pembayaran-berhasil', compact('order'));
