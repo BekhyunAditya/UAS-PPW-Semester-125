@@ -69,8 +69,34 @@ function petRideIssueRememberCookie(RememberTokenModel $tokens, int $userId): vo
 
 function petRideRestoreRememberedSession(UserModel $users, RememberTokenModel $tokens): bool
 {
+    // A PHP session can outlive a database reset or account deletion.
+    // Never trust the session snapshot without confirming the account still exists.
     $currentUser = $_SESSION['user'] ?? null;
-    if (is_array($currentUser) && !empty($currentUser['id_user'])) return true;
+    if (is_array($currentUser) && !empty($currentUser['id_user'])) {
+        $databaseUser = $users->findById((int) $currentUser['id_user']);
+
+        if ($databaseUser !== null) {
+            // Refresh the safe session profile in case the account details or role changed.
+            $_SESSION['user'] = [
+                'id_user' => (int) $databaseUser['id_user'],
+                'nama' => (string) $databaseUser['nama'],
+                'email' => (string) $databaseUser['email'],
+                'role' => (string) $databaseUser['role'],
+            ];
+
+            return true;
+        }
+    }
+
+    // The session refers to a deleted or invalid account. Drop that identity
+    // before considering a separate, still-valid remember-me cookie.
+    if (array_key_exists('user', $_SESSION)) {
+        unset($_SESSION['user']);
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+    }
 
     $remember = petRideReadRememberCookie();
     if ($remember === null) return false;
