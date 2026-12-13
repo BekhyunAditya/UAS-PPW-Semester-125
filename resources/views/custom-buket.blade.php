@@ -375,6 +375,48 @@
         </div>
     </main>
 
+    <script>
+        (function () {
+            const btn = document.getElementById('btnAddToCart');
+            if (!btn) return;
+
+            btn.addEventListener('click', () => {
+                if (typeof window.checkLoginBeforeOrder === 'function' && !window.checkLoginBeforeOrder()) return;
+
+                const sizeName    = document.getElementById('summarySizeName')?.textContent.trim() || 'Custom Bouquet';
+                const price       = parseInt((document.getElementById('summarySubtotal')?.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
+                const flowerCount = document.getElementById('summaryFlowerCount')?.textContent.trim() || '';
+                const wrapper     = document.getElementById('summaryWrapperName')?.textContent.trim() || '';
+                const addons      = document.getElementById('summaryAddonsName')?.textContent.trim() || '';
+                const note        = document.getElementById('floristNote')?.value.trim() || '';
+
+                const notes = `Ukuran: ${sizeName}; Bunga: ${flowerCount}; Pembungkus: ${wrapper}; Aksesoris: ${addons}`
+                            + (note ? `; Catatan: ${note}` : '');
+
+                fetch('/keranjang/add-custom', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                    },
+                    body: JSON.stringify({ name: 'Custom Buket - ' + sizeName, price: price, notes: notes }),
+                })
+                .then(r => r.json())
+                .then(d => {
+                    const badge = document.querySelector('.cart-badge');
+                    if (badge && typeof d.count !== 'undefined') {
+                        badge.textContent = d.count;
+                        badge.style.display = d.count > 0 ? '' : 'none';
+                    }
+                })
+                .catch(() => {
+                    if (window.showToast) showToast({ type: 'error', title: 'Gagal', message: 'Gagal menambahkan ke keranjang.' });
+                });
+            }, true);
+        })();
+    </script>
+
     @include('footer')
 </body>
 </html>
