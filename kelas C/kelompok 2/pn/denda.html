@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Denda dan pembayaran · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="member">
+    <header class="top">
+      <a class="brand" href="beranda.html">PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Denda dan pembayaran</span
+      ><span class="role" id="role">ANGGOTA</span>
+    </header>
+    <nav>
+      <a href="beranda.html">Beranda</a><a href="katalog.html">Katalog buku</a
+      ><a href="peminjaman.html">Peminjaman saya</a
+      ><a href="notifikasi.html">Notifikasi</a
+      ><a href="denda.html" class="on">Denda</a><a href="profil.html">Profil</a
+      ><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <h1>Denda saya</h1>
+      <p class="sub">Lihat rincian tagihan dan status pembayaran.</p>
+      <div class="grid g2">
+        <div>
+          <div class="card">
+            <strong>DND-011 / BELUM LUNAS</strong>
+            <div style="font-size: 2.4rem; font-weight: 700">Rp4.000</div>
+            <p>
+              Peminjaman lama: PJM-018 · Laut Bercerita<br />Jatuh tempo: 10 Nov
+              2026<br />Dikembalikan: 14 Nov 2026<br />Keterlambatan: 4 hari ×
+              Rp1.000
+            </p>
+          </div>
+          <h2>Riwayat pembayaran</h2>
+          <p>
+            DND-006 · Rp2.000 · Lunas<br />Transfer bank · REF-006 · 02 November
+            2026
+          </p>
+        </div>
+        <div class="card soft">
+          <h2>Rincian pembayaran</h2>
+          <p>
+            Jenis tagihan: Denda keterlambatan<br />Jumlah bayar: Rp4.000<br />Metode:
+            Pembayaran di meja layanan<br />Referensi transaksi: Belum ada<br />Status
+            pembayaran: Belum dibayar
+          </p>
+          <p>
+            Simpan bukti pembayaran. Status diperbarui petugas setelah
+            pembayaran diverifikasi.
+          </p>
+          <button
+            class="btn"
+            data-toast="Bayar di meja layanan, lalu petugas memverifikasi."
+          >
+            Lihat petunjuk pembayaran
+          </button>
+        </div>
+      </div>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

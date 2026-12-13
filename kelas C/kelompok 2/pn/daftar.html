@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daftar akun anggota · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="index.html">PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Daftar akun anggota</span
+      ><span class="role" id="role">AKSES AKUN</span>
+    </header>
+    <main>
+      <form id="formDaftar" novalidate style="max-width: 820px; margin: auto">
+        <h1>Daftar sebagai anggota</h1>
+        <p class="sub">Lengkapi identitas untuk mulai meminjam buku.</p>
+        <div class="grid g2">
+          <div>
+            <div>
+              <label for="nama">Nama lengkap</label
+              ><input
+                id="nama"
+                type="text"
+                placeholder="Nama sesuai identitas"
+                value=""
+              />
+            </div>
+            <div>
+              <label for="telp">Nomor telepon</label
+              ><input
+                id="telp"
+                type="tel"
+                placeholder="08xxxxxxxxxx"
+                value=""
+              />
+            </div>
+            <div>
+              <label for="pw">Kata sandi</label
+              ><input
+                id="pw"
+                type="password"
+                placeholder="Buat kata sandi"
+                value=""
+              />
+            </div>
+          </div>
+          <div>
+            <div>
+              <label for="email">Email</label
+              ><input
+                id="email"
+                type="email"
+                placeholder="nama@email.com"
+                value=""
+              />
+            </div>
+            <div>
+              <label for="alamat">Alamat</label
+              ><input
+                id="alamat"
+                type="text"
+                placeholder="Alamat domisili"
+                value=""
+              />
+            </div>
+            <div>
+              <label for="pw2">Konfirmasi kata sandi</label
+              ><input
+                id="pw2"
+                type="password"
+                placeholder="Ulangi kata sandi"
+                value=""
+              />
+            </div>
+          </div>
+        </div>
+        <p>
+          Dengan mendaftar, saya menyetujui ketentuan keanggotaan perpustakaan.
+        </p>
+        <p class="err" id="msg"></p>
+        <button class="btn">Daftar akun</button>
+        <a class="btn o" href="masuk.html">Sudah punya akun? Masuk</a>
+      </form>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>

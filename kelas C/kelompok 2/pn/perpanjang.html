@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pengajuan perpanjangan · Perpustakaan Nusantara</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body data-access="member">
+    <header class="top">
+      <a class="brand" href="beranda.html">PERPUSTAKAAN<br />NUSANTARA</a
+      ><span class="crumb">Pengajuan perpanjangan</span
+      ><span class="role" id="role">ANGGOTA</span>
+    </header>
+    <nav>
+      <a href="beranda.html">Beranda</a><a href="katalog.html">Katalog buku</a
+      ><a href="peminjaman.html" class="on">Peminjaman saya</a
+      ><a href="notifikasi.html">Notifikasi</a><a href="denda.html">Denda</a
+      ><a href="profil.html">Profil</a><a href="#" data-logout>Keluar</a>
+    </nav>
+    <main>
+      <h1>Perpanjang peminjaman</h1>
+      <p class="sub">
+        Sketsa fitur berdasarkan ERD, belum tercakup dalam rancangan API.
+      </p>
+      <div class="card">
+        <h2>PJM-026 · Laskar Pelangi</h2>
+        <p>
+          Jatuh tempo saat ini: 24 November 2026<br />Status buku: Aktif
+          dipinjam
+        </p>
+      </div>
+      <div class="grid g2">
+        <div>
+          <label for="tp">Tanggal pengajuan</label
+          ><input id="tp" type="text" placeholder="" value="19 November 2026" />
+        </div>
+        <div>
+          <label for="bw">Batas waktu baru</label
+          ><input
+            id="bw"
+            type="text"
+            placeholder="Ditentukan sesuai kebijakan perpustakaan"
+            value=""
+          />
+        </div>
+      </div>
+      <p>
+        Biaya perpanjangan: mengikuti kebijakan perpustakaan.<br />Status awal:
+        Menunggu pemeriksaan.
+      </p>
+      <div class="row">
+        <a class="btn o" href="peminjaman.html">Kembali</a
+        ><button
+          class="btn"
+          data-go="peminjaman.html"
+          data-msg="Pengajuan perpanjangan terkirim."
+        >
+          Ajukan perpanjangan*
+        </button>
+      </div>
+      <p class="sub">* Konsep tindakan; endpoint belum ditetapkan.</p>
+    </main>
+    <script src="assets/app.js"></script>
+  </body>
+</html>
