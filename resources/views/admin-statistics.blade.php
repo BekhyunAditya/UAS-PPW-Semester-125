@@ -39,9 +39,9 @@
         ];
 
         $bestSellers = [
-            ['name' => 'Pink Roses Bouquet', 'sold' => 42, 'revenue' => 14700000],
-            ['name' => 'Red Rose Dozen', 'sold' => 31, 'revenue' => 13950000],
-            ['name' => 'Peony Blush Box', 'sold' => 20, 'revenue' => 10400000],
+            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'revenue' => 14700000],
+            ['name' => 'Buket 12 Mawar Merah', 'sold' => 31, 'revenue' => 13950000],
+            ['name' => 'Kotak Bunga Peony', 'sold' => 20, 'revenue' => 10400000],
         ];
     @endphp
 
