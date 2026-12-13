@@ -42,8 +42,9 @@ export const AdminDashboardPage: React.FC = () => {
 
   const monthlySeries = adminDashboard?.monthly_series ?? [];
   const maxBookings = Math.max(1, ...monthlySeries.map((m) => m.bookings));
-  const propertyPerf = adminDashboard?.property_performance ?? [];
+  const propertyPerf = (adminDashboard?.property_performance ?? []).slice(0, 5);
   const occupancy = adminDashboard?.occupancy_calendar;
+  const occupancyRows = occupancy?.rows.slice(0, 10) ?? [];
   const [selectedSlot, setSelectedSlot] = useState<{
     hotelName: string;
     date: string;
@@ -217,7 +218,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <div key={prop.id} className="space-y-1.5">
                     <div className="flex items-center justify-between text-sm gap-2">
                       <span className="font-semibold text-[#171717] truncate">
-                        0{idx + 1} {prop.name}
+                        {String(idx + 1).padStart(2, '0')} {prop.name}
                       </span>
                       <span className="text-xs font-bold text-[#171717] shrink-0">
                         {prop.bookings_count} pesanan
@@ -241,7 +242,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
       </div>
 
-      {occupancy && occupancy.rows.length > 0 && (
+      {occupancy && occupancyRows.length > 0 && (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -249,7 +250,7 @@ export const AdminDashboardPage: React.FC = () => {
                 Kalender Okupansi 7 Hari ke Depan
               </h2>
               <p className="text-xs text-[#525252]">
-                Ketuk sel untuk melihat detail kode reservasi tiap tanggal.
+                Menampilkan 10 properti prioritas untuk 7 hari ke depan. Ketuk sel untuk melihat detail kode reservasi.
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs text-[#525252]">
@@ -275,7 +276,7 @@ export const AdminDashboardPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E4DE] text-xs">
-                {occupancy.rows.map((row) => (
+                {occupancyRows.map((row) => (
                   <tr key={row.hotel_id}>
                     <td className="py-2.5 pr-4 font-semibold text-[#171717]">{row.hotel_name}</td>
                     {row.slots.map((slot) => (

@@ -92,7 +92,11 @@ class AdminController extends Controller
                 'bookings_count' => $activeCount,
                 'revenue' => $revenue,
             ];
-        })->sortByDesc('bookings_count')->values()->all();
+        })
+            ->sort(fn (array $a, array $b) => ($b['bookings_count'] <=> $a['bookings_count']) ?: ($b['revenue'] <=> $a['revenue']))
+            ->take(5)
+            ->values()
+            ->all();
 
         // Preload 7-day active holds once to avoid N+1 per hotel/day.
         $days = [];
@@ -110,7 +114,19 @@ class AdminController extends Controller
                 ->where('check_in', '<=', $windowEnd)
                 ->get(['room_id', 'check_in', 'check_out', 'status', 'booking_code']);
 
-        $occupancyCalendar = $hotels->map(function (Hotel $hotel) use ($days, $windowBookings) {
+        $priorityHotels = $hotels->sort(function (Hotel $a, Hotel $b) use ($windowBookings) {
+            $aHas = $windowBookings->whereIn('room_id', $a->rooms->pluck('id')->all())->isNotEmpty() ? 1 : 0;
+            $bHas = $windowBookings->whereIn('room_id', $b->rooms->pluck('id')->all())->isNotEmpty() ? 1 : 0;
+            if ($aHas !== $bHas) {
+                return $bHas <=> $aHas;
+            }
+            if ((int) $a->featured !== (int) $b->featured) {
+                return (int) $b->featured <=> (int) $a->featured;
+            }
+            return $a->id <=> $b->id;
+        })->take(10);
+
+        $occupancyCalendar = $priorityHotels->map(function (Hotel $hotel) use ($days, $windowBookings) {
             $roomIds = $hotel->rooms->pluck('id')->all();
             $totalRooms = max(1, count($roomIds));
             $hotelBookings = $windowBookings->whereIn('room_id', $roomIds);
@@ -215,7 +231,10 @@ class AdminController extends Controller
                 'total_bookings' => $bookings->count(),
                 'paid_revenue' => (float) $bookings->sum(fn ($b) => (float) ($paidByBookingId[$b->id] ?? 0.0)),
             ];
-        })->sortByDesc('paid_revenue')->values();
+        })
+            ->sort(fn (array $a, array $b) => ($b['paid_revenue'] <=> $a['paid_revenue']) ?: ($b['total_bookings'] <=> $a['total_bookings']))
+            ->take(15)
+            ->values();
 
         return response()->json([
             'success' => true,
@@ -321,7 +340,7 @@ class AdminController extends Controller
         }
 
         $transformer = app(VillaController::class);
-        $transformed = $query->get()->map(fn (Hotel $h) => $transformer->transformHotel($h));
+        $transformed = $transformer->transformHotels($query->get());
 
         return response()->json([
             'success' => true,

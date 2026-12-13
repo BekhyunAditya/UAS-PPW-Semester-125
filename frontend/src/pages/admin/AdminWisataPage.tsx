@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Pencil, Trash2, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ConfirmModal, Modal } from '../../components/Modal';
 import { ImagePickerField } from '../../components/ImagePickerField';
@@ -14,11 +14,16 @@ const WISATA_PRESETS = [
   { label: 'Taman Budaya', value: '/images/wisata-taman.jpg' },
 ];
 
+const PAGE_SIZE = 20;
+
 export const AdminWisataPage: React.FC = () => {
   const { adminWisata: wisataList, isLoading, addWisata, updateWisata, deleteWisata } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Wisata | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Wisata | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [regionFilter, setRegionFilter] = useState('Semua');
+  const [page, setPage] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -30,6 +35,35 @@ export const AdminWisataPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [facilitiesText, setFacilitiesText] = useState('Parkir, Toilet, Area Makan');
   const [image, setImage] = useState('/images/wisata-dreamland.jpg');
+
+  const regions = useMemo(() => {
+    const unique = Array.from(new Set(wisataList.map((w) => w.region).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'id'));
+    return ['Semua', ...unique];
+  }, [wisataList]);
+
+  const filteredWisata = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return wisataList.filter((w) => {
+      if (regionFilter !== 'Semua' && w.region !== regionFilter) return false;
+      if (!q) return true;
+      return (
+        w.name.toLowerCase().includes(q) ||
+        w.location.toLowerCase().includes(q) ||
+        w.region.toLowerCase().includes(q)
+      );
+    });
+  }, [wisataList, regionFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredWisata.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedWisata = filteredWisata.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const rangeStart = filteredWisata.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, filteredWisata.length);
+
+  useEffect(() => {
+    setPage(1);
+  }, [regionFilter, searchQuery]);
 
   const openAdd = () => {
     setEditing(null);
@@ -127,9 +161,60 @@ export const AdminWisataPage: React.FC = () => {
         </button>
       }
     >
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <label
+          htmlFor="admin-wisata-search"
+          className="flex-1 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white focus-within:border-[#171717]"
+        >
+          <span className="sr-only">Cari destinasi wisata atau lokasi</span>
+          <Search className="w-4 h-4 text-[#525252] shrink-0" aria-hidden="true" />
+          <input
+            id="admin-wisata-search"
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama destinasi, kota, atau provinsi..."
+            className="w-full min-w-0 bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
+          />
+        </label>
+        <select
+          value={regionFilter}
+          onChange={(e) => setRegionFilter(e.target.value)}
+          aria-label="Filter provinsi wisata"
+          className="px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white text-sm font-medium text-[#171717]"
+        >
+          {regions.map((prov) => (
+            <option key={prov} value={prov}>
+              Provinsi: {prov}
+            </option>
+          ))}
+        </select>
+        <span className="text-xs text-[#525252] shrink-0">
+          Menampilkan <strong className="text-[#171717]">{rangeStart}-{rangeEnd}</strong> dari{' '}
+          <strong className="text-[#171717]">{filteredWisata.length}</strong>
+        </span>
+      </div>
+
       {isLoading && wisataList.length === 0 ? (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
           <p className="text-sm font-semibold text-[#525252]">Memuat daftar destinasi wisata...</p>
+        </div>
+      ) : wisataList.length > 0 && filteredWisata.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
+          <p className="font-display text-lg font-bold text-[#171717]">
+            Tidak ada destinasi yang cocok dengan pencarian.
+          </p>
+          <p className="text-xs text-[#525252]">Coba ubah kata kunci atau filter provinsi.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setRegionFilter('Semua');
+              setSearchQuery('');
+            }}
+            className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
+          >
+            Reset Filter
+          </button>
         </div>
       ) : wisataList.length === 0 ? (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
@@ -145,7 +230,7 @@ export const AdminWisataPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {wisataList.map((w) => (
+          {paginatedWisata.map((w) => (
             <div
               key={w.id}
               className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
@@ -194,6 +279,35 @@ export const AdminWisataPage: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p className="text-xs text-[#525252]">
+                Halaman <strong className="text-[#171717]">{currentPage}</strong> dari{' '}
+                <strong className="text-[#171717]">{totalPages}</strong>
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white disabled:opacity-40 text-xs font-semibold text-[#171717]"
+                >
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white disabled:opacity-40 text-xs font-semibold text-[#171717]"
+                >
+                  Berikutnya
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

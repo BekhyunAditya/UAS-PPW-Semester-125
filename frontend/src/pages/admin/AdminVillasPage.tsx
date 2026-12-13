@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, Pencil, Trash2, Check, Star } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Plus, Pencil, Trash2, Check, Star, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ConfirmModal, Modal } from '../../components/Modal';
 import { ImagePickerField } from '../../components/ImagePickerField';
@@ -17,12 +17,17 @@ const PROPERTY_PRESETS = [
   { label: 'Hotel Nusantara', value: '/images/hotel-nusantara.jpg' },
 ];
 
+const PAGE_SIZE = 20;
+
 export const AdminVillasPage: React.FC = () => {
   const { adminVillas: villas, isLoading, addVilla, updateVilla, deleteVilla, verifyVilla } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Villa | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Villa | null>(null);
   const [typeFilter, setTypeFilter] = useState<'all' | 'villa' | 'hotel'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [regionFilter, setRegionFilter] = useState('Semua');
+  const [page, setPage] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -37,9 +42,41 @@ export const AdminVillasPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('/images/villa-sunset.jpg');
 
-  const filteredVillas = villas.filter((v) =>
-    typeFilter === 'all' ? true : v.propertyType === typeFilter
-  );
+  const regions = useMemo(() => {
+    const unique = Array.from(new Set(villas.map((v) => v.region).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'id'));
+    return ['Semua', ...unique];
+  }, [villas]);
+
+  const counts = useMemo(() => {
+    const villaCount = villas.filter((v) => v.propertyType !== 'hotel').length;
+    const hotelCount = villas.filter((v) => v.propertyType === 'hotel').length;
+    return { all: villas.length, villa: villaCount, hotel: hotelCount };
+  }, [villas]);
+
+  const filteredVillas = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return villas.filter((v) => {
+      if (typeFilter !== 'all' && v.propertyType !== typeFilter) return false;
+      if (regionFilter !== 'Semua' && v.region !== regionFilter) return false;
+      if (!q) return true;
+      return (
+        v.name.toLowerCase().includes(q) ||
+        v.location.toLowerCase().includes(q) ||
+        v.region.toLowerCase().includes(q)
+      );
+    });
+  }, [villas, typeFilter, regionFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredVillas.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedVillas = filteredVillas.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const rangeStart = filteredVillas.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, filteredVillas.length);
+
+  useEffect(() => {
+    setPage(1);
+  }, [typeFilter, regionFilter, searchQuery]);
 
   const openAdd = () => {
     setEditing(null);
@@ -148,26 +185,84 @@ export const AdminVillasPage: React.FC = () => {
         </button>
       }
     >
-      <div className="flex flex-wrap items-center gap-2">
-        {(['all', 'villa', 'hotel'] as const).map((ft) => (
-          <button
-            key={ft}
-            type="button"
-            onClick={() => setTypeFilter(ft)}
-            className={`px-4 min-h-[44px] rounded-xl text-xs font-semibold transition-colors ${
-              typeFilter === ft
-                ? 'bg-[#171717] text-white'
-                : 'bg-white border border-[#949490] text-[#525252] hover:text-[#171717]'
-            }`}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(['all', 'villa', 'hotel'] as const).map((ft) => (
+            <button
+              key={ft}
+              type="button"
+              onClick={() => setTypeFilter(ft)}
+              className={`px-4 min-h-[44px] rounded-xl text-xs font-semibold transition-colors ${
+                typeFilter === ft
+                  ? 'bg-[#171717] text-white'
+                  : 'bg-white border border-[#949490] text-[#525252] hover:text-[#171717]'
+              }`}
+            >
+              {ft === 'all'
+                ? `Semua (${counts.all})`
+                : ft === 'villa'
+                  ? `Villa (${counts.villa})`
+                  : `Hotel (${counts.hotel})`}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+          <label
+            htmlFor="admin-villa-search"
+            className="flex-1 flex items-center gap-2.5 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white focus-within:border-[#171717]"
           >
-            {ft === 'all' ? `Semua (${villas.length})` : ft === 'villa' ? 'Villa' : 'Hotel'}
-          </button>
-        ))}
+            <span className="sr-only">Cari nama properti atau lokasi</span>
+            <Search className="w-4 h-4 text-[#525252] shrink-0" aria-hidden="true" />
+            <input
+              id="admin-villa-search"
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Cari nama villa, hotel, kota, atau provinsi..."
+              className="w-full min-w-0 bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
+            />
+          </label>
+          <select
+            value={regionFilter}
+            onChange={(e) => setRegionFilter(e.target.value)}
+            aria-label="Filter provinsi properti"
+            className="px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white text-sm font-medium text-[#171717]"
+          >
+            {regions.map((prov) => (
+              <option key={prov} value={prov}>
+                Provinsi: {prov}
+              </option>
+            ))}
+          </select>
+          <span className="text-xs text-[#525252] shrink-0">
+            Menampilkan <strong className="text-[#171717]">{rangeStart}-{rangeEnd}</strong> dari{' '}
+            <strong className="text-[#171717]">{filteredVillas.length}</strong>
+          </span>
+        </div>
       </div>
 
       {isLoading && villas.length === 0 ? (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
           <p className="text-sm font-semibold text-[#525252]">Memuat daftar properti...</p>
+        </div>
+      ) : villas.length > 0 && filteredVillas.length === 0 ? (
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
+          <p className="font-display text-lg font-bold text-[#171717]">
+            Tidak ada properti yang cocok dengan pencarian.
+          </p>
+          <p className="text-xs text-[#525252]">Coba ubah kata kunci atau filter provinsi.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setTypeFilter('all');
+              setRegionFilter('Semua');
+              setSearchQuery('');
+            }}
+            className="px-4 min-h-[44px] rounded-xl bg-[#D9381E] text-white text-xs font-semibold"
+          >
+            Reset Filter
+          </button>
         </div>
       ) : filteredVillas.length === 0 ? (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-3">
@@ -183,7 +278,7 @@ export const AdminVillasPage: React.FC = () => {
         </div>
       ) : (
         <div className="space-y-4">
-          {filteredVillas.map((v) => (
+          {paginatedVillas.map((v) => (
             <div
               key={v.id}
               className="bg-white border border-[#DDDDDD] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
@@ -220,7 +315,7 @@ export const AdminVillasPage: React.FC = () => {
                     )}
                   </div>
                   <p className="text-xs text-[#525252]">{v.location}</p>
-                  <div className="flex items-center gap-3 pt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
                     <span className="text-sm font-bold text-[#D9381E]">
                       {formatIDR(v.pricePerNight)}/malam
                     </span>
@@ -262,6 +357,35 @@ export const AdminVillasPage: React.FC = () => {
               </div>
             </div>
           ))}
+
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p className="text-xs text-[#525252]">
+                Halaman <strong className="text-[#171717]">{currentPage}</strong> dari{' '}
+                <strong className="text-[#171717]">{totalPages}</strong>
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white disabled:opacity-40 text-xs font-semibold text-[#171717]"
+                >
+                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="inline-flex items-center gap-1 px-3.5 min-h-[44px] rounded-xl border border-[#949490] bg-white disabled:opacity-40 text-xs font-semibold text-[#171717]"
+                >
+                  Berikutnya
+                  <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -415,7 +539,7 @@ export const AdminVillasPage: React.FC = () => {
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Deskripsi singkat villa..."
+              placeholder="Deskripsi singkat properti..."
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
             />
           </div>
@@ -425,14 +549,20 @@ export const AdminVillasPage: React.FC = () => {
             disabled={submitting}
             className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-sm font-semibold"
           >
-            {submitting ? 'Menyimpan...' : editing ? 'Simpan Perubahan' : 'Simpan Villa'}
+            {submitting
+              ? 'Menyimpan...'
+              : editing
+                ? 'Simpan Perubahan'
+                : propertyType === 'hotel'
+                  ? 'Simpan Hotel'
+                  : 'Simpan Villa'}
           </button>
         </form>
       </Modal>
 
       <ConfirmModal
         open={Boolean(deleteTarget)}
-        title="Hapus Villa?"
+        title="Hapus Properti?"
         description={`Properti ${deleteTarget?.name || ''} akan dihapus atau dinonaktifkan jika sudah memiliki riwayat reservasi.`}
         confirmLabel="Ya, Hapus"
         busy={deleting}

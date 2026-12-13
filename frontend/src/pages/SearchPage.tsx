@@ -9,6 +9,8 @@ import { ItemType } from '../types';
 type FilterTab = 'all' | 'villa' | 'hotel' | 'wisata';
 type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'rating';
 
+const PAGE_SIZE = 18;
+
 export const SearchPage: React.FC = () => {
   const { villas, wisataList, isLoading, error, refreshData } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -23,6 +25,7 @@ export const SearchPage: React.FC = () => {
   const [tab, setTab] = useState<FilterTab>(initialTab);
   const [sort, setSort] = useState<SortMode>('recommended');
   const [regionFilter, setRegionFilter] = useState<string>('Semua');
+  const [visibleCount, setVisibleCount] = useState<number>(PAGE_SIZE);
 
   useEffect(() => {
     const paramType = searchParams.get('type');
@@ -72,9 +75,14 @@ export const SearchPage: React.FC = () => {
   }, [villas, wisataList]);
 
   const regions = useMemo(() => {
-    const unique = Array.from(new Set(combinedItems.map((i) => i.region)));
+    const unique = Array.from(new Set(combinedItems.map((i) => i.region).filter(Boolean)));
+    unique.sort((a, b) => a.localeCompare(b, 'id'));
     return ['Semua', ...unique];
   }, [combinedItems]);
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [tab, regionFilter, query, sort]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -204,7 +212,9 @@ export const SearchPage: React.FC = () => {
               </button>
             ))}
             <span className="ml-auto text-xs text-[#525252]">
-              Menampilkan <strong className="text-[#161616]">{filtered.length}</strong> hasil
+              Menampilkan{' '}
+              <strong className="text-[#161616]">{Math.min(visibleCount, filtered.length)}</strong>{' '}
+              dari <strong className="text-[#161616]">{filtered.length}</strong> hasil
             </span>
           </div>
         </div>
@@ -247,24 +257,38 @@ export const SearchPage: React.FC = () => {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filtered.map((item, idx) => (
-              <Reveal key={`${item.type}-${item.id}`} delay={(idx % 3) * 70}>
-                <StayCard
-                  id={item.id}
-                  type={item.type}
-                  propertyType={item.propertyType}
-                  roomCount={item.roomCount}
-                  name={item.name}
-                  location={item.location}
-                  price={item.price}
-                  priceUnit={item.priceUnit}
-                  rating={item.rating}
-                  image={item.image}
-                  priority={idx < 3}
-                />
-              </Reveal>
-            ))}
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.slice(0, visibleCount).map((item, idx) => (
+                <Reveal key={`${item.type}-${item.id}`} delay={(idx % 3) * 70}>
+                  <StayCard
+                    id={item.id}
+                    type={item.type}
+                    propertyType={item.propertyType}
+                    roomCount={item.roomCount}
+                    name={item.name}
+                    location={item.location}
+                    price={item.price}
+                    priceUnit={item.priceUnit}
+                    rating={item.rating}
+                    image={item.image}
+                    priority={idx < 3}
+                  />
+                </Reveal>
+              ))}
+            </div>
+
+            {visibleCount < filtered.length && (
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  className="px-6 min-h-[44px] rounded-xl border border-[#161616] bg-white hover:bg-[#161616] hover:text-white text-sm font-semibold text-[#161616] transition-colors"
+                >
+                  Muat Lebih Banyak ({filtered.length - visibleCount} tersisa)
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

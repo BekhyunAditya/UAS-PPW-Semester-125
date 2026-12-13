@@ -8,6 +8,8 @@ use App\Models\Partner;
 use App\Models\Review;
 use App\Models\WisataDestination;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class WisataController extends Controller
@@ -30,7 +32,7 @@ class WisataController extends Controller
         }
 
         $items = $query->orderByDesc('featured')->orderBy('id')->get();
-        $data = $items->map(fn (WisataDestination $w) => $this->transformWisata($w));
+        $data = $this->transformCollection($items);
 
         return response()->json([
             'success' => true,
@@ -66,8 +68,7 @@ class WisataController extends Controller
 
     public function adminIndex()
     {
-        $items = WisataDestination::orderByDesc('id')->get()
-            ->map(fn (WisataDestination $w) => $this->transformWisata($w));
+        $items = $this->transformCollection(WisataDestination::orderByDesc('id')->get());
 
         return response()->json([
             'success' => true,
@@ -178,12 +179,38 @@ class WisataController extends Controller
         ]);
     }
 
-    private function transformWisata(WisataDestination $w, bool $includeReviews = false): array
+    public function transformCollection(Collection $items): Collection
     {
-        $reviewsQuery = Review::with('customer')
-            ->whereHas('booking', fn ($q) => $q->where('wisata_id', $w->id));
-        $count = (clone $reviewsQuery)->count();
-        $avg = $count > 0 ? round((float) (clone $reviewsQuery)->avg('rating'), 1) : 0.0;
+        $ids = $items->pluck('id')->all();
+        $stats = empty($ids)
+            ? collect()
+            : DB::table('reviews')
+                ->join('bookings', 'bookings.id', '=', 'reviews.booking_id')
+                ->whereIn('bookings.wisata_id', $ids)
+                ->groupBy('bookings.wisata_id')
+                ->selectRaw('bookings.wisata_id, COUNT(reviews.id) as review_count, AVG(reviews.rating) as avg_rating')
+                ->get()
+                ->keyBy('wisata_id');
+
+        $emptyStats = (object) ['review_count' => 0, 'avg_rating' => 0.0];
+
+        return $items->map(
+            fn (WisataDestination $w) => $this->transformWisata($w, false, $stats->get($w->id) ?? $emptyStats)
+        );
+    }
+
+    public function transformWisata(WisataDestination $w, bool $includeReviews = false, ?object $preloadedStats = null): array
+    {
+        if ($preloadedStats !== null && !$includeReviews) {
+            $count = (int) ($preloadedStats->review_count ?? 0);
+            $avg = $count > 0 ? round((float) ($preloadedStats->avg_rating ?? 0), 1) : 0.0;
+            $reviewsQuery = null;
+        } else {
+            $reviewsQuery = Review::with('customer')
+                ->whereHas('booking', fn ($q) => $q->where('wisata_id', $w->id));
+            $count = (clone $reviewsQuery)->count();
+            $avg = $count > 0 ? round((float) (clone $reviewsQuery)->avg('rating'), 1) : 0.0;
+        }
 
         $facilities = is_array($w->facilities_json) ? $w->facilities_json : [];
 
@@ -205,7 +232,7 @@ class WisataController extends Controller
             'review_count' => $count,
         ];
 
-        if ($includeReviews) {
+        if ($includeReviews && $reviewsQuery) {
             $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get()->map(fn (Review $r) => [
                 'id' => $r->id,
                 'booking_id' => $r->booking_id,

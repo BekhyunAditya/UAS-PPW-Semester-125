@@ -8,6 +8,8 @@ use App\Models\Hotel;
 use App\Models\Review;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class VillaController extends Controller
 {
@@ -43,7 +45,7 @@ class VillaController extends Controller
         }
 
         $hotels = $query->orderByDesc('featured')->orderBy('id')->get();
-        $data = $hotels->map(fn (Hotel $hotel) => $this->transformHotel($hotel));
+        $data = $this->transformHotels($hotels);
 
         if ($request->filled('min_rating')) {
             $minRating = (float) $request->query('min_rating');
@@ -84,7 +86,39 @@ class VillaController extends Controller
         ]);
     }
 
-    public function transformHotel(Hotel $hotel, bool $includeReviews = false): array
+    // Preload active bookings and review aggregates once to avoid N+1 per property.
+    public function transformHotels(Collection $hotels): Collection
+    {
+        $allRoomIds = $hotels->flatMap(fn (Hotel $h) => $h->rooms->pluck('id'))->unique()->values()->all();
+
+        if (!empty($allRoomIds)) {
+            $activeBookingsByRoom = Booking::whereIn('room_id', $allRoomIds)
+                ->activeHold()
+                ->get(['room_id', 'check_in', 'check_out'])
+                ->groupBy('room_id');
+
+            $reviewStatsByHotel = DB::table('reviews')
+                ->join('bookings', 'bookings.id', '=', 'reviews.booking_id')
+                ->join('rooms', 'rooms.id', '=', 'bookings.room_id')
+                ->whereIn('rooms.id', $allRoomIds)
+                ->groupBy('rooms.hotel_id')
+                ->selectRaw('rooms.hotel_id, COUNT(reviews.id) as review_count, AVG(reviews.rating) as avg_rating')
+                ->get()
+                ->keyBy('hotel_id');
+        } else {
+            $activeBookingsByRoom = collect();
+            $reviewStatsByHotel = collect();
+        }
+
+        $preloaded = [
+            'bookings_by_room' => $activeBookingsByRoom,
+            'review_stats' => $reviewStatsByHotel,
+        ];
+
+        return $hotels->map(fn (Hotel $hotel) => $this->transformHotel($hotel, false, $preloaded));
+    }
+
+    public function transformHotel(Hotel $hotel, bool $includeReviews = false, ?array $preloaded = null): array
     {
         $rooms = $hotel->rooms;
         $defaultRoom = $rooms->sortBy('base_price')->first();
@@ -99,11 +133,24 @@ class VillaController extends Controller
         }
 
         $bookedDates = [];
-        $reviewsQuery = Review::query()->whereRaw('1 = 0');
+        $reviewsCount = 0;
+        $avgRating = 0.0;
+        $reviewsQuery = null;
+
         if (!empty($roomIds)) {
-            $activeBookings = Booking::whereIn('room_id', $roomIds)
-                ->activeHold()
-                ->get(['room_id', 'check_in', 'check_out']);
+            if ($preloaded !== null) {
+                $activeBookings = collect();
+                foreach ($roomIds as $rid) {
+                    $roomBookings = $preloaded['bookings_by_room']->get($rid);
+                    if ($roomBookings) {
+                        $activeBookings = $activeBookings->concat($roomBookings);
+                    }
+                }
+            } else {
+                $activeBookings = Booking::whereIn('room_id', $roomIds)
+                    ->activeHold()
+                    ->get(['room_id', 'check_in', 'check_out']);
+            }
 
             $dateRoomCounts = [];
             foreach ($activeBookings as $b) {
@@ -124,12 +171,17 @@ class VillaController extends Controller
             }
             sort($bookedDates);
 
-            $reviewsQuery = Review::with('customer')
-                ->whereHas('booking', fn ($q) => $q->whereIn('room_id', $roomIds));
+            if ($preloaded !== null && !$includeReviews) {
+                $stat = $preloaded['review_stats']->get($hotel->id);
+                $reviewsCount = (int) ($stat->review_count ?? 0);
+                $avgRating = $reviewsCount > 0 ? round((float) $stat->avg_rating, 1) : 0.0;
+            } else {
+                $reviewsQuery = Review::with('customer')
+                    ->whereHas('booking', fn ($q) => $q->whereIn('room_id', $roomIds));
+                $reviewsCount = (clone $reviewsQuery)->count();
+                $avgRating = $reviewsCount > 0 ? round((float) (clone $reviewsQuery)->avg('rating'), 1) : 0.0;
+            }
         }
-
-        $reviewsCount = (clone $reviewsQuery)->count();
-        $avgRating = $reviewsCount > 0 ? round((float) (clone $reviewsQuery)->avg('rating'), 1) : 0.0;
 
         $payload = [
             'id' => $hotel->id,
@@ -157,17 +209,19 @@ class VillaController extends Controller
         ];
 
         if ($includeReviews) {
-            $payload['reviews'] = $reviewsQuery->orderByDesc('id')->get()->map(fn (Review $r) => [
-                'id' => $r->id,
-                'booking_id' => $r->booking_id,
-                'customer_id' => $r->customer_id,
-                'customer_name' => $r->customer?->full_name ?? 'Tamu TripStay',
-                'item_type' => 'villa',
-                'item_id' => $hotel->id,
-                'rating' => (int) $r->rating,
-                'comment' => $r->comment,
-                'created_at' => optional($r->created_at)->toDateString(),
-            ])->values()->all();
+            $payload['reviews'] = $reviewsQuery
+                ? $reviewsQuery->orderByDesc('id')->get()->map(fn (Review $r) => [
+                    'id' => $r->id,
+                    'booking_id' => $r->booking_id,
+                    'customer_id' => $r->customer_id,
+                    'customer_name' => $r->customer?->full_name ?? 'Tamu TripStay',
+                    'item_type' => 'villa',
+                    'item_id' => $hotel->id,
+                    'rating' => (int) $r->rating,
+                    'comment' => $r->comment,
+                    'created_at' => optional($r->created_at)->toDateString(),
+                ])->values()->all()
+                : [];
         }
 
         return $payload;

@@ -96,11 +96,11 @@ class PartnerController extends Controller
         $partner = $this->resolvePartner($request);
         $transformer = app(VillaController::class);
 
-        $items = Hotel::with(['photos', 'rooms', 'facilities'])
+        $hotels = Hotel::with(['photos', 'rooms', 'facilities'])
             ->where('partner_id', $partner->id)
             ->orderByDesc('id')
-            ->get()
-            ->map(fn (Hotel $h) => $transformer->transformHotel($h));
+            ->get();
+        $items = $transformer->transformHotels($hotels);
 
         return response()->json([
             'success' => true,
@@ -309,10 +309,10 @@ class PartnerController extends Controller
         $partner = $this->resolvePartner($request);
         $controller = app(WisataController::class);
 
-        $items = WisataDestination::where('partner_id', $partner->id)
+        $wisata = WisataDestination::where('partner_id', $partner->id)
             ->orderByDesc('id')
-            ->get()
-            ->map(fn (WisataDestination $w) => $controller->transformWisata($w));
+            ->get();
+        $items = $controller->transformCollection($wisata);
 
         return response()->json([
             'success' => true,
