@@ -84,7 +84,7 @@
                                 <span class="step-num">4</span>
                                 <div class="step-body">
                                     <h3>Selesaikan pembayaran</h3>
-                                    <p>Bayar sesuai nominal yang tertera sebelum batas waktu berakhir.</p>
+                                    <p>Bayar sesuai nominal yang tertera.</p>
                                 </div>
                             </li>
                             <li class="step-item">

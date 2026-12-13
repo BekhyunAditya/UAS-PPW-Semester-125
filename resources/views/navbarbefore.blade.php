@@ -21,7 +21,7 @@
                     <a href="{{ url('/catalogue') }}" class="nav-link {{ request()->is('catalogue*') ? 'active' : '' }}">Katalog</a>
                 </li>
                 <li>
-                    <a href="{{ url('/custom-buket') }}" class="nav-link {{ request()->is('custom-buket*') ? 'active' : '' }}">Custom Buket</a>
+                    <a href="{{ url('/custom-buket') }}" class="nav-link {{ request()->is('custom-buket*') ? 'active' : '' }}">Kustom Buket</a>
                 </li>
                 <li>
                     <a href="{{ url('/beranda#cara-pesan') }}" class="nav-link">Cara Pesan</a>

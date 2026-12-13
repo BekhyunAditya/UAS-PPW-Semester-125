@@ -101,7 +101,7 @@
                         <p class="section-intro">Bunga adalah produk alami, jadi bentuk dan warnanya bisa sedikit berbeda dari foto.</p>
                         <ul class="terms-list">
                             <li>Kalau ada bunga yang stoknya habis, kami mengganti dengan bunga sejenis yang warna dan nuansanya serupa.</li>
-                            <li>Laporkan kerusakan atau ketidaksesuaian pesanan beserta foto buket dalam batas waktu yang ditentukan melalui kontak yang tertera pada poin 6 (Kontak dan Bantuan)</li>
+                            <li>Laporkan kerusakan atau ketidaksesuaian pesanan beserta foto buket dalam batas waktu yang ditentukan melalui kontak yang tertera pada poin 6 (Kontak dan Bantuan).</li>
                             <li>Perawatan: letakkan di tempat sejuk dan ganti air setiap hari supaya bunga lebih awet.</li>
                         </ul>
                     </section>
