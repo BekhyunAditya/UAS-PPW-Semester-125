@@ -359,7 +359,7 @@ export function PapanProgress({
       {bolehLihatAnggota || subkelasDikelola.length > 0 ? (
         <div className="papan__toolbar">
           {bolehLihatAnggota ? (
-            <div className="papan__tablist" role="group" aria-label="Tampilan papan progress">
+            <div className="papan__tablist" role="group" aria-label="Tampilan papan tugas">
               <button
                 type="button"
                 className={cn("papan__tab", tabAktif === "papan" && "is-active")}
@@ -430,7 +430,7 @@ export function PapanProgress({
             })}
           </div>
 
-          <div className="papan__kolom-grid" role="region" aria-label="Papan progress saya">
+          <div className="papan__kolom-grid" role="region" aria-label="Papan tugas saya">
             {kolom.map((item) => {
               const daftar = tugasAwal.filter(
                 (tugasItem) => (statusSaya[tugasItem.id] ?? "todo") === item.id,

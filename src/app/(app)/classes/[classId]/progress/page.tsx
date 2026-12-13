@@ -10,13 +10,13 @@ import { forPage } from "@/server/permissions";
 import { muatKonteksKelas } from "../muat-kelas";
 
 export const metadata: Metadata = {
-  title: "Papan progress",
+  title: "Tugas",
   description:
     "Daftar tugas kelas, progres pengerjaan pribadi yang tersimpan, serta tracking progres anggota untuk admin dan PJ.",
 };
 
 /**
- * Papan progress — `/classes/[classId]/progress`.
+ * Daftar tugas — `/classes/[classId]/progress`.
  *
  * Anggota menyimpan status pengerjaan pribadinya (`todo` / `doing` / `done`) ke database,
  * sementara Admin kelas dan PJ subkelas dapat memantau rekap progres seluruh anggota aktif.
@@ -27,7 +27,7 @@ export default function HalamanProgress({ params }: { params: Promise<{ classId:
       fallback={
         <MemuatKlass
           padat
-          label="Memeriksa papan progress…"
+          label="Memuat daftar tugas…"
           catatan="Menyiapkan daftar tugas dan status pengerjaanmu."
         />
       }
@@ -60,8 +60,8 @@ async function IsiProgress({ params }: { params: Promise<{ classId: string }> })
   return (
     <>
       <header className="kelas-halaman__kepala">
-        <p className="kelas-eyebrow">Progress</p>
-        <h2 className="kelas-halaman__judul">Papan progress</h2>
+        <p className="kelas-eyebrow">Tugas</p>
+        <h2 className="kelas-halaman__judul">Daftar tugas</h2>
         <p className="kelas-halaman__deskripsi">
           {bolehLihatProgresAnggota
             ? "Perbarui progres pribadimu dan pantau status pengerjaan anggota kelas pada tab Progres anggota."

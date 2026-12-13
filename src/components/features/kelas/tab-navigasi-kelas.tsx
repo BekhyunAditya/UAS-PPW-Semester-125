@@ -18,7 +18,7 @@ const tabKelas: {
   { id: "ringkasan", label: "Ringkasan", segmen: "", ikon: LayoutDashboard },
   { id: "jadwal", label: "Jadwal", segmen: "schedule", ikon: CalendarDays },
   { id: "materi", label: "Materi", segmen: "materials", ikon: BookOpen },
-  { id: "progress", label: "Progress", segmen: "progress", ikon: ListChecks },
+  { id: "progress", label: "Tugas", segmen: "progress", ikon: ListChecks },
   { id: "anggota", label: "Anggota", segmen: "members", ikon: Users },
 ];
 
