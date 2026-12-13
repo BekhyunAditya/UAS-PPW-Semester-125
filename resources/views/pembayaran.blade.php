@@ -17,7 +17,6 @@
         'resources/css/global.css',
         'resources/css/pembayaran.css',
         'resources/js/global.js',
-        'resources/js/pembayaran.js'
     ])
 </head>
 

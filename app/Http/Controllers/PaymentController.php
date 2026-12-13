@@ -210,10 +210,11 @@ class PaymentController extends Controller
 
     private function generateOrderId(): string
     {
-        $last = Orders::orderBy('id_order', 'desc')->first();
-        if (!$last) return 'ORD001';
-        $n = (int) substr($last->id_order, 3);
-        return 'ORD' . str_pad($n + 1, 3, '0', STR_PAD_LEFT);
+        do {
+            $orderId = 'ORD' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 7));
+        } while (Orders::where('id_order', $orderId)->exists());
+
+        return $orderId;
     }
 
     private function generateDetailId(): string
