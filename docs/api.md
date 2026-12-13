@@ -815,6 +815,32 @@ Mengatur warna, logo, background, dan banner kelas. Body berisi objek style itu 
 2. `logoUrl`, `backgroundUrl`, dan `bannerUrl` opsional: tautan http atau https, maksimal 2048 karakter, boleh `null` untuk menghapus.
 3. **Tema selalu dikirim lengkap.** Body menggantikan seluruh tema yang tersimpan, jadi isian yang tidak dikirim ikut terhapus. Contohnya, bila hanya `color` dan `textColor` yang dikirim, logo, background, dan banner lama hilang. Kirim kembali kelima isian setiap kali menyimpan formulir tema.
 4. Kontras `textColor` terhadap `color` minimal 4,5:1 menurut WCAG 2.1; di bawah itu dijawab `VALIDATION_ERROR` pada field `textColor`.
+5. `logoUrl`, `bannerUrl`, dan `backgroundUrl` juga menerima path gambar unggahan kelas ini sendiri, misalnya `/api/v1/classes/{classId}/theme/logo?v=…`, persis seperti yang ada di `ClassDto.style`. Path internal milik kelas lain ditolak `VALIDATION_ERROR`. Bila isian diganti menjadi `null` atau URL eksternal, gambar unggahan lama dihapus dari database.
+6. Path gambar unggahan selalu **relatif** (diawali `/api/v1/`), bukan URL lengkap, supaya tetap benar di localhost, tunnel, beta, dan produksi. Berlaku juga untuk `PosterDto.imageUrl` dan foto profil.
+
+**Mengunggah gambar bersama tema.** Body yang sama boleh dikirim sebagai `multipart/form-data` (batas body 15 MB + 64 KB):
+
+| Field                                   | Isi                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------------------- |
+| `color`, `textColor`                    | Teks, sama seperti versi JSON                                                         |
+| `logo`, `banner`, `background`          | Berkas gambar baru (JPG, PNG, WEBP, atau GIF; maksimal 5 MB per gambar), opsional     |
+| `logoUrl`, `bannerUrl`, `backgroundUrl` | Teks alamat yang dipertahankan, dipakai bila berkas jenis itu tidak dikirim, opsional |
+
+1. Per gambar, berkas mengalahkan teks. Bila keduanya tidak dikirim (atau teksnya kosong), gambar itu dihapus. Aturan "tema selalu dikirim lengkap" tetap berlaku.
+2. Gambar dan tema disimpan dalam **satu transaksi**. Bila satu gambar ditolak, tidak ada yang berubah, dan menutup formulir tanpa menyimpan tidak mengganti gambar lama.
+3. Galat berkas dilaporkan pada field jenisnya (`details.logo`, `details.banner`, `details.background`); galat alamat pada `details.logoUrl` dan seterusnya.
+4. Izin admin diperiksa sebelum body dibaca. Body lebih besar dari batas dijawab 413 `PAYLOAD_TOO_LARGE`.
+
+`GET /api/v1/classes/{classId}/theme/{kind}`
+
+Menampilkan gambar tema kelas. Respons berupa biner gambar, bukan JSON.
+
+| Hal                | Isi                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| Siapa yang boleh   | Anggota kelas atau superadmin                               |
+| Body               | Tidak ada                                                   |
+| Respons berhasil   | 200, `Content-Type` sesuai gambar, `Cache-Control: private` |
+| Galat yang mungkin | `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`                    |
 
 `DELETE /api/v1/classes/{classId}/theme`
 
@@ -1514,19 +1540,45 @@ Daftar poster di halaman utama (berhalaman, query opsional `?page=1&limit=20`, m
 
 Menambah poster baru.
 
-| Hal                | Isi                                                                                                            |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Siapa yang boleh   | Superadmin                                                                                                     |
-| Body               | `{ "title": "Selamat Datang", "imageUrl": "https://example.test/poster", "isActive"?: true, "sortOrder"?: 0 }` |
-| Respons berhasil   | 201, `data` berbentuk `PosterDto`                                                                              |
-| Galat yang mungkin | `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`                                                                |
-| Tipe               | `CreatePosterInput` (masukan), `PosterDto` (keluaran) di `src/types/api/poster.ts`                             |
+| Hal                | Isi                                                                                                                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Siapa yang boleh   | Superadmin                                                                                                                                                                                |
+| Body               | JSON `{ "title": "Selamat Datang", "imageUrl": "https://example.test/poster", "isActive"?: true, "sortOrder"?: 0 }`, atau multipart dengan field `title`, `file`, `isActive`, `sortOrder` |
+| Respons berhasil   | 201, `data` berbentuk `PosterDto`                                                                                                                                                         |
+| Galat yang mungkin | `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `PAYLOAD_TOO_LARGE`                                                                                                                      |
+| Tipe               | `CreatePosterInput` / `CreatePosterUploadInput` (masukan), `PosterDto` (keluaran) di `src/types/api/poster.ts`                                                                            |
 
 Aturan body:
 
 1. `title` wajib, 1–150 karakter setelah spasi di tepi dibuang.
 2. `imageUrl` wajib, tautan http atau https, maksimal 2048 karakter.
 3. `isActive` dan `sortOrder` opsional; `sortOrder` bilangan bulat 0 sampai 1.000.000. Bila tidak dikirim, nilai awal database yang dipakai (`isActive: true`, `sortOrder: 0`), bukan tebakan controller.
+4. Body boleh juga dikirim sebagai `multipart/form-data` dengan field `title`, `isActive` (`"true"`/`"false"`), `sortOrder`, dan `file`. Cara ini menyimpan gambar langsung tanpa URL eksternal; `PosterDto.imageUrl` akan berisi path relatif `/api/v1/posters/{posterId}/image?v=…`.
+
+`POST /api/v1/posters/{posterId}/image`
+
+Mengganti gambar poster yang sudah ada.
+
+| Hal                | Isi                                                                               |
+| ------------------ | --------------------------------------------------------------------------------- |
+| Siapa yang boleh   | Superadmin                                                                        |
+| Body               | `multipart/form-data` dengan satu field `file`                                    |
+| Respons berhasil   | 200, `data` berbentuk `PosterDto` dengan `imageUrl` baru                          |
+| Galat yang mungkin | `VALIDATION_ERROR`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `PAYLOAD_TOO_LARGE` |
+| Tipe               | `PosterDto` di `src/types/api/poster.ts`                                          |
+
+Hanya JPG, PNG, WEBP, atau GIF; maksimal 5 MB. URL baru memakai `?v=` agar peramban tidak memakai gambar lama dari cache.
+
+`GET /api/v1/posters/{posterId}/image`
+
+Menampilkan biner gambar poster. Poster aktif memang dibaca publik, jadi endpoint ini tidak meminta login.
+
+| Hal                | Isi                                                        |
+| ------------------ | ---------------------------------------------------------- |
+| Siapa yang boleh   | Siapa saja                                                 |
+| Body               | Tidak ada                                                  |
+| Respons berhasil   | 200, `Content-Type` sesuai gambar, `Cache-Control: public` |
+| Galat yang mungkin | `NOT_FOUND` bila poster belum punya gambar unggahan        |
 
 `PATCH /api/v1/posters/{posterId}`
 

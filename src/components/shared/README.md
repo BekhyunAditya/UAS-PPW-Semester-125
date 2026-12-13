@@ -16,7 +16,9 @@ beserta semua variannya ada di `/components`.
 | `alert.tsx`            | Notifikasi sebaris dengan empat varian                                        |
 | `breadcrumb.tsx`       | Jejak navigasi                                                                |
 | `dialog.tsx`           | Dialog/modal native `<dialog>`                                                |
+| `editor-foto.tsx`      | Editor potong gambar (geser, zoom, rasio, ekspor kanvas)                      |
 | `feed.tsx`             | Siaran komunitas berisi daftar `Alert`                                        |
+| `medan-foto.tsx`       | Medan unggah gambar: pratinjau, pilih/ganti, potong ulang, dan hapus          |
 | `footer.tsx`           | Footer lembar kertas                                                          |
 | `form.tsx`             | `Field`, input, select, textarea, checkbox, radio, toggle                     |
 | `hero.tsx`             | Wordmark KLASS, lima lencana, dan dua CTA                                     |
@@ -36,6 +38,10 @@ beserta semua variannya ada di `/components`.
 | `tombol-keluar.tsx`    | Tombol keluar: mengakhiri sesi, lalu pindah halaman. Hanya dipakai `/profile` |
 | `tombol-kertas.tsx`    | Tombol kertas (primary, secondary, ghost, danger)                             |
 | `tooltip.tsx`          | Tooltip CSS untuk hover dan fokus                                             |
+
+`use-editor-foto.ts` adalah hook yang menyimpan keadaan satu gambar (berkas mentah,
+hasil potongan, pratinjau, dan tanda hapus). Satu form boleh memakai beberapa hook
+ini, misalnya logo, banner, dan latar kelas.
 
 Komponen yang hanya dipakai satu fitur tempatnya di `features/<fitur>/`.
 

@@ -4,7 +4,6 @@ import {
   bigint,
   boolean,
   check,
-  customType,
   date,
   index,
   int,
@@ -18,15 +17,9 @@ import {
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
 
+import { mediumblob } from "./columns";
 import { users } from "./auth";
 import { classes } from "./class";
-
-/** Isi foto materi (MEDIUMBLOB, maksimal 16 MB per baris). Batas unggahan aplikasi 5 MB. */
-const mediumblob = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType() {
-    return "mediumblob";
-  },
-});
 
 export const subclasses = mysqlTable(
   "subclasses",

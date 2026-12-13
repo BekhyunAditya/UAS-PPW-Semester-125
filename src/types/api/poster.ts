@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { paginationSchema } from "./common";
+import { imageUrlSchema } from "./image";
 
 /**
  * SKEMA ZOD (POST /api/v1/posters)
@@ -15,9 +16,7 @@ export const createPosterSchema = z.object({
     .trim()
     .min(1, "Judul poster tidak boleh kosong.")
     .max(150, "Judul poster maksimal 150 karakter."),
-  imageUrl: z
-    .url({ protocol: /^https?$/, error: "imageUrl harus tautan http atau https." })
-    .max(2048, "imageUrl maksimal 2048 karakter."),
+  imageUrl: imageUrlSchema("imageUrl"),
   isActive: z.boolean({ error: "isActive harus berupa boolean." }).optional(),
   sortOrder: z
     .number({ error: "Urutan harus berupa angka." })
@@ -27,6 +26,28 @@ export const createPosterSchema = z.object({
     .optional(),
 });
 export type CreatePosterInput = z.infer<typeof createPosterSchema>;
+
+/**
+ * SKEMA ZOD (POST /api/v1/posters, body multipart/form-data)
+ *
+ * Dipakai saat superadmin mengunggah gambar poster langsung dari komputer.
+ * Judul memakai aturan yang sama dengan pembuatan poster berbasis URL.
+ * `isActive` dan `sortOrder` datang sebagai teks dari FormData.
+ */
+export const createPosterUploadSchema = z.object({
+  title: createPosterSchema.shape.title,
+  isActive: z
+    .enum(["true", "false"], { error: "isActive harus true atau false." })
+    .transform((nilai) => nilai === "true")
+    .optional(),
+  sortOrder: z.coerce
+    .number({ error: "Urutan harus berupa angka." })
+    .int("Urutan harus bilangan bulat.")
+    .min(0, "Urutan minimal 0.")
+    .max(1_000_000, "Urutan maksimal 1.000.000.")
+    .optional(),
+});
+export type CreatePosterUploadInput = z.infer<typeof createPosterUploadSchema>;
 
 /**
  * SKEMA ZOD (PATCH /api/v1/posters/[posterId])
@@ -46,10 +67,7 @@ export const updatePosterSchema = z
       .min(1, "Judul poster tidak boleh kosong.")
       .max(150, "Judul poster maksimal 150 karakter.")
       .optional(),
-    imageUrl: z
-      .url({ protocol: /^https?$/, error: "imageUrl harus tautan http atau https." })
-      .max(2048, "imageUrl maksimal 2048 karakter.")
-      .optional(),
+    imageUrl: imageUrlSchema("imageUrl").optional(),
     isActive: z.boolean({ error: "isActive harus berupa boolean." }).optional(),
   })
   .refine((isi) => Object.keys(isi).length > 0, "Kirim minimal satu field untuk diubah.");

@@ -5,27 +5,48 @@ import { useState } from "react";
 import { ArrowDown, ArrowUp, Image as ImageIcon, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { Dialog } from "@/components/shared/dialog";
-import {
-  Field,
-  FieldError,
-  FieldHint,
-  FieldInput,
-  FieldLabel,
-  Toggle,
-} from "@/components/shared/form";
+import { EditorFoto } from "@/components/shared/editor-foto";
+import { Field, FieldError, FieldInput, FieldLabel, Toggle } from "@/components/shared/form";
 import { Lencana } from "@/components/shared/lencana";
+import { MedanFoto } from "@/components/shared/medan-foto";
 import { ChipTautan } from "@/components/shared/tautan-ringkas";
 import { ToastRegion, useToast } from "@/components/shared/toast";
 import { TombolKertas } from "@/components/shared/tombol-kertas";
+import {
+  propsEditorFoto,
+  useEditorFoto,
+  type OpsiEditorFoto,
+} from "@/components/shared/use-editor-foto";
 import { api, ApiError } from "@/lib/api-client";
 import { kenaliTautan } from "@/lib/tautan-ringkas";
+import { MAX_IMAGE_SIZE } from "@/types/api/image";
 import type { PosterDto } from "@/types/api/poster";
+
+const OPSI_GAMBAR_POSTER: OpsiEditorFoto = {
+  rasio: 4 / 3,
+  pilihanRasio: [
+    { label: "4:3", nilai: 4 / 3 },
+    { label: "16:9", nilai: 16 / 9 },
+    { label: "1:1", nilai: 1 },
+    { label: "3:4", nilai: 3 / 4 },
+  ],
+  lebarOutput: 1600,
+  formatOutput: "webp",
+  judul: "Potong gambar poster",
+  maksUkuranHasil: MAX_IMAGE_SIZE,
+};
 
 function pesanField(details: unknown, field: string): string | null {
   if (!details || typeof details !== "object") return null;
   const nilai = (details as Record<string, unknown>)[field];
   if (!Array.isArray(nilai) || nilai.length === 0) return null;
   return typeof nilai[0] === "string" ? nilai[0] : null;
+}
+
+/** Gambar hasil unggahan internal tidak perlu ditampilkan sebagai tautan panjang. */
+function gambarUnggahan(url: string): boolean {
+  const jalur = url.split("?")[0];
+  return jalur.startsWith("/api/v1/posters/") && jalur.endsWith("/image");
 }
 
 /**
@@ -146,7 +167,9 @@ export function KelolaPosterLoket({ poster }: { poster: PosterDto[] }) {
                     {item.isActive ? "Aktif" : "Nonaktif"}
                   </Lencana>
                 </div>
-                {kenaliTautan(item.imageUrl) ? (
+                {gambarUnggahan(item.imageUrl) ? (
+                  <span className="loket-poster-baris__url">Gambar diunggah langsung</span>
+                ) : kenaliTautan(item.imageUrl) ? (
                   <div className="loket-poster-baris__url">
                     <ChipTautan url={item.imageUrl} interaktif />
                   </div>
@@ -296,37 +319,40 @@ function FormPoster({
   saatBatal: () => void;
 }) {
   const router = useRouter();
+  const foto = useEditorFoto(OPSI_GAMBAR_POSTER);
   const [title, setTitle] = useState(awal?.title ?? "");
-  const [imageUrl, setImageUrl] = useState(awal?.imageUrl ?? "");
   const [isActive, setIsActive] = useState(awal?.isActive ?? true);
   const [menyimpan, setMenyimpan] = useState(false);
   const [salahJudul, setSalahJudul] = useState<string | null>(null);
-  const [salahUrl, setSalahUrl] = useState<string | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
 
   const judulRapi = title.trim();
-  const urlRapi = imageUrl.trim();
+  const gambarAwal = awal?.imageUrl ?? null;
+  const adaGambar = Boolean(foto.pratinjauUrl ?? gambarAwal);
+  const bolehSimpan =
+    Boolean(judulRapi) &&
+    (mode === "ubah" ? adaGambar || Boolean(foto.berkasSiap) : Boolean(foto.berkasSiap));
 
   async function simpan(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!judulRapi || !urlRapi) return;
+    if (!bolehSimpan) return;
 
     setMenyimpan(true);
     setSalahJudul(null);
-    setSalahUrl(null);
+    foto.setSalah(null);
     setGalat(null);
 
     try {
       if (mode === "buat") {
-        const { data } = await api<PosterDto>("/posters", {
-          method: "POST",
-          body: JSON.stringify({
-            title: judulRapi,
-            imageUrl: urlRapi,
-            isActive,
-            sortOrder: urutanBerikutnya,
-          }),
-        });
+        if (!foto.berkasSiap) return;
+
+        const form = new FormData();
+        form.append("title", judulRapi);
+        form.append("isActive", String(isActive));
+        form.append("sortOrder", String(urutanBerikutnya));
+        form.append("file", foto.berkasSiap);
+
+        const { data } = await api<PosterDto>("/posters", { method: "POST", body: form });
         router.refresh();
         saatSelesai(`Poster "${data.title}" ditambahkan.`);
       } else if (awal) {
@@ -334,26 +360,49 @@ function FormPoster({
           method: "PATCH",
           body: JSON.stringify({
             title: judulRapi,
-            imageUrl: urlRapi,
             isActive,
           }),
         });
+
+        let judulAkhir = data.title;
+        if (foto.berkasSiap) {
+          const form = new FormData();
+          form.append("file", foto.berkasSiap);
+          const hasil = await api<PosterDto>(`/posters/${awal.id}/image`, {
+            method: "POST",
+            body: form,
+          });
+          judulAkhir = hasil.data.title;
+        }
+
         router.refresh();
-        saatSelesai(`Poster "${data.title}" diperbarui.`);
+        saatSelesai(`Poster "${judulAkhir}" diperbarui.`);
       }
     } catch (kesalahan) {
       if (kesalahan instanceof ApiError) {
         const pJudul = pesanField(kesalahan.details, "title");
-        const pUrl = pesanField(kesalahan.details, "imageUrl");
+        const pFile = pesanField(kesalahan.details, "file");
         if (pJudul) setSalahJudul(pJudul);
-        if (pUrl) setSalahUrl(pUrl);
-        if (!pJudul && !pUrl) setGalat(kesalahan.message);
+        if (pFile) foto.setSalah(pFile);
+        if (!pJudul && !pFile) setGalat(kesalahan.message);
       } else {
         setGalat("Tidak bisa menghubungi server. Coba lagi.");
       }
     } finally {
       setMenyimpan(false);
     }
+  }
+
+  if (foto.berkasCrop) {
+    return (
+      <EditorFoto
+        key={`${foto.berkasCrop.name}-${foto.berkasCrop.size}-${foto.berkasCrop.lastModified}`}
+        berkas={foto.berkasCrop}
+        {...propsEditorFoto(OPSI_GAMBAR_POSTER)}
+        saatSelesai={foto.selesaiCrop}
+        saatBatal={foto.batalCrop}
+      />
+    );
   }
 
   return (
@@ -371,23 +420,21 @@ function FormPoster({
         {salahJudul ? <FieldError>{salahJudul}</FieldError> : null}
       </Field>
 
-      <Field salah={Boolean(salahUrl)}>
-        <FieldLabel htmlFor="poster-url">URL gambar poster</FieldLabel>
-        <FieldInput
-          id="poster-url"
-          type="url"
-          inputMode="url"
-          maxLength={2048}
-          placeholder="https://…"
-          value={imageUrl}
-          onChange={(e) => setImageUrl(e.target.value)}
-        />
-        {salahUrl ? (
-          <FieldError>{salahUrl}</FieldError>
-        ) : (
-          <FieldHint>Harus tautan http atau https yang lengkap menuju berkas gambar.</FieldHint>
-        )}
-      </Field>
+      <MedanFoto
+        id="poster-gambar"
+        label="Gambar poster"
+        kontrol={foto}
+        urlAwal={gambarAwal}
+        bentuk="poster"
+        bisaHapus={false}
+        labelPilih="Pilih gambar poster"
+        labelGanti="Ganti gambar poster"
+        hint={
+          mode === "buat"
+            ? "Wajib dipilih. JPG, PNG, WEBP, atau GIF, dipotong lewat editor."
+            : "Pilih gambar baru hanya jika ingin mengganti gambar lama."
+        }
+      />
 
       <Toggle
         id="poster-aktif"
@@ -407,7 +454,7 @@ function FormPoster({
           variant="primary"
           size="sm"
           sedangMemproses={menyimpan}
-          disabled={!judulRapi || !urlRapi}
+          disabled={!bolehSimpan}
         >
           {mode === "buat" ? "Tambah poster" : "Simpan"}
         </TombolKertas>

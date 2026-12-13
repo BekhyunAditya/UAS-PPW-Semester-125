@@ -544,6 +544,18 @@
   white-space: nowrap;
 }
 
+/* Lencana berisi nama dinamis (subkelas, mata kuliah). Tetap satu baris, tetapi
+   dipotong dengan elipsis supaya tidak mendorong tombol di sebelahnya keluar kartu.
+   Pasang juga atribut `title` agar nama lengkap tetap bisa dibaca. */
+.ds .kelas-lencana--potong {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
 .ds .kelas-lencana--netral {
   background-color: var(--ds-color-paper-well);
 }
@@ -1187,7 +1199,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2) var(--ds-space-4);
-  margin-top: var(--ds-space-4);
+  /* Kaki selalu menempel di dasar kartu, jadi kartu satu baris grid rata walau judulnya
+     berbeda panjang. Jarak minimum ke isi di atasnya tetap dijaga padding-top. */
+  margin-top: auto;
   padding-top: var(--ds-space-3);
   font-family: var(--ds-font-mono);
   font-size: 11px;
@@ -1202,8 +1216,12 @@
 }
 
 .ds .kelas-kartu__buka {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   margin-left: auto;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--ds-color-ink);
 }
 
@@ -2634,6 +2652,7 @@
 .ds .papan-kartu {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: var(--ds-space-2);
   padding: var(--ds-space-3);
   background-color: var(--ds-color-paper-surface);
@@ -2696,6 +2715,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--ds-space-2);
+  min-width: 0;
 }
 
 .ds .papan-kartu__aksi {
@@ -3535,6 +3555,12 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ds-space-3);
+}
+
+@media (max-width: 599px) {
+  .ds .kelas-dialog-dua-kolom {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .ds .kelas-kosong--gabung {

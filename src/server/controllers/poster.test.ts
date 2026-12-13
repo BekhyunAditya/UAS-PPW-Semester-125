@@ -4,8 +4,18 @@ import { ZodError } from "zod";
 import { ForbiddenError, NotFoundError, ValidationError } from "@/server/http";
 import { posterModel } from "@/server/models/poster";
 import { requireSuperadmin } from "@/server/permissions";
+import { MAX_IMAGE_SIZE } from "@/types/api/image";
 
-import { createPoster, deletePoster, listPosters, reorderPosters, updatePoster } from "./poster";
+import {
+  createPoster,
+  createPosterWithImage,
+  deletePoster,
+  getPosterImage,
+  listPosters,
+  reorderPosters,
+  updatePoster,
+  uploadPosterImage,
+} from "./poster";
 
 vi.mock("@/server/permissions", () => ({ requireSuperadmin: vi.fn() }));
 vi.mock("@/server/models/poster", () => ({
@@ -14,7 +24,10 @@ vi.mock("@/server/models/poster", () => ({
     list: vi.fn(),
     listActive: vi.fn(),
     create: vi.fn(),
+    createWithImage: vi.fn(),
     update: vi.fn(),
+    findImage: vi.fn(),
+    upsertImage: vi.fn(),
     reorder: vi.fn(),
     remove: vi.fn(),
   },
@@ -332,5 +345,150 @@ describe("reorderPosters", () => {
       reorderPosters({ items: [{ id: "poster-1", sortOrder: 1 }] }),
     ).rejects.toBeInstanceOf(ForbiddenError);
     expect(posterModel.reorder).not.toHaveBeenCalled();
+  });
+});
+
+function buatFormPoster(
+  file?: File,
+  fields: Record<string, string> = { title: "Poster Baru" },
+): () => Promise<FormData> {
+  return async () => {
+    const form = new FormData();
+    for (const [kunci, nilai] of Object.entries(fields)) form.append(kunci, nilai);
+    if (file !== undefined) form.append("file", file);
+    return form;
+  };
+}
+
+const gambarPoster = new File([new Uint8Array([1, 2, 3])], "poster.webp", {
+  type: "image/webp",
+});
+
+const barisDenganGambar = () =>
+  barisPoster({
+    imageUrl: "/api/v1/posters/poster-1/image?v=1",
+  });
+
+describe("createPosterWithImage", () => {
+  it("memeriksa izin superadmin sebelum membaca body", async () => {
+    vi.mocked(requireSuperadmin).mockRejectedValue(new ForbiddenError());
+    const bacaForm = vi.fn();
+
+    await expect(createPosterWithImage(bacaForm)).rejects.toBeInstanceOf(ForbiddenError);
+    expect(bacaForm).not.toHaveBeenCalled();
+    expect(posterModel.createWithImage).not.toHaveBeenCalled();
+  });
+
+  it("menyimpan poster dan gambar dalam satu panggilan model", async () => {
+    vi.mocked(posterModel.createWithImage).mockResolvedValue(barisDenganGambar() as never);
+
+    const hasil = await createPosterWithImage(
+      buatFormPoster(gambarPoster, {
+        title: "  Poster Baru  ",
+        isActive: "false",
+        sortOrder: "3",
+      }),
+    );
+
+    expect(posterModel.createWithImage).toHaveBeenCalledWith({
+      id: expect.any(String),
+      title: "Poster Baru",
+      imageUrl: expect.stringMatching(/^\/api\/v1\/posters\/[0-9a-f-]+\/image\?v=\d+$/),
+      isActive: false,
+      sortOrder: 3,
+      image: expect.objectContaining({
+        fileType: "image/webp",
+        fileSize: 3,
+      }),
+    });
+    expect(hasil).toMatchObject({
+      id: "poster-1",
+      imageUrl: "/api/v1/posters/poster-1/image?v=1",
+    });
+  });
+
+  it("menolak poster tanpa gambar", async () => {
+    await expect(createPosterWithImage(buatFormPoster())).rejects.toBeInstanceOf(ValidationError);
+    expect(posterModel.createWithImage).not.toHaveBeenCalled();
+  });
+
+  it("menolak judul kosong sebelum memanggil model", async () => {
+    await expect(
+      createPosterWithImage(buatFormPoster(gambarPoster, { title: "   " })),
+    ).rejects.toBeInstanceOf(ZodError);
+    expect(posterModel.createWithImage).not.toHaveBeenCalled();
+  });
+
+  it("menolak gambar lebih dari 5 MB", async () => {
+    const besar = new File([new Uint8Array(MAX_IMAGE_SIZE + 1)], "besar.webp", {
+      type: "image/webp",
+    });
+
+    await expect(createPosterWithImage(buatFormPoster(besar))).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+
+  it("menolak jenis berkas selain gambar", async () => {
+    const pdf = new File([new Uint8Array([1])], "poster.pdf", { type: "application/pdf" });
+
+    await expect(createPosterWithImage(buatFormPoster(pdf))).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+  });
+});
+
+describe("uploadPosterImage", () => {
+  it("memeriksa izin superadmin sebelum membaca body", async () => {
+    vi.mocked(requireSuperadmin).mockRejectedValue(new ForbiddenError());
+    const bacaForm = vi.fn();
+
+    await expect(uploadPosterImage("poster-1", bacaForm)).rejects.toBeInstanceOf(ForbiddenError);
+    expect(bacaForm).not.toHaveBeenCalled();
+    expect(posterModel.upsertImage).not.toHaveBeenCalled();
+  });
+
+  it("mengganti gambar dan mengembalikan poster terbaru", async () => {
+    vi.mocked(posterModel.upsertImage).mockResolvedValue(barisDenganGambar() as never);
+
+    const hasil = await uploadPosterImage("poster-1", buatFormPoster(gambarPoster));
+
+    expect(posterModel.upsertImage).toHaveBeenCalledWith(
+      "poster-1",
+      expect.objectContaining({ fileType: "image/webp", fileSize: 3 }),
+      expect.stringMatching(/^\/api\/v1\/posters\/poster-1\/image\?v=\d+$/),
+    );
+    expect(hasil.imageUrl).toContain("/api/v1/posters/poster-1/image");
+  });
+
+  it("melempar NotFoundError bila poster tidak ada", async () => {
+    vi.mocked(posterModel.upsertImage).mockResolvedValue(null);
+
+    await expect(
+      uploadPosterImage("poster-hilang", buatFormPoster(gambarPoster)),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("menolak bila field file tidak dikirim", async () => {
+    await expect(uploadPosterImage("poster-1", buatFormPoster())).rejects.toBeInstanceOf(
+      ValidationError,
+    );
+    expect(posterModel.upsertImage).not.toHaveBeenCalled();
+  });
+});
+
+describe("getPosterImage", () => {
+  it("mengembalikan data biner gambar poster", async () => {
+    const gambar = { fileType: "image/webp", fileSize: 3, fileData: Buffer.from([1, 2, 3]) };
+    vi.mocked(posterModel.findImage).mockResolvedValue(gambar);
+
+    await expect(getPosterImage("poster-1")).resolves.toEqual(gambar);
+    expect(requireSuperadmin).not.toHaveBeenCalled();
+  });
+
+  it("melempar NotFoundError bila poster belum punya gambar unggahan", async () => {
+    vi.mocked(posterModel.findImage).mockResolvedValue(null);
+
+    await expect(getPosterImage("poster-1")).rejects.toBeInstanceOf(NotFoundError);
   });
 });

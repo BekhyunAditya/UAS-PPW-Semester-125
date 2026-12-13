@@ -6,9 +6,6 @@ export const MAX_AVATAR_SIZE = 2 * 1024 * 1024;
 /** Batas seluruh body unggahan foto profil: file + ruang pembatas multipart. */
 export const MAX_AVATAR_UPLOAD_BYTES = MAX_AVATAR_SIZE + 64 * 1024;
 
-/** Jenis berkas gambar yang diizinkan untuk foto profil. */
-export const ALLOWED_AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
-
 export const updateProfileSchema = z.object({
   name: z
     .string({ error: "Nama wajib diisi." })

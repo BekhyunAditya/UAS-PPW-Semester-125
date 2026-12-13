@@ -10,6 +10,7 @@ features/
   landing/      section halaman utama "Buka Mapnya"
   meja/         isi /dashboard: Meja (pengguna) dan Loket (superadmin)
   profil/       halaman /profile berbentuk buku (identitas + catatan kelas)
+  notifikasi/   popup ajakan mengaktifkan notifikasi pengingat tugas (web push)
   admin/        tabel pengajuan kelas
   dev/          daftar akun contoh untuk /dev/login (khusus pengembangan)
 ```

@@ -1,5 +1,6 @@
-import { createPoster, listPosters } from "@/server/controllers/poster";
-import { handle, ok, readJson } from "@/server/http";
+import { createPoster, createPosterWithImage, listPosters } from "@/server/controllers/poster";
+import { handle, isMultipart, ok, readForm, readJson } from "@/server/http";
+import { MAX_IMAGE_UPLOAD_BYTES } from "@/types/api/image";
 
 /**
  * `GET /api/v1/posters`: poster di halaman utama, berhalaman.
@@ -14,8 +15,14 @@ export const GET = handle(async (req) => {
 
 /**
  * `POST /api/v1/posters`: menambah poster baru. Wewenang superadmin.
+ *
+ * Body JSON untuk poster dengan URL gambar (cara lama), atau
+ * `multipart/form-data` dengan field `file` untuk mengunggah gambar langsung.
  */
 export const POST = handle(async (req) => {
-  const body = await readJson(req);
-  return ok(await createPoster(body), 201);
+  const data = isMultipart(req)
+    ? await createPosterWithImage(() => readForm(req, MAX_IMAGE_UPLOAD_BYTES))
+    : await createPoster(await readJson(req));
+
+  return ok(data, 201);
 });

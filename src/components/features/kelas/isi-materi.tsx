@@ -105,7 +105,12 @@ export function IsiMateri({
           <span className="kelas-lencana kelas-lencana--netral">
             {labelJenisMateri[materi.jenis]}
           </span>
-          <span className="kelas-lencana kelas-lencana--lembut">{materi.subclassName}</span>
+          <span
+            className="kelas-lencana kelas-lencana--lembut kelas-lencana--potong"
+            title={materi.subclassName}
+          >
+            {materi.subclassName}
+          </span>
           {materi.baru ? <span className="kelas-lencana kelas-lencana--baru">Baru</span> : null}
         </div>
 

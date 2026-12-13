@@ -15,6 +15,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/mysql-core";
 
+import { mediumblob } from "./columns";
 import { users } from "./auth";
 
 export const classes = mysqlTable(
@@ -74,6 +75,42 @@ export const classes = mysqlTable(
 );
 
 // `classesRelations` didefinisikan di `./relations` agar tidak memicu circular import dengan `./subclass`.
+
+/**
+ * Gambar tema kelas yang diunggah langsung: logo, banner hero, dan latar halaman.
+ *
+ * `classes.style` tetap menyimpan alamat gambar yang dipakai frontend. Saat admin
+ * mengunggah gambar baru, alamat di `style` diarahkan ke
+ * `/api/v1/classes/{classId}/theme/{kind}` melalui `PATCH /classes/{classId}/theme`.
+ */
+export const classThemeImages = mysqlTable(
+  "class_theme_images",
+  {
+    classId: varchar("class_id", { length: 36 })
+      .notNull()
+      .references(() => classes.id, { onDelete: "cascade" }),
+
+    kind: mysqlEnum("kind", ["logo", "banner", "background"]).notNull(),
+
+    fileType: varchar("file_type", { length: 50 }).notNull(),
+
+    fileSize: int("file_size").notNull(),
+
+    fileData: mediumblob("file_data").notNull(),
+
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.classId, table.kind],
+    }),
+
+    check(
+      "class_theme_images_file_size_check",
+      sql`${table.fileSize} > 0 AND ${table.fileSize} <= 5242880`,
+    ),
+  ],
+);
 
 export const classMembers = mysqlTable(
   "class_members",

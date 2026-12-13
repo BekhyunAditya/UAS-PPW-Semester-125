@@ -499,7 +499,10 @@ export function PapanProgress({
                           }}
                         >
                           <div className="papan-kartu__atas">
-                            <span className="kelas-lencana papan-kartu__subkelas">
+                            <span
+                              className="kelas-lencana kelas-lencana--potong papan-kartu__subkelas"
+                              title={itemTugas.subclassName}
+                            >
                               {itemTugas.subclassName}
                             </span>
                             {bolehKelola ? (
@@ -1363,7 +1366,12 @@ function FormTugas({
         </Field>
       ) : awal ? (
         <div className="papan-form-subinfo">
-          <span className="kelas-lencana kelas-lencana--netral">{awal.subclassName}</span>
+          <span
+            className="kelas-lencana kelas-lencana--netral kelas-lencana--potong"
+            title={awal.subclassName}
+          >
+            {awal.subclassName}
+          </span>
           <span className="kelas-panel__catatan">
             Subkelas tidak dapat dipindah saat mengubah tugas.
           </span>

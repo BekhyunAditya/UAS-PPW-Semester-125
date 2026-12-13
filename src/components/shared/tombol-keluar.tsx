@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { TombolKertas } from "@/components/shared/tombol-kertas";
 import { api } from "@/lib/api-client";
+import { matikanNotifikasi } from "@/lib/push";
 
 /**
  * Tombol keluar: mengakhiri sesi di server, lalu pindah ke halaman tujuan.
@@ -30,6 +31,14 @@ export function TombolKeluar({ label = "Keluar", tujuan = "/login" }: TombolKelu
 
   async function keluar() {
     setSedangKeluar(true);
+
+    try {
+      // Dicabut sebelum sesi dihapus, karena DELETE /push-subscriptions butuh login.
+      // Tanpa ini, HP bersama tetap menerima pengingat milik akun yang sudah keluar.
+      await matikanNotifikasi();
+    } catch {
+      // Tidak boleh menghalangi keluar.
+    }
 
     try {
       await api<null>("/session", { method: "DELETE" });

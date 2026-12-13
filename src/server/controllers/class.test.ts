@@ -13,6 +13,7 @@ import {
   createClass,
   deleteClass,
   getClass,
+  getClassThemeImage,
   listClassRequests,
   listListedClasses,
   listMyClassRequests,
@@ -21,6 +22,7 @@ import {
   resetClassTheme,
   updateClass,
   updateClassTheme,
+  updateClassThemeWithImages,
 } from "./class";
 
 vi.mock("@/server/auth", () => ({ requireAuth: vi.fn() }));
@@ -41,6 +43,9 @@ vi.mock("@/server/models/class", () => ({
     archive: vi.fn(),
     deletePermanently: vi.fn(),
     cancelRequest: vi.fn(),
+    findThemeImage: vi.fn(),
+    saveTheme: vi.fn(),
+    removeAllThemeImages: vi.fn(),
   },
 }));
 
@@ -81,6 +86,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(requireAuth).mockResolvedValue(pengguna as never);
   vi.mocked(requireSuperadmin).mockResolvedValue(superadmin as never);
+  vi.mocked(classModel.removeAllThemeImages).mockResolvedValue(undefined);
 });
 
 describe("createClass", () => {
@@ -412,18 +418,22 @@ describe("updateClassTheme", () => {
   it("menyimpan style setelah izin admin lolos", async () => {
     const style = { color: "#f5c542", textColor: "#1c1917", bannerUrl: null };
     vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
-    vi.mocked(classModel.updateSettings).mockResolvedValue(barisKelas({ style }) as never);
+    vi.mocked(classModel.saveTheme).mockResolvedValue(barisKelas({ style }) as never);
 
     await expect(updateClassTheme("class-1", style)).resolves.toMatchObject({ style });
     expect(requireClassAdmin).toHaveBeenCalledWith("class-1");
-    expect(classModel.updateSettings).toHaveBeenCalledWith("class-1", { style });
+    expect(classModel.saveTheme).toHaveBeenCalledWith("class-1", {
+      style,
+      unggahan: {},
+      hapus: ["logo", "banner", "background"],
+    });
   });
 
   it("menolak warna dengan kontras di bawah 4,5:1", async () => {
     await expect(
       updateClassTheme("class-1", { color: "#777777", textColor: "#888888" }),
     ).rejects.toBeInstanceOf(ZodError);
-    expect(classModel.updateSettings).not.toHaveBeenCalled();
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
   });
 
   it("menolak warna yang bukan heksadesimal 6 digit", async () => {
@@ -438,7 +448,164 @@ describe("updateClassTheme", () => {
     await expect(
       updateClassTheme("class-1", { color: "#f5c542", textColor: "#1c1917" }),
     ).rejects.toBeInstanceOf(ForbiddenError);
-    expect(classModel.updateSettings).not.toHaveBeenCalled();
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
+  });
+
+  it("mempertahankan gambar unggahan yang masih dipakai dan menghapus sisanya", async () => {
+    const style = {
+      color: "#f5c542",
+      textColor: "#1c1917",
+      logoUrl: null,
+      bannerUrl: "https://external.test/banner.png",
+      backgroundUrl: "/api/v1/classes/class-1/theme/background?v=1",
+    };
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+    vi.mocked(classModel.saveTheme).mockResolvedValue(barisKelas({ style }) as never);
+
+    await updateClassTheme("class-1", style);
+
+    expect(classModel.saveTheme).toHaveBeenCalledWith("class-1", {
+      style,
+      unggahan: {},
+      hapus: ["logo", "banner"],
+    });
+  });
+
+  it("menolak path gambar internal milik kelas lain", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+
+    await expect(
+      updateClassTheme("class-1", {
+        color: "#f5c542",
+        textColor: "#1c1917",
+        logoUrl: "/api/v1/classes/class-2/theme/logo?v=1",
+      }),
+    ).rejects.toMatchObject({ details: { logoUrl: [expect.any(String)] } });
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
+  });
+
+  it("melempar NotFoundError bila kelas tidak ditemukan", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+    vi.mocked(classModel.saveTheme).mockResolvedValue(null);
+
+    await expect(
+      updateClassTheme("class-1", { color: "#f5c542", textColor: "#1c1917" }),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+function buatFormTema(isi: Record<string, string | File>): () => Promise<FormData> {
+  return async () => {
+    const form = new FormData();
+    for (const [nama, nilai] of Object.entries(isi)) form.append(nama, nilai);
+    return form;
+  };
+}
+
+const gambarTema = new File([new Uint8Array([1, 2, 3])], "logo.png", {
+  type: "image/png",
+});
+const warnaTema = { color: "#f5c542", textColor: "#1c1917" };
+
+describe("updateClassThemeWithImages", () => {
+  beforeEach(() => {
+    vi.mocked(classModel.saveTheme).mockImplementation(
+      async (_id, { style }) => barisKelas({ style }) as never,
+    );
+  });
+
+  it("memeriksa izin admin sebelum membaca body", async () => {
+    vi.mocked(requireClassAdmin).mockRejectedValue(new ForbiddenError());
+    const bacaForm = vi.fn();
+
+    await expect(updateClassThemeWithImages("class-1", bacaForm)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    expect(bacaForm).not.toHaveBeenCalled();
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
+  });
+
+  it("menyimpan gambar baru dan tema dalam satu panggilan model dengan path relatif", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+
+    const hasil = await updateClassThemeWithImages(
+      "class-1",
+      buatFormTema({
+        ...warnaTema,
+        logo: gambarTema,
+        bannerUrl: "/api/v1/classes/class-1/theme/banner?v=5",
+      }),
+    );
+
+    expect(classModel.saveTheme).toHaveBeenCalledTimes(1);
+    expect(classModel.saveTheme).toHaveBeenCalledWith("class-1", {
+      style: {
+        ...warnaTema,
+        logoUrl: expect.stringMatching(/^\/api\/v1\/classes\/class-1\/theme\/logo\?v=\d+$/),
+        bannerUrl: "/api/v1/classes/class-1/theme/banner?v=5",
+        backgroundUrl: null,
+      },
+      unggahan: { logo: expect.objectContaining({ fileType: "image/png", fileSize: 3 }) },
+      hapus: ["background"],
+    });
+    expect(hasil.style?.logoUrl).toMatch(/^\/api\/v1\//);
+  });
+
+  it("menolak berkas yang bukan gambar pada field jenisnya tanpa menyimpan apa pun", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+    const bukanGambar = new File(["halo"], "catatan.txt", { type: "text/plain" });
+
+    await expect(
+      updateClassThemeWithImages("class-1", buatFormTema({ ...warnaTema, banner: bukanGambar })),
+    ).rejects.toMatchObject({ details: { banner: [expect.any(String)] } });
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
+  });
+
+  it("menolak kontras warna yang kurang sebelum membaca gambar", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+
+    await expect(
+      updateClassThemeWithImages(
+        "class-1",
+        buatFormTema({ color: "#777777", textColor: "#888888", logo: gambarTema }),
+      ),
+    ).rejects.toBeInstanceOf(ZodError);
+    expect(classModel.saveTheme).not.toHaveBeenCalled();
+  });
+
+  it("melempar NotFoundError bila kelas tidak ditemukan", async () => {
+    vi.mocked(requireClassAdmin).mockResolvedValue({ role: "admin" } as never);
+    vi.mocked(classModel.saveTheme).mockResolvedValue(null);
+
+    await expect(
+      updateClassThemeWithImages("class-1", buatFormTema({ ...warnaTema, logo: gambarTema })),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe("getClassThemeImage", () => {
+  it("mengembalikan data biner setelah izin anggota lolos", async () => {
+    const gambar = { fileType: "image/webp", fileSize: 3, fileData: Buffer.from([1, 2, 3]) };
+    vi.mocked(requireClassMember).mockResolvedValue({ role: "member" } as never);
+    vi.mocked(classModel.findThemeImage).mockResolvedValue(gambar);
+
+    await expect(getClassThemeImage("class-1", "banner")).resolves.toEqual(gambar);
+    expect(requireClassMember).toHaveBeenCalledWith("class-1");
+    expect(classModel.findThemeImage).toHaveBeenCalledWith("class-1", "banner");
+  });
+
+  it("melempar NotFoundError bila gambar tema belum ada", async () => {
+    vi.mocked(requireClassMember).mockResolvedValue({ role: "member" } as never);
+    vi.mocked(classModel.findThemeImage).mockResolvedValue(null);
+
+    await expect(getClassThemeImage("class-1", "background")).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it("meneruskan penolakan izin tanpa memanggil model", async () => {
+    vi.mocked(requireClassMember).mockRejectedValue(new ForbiddenError());
+
+    await expect(getClassThemeImage("class-1", "logo")).rejects.toBeInstanceOf(ForbiddenError);
+    expect(classModel.findThemeImage).not.toHaveBeenCalled();
   });
 });
 
@@ -588,6 +755,7 @@ describe("resetClassTheme", () => {
       { style: null },
       { allowArchived: true },
     );
+    expect(classModel.removeAllThemeImages).toHaveBeenCalledWith("class-1");
   });
 
   it("menolak yang bukan superadmin", async () => {

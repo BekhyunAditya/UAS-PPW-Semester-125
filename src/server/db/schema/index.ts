@@ -3,9 +3,9 @@
  *
  * Tabel ditulis satu berkas per kelompok di folder ini, lalu diekspor ulang dari sini:
  *
- *   export * from "./class";     // classes, class_members, class_bans, class_admin_invites
+ *   export * from "./class";     // classes, class_theme_images, class_members, class_bans, class_admin_invites
  *   export * from "./subclass";  // subclasses, subclass_pj, schedules, materials, assignments, ...
- *   export * from "./website";   // posters, push_subscriptions
+ *   export * from "./website";   // posters, poster_images, push_subscriptions
  *
  * Setelah mengubah tabel: `npm run db:generate`, baca SQL di folder `drizzle/`, lalu `npm run db:migrate`.
  * Aturan lengkap ada di `.claude/skills/klass-db/SKILL.md`.

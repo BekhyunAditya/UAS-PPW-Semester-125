@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Component: MedanFoto (unggah gambar dengan pratinjau + editor potong)
+   ========================================================================== */
+
+.ds .medan-foto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+}
+
+.ds .medan-foto__pratinjau {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: var(--ds-color-ink-muted);
+  background-color: var(--ds-color-paper-well);
+  border: var(--ds-border-thin) dashed var(--ds-color-rule-dashed);
+  border-radius: var(--ds-radius-sm);
+}
+
+.ds .medan-foto__pratinjau--lingkaran {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+.ds .medan-foto__pratinjau--persegi {
+  width: 72px;
+  height: 72px;
+}
+
+.ds .medan-foto__pratinjau--poster {
+  width: 132px;
+  aspect-ratio: 4 / 3;
+}
+
+.ds .medan-foto__pratinjau--lebar {
+  width: 168px;
+  aspect-ratio: 3 / 1;
+}
+
+.ds .medan-foto__pratinjau--latar {
+  width: 168px;
+  aspect-ratio: 16 / 9;
+}
+
+.ds .medan-foto__pratinjau img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ds .medan-foto__kosong {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ds .medan-foto__isi {
+  display: grid;
+  flex: 1 1 200px;
+  gap: var(--ds-space-2);
+  min-width: 0;
+}
+
+.ds .medan-foto__tombol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.ds .medan-foto__hapus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ds-color-error);
+  background: transparent;
+  border: var(--ds-border-thin) solid transparent;
+  border-radius: var(--ds-radius-xs);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .medan-foto__hapus:hover:not(:disabled) {
+  background-color: var(--ds-color-error-soft);
+  border-color: var(--ds-color-error);
+}
+
+.ds .medan-foto__hapus:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ds .medan-foto__berkas {
+  margin: 0;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-color-ink-secondary);
+  word-break: break-word;
+}
+
+@media (max-width: 599px) {
+  .ds .medan-foto__pratinjau--poster,
+  .ds .medan-foto__pratinjau--lebar,
+  .ds .medan-foto__pratinjau--latar {
+    width: 120px;
+  }
+}

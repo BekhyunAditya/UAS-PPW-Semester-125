@@ -1,22 +1,8 @@
 import { sql } from "drizzle-orm";
-import {
-  check,
-  customType,
-  int,
-  mysqlTable,
-  text,
-  timestamp,
-  varchar,
-} from "drizzle-orm/mysql-core";
+import { check, int, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
 
+import { mediumblob } from "./columns";
 import { users } from "./auth";
-
-/** Isi foto profil pengguna (MEDIUMBLOB). Batas unggahan aplikasi 2 MB. */
-const mediumblob = customType<{ data: Buffer; driverData: Buffer }>({
-  dataType() {
-    return "mediumblob";
-  },
-});
 
 /**
  * Data tambahan profil pengguna (NIM dan bio/deskripsi).

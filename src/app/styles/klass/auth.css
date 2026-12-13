@@ -196,6 +196,10 @@
   min-width: 0;
   overflow: hidden;
   background-color: var(--ds-color-ink);
+  /* Hanya hiasan di bawah lembar formulir. Di konteks 3D (`preserve-3d`), browser
+     kadang menganggap ilustrasi ini berada di atas lembar saat menentukan target
+     klik, sehingga logo atau tombol di lembar tidak bisa ditekan. */
+  pointer-events: none;
 }
 
 .ds .auth__base--kiri {
@@ -322,6 +326,12 @@
   border-radius: var(--ds-auth-page-radius) var(--ds-auth-page-radius-inner)
     var(--ds-auth-page-radius-inner) var(--ds-auth-page-radius);
   transform: rotateY(180deg);
+}
+
+/* Sisi yang tidak aktif sudah `inert`. Ini cadangan untuk browser yang belum
+   mendukung `inert` (Safari < 15.5): sisi tersembunyi tidak boleh menangkap klik. */
+.ds .auth__face[inert] {
+  pointer-events: none;
 }
 
 /* Kertas formulir. Sudut luar terlipat; clip-path membuat sudutnya benar-
@@ -938,6 +948,9 @@
     position: absolute;
     inset: 0;
     transform: rotateY(180deg);
+    /* Menutupi seluruh kartu di atas sisi depan. Tanpa ini Safari di iPhone bisa
+       mengarahkan ketukan tombol Google ke lapisan belakang yang tak terlihat. */
+    pointer-events: none;
   }
 
   .ds .auth__mobile-under .auth__mobile-face,

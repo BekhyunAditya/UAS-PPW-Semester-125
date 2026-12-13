@@ -2,15 +2,17 @@ import "server-only";
 import { asc, eq, inArray, sql, type SQL } from "drizzle-orm";
 
 import { db } from "@/server/db";
-import { posters } from "@/server/db/schema/website";
+import { posterImages, posters } from "@/server/db/schema/website";
 import { ValidationError } from "@/server/http/errors";
 
+import type { ImageData } from "./image";
 import { paginate, type Pagination } from "./query";
 
 type Poster = typeof posters.$inferSelect;
 type NewPoster = Pick<typeof posters.$inferInsert, "title" | "imageUrl" | "isActive" | "sortOrder">;
 type PosterChanges = Partial<Omit<NewPoster, "sortOrder">>;
 type PosterOrder = Pick<Poster, "id" | "sortOrder">;
+type NewPosterWithImage = NewPoster & { id: string; image: ImageData };
 
 async function readPoster(koneksi: Pick<typeof db, "select">, id: string) {
   const [poster] = await koneksi.select().from(posters).where(eq(posters.id, id)).limit(1);
@@ -55,6 +57,18 @@ export const posterModel = {
     });
   },
 
+  /** Membuat poster dan menyimpan gambar unggahannya dalam satu transaksi. */
+  async createWithImage({ id, title, imageUrl, isActive, sortOrder, image }: NewPosterWithImage) {
+    return db.transaction(async (transaksi) => {
+      await transaksi.insert(posters).values({ id, title, imageUrl, isActive, sortOrder });
+      await transaksi.insert(posterImages).values({ posterId: id, ...image });
+
+      const poster = await readPoster(transaksi, id);
+      if (!poster) throw new Error("Poster yang baru dibuat tidak ditemukan.");
+      return poster;
+    });
+  },
+
   async update(id: string, { title, imageUrl, isActive }: PosterChanges) {
     const perubahan = { title, imageUrl, isActive };
     if (Object.values(perubahan).every((nilai) => nilai === undefined)) return readPoster(db, id);
@@ -62,6 +76,47 @@ export const posterModel = {
     return db.transaction(async (transaksi) => {
       await transaksi.update(posters).set(perubahan).where(eq(posters.id, id));
       return readPoster(transaksi, id);
+    });
+  },
+
+  async findImage(posterId: string): Promise<ImageData | null> {
+    const [gambar] = await db
+      .select({
+        fileType: posterImages.fileType,
+        fileSize: posterImages.fileSize,
+        fileData: posterImages.fileData,
+      })
+      .from(posterImages)
+      .where(eq(posterImages.posterId, posterId))
+      .limit(1);
+
+    return gambar ?? null;
+  },
+
+  /** Mengganti gambar poster dan memperbarui `posters.image_url` secara atomik. */
+  async upsertImage(posterId: string, image: ImageData, imageUrl: string) {
+    return db.transaction(async (transaksi) => {
+      const [poster] = await transaksi
+        .select({ id: posters.id })
+        .from(posters)
+        .where(eq(posters.id, posterId))
+        .limit(1)
+        .for("update");
+      if (!poster) return null;
+
+      await transaksi
+        .insert(posterImages)
+        .values({ posterId, ...image })
+        .onDuplicateKeyUpdate({
+          set: {
+            fileType: image.fileType,
+            fileSize: image.fileSize,
+            fileData: image.fileData,
+          },
+        });
+
+      await transaksi.update(posters).set({ imageUrl }).where(eq(posters.id, posterId));
+      return readPoster(transaksi, posterId);
     });
   },
 
