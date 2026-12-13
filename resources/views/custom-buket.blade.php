@@ -171,11 +171,16 @@
 
             <!-- Menu 2: Bunga -->
             <div class="cb-step-panel" id="step-2">
-                <div class="two-col-workspace">
-                    <!-- Kiri: Pilihan Jenis Bunga -->
+                <div class="two-col-workspace two-col-workspace--single">
+                    <!-- Pilihan Jenis Bunga -->
                     <div class="white-panel">
                         <h2 class="panel-title">Pilih Bungamu</h2>
                         <p class="panel-subtitle">Pilih jenis bunga favoritmu untuk dirangkai (maksimal sesuai ukuran buket).</p>
+
+                        <div class="flower-counter-pill flower-counter-pill--inline">
+                            <span id="currentFlowerCount">0</span> / <span id="maxFlowerCount">15</span><br>bunga
+                        </div>
+
                         <hr class="panel-divider">
 
                         <!-- Alert Validasi -->
@@ -229,22 +234,6 @@
                         </div>
                     </div>
 
-                    <!-- Kanan: Live Preview Buket -->
-                    <div class="preview-canvas-box">
-                        <div class="flower-counter-pill">
-                            <span id="currentFlowerCount">0</span> / <span id="maxFlowerCount">15</span><br>bunga
-                        </div>
-
-                        <div class="preview-stage" id="bouquetPreviewStage">
-                            <img src="{{ asset('images/preview-base.png') }}" alt="Preview Buket" class="preview-img" onerror="this.style.display='none';">
-                        </div>
-
-                        <button type="button" class="canvas-btn reset-btn" id="btnResetFlowers">Atur ulang</button>
-                        <div class="zoom-controls">
-                            <button type="button" class="zoom-btn" id="zoomInBtn">+</button>
-                            <button type="button" class="zoom-btn" id="zoomOutBtn">&minus;</button>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="step-actions-between">
@@ -255,8 +244,8 @@
 
             <!-- Menu 3: Wrapper -->
             <div class="cb-step-panel" id="step-3">
-                <div class="two-col-workspace">
-                    <!-- Kiri: Pilihan Wrapper, Warna & Add-ons -->
+                <div class="two-col-workspace two-col-workspace--single">
+                    <!-- Pilihan Wrapper, Warna & Add-ons -->
                     <div class="white-panel">
                         <h2 class="panel-title">Pilih jenis pembungkus</h2>
                         <p class="panel-subtitle">Pilih jenis pembungkus, warna kertas, serta aksesoris tambahan untuk mempercantik buketmu!</p>
@@ -319,18 +308,6 @@
                         </div>
                     </div>
 
-                    <!-- Kanan: Live Preview Buket -->
-                    <div class="preview-canvas-box">
-                        <div class="preview-stage" id="wrapperPreviewStage">
-                            <img src="{{ asset('images/preview-base.png') }}" alt="Preview Buket" class="preview-img" onerror="this.style.display='none';">
-                        </div>
-
-                        <button type="button" class="canvas-btn reset-btn" id="btnResetWrapper">Reset</button>
-                        <div class="zoom-controls">
-                            <button type="button" class="zoom-btn" id="zoomInWrapBtn">+</button>
-                            <button type="button" class="zoom-btn" id="zoomOutWrapBtn">&minus;</button>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="step-actions-between">
@@ -425,55 +402,6 @@
         </div>
     </main>
 
-    <style>
-        #bouquetPreviewStage { position: relative; overflow: hidden; }
-        #bouquetPreviewStage .preview-stem {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 90px; height: 90px;
-            object-fit: contain;
-            transform-origin: center bottom;
-            transition: transform .15s ease;
-            pointer-events: none;
-        }
-    </style>
-
-    <script>
-        function renderBouquetPreview() {
-            const stage = document.getElementById('bouquetPreviewStage');
-            if (!stage) return;
-
-            const stems = [];
-            document.querySelectorAll('#step-2 .flower-card').forEach(card => {
-                const qty = parseInt(card.querySelector('.qty-val')?.textContent || '0', 10) || 0;
-                const img = card.dataset.flowerImg;
-                if (img) for (let i = 0; i < qty; i++) stems.push(img);
-            });
-
-            stage.querySelectorAll('.preview-stem').forEach(e => e.remove());
-
-            const n = stems.length;
-            stems.forEach((src, i) => {
-                const el = document.createElement('img');
-                el.src = src;
-                el.className = 'preview-stem';
-                const angle  = n > 1 ? (i / n) * 360 : 0;
-                const radius = n > 1 ? 60 : 0;
-                const x = Math.cos(angle * Math.PI / 180) * radius - 45;
-                const y = Math.sin(angle * Math.PI / 180) * radius - 45;
-                el.style.transform = `translate(${x}px, ${y}px) rotate(${(angle - 90) / 4}deg)`;
-                stage.appendChild(el);
-            });
-
-            const counter = document.getElementById('currentFlowerCount');
-            if (counter) counter.textContent = n;
-        }
-
-        document.querySelector('#step-2 .flower-grid')
-            ?.addEventListener('click', () => setTimeout(renderBouquetPreview, 0));
-        document.getElementById('btnResetFlowers')
-            ?.addEventListener('click', () => setTimeout(renderBouquetPreview, 0));
-    </script>
     @include('footer')
 </body>
 </html>

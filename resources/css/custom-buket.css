@@ -327,6 +327,10 @@
     align-items: start;
 }
 
+.two-col-workspace--single {
+    grid-template-columns: 1fr;
+}
+
 .white-panel {
     background: #FFFFFF;
     border-radius: 18px;
@@ -509,25 +513,6 @@
     text-align: center;
 }
 
-/* Preview Stage Tangkai Bunga */
-#bouquetPreviewStage {
-    position: relative;
-    overflow: hidden;
-}
-
-#bouquetPreviewStage .preview-stem {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 90px;
-    height: 90px;
-    object-fit: cover;
-    border-radius: 50%;
-    transform-origin: center bottom;
-    transition: transform 0.15s ease;
-    pointer-events: none;
-}
-
 @media (max-width: 900px) {
     .flower-type-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -608,6 +593,12 @@
     font-weight: 700;
     color: #D81B60;
     line-height: 1.25;
+}
+
+.flower-counter-pill--inline {
+    position: static;
+    display: inline-block;
+    margin: 0 0 14px;
 }
 
 .canvas-btn.reset-btn {
