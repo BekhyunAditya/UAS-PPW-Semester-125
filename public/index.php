@@ -6,6 +6,7 @@ session_start();
 require_once __DIR__ . '/../app/Controllers/AuthController.php';
 require_once __DIR__ . '/../app/Controllers/BukuController.php';
 require_once __DIR__ . '/../app/Controllers/PeminjamanController.php';
+require_once __DIR__ . '/../app/Controllers/PengembalianController.php';
 require_once __DIR__ . '/../app/Controllers/ApiBukuController.php';
 require_once __DIR__ . '/../app/Controllers/ApiKategoriController.php';
 require_once __DIR__ . '/../app/Helpers/ApiResponse.php';
@@ -119,6 +120,26 @@ try {
 
     elseif ($method === 'GET' && $path === '/riwayat-peminjaman') {
         (new PeminjamanController())->riwayat();
+    }
+
+    // =========================
+    // PENGEMBALIAN BUKU
+    // =========================
+
+    elseif ($method === 'POST' && $path === '/pengembalian/ajukan') {
+        (new PengembalianController())->ajukan();
+    }
+
+    elseif ($method === 'GET' && $path === '/pengembalian/riwayat') {
+        (new PengembalianController())->riwayat();
+    }
+
+    elseif ($method === 'GET' && $path === '/pengembalian/menunggu') {
+        (new PengembalianController())->menunggu();
+    }
+
+    elseif ($method === 'POST' && $path === '/pengembalian/konfirmasi') {
+        (new PengembalianController())->konfirmasi();
     }
 
     else {
