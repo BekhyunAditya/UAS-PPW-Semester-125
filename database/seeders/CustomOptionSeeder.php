@@ -3,24 +3,25 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\File;
 use App\Models\custom_options;
 
 class CustomOptionSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->copySeedImages();
-
         $flowers = [
-            ['mawar', 'Mawar Merah', 'Melambangkan cinta dan gairah.', 'flower-mawar-merah.png'],
-            ['mawar', 'Mawar Merah Muda', 'Kesan lembut dan manis.', 'flower-mawar-pink.png'],
-            ['tulip', 'Tulip Putih', 'Ketulusan dan kedamaian.', 'flower-tulip-putih.png'],
-            ['tulip', 'Tulip Kuning', 'Keceriaan dan persahabatan.', 'flower-tulip-kuning.png'],
-            ['lily', 'Lily Putih', 'Kesucian dan kemurnian.', 'flower-lily-putih.png'],
-            ['lily', 'Lily Merah', 'Cinta yang mendalam.', 'flower-lily-merah.png'],
-            ['anggrek', 'Anggrek Ungu', 'Keanggunan dan kemewahan.', 'flower-anggrek-ungu.png'],
-            ['anggrek', 'Anggrek Putih', 'Kesucian dan keindahan.', 'flower-anggrek-putih.png'],
+            ['mawar','Mawar','Melambangkan cinta dan gairah.','img_custom/Mawar.svg'],
+            ['tulip','Tulip','Keceriaan dan kasih sayang.','img_custom/Tulip.svg'],
+            ['lily','Lily','Kesucian dan kemurnian.','img_custom/Lily.svg'],
+            ['anggrek','Anggrek','Keanggunan dan kemewahan.','img_custom/Orchid.svg'],
+            ['peony','Peoni','Kelembutan dan keindahan.','img_custom/Peony.svg'],
+            ['anyelir','Anyelir','Kekaguman dan rasa terima kasih.','img_custom/Carnation.svg'],
+            ['daisy-krisan','Daisy','Kesan segar dan ceria.','img_custom/Daisy.svg'],
+            ['specialty','Dahlia','Elegan dan penuh karakter.','img_custom/Dahlia.svg'],
+            ['specialty','Lavender','Menenangkan dan menawan.','img_custom/Lavender.svg'],
+            ['lily','Teratai','Ketenangan dan kemurnian.','img_custom/Lotus.svg'],
+            ['filler',"Baby's Breath",'Bunga pengisi yang lembut & romantis.','img_custom/Baby Breath.svg'],
+            ['specialty','Bunga Matahari','Kebahagiaan dan keceriaan.','img_custom/Matahari.svg'],
         ];
 
         $i = 1;
@@ -31,22 +32,10 @@ class CustomOptionSeeder extends Seeder
                 'flower_category' => $cat,
                 'custom_name'     => $name,
                 'description'     => $desc,
-                'custom_price'    => 15000, // harga per tangkai, sesuaikan
+                'custom_price'    => 15000,
                 'img_option'      => $img,
                 'is_available'    => true,
             ]);
-        }
-    }
-
-    private function copySeedImages(): void
-    {
-        $source = database_path('seeders/seed_images');
-        $dest   = public_path('images');
-        if (!File::exists($source)) return;
-        if (!File::exists($dest)) File::makeDirectory($dest, 0755, true);
-        foreach (File::files($source) as $file) {
-            $target = $dest . DIRECTORY_SEPARATOR . $file->getFilename();
-            if (!File::exists($target)) File::copy($file->getPathname(), $target);
         }
     }
 }
