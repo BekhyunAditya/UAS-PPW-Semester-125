@@ -210,7 +210,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
     </footer>
 
     <script src="../../public/js/language.js"></script>
-    <script src="../../public/js/account-switcher.js"></script>
+    <script src="../../public/js/account-switcher.js?v=20261213-password-switch1"></script>
     <script src="../../public/js/admin.js?v=20261211-customers1"></script>
     <script src="../../public/js/session.js"></script>
 </body>
