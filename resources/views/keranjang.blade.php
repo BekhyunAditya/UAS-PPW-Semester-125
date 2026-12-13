@@ -47,9 +47,10 @@
                     'id'      => $c->id_product ?? ('custom-' . $c->id),
                     'name'    => $c->name,
                     'price'   => $c->price,
-                    'img'     => $c->img ?: 'Florea-logo.png',   // custom tidak punya gambar
+                    'img'     => $c->img ?: 'Florea-logo.png',
                     'qty'     => $c->qty,
                     'stock'   => 99,
+                    'notes'   => $c->notes,
                 ];
             }
             $savedAddresses = [];
@@ -97,6 +98,16 @@
                                             <div>
                                                 <h3 class="item-name">{{ $item['name'] }}</h3>
                                                 <p class="item-price">Rp{{ number_format($item['price'], 0, ',', '.') }}</p>
+
+                                                @if (!empty($item['notes']))
+                                                    <ul class="item-custom-notes" style="margin:6px 0 0;padding-left:16px;font-size:12px;color:#6E5D65;line-height:1.6;">
+                                                        @foreach (explode(';', $item['notes']) as $part)
+                                                            @if (trim($part) !== '')
+                                                                <li>{{ trim($part) }}</li>
+                                                            @endif
+                                                        @endforeach
+                                                    </ul>
+                                                @endif
                                             </div>
                                             <div class="quantity-picker">
                                                 <button type="button" class="quantity-button quantity-minus">

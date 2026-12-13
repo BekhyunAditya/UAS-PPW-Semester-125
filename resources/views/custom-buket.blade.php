@@ -383,14 +383,27 @@
             btn.addEventListener('click', () => {
                 if (typeof window.checkLoginBeforeOrder === 'function' && !window.checkLoginBeforeOrder()) return;
 
-                const sizeName    = document.getElementById('summarySizeName')?.textContent.trim() || 'Custom Bouquet';
-                const price       = parseInt((document.getElementById('summarySubtotal')?.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
-                const flowerCount = document.getElementById('summaryFlowerCount')?.textContent.trim() || '';
-                const wrapper     = document.getElementById('summaryWrapperName')?.textContent.trim() || '';
-                const addons      = document.getElementById('summaryAddonsName')?.textContent.trim() || '';
-                const note        = document.getElementById('floristNote')?.value.trim() || '';
+                const sizeName = document.getElementById('summarySizeName')?.textContent.trim() || 'Custom Bouquet';
+                const price    = parseInt((document.getElementById('summarySubtotal')?.textContent || '0').replace(/[^\d]/g, ''), 10) || 0;
+                const wrapper  = document.getElementById('summaryWrapperName')?.textContent.trim() || '';
+                const addons   = document.getElementById('summaryAddonsName')?.textContent.trim() || '';
+                const note     = document.getElementById('floristNote')?.value.trim() || '';
 
-                const notes = `Ukuran: ${sizeName}; Bunga: ${flowerCount}; Pembungkus: ${wrapper}; Aksesoris: ${addons}`
+                // detail bunga: kumpulkan jenis + jumlah tangkai yang dipilih
+                const flowerParts = [];
+                document.querySelectorAll('#step-2 .flower-type-card').forEach(card => {
+                    const qty = parseInt(card.querySelector('.qty-val')?.textContent || '0', 10) || 0;
+                    if (qty > 0) {
+                        const name = card.dataset.flowerName || 'Bunga';
+                        flowerParts.push(`${qty} ${name}`);
+                    }
+                });
+                const bungaDetail = flowerParts.length
+                    ? flowerParts.join(', ')
+                    : (document.getElementById('summaryFlowerCount')?.textContent.trim() || '');
+
+                // Ukuran dihapus; pakai detail bunga
+                const notes = `Bunga: ${bungaDetail}; Pembungkus: ${wrapper}; Aksesoris: ${addons}`
                             + (note ? `; Catatan: ${note}` : '');
 
                 fetch('/keranjang/add-custom', {
@@ -416,7 +429,6 @@
             }, true);
         })();
     </script>
-
     @include('footer')
 </body>
 </html>
