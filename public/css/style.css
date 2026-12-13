@@ -575,6 +575,100 @@ a {
     font-size: 12px;
 }
 
+.account-switcher-login {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #dce7f3;
+    border-radius: 9px;
+    background: #f8fbff;
+}
+
+.account-switcher-login[hidden] {
+    display: none;
+}
+
+.account-switcher-login-title {
+    margin: 0 0 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.account-switcher-login-email {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--navy);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.account-switcher-password-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.account-switcher-password {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid #cbd8e6;
+    border-radius: 7px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.account-switcher-password:focus {
+    outline: 2px solid rgba(57, 118, 186, 0.2);
+    border-color: var(--blue);
+}
+
+.account-switcher-remember {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 10px 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.account-switcher-login-message {
+    margin: 7px 0;
+    color: #a33a3a;
+    font-size: 11px;
+}
+
+.account-switcher-submit,
+.account-switcher-cancel {
+    width: 100%;
+    margin-top: 5px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.account-switcher-submit {
+    background: var(--blue);
+    color: #ffffff;
+}
+
+.account-switcher-submit:hover {
+    filter: brightness(0.95);
+}
+
+.account-switcher-cancel {
+    background: #edf2f7;
+    color: var(--text);
+}
+
 .account-switcher-add {
     display: flex;
     align-items: center;
