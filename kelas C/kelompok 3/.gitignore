@@ -1,0 +1,10 @@
+.env
+vendor/
+node_modules/
+*.log
+.DS_Store
+
+# Pengaturan lokal (Client ID sendiri, dll.)
+config/app.local.php
+config/database.local.php
+storage/

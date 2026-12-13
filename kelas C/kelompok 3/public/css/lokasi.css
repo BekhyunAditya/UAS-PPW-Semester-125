@@ -1,0 +1,169 @@
+/* Lokasi Page — Self-contained, clean CSS */
+
+:root {
+  --blue: #30557b;
+  --cyan: #69d7ff;
+  --btn-dark: #2e6477;
+  --teal: #4a9bb9;
+  --yellow: #f8ff69;
+  --bg-blue: #eaf9ff;
+  --dark: #04080f;
+  --font: 'Mona Sans', system-ui, sans-serif;
+  --font-footer: 'Baloo 2', cursive, sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); color: var(--dark); background: #fff; overflow-x: hidden; }
+img { display: block; max-width: 100%; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* ── NAVBAR ── */
+.navbar-wrapper {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff;
+  box-shadow: 0 4px 35px 6px rgba(0, 0, 0, 0.13);
+  border-radius: 0 0 10px 10px;
+}
+.navbar {
+  max-width: 1622px; height: 75px; margin: 0 auto; padding: 0 43px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand-logo { height: 55px; }
+.nav-links { display: flex; align-items: center; gap: 3.5rem; }
+.nav-item { font-size: 18px; color: #000; }
+.nav-item:hover { color: var(--btn-dark); }
+.btn-nav-booking {
+  background: var(--yellow); color: #000;
+  font-size: 18px; font-weight: 700; padding: 8px 32px; border-radius: 17px;
+}
+.user-profile { display: flex; align-items: center; gap: 14px; }
+.user-name { font-size: 15px; }
+.user-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+.menu-toggle { display: none; flex-direction: column; gap: 5px; padding: 5px; }
+.menu-toggle .bar { width: 25px; height: 3px; background: #333; border-radius: 2px; }
+
+/* ── HERO ── */
+.hero-section {
+  background: linear-gradient(270deg, #69d7ff 57%, #468faa 100%);
+  min-height: 540px;
+  display: flex; align-items: center;
+}
+.hero-container {
+  max-width: 1400px; width: 100%; margin: 0 auto; padding: 60px 43px;
+  display: flex; align-items: center; justify-content: space-between; gap: 40px;
+}
+.hero-content { max-width: 520px; color: #fff; }
+.hero-title { display: flex; flex-direction: column; line-height: 1.1; margin-bottom: 20px; }
+.title-medium    { font-size: 45px; font-weight: 500; }
+.title-extrabold { font-size: 55px; font-weight: 800; }
+.hero-description { font-size: 19px; line-height: 1.5; margin-bottom: 30px; }
+.hero-cta-group { display: flex; align-items: center; gap: 28px; }
+.btn-primary {
+  background: var(--btn-dark); color: #fff;
+  font-size: 18px; font-weight: 700; border-radius: 17px;
+  width: 132px; height: 49px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { color: #fff; font-size: 18px; font-weight: 500; }
+.btn-secondary:hover { opacity: 0.85; }
+
+.lokasi-hero-visual {
+  position: relative; width: 320px; height: 320px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.pin-backdrop {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: var(--yellow); opacity: 0.92;
+}
+.pin-svg {
+  position: relative; z-index: 2; width: 140px; height: 165px;
+  filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.18));
+}
+
+/* ── LOCATIONS GRID ── */
+.lokasi-section { padding: 70px 43px 90px; background: #fff; }
+.lokasi-header { text-align: center; margin-bottom: 50px; }
+.lokasi-badge { font-size: 18px; font-weight: 500; color: var(--teal); display: block; margin-bottom: 6px; }
+.lokasi-heading { font-size: 36px; font-weight: 700; color: var(--dark); }
+.lokasi-heading .highlight { color: var(--cyan); }
+
+.lokasi-grid {
+  max-width: 1246px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: stretch;
+}
+.lokasi-card {
+  background: #fff; border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(112, 138, 148, 0.22);
+  overflow: hidden; display: flex; flex-direction: column;
+  border: 2px solid transparent;
+}
+.lokasi-card-featured { border-color: var(--cyan); }
+.lokasi-card-img { position: relative; height: 260px; overflow: hidden; }
+.lokasi-card-img img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+
+.lokasi-tag {
+  position: absolute; top: 14px; left: 14px;
+  background: var(--blue); color: #fff;
+  font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 20px;
+}
+.lokasi-tag.tag-hq { background: var(--yellow); color: #000; }
+
+.lokasi-card-body {
+  padding: 24px; display: flex; flex-direction: column; flex: 1; text-align: center;
+}
+.lokasi-card-body h3 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+.lokasi-address { font-size: 14px; color: #444; line-height: 1.5; margin-bottom: 16px; }
+.lokasi-meta {
+  list-style: none; font-size: 13px; color: #666;
+  background: var(--bg-blue); border-radius: 10px;
+  padding: 12px; margin-bottom: 20px; flex: 1;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+}
+.lokasi-actions { display: flex; }
+.btn-lokasi {
+  width: 100%; padding: 12px 16px; border-radius: 12px;
+  background: var(--teal); color: #fff;
+  font-size: 15px; font-weight: 700; text-align: center;
+}
+.btn-lokasi:hover { opacity: 0.9; }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--blue); color: #fff; font-family: var(--font-footer);
+  min-height: 198px; display: flex; align-items: center; justify-content: center;
+}
+.footer-container { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 20px; }
+.footer-logo img { height: 69px; }
+.footer-nav { display: flex; align-items: center; gap: 92px; }
+.footer-nav a { font-size: 16px; font-weight: 700; color: #fff; }
+.footer-nav a:hover { opacity: 0.8; }
+.footer-socials { display: flex; gap: 18px; }
+.footer-socials img { width: 24px; height: 24px; }
+.footer-copyright { display: flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 500; }
+.footer-copyright img { width: 11px; height: 11px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .hero-container { flex-direction: column; text-align: center; }
+  .hero-cta-group { justify-content: center; }
+  .lokasi-hero-visual { width: 240px; height: 240px; }
+  .pin-svg { width: 105px; height: 125px; }
+  .lokasi-grid { grid-template-columns: 1fr; max-width: 460px; }
+  .footer-nav { gap: 30px; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 768px) {
+  .navbar { padding: 0 20px; }
+  .menu-toggle { display: flex; }
+  .nav-links {
+    display: none; position: absolute; top: 75px; left: 0; right: 0;
+    background: #fff; flex-direction: column; padding: 1.5rem 0; gap: 1.5rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  }
+  .nav-links.active { display: flex; }
+  .title-medium { font-size: 32px; }
+  .title-extrabold { font-size: 40px; }
+  .user-name { display: none; }
+}

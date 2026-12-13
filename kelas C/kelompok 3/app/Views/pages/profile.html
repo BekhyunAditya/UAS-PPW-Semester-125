@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="base-url" content="{{base_url}}">
+  <meta name="csrf-token" content="{{csrf_token}}">
+  <title>Kleanly - Profil Anda</title>
+
+  <!-- Google Fonts: Mona Sans, Poppins, Baloo 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/komponen.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+  <style>
+    .profile-page {
+      min-height: calc(100vh - 280px);
+      background: #ffffff;
+      padding: 48px 0 72px;
+    }
+    .profile-sidebar-avatar {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+    }
+    .profile-menu-heading {
+      font-weight: 700;
+      font-size: 14px;
+      color: #1e293b;
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+    .profile-menu-item {
+      display: block;
+      font-size: 14px;
+      color: #475569;
+      text-decoration: none;
+      padding: 4px 0;
+    }
+    .profile-menu-item:hover, .profile-menu-item.active {
+      color: #0f172a;
+      font-weight: 600;
+    }
+    .profile-menu-logout {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #dc2626;
+      text-decoration: none;
+      margin-top: 12px;
+    }
+    .profile-label {
+      width: 110px;
+      text-align: right;
+      color: #475569;
+      font-size: 14px;
+      padding-right: 20px;
+      flex-shrink: 0;
+    }
+    .profile-value {
+      font-size: 14px;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+    .profile-input {
+      font-size: 14px;
+      padding: 6px 12px;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      width: 100%;
+      max-width: 340px;
+      color: #0f172a;
+    }
+    .btn-save-profile {
+      background: #6894e8;
+      color: #fff;
+      border: 1px solid #4a76cc;
+      border-radius: 4px;
+      padding: 6px 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .btn-save-profile:hover {
+      background: #5480d6;
+      color: #fff;
+    }
+    .profile-large-avatar {
+      width: 165px;
+      height: 165px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .btn-change-photo {
+      background: #fff;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: #334155;
+      margin-top: 16px;
+    }
+    .btn-change-photo:hover {
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-wrapper sticky-top">
+    <nav class="navbar max-canvas d-flex align-items-center justify-content-between">
+      <a href="/beranda" class="logo-link">
+        <img src="/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+      </a>
+
+      <div class="nav-links d-flex align-items-center">
+        <a href="/beranda" class="nav-item">Home</a>
+        <a href="/layanan" class="nav-item">Layanan</a>
+        <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
+        <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
+        <a href="/testimoni" class="nav-item">Testimoni</a>
+      </div>
+
+      <a href="/profil" class="user-profile d-flex align-items-center text-decoration-none">
+        <span class="user-name">{{nama_pengguna}}</span>
+        <img id="navAvatar" src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle" style="object-fit:cover;">
+      </a>
+    </nav>
+  </header>
+
+  <main class="profile-page">
+    <div class="container" style="max-width: 980px;">
+      <div class="row g-4 align-items-start">
+        <!-- Left Sidebar -->
+        <div class="col-md-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img id="sidebarAvatar" src="{{foto_profil}}" alt="Foto profil" class="profile-sidebar-avatar rounded-circle">
+            <div>
+              <div id="sidebarNama" style="font-weight: 700; font-size: 14px; color: #0f172a;">{{nama_pengguna}}</div>
+              <div style="font-size: 12px; color: #64748b;">Edit Profil</div>
+            </div>
+          </div>
+
+          <div class="profile-menu-heading">Akun</div>
+          <a href="#profil" class="profile-menu-item active" data-tab="profil">Profil</a>
+          <a href="#alamat" class="profile-menu-item" data-tab="alamat">Alamat</a>
+          <a href="#password" class="profile-menu-item" data-tab="password">Ganti Password</a>
+
+          <div class="profile-menu-heading">Aktivitas</div>
+          <a href="#riwayat" class="profile-menu-item" data-tab="riwayat">Riwayat</a>
+
+          <div class="profile-menu-heading">Sesi</div>
+          <a href="#" class="profile-menu-logout" data-keluar>Logout</a>
+        </div>
+
+        <!-- Center Content Panels -->
+        <div class="col-md-9">
+          <!-- Panel 1: Profil -->
+          <div class="profile-panel" id="panel-profil">
+            <div class="row g-4 align-items-start">
+              <div class="col-md-8">
+                <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Profil Anda</h2>
+                <p style="font-size: 13px; color: #475569; margin-bottom: 28px;">Atur dan amankan akun anda</p>
+
+                <form id="profileForm" novalidate>
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="profile-label">Email</div>
+                    <div class="profile-value" id="profileEmail">...</div>
+                  </div>
+
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="profile-label">Nama</div>
+                    <input type="text" class="profile-input" id="profileName" maxlength="64" autocomplete="name" required>
+                  </div>
+
+                  <div class="d-flex align-items-center mb-3">
+                    <div class="profile-label">Nomor HP</div>
+                    <input type="tel" class="profile-input" id="profileHp" maxlength="16" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890">
+                  </div>
+
+                  <div class="d-flex align-items-center mb-4">
+                    <div class="profile-label">Masuk dengan</div>
+                    <div class="profile-value" id="infoMasuk">...</div>
+                  </div>
+
+                  <div class="d-flex align-items-center">
+                    <div class="profile-label"></div>
+                    <button type="submit" class="btn-save-profile">Save</button>
+                    <span id="saveMsg" class="ms-3 text-success" style="font-size: 13px; display: none;" role="status"></span>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Right Photo -->
+              <div class="col-md-4 d-flex flex-column align-items-center pt-4">
+                <img id="profileLargeAvatar" src="{{foto_profil}}" alt="Profile Photo" class="profile-large-avatar border">
+                <input type="file" id="inputFotoProfil" accept="image/jpeg,image/png,image/webp" class="d-none">
+                <button type="button" id="btnGantiFoto" class="btn-change-photo">Ganti Foto</button>
+                <div class="text-muted text-center mt-2" style="font-size: 11px;">JPG, PNG, atau WEBP (maks. 2 MB)</div>
+                <div id="fotoMsg" class="mt-2 text-center" style="font-size: 12px; display: none;" role="status"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Alamat -->
+          <div class="profile-panel d-none" id="panel-alamat">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Alamat</h2>
+            <p style="font-size: 13px; color: #475569; margin-bottom: 28px;">Atur alamat utama untuk pemesanan layanan bersih.</p>
+
+            <form id="alamatForm" novalidate style="max-width: 560px;">
+              <div class="d-flex align-items-start mb-3">
+                <div class="profile-label pt-2">Alamat Lengkap</div>
+                <textarea class="profile-input" id="alamatInput" rows="3" maxlength="255" placeholder="Contoh: Jl. Panjang No. 5 RT 07/04, Kebon Jeruk, Jakarta Barat 11560" required style="height: auto; padding: 10px 12px;"></textarea>
+              </div>
+
+              <div class="d-flex align-items-center">
+                <div class="profile-label"></div>
+                <button type="submit" class="btn-save-profile">Simpan Alamat</button>
+                <span id="alamatMsg" class="ms-3" style="font-size: 13px; display: none;" role="status"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panel 3: Ganti Password -->
+          <div class="profile-panel d-none" id="panel-password">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Ganti Password</h2>
+            <p style="font-size: 13px; color: #475569; margin-bottom: 28px;">Pastikan akun Anda tetap aman dengan password yang kuat.</p>
+
+            <form id="passwordForm" novalidate style="max-width: 560px;">
+              <div class="d-flex align-items-center mb-3">
+                <div class="profile-label">Password Lama</div>
+                <input type="password" class="profile-input" id="oldPassword" autocomplete="current-password" required>
+              </div>
+
+              <div class="d-flex align-items-center mb-3">
+                <div class="profile-label">Password Baru</div>
+                <input type="password" class="profile-input" id="newPassword" minlength="8" autocomplete="new-password" required>
+              </div>
+
+              <div class="d-flex align-items-center mb-4">
+                <div class="profile-label">Konfirmasi</div>
+                <input type="password" class="profile-input" id="confirmPassword" minlength="8" autocomplete="new-password" required>
+              </div>
+
+              <div class="d-flex align-items-center">
+                <div class="profile-label"></div>
+                <button type="submit" class="btn-save-profile">Ubah Password</button>
+                <span id="passwordMsg" class="ms-3" style="font-size: 13px; display: none;" role="status"></span>
+              </div>
+            </form>
+          </div>
+
+          <!-- Panel 4: Riwayat (diisi dinamis dari /api/riwayat) -->
+          <div class="profile-panel d-none" id="panel-riwayat">
+            <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Riwayat</h2>
+            <p style="font-size: 13px; color: #475569; margin-bottom: 24px;">Lihat riwayat pemesanan jasa bersih mu disini.</p>
+
+            <div id="riwayatList" class="d-flex flex-column gap-3">
+              <div class="text-muted" style="font-size: 13px;">Memuat riwayat...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Detail Status Pesanan -->
+  <div id="modalDetailPesanan" class="d-none" role="dialog" aria-modal="true" aria-labelledby="modalDetailJudul" style="position:fixed;inset:0;z-index:1060;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="bg-white rounded-3 shadow-lg" style="width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:24px;">
+      <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+        <div>
+          <h3 id="modalDetailJudul" style="font-size:17px;font-weight:700;color:#0f172a;margin:0;">Detail Pesanan</h3>
+          <div id="modalDetailKode" style="font-size:12px;color:#64748b;">-</div>
+        </div>
+        <button type="button" id="btnTutupModalDetail" class="btn-close" aria-label="Tutup"></button>
+      </div>
+      <div id="modalDetailIsi" style="font-size:13px;color:#334155;">
+        Memuat detail pesanan...
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="/beranda">Home</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/booking/rumah">Booking</a>
+        <a href="/kepegawaian">Kemitraan</a>
+        <a href="/testimoni">Testimoni</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/sesi.js"></script>
+  <script src="/js/profil.js"></script>
+</body>
+</html>

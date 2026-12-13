@@ -1,0 +1,22 @@
+/* Pesan kesalahan untuk halaman Masuk / Daftar (dipakai bersama auth.js) */
+.kl-alert,
+.kl-error {
+    display: block;
+    background: #fff1f0;
+    color: #b3261e;
+    border-radius: 8px;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.35;
+}
+.kl-alert {
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.kl-error {
+    padding: 4px 10px;
+    font-size: 13px;
+    margin: 4px 0 8px;
+}
+button:disabled { opacity: .65; cursor: not-allowed; }

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+  <title>Kleanly - Kepegawaian</title>
+
+  <!-- Google Fonts: Mona Sans, Poppins, Baloo 2 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Mona+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5.3 -->
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="/css/kepegawaian.css">
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar-wrapper sticky-top">
+    <nav class="navbar max-canvas d-flex align-items-center justify-content-between">
+      <a href="/beranda" class="logo-link">
+        <img src="/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+      </a>
+
+      <div class="nav-links d-flex align-items-center">
+        <a href="/beranda#home" class="nav-item">Home</a>
+        <a href="/layanan" class="nav-item">Layanan</a>
+        <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
+        <a href="/kepegawaian" class="nav-item active">Kepegawaian</a>
+        <a href="/testimoni" class="nav-item">Testimoni</a>
+      </div>
+
+      <a href="/profil" class="user-profile d-flex align-items-center text-decoration-none">
+        <span class="user-name">{{nama_pengguna}}</span>
+        <img src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle">
+      </a>
+
+      <!-- Mobile Menu Toggle Button -->
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero-section position-relative overflow-hidden">
+      <div class="container max-canvas position-relative">
+        <div class="row hero-row align-items-center justify-content-center text-center">
+          <!-- Left Worker -->
+          <div class="col-lg-3 d-none d-lg-flex justify-content-start align-self-end">
+            <img src="/img/Gambar_kiri.png" alt="Pegawai Kleanly" class="hero-worker-img">
+          </div>
+
+          <!-- Center Text -->
+          <div class="col-lg-6 py-5 hero-content text-white">
+            <h1 class="hero-title mb-3">
+              <span class="title-medium d-block">Ingin Menjadi</span>
+              <span class="title-extrabold d-block">Pegawai Kleanly?</span>
+              <span class="title-medium d-block">Segera Cek!</span>
+            </h1>
+            <p class="hero-description mb-4 mx-auto">
+              <strong>Lorem ipsum</strong> is standard placeholder<br>
+              text used in graphic design, publishing.
+            </p>
+            <div class="d-flex flex-column align-items-center gap-2">
+              <button class="btn-brown btn-daftar">Daftar</button>
+              <a href="#peluang" class="btn-discover text-decoration-none">Discover More</a>
+            </div>
+          </div>
+
+          <!-- Right Worker -->
+          <div class="col-lg-3 d-none d-lg-flex justify-content-end align-self-end">
+            <img src="/img/Gambar_kanan.png" alt="Perlengkapan Kleanly" class="hero-worker-img">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Info Section -->
+    <section class="info-section py-5" id="peluang">
+      <div class="container py-4">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-6">
+            <div class="info-img-wrap">
+              <img src="/img/Grup_Gambar.png" alt="Tim Pegawai Kleanly" class="img-fluid rounded-4 shadow-sm w-100 info-img">
+            </div>
+          </div>
+          <div class="col-lg-6 text-center">
+            <h2 class="info-title mb-3">
+              <span class="title-medium d-block">Ingin Menjadi</span>
+              <span class="title-extrabold d-block">Pegawai Kleanly?</span>
+            </h2>
+            <p class="info-desc mx-auto">
+              <strong>Lorem ipsum</strong> is standard placeholder<br>
+              text used in graphic design, publishing.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section py-5 text-center">
+      <div class="container py-4">
+        <h2 class="cta-title mb-2">
+          Temukan Peluang Baru Anda<br>
+          <span class="cta-highlight">Hari Ini!</span>
+        </h2>
+        <div class="cta-underline mx-auto mb-4">
+          <img src="/assets/imgVector2.svg" alt="" class="img-fluid">
+        </div>
+        <button class="btn-brown btn-lg-daftar btn-daftar">Daftar</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer py-4">
+    <div class="container d-flex flex-column align-items-center gap-3">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly Footer Logo" height="69">
+      </div>
+
+      <nav class="footer-nav d-flex align-items-center justify-content-center flex-wrap gap-4 gap-md-5">
+        <a href="/beranda">Home</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/booking/rumah">Booking</a>
+        <a href="/kepegawaian">Kemitraan</a>
+        <a href="/testimoni">Testimoni</a>
+      </nav>
+
+      <div class="footer-socials d-flex gap-3">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook" width="24" height="24"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter" width="24" height="24"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram" width="24" height="24"></a>
+      </div>
+
+      <div class="footer-copyright d-flex align-items-center gap-2">
+        <img src="/assets/imgCopyright.svg" alt="Copyright" width="11" height="11">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal / Dialog -->
+  <div class="modal-custom" id="infoModal">
+    <div class="modal-backdrop-custom" id="modalBackdrop"></div>
+    <div class="modal-dialog-custom">
+      <div class="modal-header-custom d-flex justify-content-between align-items-center mb-3">
+        <h4 id="modalTitle" class="mb-0">Pendaftaran Pegawai</h4>
+        <button class="modal-close-custom" id="modalClose">&times;</button>
+      </div>
+      <div class="modal-body-custom mb-4" id="modalBody">
+        <p>Terima kasih atas minat Anda bergabung dengan Kleanly! Silakan lengkapi data diri Anda melalui formulir pendaftaran mitra.</p>
+      </div>
+      <div class="modal-footer-custom d-flex justify-content-end">
+        <button class="btn-brown" id="modalActionBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/kepegawaian.js"></script>
+</body>
+</html>

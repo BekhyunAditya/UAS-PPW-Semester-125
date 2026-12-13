@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="csrf-token" content="{{csrf_token}}">
+  <title>Dashboard Admin - Karyawan &amp; Gaji | Kleanly</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Pesanan.css">
+  <link rel="stylesheet" href="/css/komponen.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+  <style>
+    .gaji-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .gaji-sub-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .btn-admin-outline {
+      background: #fff; color: var(--blue); border: 1px solid #cbd5e1;
+      font-weight: 600; font-size: 12px; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .btn-admin-outline:hover { background: #f1f5f9; }
+    .btn-admin-danger {
+      background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;
+      font-weight: 600; font-size: 12px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    }
+    .periode-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 999;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; max-width: 460px; width: 100%; padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+    }
+    .modal-box h3 { font-size: 20px; font-weight: 700; margin-bottom: 16px; color: var(--dark); }
+    .modal-field { margin-bottom: 12px; }
+    .modal-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .modal-field .admin-input { width: 100%; }
+    .modal-footer-btns { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 18px; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="Logo">
+      <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+    </div>
+    <ul class="nav-links">
+      <li><a href="/admin/karyawan" class="nav-active">Karyawan</a></li>
+      <li><a href="/admin/penugasan">Penugasan</a></li>
+      <li><a href="/admin/pesanan">Pesanan</a></li>
+      <li><a href="/admin/gudang">Gudang</a></li>
+    </ul>
+    <div class="Akun">
+      <p>{{nama_pengguna}}</p>
+      <button class="btn-akun">
+        <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+      </button>
+      <button type="button" class="btn-keluar" data-keluar>Keluar</button>
+    </div>
+  </nav>
+
+  <section class="hero-layanan-kleanly py-1">
+    <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+      <div class="Gambar-kiri">
+        <div class="kalender-card">
+          <div class="kalender-header">
+            <button type="button" id="prevMonth">&#10094;</button>
+            <h3 id="monthYear">Desember 2026</h3>
+            <button type="button" id="nextMonth">&#10095;</button>
+          </div>
+          <div class="kalender-hari">
+            <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+          </div>
+          <div class="kalender-tanggal" id="calendarDays"></div>
+        </div>
+      </div>
+      <div class="Kata-hero">
+        <h1 id="tanggalHariIni" style="font-size: 36px;">Hari ini tanggal Selasa, 8 Desember 2026</h1>
+        <div class="jam-digital" id="jamSekarang">15:07:00</div>
+        <p style="font-size: 20px;">Selamat bekerja</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Karyawan dan Gaji -->
+  <main class="admin-main">
+    <h2 class="section-title">Tambah Karyawan</h2>
+    <div class="catatan-card" style="margin-bottom: 36px;">
+      <form class="catatan-form" id="formTambahKaryawan" style="margin-bottom: 0;">
+        <input type="text" class="admin-input" id="karyawanNama" placeholder="Nama lengkap karyawan" required>
+        <input type="text" class="admin-input" id="karyawanHp" placeholder="No. HP (opsional)">
+        <input type="number" class="admin-input" id="karyawanGajiPokok" placeholder="Gaji pokok (Rp)" min="0" step="50000" value="2500000" required>
+        <input type="number" class="admin-input" id="karyawanTransport" placeholder="Tunj. transport (Rp)" min="0" step="25000" value="200000">
+        <button type="submit" class="btn-admin">Tambah Karyawan</button>
+      </form>
+    </div>
+
+    <div class="periode-bar">
+      <div>
+        <h2 class="section-title" style="margin-bottom: 4px;">Karyawan dan Gaji</h2>
+        <p style="color: #475569; font-size: 14px; margin: 0;">
+          Daftar karyawan aktif, potongan gaji, rincian insentif, dan konfirmasi pencairan gaji per periode.
+        </p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <label for="filterPeriode" style="font-size:13px;font-weight:600;color:#334155;">Periode:</label>
+        <input type="month" id="filterPeriode" class="admin-input" style="flex:0 0 auto;min-width:160px;">
+      </div>
+    </div>
+
+    <div class="gaji-list" id="gajiList"></div>
+  </main>
+
+  <!-- Modal Edit Karyawan -->
+  <div class="modal-overlay" id="modalEditKaryawan">
+    <div class="modal-box">
+      <h3>Edit Data Karyawan</h3>
+      <form id="formEditKaryawan">
+        <input type="hidden" id="editId">
+        <div class="modal-field">
+          <label for="editNama">Nama Lengkap</label>
+          <input type="text" id="editNama" class="admin-input" required>
+        </div>
+        <div class="modal-field">
+          <label for="editHp">No. HP</label>
+          <input type="text" id="editHp" class="admin-input">
+        </div>
+        <div class="modal-field">
+          <label for="editGajiPokok">Gaji Pokok (Rp)</label>
+          <input type="number" id="editGajiPokok" class="admin-input" min="0" step="50000" required>
+        </div>
+        <div class="modal-field">
+          <label for="editTransport">Tunj. Transport (Rp)</label>
+          <input type="number" id="editTransport" class="admin-input" min="0" step="25000">
+        </div>
+        <div class="modal-footer-btns">
+          <button type="button" class="btn-admin-danger" id="btnNonaktifKaryawan">Nonaktifkan</button>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-admin-outline" data-close-modal="modalEditKaryawan">Batal</button>
+            <button type="submit" class="btn-admin">Simpan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Potongan Gaji -->
+  <div class="modal-overlay" id="modalPotongan">
+    <div class="modal-box">
+      <h3>Tambah Potongan Gaji — <span id="potonganNama"></span></h3>
+      <form id="formPotongan">
+        <input type="hidden" id="potonganKaryawanId">
+        <div class="modal-field">
+          <label for="potonganJenis">Jenis Potongan</label>
+          <select id="potonganJenis" class="admin-input">
+            <option value="lainnya">Lainnya (Keterlambatan / Absen)</option>
+            <option value="kerusakan_alat">Kerusakan Alat</option>
+            <option value="kehilangan_alat">Kehilangan Alat</option>
+          </select>
+        </div>
+        <div class="modal-field">
+          <label for="potonganJumlah">Nominal Potongan (Rp)</label>
+          <input type="number" id="potonganJumlah" class="admin-input" min="1000" step="5000" placeholder="Contoh: 50000" required>
+        </div>
+        <div class="modal-field">
+          <label for="potonganKet">Keterangan</label>
+          <input type="text" id="potonganKet" class="admin-input" placeholder="Alasan potongan" required>
+        </div>
+        <div class="modal-footer-btns" style="justify-content:flex-end;">
+          <button type="button" class="btn-admin-outline" data-close-modal="modalPotongan">Batal</button>
+          <button type="submit" class="btn-admin">Simpan Potongan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="/admin/karyawan">Karyawan</a>
+        <a href="/admin/penugasan">Penugasan</a>
+        <a href="/admin/pesanan">Pesanan</a>
+        <a href="/admin/gudang">Gudang</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/admin_kalender.js"></script>
+  <script src="/js/admin_karyawan.js"></script>
+  <script src="/js/sesi.js"></script>
+</body>
+</html>

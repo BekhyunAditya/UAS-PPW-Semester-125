@@ -1,0 +1,337 @@
+:root {
+    --btn-dark: #2e6477;
+    --yellow: #f8ff69;
+    --font-main: 'Mona Sans', system-ui, sans-serif;
+}
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: black;
+    margin: 0;
+}
+
+/* ── NAVBAR (Disalin dari main.css) ── */
+.max-canvas {
+    max-width: 1622px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.navbar-wrapper {
+    background: #fff;
+    box-shadow: 0 4px 35px 6px rgba(0, 0, 0, .13);
+    border-radius: 0 0 10px 10px;
+    font-family: var(--font-main);
+}
+
+.navbar {
+    height: 75px;
+    padding: 0 43px;
+}
+
+.brand-logo {
+    height: 55px;
+}
+
+.nav-links {
+    gap: 3.5rem;
+}
+
+.nav-item {
+    font-size: 18px;
+    color: #000;
+    text-decoration: none;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color: var(--btn-dark);
+    font-weight: 600;
+}
+
+.btn-nav-booking {
+    background: var(--yellow);
+    color: #000;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 8px 32px;
+    border-radius: 17px;
+    transition: opacity .2s;
+}
+
+.btn-nav-booking:hover {
+    opacity: .9;
+    color: #000;
+}
+
+.user-profile {
+    gap: 14px;
+    color: #000;
+}
+
+.user-name {
+    font-size: 15px;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+
+.menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 5px;
+}
+
+.menu-toggle .bar {
+    width: 25px;
+    height: 3px;
+    background: #333;
+    border-radius: 2px;
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: flex;
+    }
+
+    .nav-links {
+        display: none !important;
+        position: absolute;
+        top: 75px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        flex-direction: column;
+        padding: 1.5rem 0;
+        gap: 1.5rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, .1);
+        z-index: 100;
+    }
+
+    .nav-links.active {
+        display: flex !important;
+    }
+
+    .user-name {
+        display: none;
+    }
+}
+
+/* ── DESAIN LAYANAN LAINNYA (TIDAK DIUBAH) ── */
+.hero-layanan-kleanly {
+    background: linear-gradient(
+        135deg,
+        #69D7FF 0%,
+        #6A97F1 42%,
+        #6A97F1 56%,
+        #69D7FF 100%
+    );
+    color: white;
+}
+
+.hero-layanan-kleanly .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.Gambar-kiri,
+.Gambar-kanan {
+    flex: 1;
+}
+
+.Kata-hero {
+    flex: 1.5;
+    text-align: center;
+    z-index: 2;
+}
+
+.Gambar-kiri img,
+.Gambar-kanan img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.Gambar-kiri img {
+    transform: scale(1.6);
+    transform-origin: left center;
+}
+
+.hero-layanan-kleanly-kartu-pilihan {
+    background-color: #EAF9FF;
+    gap: 20px;
+}
+
+.layanan-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 80px;
+}
+
+.klik-gambar-layanan {
+    border: none;
+    background: transparent;
+    gap: 3px;
+    cursor: pointer;
+    background-color: white;
+    padding: 20px;
+    border: 14%;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+}
+
+.klik-gambar-layanan img {
+    height: 220px;
+    width: auto;
+    border-radius: 10px;
+}
+
+.hero-layanan-kleanly-order-express {
+    background-color: #CFF2FF;
+}
+
+.container-oe {
+    display: flex;
+    align-items: center;
+    gap: 240px;
+}
+
+.OE-Text,
+OE-Gambar {
+    flex: 1;
+    width: 50%;
+}
+
+.OE-Text {
+    text-align: center;
+}
+
+.OE-Text p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.OE-Gambar img {
+    width: 100%;
+    height: auto;
+    display: block;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.hero-layanan-kleanly-booking {
+    background-color: #EAF9FF;
+}
+
+.container-book {
+    display: flex;
+    align-items: center;
+    gap: 200px;
+}
+
+.book-gambar {
+    flex: 1;
+    width: 50%;
+}
+
+.book-text {
+    text-align: center;
+}
+
+.book-gambar img {
+    width: 100%;
+    height: auto;
+    display: block;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.btn-book {
+    background-color: yellow;
+    padding: 12px 30px 12px;
+    border-radius: 20px;
+    border: none;
+    font-weight: bold;
+}
+
+.book-text p {
+    margin: 0;
+    line-height: 1.5;
+}
+
+.footer-layanan {
+    background: linear-gradient(
+        #30557B 100%
+    );
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 0 !important;
+}
+
+.logo-footer img {
+    height: 100px;
+    width: auto;
+}
+
+.foot-links {
+    display: flex;
+    gap: 5rem;
+    list-style: none;
+}
+
+.foot-links a {
+    text-decoration: none;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.foot-links a:hover {
+    text-decoration: none;
+    color: rgb(246, 255, 0);
+}
+
+.foot-logos {
+    display: flex;
+    gap: 1rem;
+}
+
+.foot-logos img {
+    height: 40px;
+    width: auto;
+}
+
+/* ── FOOTER (seragam dengan halaman testimoni) ── */
+.footer {
+  background: #30557b; color: #fff; font-family: 'Baloo 2', cursive, sans-serif;
+  min-height: 198px; display: flex; align-items: center; justify-content: center;
+}
+.footer-container { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 20px; }
+.footer-logo img { height: 69px; }
+.footer-nav { display: flex; align-items: center; gap: 92px; flex-wrap: wrap; justify-content: center; }
+.footer-nav a { font-size: 16px; font-weight: 700; color: #fff; text-decoration: none; }
+.footer-nav a:hover { opacity: 0.85; }
+.footer-socials { display: flex; gap: 18px; }
+.footer-socials img { width: 24px; height: 24px; }
+.footer-copyright { display: flex; align-items: center; gap: 3px; font-size: 11px; }
+.footer-copyright img { width: 11px; height: 11px; }
+@media (max-width: 640px) {
+  .footer-nav { gap: 24px; }
+}

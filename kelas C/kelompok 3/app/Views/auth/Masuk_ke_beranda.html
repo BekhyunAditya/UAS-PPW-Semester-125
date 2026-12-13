@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Masuk_ke_Beranda.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+    <title>Berhasil Masuk</title>
+</head>
+<body>
+        <section class="Kanan-kiri">
+        <!-- Panel Kanan -->
+        <div class="container-kanan d-flex justify-content-center">
+            <div class="Kanan d-flex flex-column justify-content-start align-items-center gap-3">
+                <img src="/img/Logo_Kleanly.png" alt="Logo Kleanly" height="100">
+                <h2 class="m-0">Selamat Datang Kembali</h2>
+                <p class="m-1">Mulai hari ini, kamu tidak perlu lagi angkat ember buat bersihin rumah kamu</p>
+                <br>
+                <br>
+                <p class="m-1">Lihat ulasan pengguna yang puas atas layanan kami</p>
+            </div>
+        </div>
+
+        <!-- Panel Kiri -->
+        <div class="container-kiri d-flex justify-content-center align-items-center">
+            <div class="Kiri d-flex flex-column gap-3">
+                <h1 class="h-0">Masuk</h1>
+                <p class="m-1">Anda telah berhasil masuk</p>
+                <p class="m-1">Tekan ini untuk melanjutkan ke beranda</p>
+                <button class="btn-masuk" onclick="window.location.href='{{base_url}}/beranda'">Lanjut ke Beranda</button>
+            </div>
+        </div>
+    </section>
+    
+</body>
+</html>

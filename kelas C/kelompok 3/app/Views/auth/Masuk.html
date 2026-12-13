@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Masuk.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="google-client-id" content="{{google_client_id}}">
+    <link rel="stylesheet" href="/css/auth.css">
+    <title>Halaman Masuk</title>
+</head>
+<body>
+    <section class="Kanan-kiri">
+        <!-- Panel Kanan -->
+        <div class="container-kanan d-flex justify-content-center">
+            <div class="Kanan d-flex flex-column justify-content-start align-items-center gap-3">
+                <img src="/img/Logo_Kleanly.png" alt="Logo Kleanly" height="100">
+                <h2 class="m-0">Selamat Datang Kembali</h2>
+                <p class="m-1">Mulai hari ini, kamu tidak perlu lagi angkat ember buat bersihin rumah kamu</p>
+            </div>
+        </div>
+
+        <!-- Panel Kiri -->
+        <div class="container-kiri d-flex justify-content-center align-items-center">
+            <div class="Kiri d-flex flex-column gap-3">
+                <h1 class="h-0">Masuk</h1>
+
+                <button type="button" id="btnGoogle" class="daftar d-flex py-1 px-3 justify-content-start align-items-center gap-3">
+                    <img src="/img/Google.png" alt="Google" height="60">
+                    Masuk menggunakan akun google
+                </button>
+
+                <button type="button" id="btnEmail" class="daftar d-flex py-1 px-3 justify-content-start align-items-center gap-3">
+                    <img src="/img/Email.png" alt="Email" height="60">
+                    Masuk menggunakan email
+                </button>
+
+                <!-- Jalur Pindah ke Halaman Daftar -->
+                <p class="m-0" style="font-size: 16px;">
+                    Belum punya akun? <a href="/daftar" style="color: #fff; font-weight: 700; text-decoration: underline;">Daftar di sini</a>
+                </p>
+
+                <ul class="kl-kp list-unstyled d-flex gap-3 m-0">
+                    <li><a href="/ketentuan-layanan" target="_blank">Ketentuan Layanan</a></li>
+                    <li><a href="/kebijakan-privasi" target="_blank">Kebijakan Privasi</a></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    <script src="/js/auth.js"></script>
+</body>
+</html>

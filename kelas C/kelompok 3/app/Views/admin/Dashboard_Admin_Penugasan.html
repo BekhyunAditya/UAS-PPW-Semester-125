@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="base-url" content="{{base_url}}">
+    <meta name="csrf-token" content="{{csrf_token}}">
+    <title>Dashboard Admin - Penugasan</title>
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/Tampilan_Dashboard_Admin_Penugasan.css">
+    <link rel="stylesheet" href="/css/komponen.css">
+    <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
+</head>
+<body>
+    <nav>
+        <div class="Logo">
+            <img src="/img/Logo_Kleanly.png" height="40" alt="Logo Kleanly">
+        </div>
+        <ul class="nav-links">
+            <li><a href="/admin/karyawan">Karyawan</a></li>
+            <li><a href="/admin/penugasan" class="nav-active">Penugasan</a></li>
+            <li><a href="/admin/pesanan">Pesanan</a></li>
+            <li><a href="/admin/gudang">Gudang</a></li>
+        </ul>
+        <div class="Akun">
+            <p>{{nama_pengguna}}</p>
+            <button class="btn-akun">
+                <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Admin">
+            </button>
+            <button type="button" class="btn-keluar" data-keluar>Keluar</button>
+        </div>
+    </nav>
+
+    <!-- HERO KALENDER & SHIFT (Reused) -->
+    <section class="hero-layanan-kleanly py-1">
+        <div class="container-fluid px-0 d-flex align-items-center justify-content-between">
+            <div class="Gambar-kiri">
+                <div class="kalender-card">
+                    <div class="kalender-header">
+                        <button type="button" id="prevMonth">&#10094;</button>
+                        <h3 id="monthYear">Desember 2026</h3>
+                        <button type="button" id="nextMonth">&#10095;</button>
+                    </div>
+                    <div class="kalender-hari">
+                        <span>Min</span>
+                        <span>Sen</span>
+                        <span>Sel</span>
+                        <span>Rab</span>
+                        <span>Kam</span>
+                        <span>Jum</span>
+                        <span>Sab</span>
+                    </div>
+                    <div class="kalender-tanggal" id="calendarDays"></div>
+                </div>
+            </div>
+            <div class="Kata-hero">
+                <h1 id="tanggalHariIni" style="font-size: 36px;">Hari ini tanggal Selasa, 8 Desember 2026</h1>
+                <div class="jam-digital" id="jamSekarang">15:07:00</div>
+                <p style="font-size: 20px;">Selamat bekerja</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DAFTAR KARYAWAN, ALAT, JADWAL -->
+    <section class="monitoring-section">
+        <div class="lists-grid">
+            <div class="monitor-box">
+                <div class="monitor-box__header">
+                    <h2>Daftar Karyawan</h2>
+                    <span class="badge-count" id="countKaryawan">0 Tersedia</span>
+                </div>
+                <div class="monitor-box__content" id="daftarKaryawan"></div>
+            </div>
+
+            <div class="monitor-box">
+                <div class="monitor-box__header">
+                    <h2>Daftar alat dan bahan</h2>
+                    <span class="badge-count" id="countPeralatan">0 Item</span>
+                </div>
+                <div class="monitor-box__content" id="daftarPeralatan"></div>
+            </div>
+        </div>
+
+        <div class="monitor-box monitor-box--full">
+            <div class="monitor-box__header">
+                <h2>Jadwal (Sedang Dikerjakan / Ditugaskan)</h2>
+                <span class="badge-count" id="countJadwal">0 Aktif</span>
+            </div>
+            <div class="monitor-box__content jadwal-list" id="daftarJadwal"></div>
+        </div>
+    </section>
+
+    <!-- PENUGASAN (REUSE STRUKTUR PESANAN + FORM INPUT PENUGASAN) -->
+    <section class="daftar-pesanan pt-1 pb-5">
+        <h1 class="DP-H">Penugasan</h1>
+
+        <form id="formPenugasan" class="Pesanan-card-fluid d-flex px-3 gap-4">
+            <!-- SISI KIRI: INFO PELANGGAN + INPUT PENUGASAN -->
+            <div class="penugasan-left-col">
+                <!-- Info Pelanggan -->
+                <div class="informasi-card-fluid d-flex">
+                    <div class="profil-account">
+                        <img src="/img/Placeholder_face.jpeg" alt="Foto Profil Pelanggan">
+                        <p><strong id="infoNamaPelanggan">Pilih Pesanan Siap Tugas</strong></p>
+                        <p id="infoHpPelanggan">-</p>
+                    </div>
+                    <div class="Orders-account">
+                        <div class="top-orders-account">
+                            <div class="right-top-orders-account">
+                                <p class="order-label">Jasa :</p>
+                                <p class="order-label">Kode Order :</p>
+                                <p class="order-label">Tingkat Kotor :</p>
+                            </div>
+                            <div class="choosen-user">
+                                <p id="infoLayanan">-</p>
+                                <p id="infoKodePesanan">-</p>
+                                <p id="infoTingkatKotor">-</p>
+                            </div>
+                            <div class="left-top-orders-account">
+                                <p class="order-label">Waktu Pengerjaan</p>
+                                <p class="order-label" id="infoWaktu">-</p>
+                                <p class="order-label">Tanggal Pengerjaan</p>
+                                <p class="order-label" id="infoTanggal">-</p>
+                            </div>
+                        </div>
+                        <div class="bottom-orders-account">
+                            <p id="infoAlamat">Pilih pesanan berstatus "Sudah Dibayar" pada dropdown Pesanan Siap Tugas di bawah ini.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Input Penugasan -->
+                <div class="penugasan-input-card">
+                    <div class="penugasan-grid-3">
+                        <!-- Input 1: Karyawan & Ketua Tim -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Karyawan</div>
+                            <label for="ketuaTim" class="sub-label">Ketua Tim</label>
+                            <select id="ketuaTim" name="ketua_tim" class="penugasan-select" required>
+                                <option value="">-- Pilih Ketua Tim --</option>
+                            </select>
+
+                            <span class="sub-label">Anggota Ditugaskan</span>
+                            <div id="inputKaryawanList" class="checkbox-scroll-list"></div>
+                        </div>
+
+                        <!-- Input 2: Peralatan -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Peralatan</div>
+                            <span class="sub-label">Alat Digunakan</span>
+                            <div id="inputPeralatanList" class="checkbox-scroll-list"></div>
+                        </div>
+
+                        <!-- Input 3: Pesanan Siap Tugas -->
+                        <div class="penugasan-field-group">
+                            <div class="field-pill-title">Pesanan Siap Tugas</div>
+                            <label for="inputJadwal" class="sub-label">Pilih Pesanan (Sudah Dibayar)</label>
+                            <select id="inputJadwal" name="pesanan_id" class="penugasan-select" required>
+                                <option value="">-- Pilih Pesanan --</option>
+                            </select>
+                            <p class="helper-note" id="estimasiNote">
+                                Perkiraan insentif otomatis dihitung dari jumlah tim, dan dapat diubah manual.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Input 4: Insentif & Kontribusi -->
+                    <div class="penugasan-grid-2">
+                        <div class="penugasan-money-group">
+                            <label for="inputInsentif">Insentif (Rp)</label>
+                            <input
+                                type="number"
+                                id="inputInsentif"
+                                name="insentif"
+                                class="penugasan-text-input"
+                                min="0"
+                                step="5000"
+                                value="150000"
+                                placeholder="Masukkan nominal insentif"
+                                required
+                            >
+                        </div>
+
+                        <div class="penugasan-money-group">
+                            <label for="inputKontribusi">Kontribusi</label>
+                            <input
+                                type="text"
+                                id="inputKontribusi"
+                                name="kontribusi"
+                                class="penugasan-text-input"
+                                value="20% Bonus Tim"
+                                placeholder="Contoh: 20% Bonus Tim"
+                                required
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SISI KANAN: STATUS & TOMBOL SIMPAN -->
+            <div class="confirm-card-fluid d-flex">
+                <div class="status">
+                    <p class="status-title">Status</p>
+                    <p id="statusPenugasan" class="status-badge status-badge--waiting">Menunggu Penugasan</p>
+                </div>
+                <div class="confirm-btn">
+                    <button type="submit" id="btnSimpan" class="cfm-btn" title="Simpan Penugasan">
+                        &#10003; Simpan
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <!-- FOOTER (Reused) -->
+    <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="/admin/karyawan">Karyawan</a>
+        <a href="/admin/penugasan">Penugasan</a>
+        <a href="/admin/pesanan">Pesanan</a>
+        <a href="/admin/gudang">Gudang</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
+
+    <script>
+        /* ================= KALENDER & JAM (REUSED) ================= */
+        const monthYearEl = document.getElementById("monthYear");
+        const calendarDaysEl = document.getElementById("calendarDays");
+        const prevBtn = document.getElementById("prevMonth");
+        const nextBtn = document.getElementById("nextMonth");
+        const namaHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const tanggalEl = document.getElementById("tanggalHariIni");
+        const jamEl = document.getElementById("jamSekarang");
+
+        const namaBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        const tanggalSekarang = new Date();
+        let bulanTampil = tanggalSekarang.getMonth();
+        let tahunTampil = tanggalSekarang.getFullYear();
+
+        function renderKalender(bulan, tahun) {
+            calendarDaysEl.innerHTML = "";
+            monthYearEl.textContent = `${namaBulan[bulan]} ${tahun}`;
+
+            const hariPertama = new Date(tahun, bulan, 1).getDay();
+            const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
+
+            for (let i = 0; i < hariPertama; i++) {
+                calendarDaysEl.appendChild(document.createElement("div"));
+            }
+
+            for (let tgl = 1; tgl <= jumlahHari; tgl++) {
+                const kotakTgl = document.createElement("div");
+                kotakTgl.textContent = tgl;
+
+                if (
+                    tgl === tanggalSekarang.getDate() &&
+                    bulan === tanggalSekarang.getMonth() &&
+                    tahun === tanggalSekarang.getFullYear()
+                ) {
+                    kotakTgl.classList.add("hari-ini");
+                }
+                calendarDaysEl.appendChild(kotakTgl);
+            }
+        }
+
+        function updateWaktu() {
+            const sekarang = new Date();
+            const hari = namaHari[sekarang.getDay()];
+            const tgl = sekarang.getDate();
+            const bln = namaBulan[sekarang.getMonth()];
+            const thn = sekarang.getFullYear();
+
+            const jam = String(sekarang.getHours()).padStart(2, "0");
+            const menit = String(sekarang.getMinutes()).padStart(2, "0");
+            const detik = String(sekarang.getSeconds()).padStart(2, "0");
+
+            tanggalEl.textContent = `Hari ini tanggal ${hari}, ${tgl} ${bln} ${thn}`;
+            jamEl.textContent = `${jam}:${menit}:${detik}`;
+        }
+
+        prevBtn.addEventListener("click", () => {
+            bulanTampil--;
+            if (bulanTampil < 0) {
+                bulanTampil = 11;
+                tahunTampil--;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        nextBtn.addEventListener("click", () => {
+            bulanTampil++;
+            if (bulanTampil > 11) {
+                bulanTampil = 0;
+                tahunTampil++;
+            }
+            renderKalender(bulanTampil, tahunTampil);
+        });
+
+        renderKalender(bulanTampil, tahunTampil);
+        updateWaktu();
+        setInterval(updateWaktu, 1000);
+
+        /* ================= INTEGRASI API PENUGASAN ================= */
+        const BASE = document.querySelector('meta[name="base-url"]')?.content || "";
+        const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || "";
+
+        let state = { karyawan: [], alat: [], jadwal_aktif: [], siap_tugas: [] };
+
+        const daftarKaryawanEl = document.getElementById("daftarKaryawan");
+        const daftarPeralatanEl = document.getElementById("daftarPeralatan");
+        const daftarJadwalEl = document.getElementById("daftarJadwal");
+        const ketuaTimEl = document.getElementById("ketuaTim");
+        const inputKaryawanListEl = document.getElementById("inputKaryawanList");
+        const inputPeralatanListEl = document.getElementById("inputPeralatanList");
+        const inputJadwalEl = document.getElementById("inputJadwal");
+        const inputInsentifEl = document.getElementById("inputInsentif");
+        const inputKontribusiEl = document.getElementById("inputKontribusi");
+        const statusPenugasanEl = document.getElementById("statusPenugasan");
+        const btnSimpanEl = document.getElementById("btnSimpan");
+
+        function esc(teks) {
+            return String(teks ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatWaktu(jamMulai, jamSelesai) {
+            const m = (jamMulai || "").slice(0, 5).replace(":", ".");
+            const s = (jamSelesai || "").slice(0, 5).replace(":", ".");
+            return m && s ? `${m} - ${s} WIB` : (m ? `${m} WIB` : "-");
+        }
+
+        function perbaruiKartuInfo(pesanan) {
+            const set = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            if (!pesanan) {
+                set("infoNamaPelanggan", state.siap_tugas.length ? "Pilih Pesanan Siap Tugas" : "Belum ada pesanan siap tugas");
+                set("infoHpPelanggan", "-");
+                set("infoLayanan", "-");
+                set("infoKodePesanan", "-");
+                set("infoTingkatKotor", "-");
+                set("infoWaktu", "-");
+                set("infoTanggal", "-");
+                set("infoAlamat", state.siap_tugas.length
+                    ? "Pilih pesanan pada dropdown Pesanan Siap Tugas."
+                    : "Belum ada pesanan berstatus Sudah Dibayar yang menunggu penugasan.");
+                return;
+            }
+            set("infoNamaPelanggan", pesanan.nama_pelanggan || "Pelanggan");
+            set("infoHpPelanggan", pesanan.no_hp_pelanggan || "-");
+            set("infoLayanan", pesanan.layanan_nama || "-");
+            set("infoKodePesanan", pesanan.kode || `#${pesanan.id}`);
+            set("infoTingkatKotor", pesanan.tingkat_kotor || "-");
+            set("infoWaktu", formatWaktu(pesanan.jam_mulai, pesanan.jam_selesai_estimasi));
+            set("infoTanggal", pesanan.tanggal || "-");
+            set("infoAlamat", pesanan.alamat || "-");
+        }
+
+        function renderSemuaTampilan() {
+            const karyawanTersedia = state.karyawan.filter(k => !Number(k.sedang_bertugas));
+            document.getElementById("countKaryawan").textContent = `${karyawanTersedia.length} Tersedia`;
+
+            daftarKaryawanEl.innerHTML = state.karyawan.length
+                ? state.karyawan.map(k => {
+                    const sibuk = Number(k.sedang_bertugas) === 1;
+                    return `
+                        <div class="list-item-row">
+                            <span><strong>${esc(k.nama)}</strong> (${esc(k.kode_karyawan || "Karyawan")})</span>
+                            <span class="pill-ready ${sibuk ? "pill-empty" : ""}">${sibuk ? "Bertugas" : "Tersedia"}</span>
+                        </div>
+                    `;
+                }).join("")
+                : `<p class="empty-msg">Belum ada data karyawan aktif.</p>`;
+
+            ketuaTimEl.innerHTML = `<option value="">-- Pilih Ketua Tim --</option>` +
+                karyawanTersedia.map(k => `<option value="${k.id}">${esc(k.nama)} (${esc(k.kode_karyawan || "")})</option>`).join("");
+
+            inputKaryawanListEl.innerHTML = karyawanTersedia.length
+                ? karyawanTersedia.map(k => `
+                    <label class="check-option">
+                        <input type="checkbox" name="karyawan_ids" value="${k.id}">
+                        <span>${esc(k.nama)}</span>
+                    </label>
+                `).join("")
+                : `<p class="empty-msg">Tidak ada karyawan tersedia.</p>`;
+
+            const alatTersedia = state.alat.filter(a => !Number(a.sedang_dipinjam));
+            document.getElementById("countPeralatan").textContent = `${alatTersedia.length} Tersedia`;
+
+            daftarPeralatanEl.innerHTML = state.alat.length
+                ? state.alat.map(a => {
+                    const dipinjam = Number(a.sedang_dipinjam) === 1;
+                    return `
+                        <div class="list-item-row">
+                            <span><strong>${esc(a.nama)}</strong> (${esc(a.kode_aset)})</span>
+                            <span class="pill-ready ${dipinjam ? "pill-empty" : ""}">${dipinjam ? "Dipinjam" : "Tersedia"}</span>
+                        </div>
+                    `;
+                }).join("")
+                : `<p class="empty-msg">Belum ada data alat aktif.</p>`;
+
+            inputPeralatanListEl.innerHTML = state.alat.length
+                ? state.alat.map(a => {
+                    const dipinjam = Number(a.sedang_dipinjam) === 1;
+                    return `
+                        <label class="check-option ${dipinjam ? "is-disabled" : ""}">
+                            <input type="checkbox" name="peralatan_ids" value="${a.id}" ${dipinjam ? "disabled" : ""}>
+                            <span>${esc(a.nama)} (${dipinjam ? "Dipinjam" : "Tersedia"})</span>
+                        </label>
+                    `;
+                }).join("")
+                : `<p class="empty-msg">Tidak ada alat tersedia.</p>`;
+
+            document.getElementById("countJadwal").textContent = `${state.jadwal_aktif.length} Aktif`;
+
+            daftarJadwalEl.innerHTML = state.jadwal_aktif.length
+                ? state.jadwal_aktif.map(j => `
+                    <div class="list-item-row" style="gap:10px;flex-wrap:wrap;">
+                        <span><strong>${esc(j.tanggal)} | ${esc(formatWaktu(j.jam_mulai, j.jam_selesai_estimasi))}</strong> — ${esc(j.layanan_nama || "-")} (${esc(j.nama_pelanggan || "Pelanggan")}, Ketua: ${esc(j.nama_ketua || "-")}, Tim: ${Number(j.jumlah_tim || 0)} org)</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="pill-active">${j.status === "dikerjakan" ? "Sedang Dikerjakan" : "Ditugaskan"}</span>
+                            <button type="button" data-selesai="${j.id}" style="background:#16a34a;color:#fff;border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">✓ Tugas Selesai</button>
+                        </div>
+                    </div>
+                `).join("")
+                : `<p class="empty-msg">Belum ada jadwal yang sedang aktif.</p>`;
+
+            inputJadwalEl.innerHTML = `<option value="">-- Pilih Pesanan --</option>` +
+                state.siap_tugas.map(p => `<option value="${p.id}">${esc(p.kode)} | ${esc(p.tanggal)} ${esc(formatWaktu(p.jam_mulai, p.jam_selesai_estimasi))} — ${esc(p.nama_pelanggan || "Pelanggan")}</option>`).join("");
+
+            if (state.siap_tugas.length > 0) {
+                inputJadwalEl.value = String(state.siap_tugas[0].id);
+                perbaruiKartuInfo(state.siap_tugas[0]);
+                statusPenugasanEl.textContent = "Siap Ditugaskan";
+                statusPenugasanEl.className = "status-badge status-badge--waiting";
+            } else {
+                perbaruiKartuInfo(null);
+                statusPenugasanEl.textContent = "Tidak Ada Antrean";
+                statusPenugasanEl.className = "status-badge status-badge--done";
+            }
+        }
+
+        async function muatPenugasan() {
+            try {
+                const res = await fetch(BASE + "/api/admin/penugasan", { credentials: "same-origin" });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.success) {
+                    throw new Error(json.message || "Gagal memuat data penugasan");
+                }
+                const d = json.data || {};
+                state = {
+                    karyawan: d.karyawan || [],
+                    alat: d.alat || [],
+                    jadwal_aktif: d.jadwal_aktif || [],
+                    siap_tugas: d.siap_tugas || []
+                };
+                renderSemuaTampilan();
+            } catch (err) {
+                daftarKaryawanEl.innerHTML = `<p class="empty-msg">${esc(err.message || "Gagal memuat data.")}</p>`;
+            }
+        }
+
+        inputJadwalEl.addEventListener("change", () => {
+            const id = Number(inputJadwalEl.value);
+            const pesanan = state.siap_tugas.find(p => Number(p.id) === id) || null;
+            perbaruiKartuInfo(pesanan);
+        });
+
+        function hitungInsentif() {
+            const jumlahDipilih = inputKaryawanListEl.querySelectorAll("input:checked").length;
+            const ketuaDipilih = ketuaTimEl.value ? 1 : 0;
+            const totalOrang = Math.max(1, jumlahDipilih + ketuaDipilih);
+            inputInsentifEl.value = totalOrang * 75000;
+        }
+        inputKaryawanListEl.addEventListener("change", hitungInsentif);
+        ketuaTimEl.addEventListener("change", hitungInsentif);
+
+        document.getElementById("formPenugasan").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const pesananId = Number(inputJadwalEl.value);
+            const ketuaId = Number(ketuaTimEl.value);
+            const anggotaIds = Array.from(inputKaryawanListEl.querySelectorAll("input:checked")).map(el => Number(el.value));
+            const alatIds = Array.from(inputPeralatanListEl.querySelectorAll("input:checked")).map(el => Number(el.value));
+            const insentif = Number(inputInsentifEl.value);
+            const kontribusi = inputKontribusiEl.value.trim();
+
+            if (!pesananId) {
+                alert("Silakan pilih pesanan yang siap ditugaskan.");
+                return;
+            }
+            if (!ketuaId) {
+                alert("Silakan pilih Ketua Tim terlebih dahulu.");
+                return;
+            }
+            if (alatIds.length === 0) {
+                alert("Silakan pilih minimal 1 peralatan yang digunakan.");
+                return;
+            }
+
+            btnSimpanEl.disabled = true;
+            try {
+                const res = await fetch(BASE + "/api/admin/penugasan", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": CSRF
+                    },
+                    body: JSON.stringify({
+                        pesanan_id: pesananId,
+                        ketua_tim_id: ketuaId,
+                        karyawan_ids: anggotaIds,
+                        alat_ids: alatIds,
+                        insentif,
+                        kontribusi
+                    })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.success) {
+                    alert(json.message || "Gagal menyimpan penugasan.");
+                    return;
+                }
+
+                statusPenugasanEl.textContent = "Sudah Ditugaskan";
+                statusPenugasanEl.className = "status-badge status-badge--done";
+                alert("Penugasan berhasil disimpan ke database!");
+                await muatPenugasan();
+            } catch (err) {
+                alert("Koneksi ke server bermasalah.");
+            } finally {
+                btnSimpanEl.disabled = false;
+            }
+        });
+
+        daftarJadwalEl.addEventListener("click", async (e) => {
+            const btn = e.target.closest("[data-selesai]");
+            if (!btn) return;
+            const id = btn.getAttribute("data-selesai");
+            if (!id) return;
+            if (!confirm("Tandai tugas ini sudah selesai? Alat akan dikembalikan dan tim tersedia kembali.")) return;
+
+            btn.disabled = true;
+            btn.textContent = "Memproses...";
+            try {
+                const res = await fetch(BASE + `/api/admin/penugasan/${encodeURIComponent(id)}/selesai`, {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", "X-CSRF-Token": CSRF },
+                    body: JSON.stringify({})
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.success) {
+                    alert(json.message || "Gagal menyelesaikan tugas.");
+                    btn.disabled = false;
+                    btn.textContent = "✓ Tugas Selesai";
+                    return;
+                }
+                await muatPenugasan();
+            } catch (err) {
+                alert("Koneksi ke server bermasalah.");
+                btn.disabled = false;
+                btn.textContent = "✓ Tugas Selesai";
+            }
+        });
+
+        muatPenugasan();
+    </script>
+  <script src="/js/sesi.js"></script>
+</body>
+</html>
