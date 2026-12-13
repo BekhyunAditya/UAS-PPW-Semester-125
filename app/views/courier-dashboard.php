@@ -103,7 +103,7 @@ $courierDisplayName = htmlspecialchars((string) ($currentUser['nama'] ?? 'Courie
     </footer>
 
     <script src="../../public/js/language.js"></script>
-    <script src="../../public/js/account-switcher.js"></script>
+    <script src="../../public/js/account-switcher.js?v=20261213-password-switch1"></script>
     <script src="../../public/js/courier.js?v=20261211-live3"></script>
     <script src="../../public/js/session.js"></script>
 </body>
