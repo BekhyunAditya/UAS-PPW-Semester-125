@@ -14,6 +14,7 @@
 </head>
 
 <body>
+    @include('component.loading')
     <div class="site-card site-card--full-chrome">
         <main class="page-body">
             <h1 class="title">Riwayat Booking</h1>
@@ -37,10 +38,7 @@
 
         </main>
     </div>
-    <footer class="footer">
-        <img src="{{ asset('images/logo-2.jpeg') }}" alt="Logo MainYuk!">
-        <p>Main lebih seru bersama MainYuk!</p>
-    </footer>
+    @include('partials.footer')
     <script>
     const API_BOOKING_URL = "{{ url('/api/booking') }}";
     const PAYMENT_BASE_URL = "{{ url('/pembayaran') }}";
@@ -121,6 +119,28 @@
         loadPesanan();
     }));
     loadPesanan();
+    document.addEventListener("DOMContentLoaded", function () {
+        const loader = document.getElementById("page-loader");
+
+        if (!loader) return;
+
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                loader.classList.add("hide");
+            }, 2000);
+        });
+    });
+        document.addEventListener("DOMContentLoaded", function () {
+            const loader = document.getElementById("page-loader");
+
+            if (!loader) return;
+
+            window.addEventListener("load", function () {
+                setTimeout(function () {
+                    loader.classList.add("hide");
+                }, 2000);
+            });
+        });
     </script>
 </body>
 

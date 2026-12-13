@@ -107,11 +107,8 @@
 
     </div>
 
-    <footer class="footer">
-        <img src="{{ asset('images/logo-2.jpeg') }}" alt="Maskot MainYuk!">
-        <p>Main lebih seru bersama MainYuk!</p>
-    </footer>
-
+    @include('partials.footer')
+    
     <script>
     document.addEventListener("DOMContentLoaded", function () {
         const loader = document.getElementById("page-loader");
@@ -125,6 +122,7 @@
         });
     });
     </script>
+
 
 </body>
 

@@ -54,10 +54,8 @@
 
     </div>
 
-    <footer class="footer">
-        <img src="{{ asset('images/logo-2.jpeg') }}" alt="Logo MainYuk!">
-        <p>Main lebih seru bersama MainYuk!</p>
-    </footer>
+
+    @include('partials.footer')
 
     <script>
     const IMAGE_BASE = "{{ asset('images') }}";

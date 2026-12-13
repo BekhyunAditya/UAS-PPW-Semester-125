@@ -112,16 +112,6 @@
                     </div>
 
                     <a href="{{ route('home') }}" class="google-button" style="text-decoration: none;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-                            <path fill="#EA4335"
-                                d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z" />
-                            <path fill="#34A853"
-                                d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6C4.7 19.7 8.1 22 12 22z" />
-                            <path fill="#4A90E2"
-                                d="M6.4 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.5H3.1C2.4 8.9 2 10.4 2 12s.4 3.1 1.1 4.5l3.3-2.6z" />
-                            <path fill="#FBBC05"
-                                d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 2.9 14.7 2 12 2 8.1 2 4.7 4.3 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z" />
-                        </svg>
                         <span>Kembali ke Beranda</span>
                     </a>
                 </form>
@@ -203,6 +193,7 @@
         });
 
     </script>
+
 </body>
 
 </html>

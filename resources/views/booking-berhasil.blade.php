@@ -88,11 +88,6 @@
         </main>
     </div>
 
-    <footer class="footer">
-        <img src="{{ asset('images/logo-2.jpeg') }}" alt="Logo MainYuk!">
-        <p>Main lebih seru bersama MainYuk!</p>
-    </footer>    
-
 </body>
 
 </html>
