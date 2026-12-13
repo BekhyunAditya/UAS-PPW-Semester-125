@@ -143,14 +143,14 @@
                             <div class="size-card-info">
                                 <h3>{{ $size['name'] }}</h3>
                                 <span class="size-count">({{ $size['max'] }} bunga)</span>
-                                <p class="size-price">Start from Rp.{{ number_format($size['price'], 0, ',', '.') }}</p>
+                                <p class="size-price">Mulai dari Rp{{ number_format($size['price'], 0, ',', '.') }}</p>
                             </div>
                         </div>
                     @endforeach
                 </div>
 
                 <div class="step-actions-center">
-                    <button type="button" class="cb-btn-solid" onclick="goToStep(2)">Next: Pilih Bunga favoritmu!</button>
+                    <button type="button" class="cb-btn-solid" onclick="goToStep(2)">Next: Pilih Bunga favoritmu</button>
                 </div>
             </div>
 
