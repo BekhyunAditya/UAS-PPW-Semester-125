@@ -14,14 +14,7 @@ class PricingController extends Controller
     // ==========================================
     public function index()
     {
-        // Bouquet diambil dari tabel products.
-        // Wrapper lama di products tidak ditampilkan.
-        $products = Products::where(function ($query) {
-            $query->whereNull('category')
-                ->orWhere('category', '!=', 'wrapper');
-        })
-            ->orderBy('name_product')
-            ->get();
+        $products = Products::orderBy('name_product')->get();
 
         // Flower, Wrapper, dan Accessory diambil
         // dari tabel custom_options.
@@ -43,7 +36,9 @@ class PricingController extends Controller
                 'id' => $product->id_product,
                 'type' => 'product',
                 'name' => $product->name_product,
-                'category' => 'Bouquet',
+                'category' => strtolower($product->category ?? '') === 'wrapper'
+                    ? 'Wrapper'
+                    : 'Bouquet',
                 'cost' => $product->cost_price,
                 'price' => $product->product_price,
                 'discount' => $product->discount_percent,
@@ -186,22 +181,27 @@ class PricingController extends Controller
             // ======================================
             // UPDATE BOUQUET DARI PRODUCTS
             // ======================================
-            if (in_array($category, ['all', 'Bouquet'])) {
+           // Update produk lama dari tabel products
+            if (in_array($category, ['all', 'Bouquet', 'Wrapper'])) {
 
-                $products = Products::where(function ($query) {
-                    $query->whereNull('category')
-                        ->orWhere('category', '!=', 'wrapper');
-                })->get();
+                $productsQuery = Products::query();
+
+                if ($category === 'Bouquet') {
+                    $productsQuery->where(function ($query) {
+                        $query->whereNull('category')
+                            ->orWhere('category', '!=', 'wrapper');
+                    });
+                } elseif ($category === 'Wrapper') {
+                    $productsQuery->where('category', 'wrapper');
+                }
+
+                $products = $productsQuery->get();
 
                 foreach ($products as $product) {
-                    $product->product_price = $adjustPrice(
-                        $product->product_price
-                    );
-
+                    $product->product_price = $adjustPrice($product->product_price);
                     $product->save();
                 }
             }
-
             // ======================================
             // UPDATE FLOWER, WRAPPER, ACCESSORY
             // DARI CUSTOM_OPTIONS

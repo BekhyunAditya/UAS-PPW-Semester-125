@@ -121,6 +121,7 @@
                                 <option value="Bouquet">Buket</option>
                                 <option value="Flower">Bunga</option>
                                 <option value="Wrapper">Wrapper</option>
+                                <option value="Accessory">Accessory</option>
                             </select>
                             <span class="material-symbols-outlined select-arrow">keyboard_arrow_down</span>
                         </div>
