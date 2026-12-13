@@ -7,6 +7,8 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -36,7 +38,9 @@ class ProductSeeder extends Seeder
 
     public function run(): void
     {
-        $habis = array_fill_keys(self::SIZES, 0);
+    $this->salinGambar();
+
+    $habis = array_fill_keys(self::SIZES, 0);
 
         // [kode SKU, slug kategori, nama, harga (Rp), badge, unggulan, deskripsi, [ukuran => stok]]
         // URUTAN PENTING: produk dibuat dari yang paling lama ke yang paling baru.
@@ -98,6 +102,21 @@ class ProductSeeder extends Seeder
                     ['image_path' => "products/{$slug}-{$order}.jpg", 'is_primary' => $order === 1]
                 );
             }
+        }
+    }
+
+            
+    
+    private function salinGambar(): void
+    {
+        $sumber = database_path('seeders/images/products');
+
+        if (! File::isDirectory($sumber)) {
+            return;
+        }
+
+        foreach (File::files($sumber) as $file) {
+            Storage::disk('public')->put('products/' . $file->getFilename(), File::get($file->getPathname()));
         }
     }
 }
