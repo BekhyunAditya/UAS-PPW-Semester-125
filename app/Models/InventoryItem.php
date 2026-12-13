@@ -14,6 +14,5 @@ class InventoryItem extends Model
         'unit',
         'cost_price',
         'selling_price',
-        'discount_percent',
     ];
 }

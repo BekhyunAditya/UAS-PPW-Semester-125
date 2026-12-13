@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -23,13 +24,11 @@
 <body class="admin-body">
     @include('admin-sidebar')
 
-
     <main class="admin-main">
-        {{-- Topbar Judul & Profil --}}
         <div class="dashboard-topbar">
             <div class="greeting-box">
                 <h1>Harga</h1>
-                <p>Atur harga jual, margin, dan diskon produk</p>
+                <p>Atur harga jual dan margin produk</p>
             </div>
 
             <div class="user-dropdown">
@@ -47,9 +46,7 @@
             </div>
         </div>
 
-        {{-- Layout 2 Kolom --}}
         <div class="pricing-layout">
-            {{-- Kolom Kiri: Tabel Harga Produk --}}
             <section class="pricing-panel">
                 <div class="pricing-panel-header">
                     <h2>Harga Produk</h2>
@@ -63,7 +60,6 @@
                                 <th>Harga modal</th>
                                 <th>Harga jual</th>
                                 <th>Margin</th>
-                                <th>Diskon</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -72,7 +68,6 @@
                                 @php
                                     $displayPrice = $item['final_price'] ?? $item['price'];
                                     $displayMargin = $item['final_margin'] ?? 0;
-                                    $displayDiscount = $item['discount'] ?? 0;
                                 @endphp
                                 <tr
                                     data-index="{{ $index }}"
@@ -82,15 +77,11 @@
                                     data-category="{{ $item['category'] }}"
                                     data-cost="{{ $item['cost'] }}"
                                     data-price="{{ $item['price'] }}"
-                                    data-discount="{{ $item['discount'] }}"
                                 >
                                     <td class="col-product">{{ $item['name'] }}</td>
                                     <td class="col-cost">Rp{{ number_format($item['cost'], 0, ',', '.') }}</td>
                                     <td class="col-price">Rp{{ number_format($displayPrice, 0, ',', '.') }}</td>
                                     <td class="col-margin">{{ $displayMargin }}%</td>
-                                    <td class="col-discount">
-                                        {{ $displayDiscount > 0 ? $displayDiscount . '%' : '-' }}
-                                    </td>
                                     <td class="col-action">
                                         <button type="button" class="btn-edit-price" title="Ubah harga">
                                             <span class="material-symbols-outlined">edit</span>
@@ -103,7 +94,6 @@
                 </div>
             </section>
 
-            {{-- Kolom Kanan: Atur Harga Massal & Promo Aktif --}}
             <aside class="pricing-side">
                 <section class="pricing-side-card">
                     <h2>Atur harga massal</h2>
@@ -157,79 +147,62 @@
                 </button>
             </div>
 
-            
-        <form id="editPriceForm" class="admin-modal-form"
-            method="POST"
-            action="{{ route('admin-pricing.update-price') }}">
+            <form id="editPriceForm" class="admin-modal-form"
+                method="POST"
+                action="{{ route('admin-pricing.update-price') }}">
 
-            @csrf
+                @csrf
 
-            <input type="hidden" id="editPriceRowIndex">
-
-            <input type="hidden" id="editPriceItemId" name="item_id">
-            <input type="hidden" id="editPriceItemType" name="item_type">
-
-            <div class="form-group">
-                <label>Nama Produk</label>
-                <input type="text" id="editPriceProductName" readonly>
-            </div>
-
-            <div class="form-row-2">
-                <div class="form-group">
-                    <label for="editCostInput">Harga Modal (Rp)</label>
-                    <input
-                        type="number"
-                        id="editCostInput"
-                        name="cost_price"
-                        min="0"
-                        step="1000"
-                        required>
-                </div>
+                <input type="hidden" id="editPriceRowIndex">
+                <input type="hidden" id="editPriceItemId" name="item_id">
+                <input type="hidden" id="editPriceItemType" name="item_type">
 
                 <div class="form-group">
-                    <label for="editSellInput">Harga Jual (Rp)</label>
-                    <input
-                        type="number"
-                        id="editSellInput"
-                        name="selling_price"
-                        min="0"
-                        step="1000"
-                        required>
+                    <label>Nama Produk</label>
+                    <input type="text" id="editPriceProductName" readonly>
                 </div>
-            </div>
 
-            <div class="form-row-2">
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label for="editCostInput">Harga Modal (Rp)</label>
+                        <input
+                            type="number"
+                            id="editCostInput"
+                            name="cost_price"
+                            min="0"
+                            step="1000"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editSellInput">Harga Jual (Rp)</label>
+                        <input
+                            type="number"
+                            id="editSellInput"
+                            name="selling_price"
+                            min="0"
+                            step="1000"
+                            required>
+                    </div>
+                </div>
+
                 <div class="form-group">
                     <label>Estimasi Margin</label>
                     <input type="text" id="editMarginPreview" readonly>
                 </div>
 
-                <div class="form-group">
-                    <label for="editDiscountInput">Diskon (%)</label>
-                    <input
-                        type="number"
-                        id="editDiscountInput"
-                        name="discount_percent"
-                        min="0"
-                        max="90"
-                        value="0"
-                        required>
+                <div class="admin-modal-actions">
+                    <button type="button"
+                        class="btn-modal-cancel"
+                        data-close-modal="editPriceModalOverlay">
+                        Batal
+                    </button>
+
+                    <button type="submit" class="btn-modal-save">
+                        Simpan Perubahan
+                    </button>
                 </div>
-            </div>
-
-            <div class="admin-modal-actions">
-                <button type="button"
-                    class="btn-modal-cancel"
-                    data-close-modal="editPriceModalOverlay">
-                    Batal
-                </button>
-
-                <button type="submit" class="btn-modal-save">
-                    Simpan Perubahan
-                </button>
-            </div>
-        </form>
-
+            </form>
         </div>
     </div>
 </body>

@@ -22,16 +22,16 @@ class InventoryController extends Controller
         ->orderBy('name_product')
         ->get();
 
-        // Flower dan Wrapper dari custom_options.
-        // Accessory tidak ditampilkan di Inventory.
+    // Flower, Wrapper, dan Accessory dari custom_options.
         $customOptions = custom_options::whereIn(
             'option_category',
-            ['flower', 'wrapper']
+            ['flower', 'wrapper', 'accessory', 'ribbon']
         )
-        ->orderBy('custom_name')
-        ->get();
+            ->orderBy('custom_name')
+            ->get();
 
         $stockItems = collect();
+           
 
         // Data Bouquet.
         foreach ($products as $product) {
@@ -46,13 +46,20 @@ class InventoryController extends Controller
             ]);
         }
 
-        // Data Flower dan Wrapper.
+      // Data Flower, Wrapper, dan Accessory.
         foreach ($customOptions as $item) {
+            $category = match (strtolower($item->option_category)) {
+                'flower' => 'Flower',
+                'wrapper' => 'Wrapper',
+                'accessory', 'ribbon' => 'Accessory',
+                default => 'Accessory',
+            };
+
             $stockItems->push([
                 'id' => $item->id_custom,
                 'type' => 'custom_option',
                 'name' => $item->custom_name,
-                'category' => ucfirst(strtolower($item->option_category)),
+                'category' => $category,
                 'stock' => (int) $item->stock,
                 'min_stock' => (int) $item->min_stock,
                 'unit' => $item->unit ?? 'pcs',
@@ -114,7 +121,7 @@ class InventoryController extends Controller
     public function addStock(Request $request)
     {
         $validated = $request->validate([
-            'category' => 'required|in:Bouquet,Flower,Wrapper',
+            'category' => 'required|in:Bouquet,Flower,Wrapper,Accessory',
             'item_id' => 'required|string|max:10',
             'stock' => 'required|integer|min:0',
             'min_stock' => 'required|integer|min:0',
