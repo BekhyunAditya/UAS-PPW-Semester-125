@@ -20,4 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        error_reporting(error_reporting() & ~E_DEPRECATED);
+
+        $exceptions->dontReportWhen(function (\Throwable $e): bool {
+            return $e instanceof \ErrorException && $e->getSeverity() === E_DEPRECATED;
+        });
     })->create();

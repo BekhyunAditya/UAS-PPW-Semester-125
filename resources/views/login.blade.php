@@ -38,14 +38,14 @@
                 @endif
 
                 @if($errors->any())
-                <div
-                    style="margin-bottom: 18px; padding: 12px 14px; border-radius: 12px; background: #fee2e2; color: #991b1b; font-size: 14px;">
-                    {{ $errors->first() }}
-                </div>
+                    <div class="error-alert">
+                        {{ $errors->first() }}
+                    </div>
                 @endif
 
                 <form action="{{ ($mode ?? 'login') === 'register' ? route('register.post') : route('login.post') }}"
-                    method="POST">
+                    method="POST"
+                    novalidate>
                     @csrf
 
                     @if(($mode ?? 'login') === 'register')
@@ -53,18 +53,21 @@
                         <label for="nama_user">Nama Lengkap</label>
                         <input type="text" id="nama_user" name="nama_user" value="{{ old('nama_user') }}"
                             placeholder="Masukkan Nama Lengkap Anda" required />
+                        <small class="error-message" id="nama_user-error"></small>
                     </div>
 
                     <div class="form-group">
                         <label for="username">Username</label>
                         <input type="text" id="username" name="username" value="{{ old('username') }}"
                             placeholder="Masukkan Username" required />
+                        <small class="error-message" id="username-error"></small>
                     </div>
 
                     <div class="form-group">
                         <label for="telp">Nomor HP</label>
                         <input type="text" id="telp" name="telp" value="{{ old('telp') }}" placeholder="08xxxxxxxxxx"
                             required />
+                        <small class="error-message" id="telp-error"></small>
                     </div>
                     @endif
 
@@ -72,6 +75,7 @@
                         <label for="email">Email</label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}"
                             placeholder="Masukkan Email Anda" required />
+                        <small class="error-message" id="email-error"></small>
                     </div>
 
                     <div class="form-group">
@@ -84,6 +88,7 @@
                                 <i class="fa-solid fa-eye" id="toggleIcon"></i>
                             </button>
                         </div>
+                        <small class="error-message" id="password-error"></small>
                     </div>
 
                     @if(($mode ?? 'login') === 'login')
@@ -125,20 +130,78 @@
     </div>
 
     <script>
-    function togglePassword() {
-        const password = document.getElementById("password");
-        const icon = document.getElementById("toggleIcon");
 
-        if (password.type === "password") {
-            password.type = "text";
-            icon.classList.remove("fa-eye");
-            icon.classList.add("fa-eye-slash");
-        } else {
-            password.type = "password";
-            icon.classList.remove("fa-eye-slash");
-            icon.classList.add("fa-eye");
+        function togglePassword() {
+            const password = document.getElementById("password");
+            const icon = document.getElementById("toggleIcon");
+
+            if (password.type === "password") {
+                password.type = "text";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                password.type = "password";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
         }
-    }
+
+        const form = document.querySelector("form");
+
+        function validateInput(input) {
+            const error = document.getElementById(input.id + "-error");
+
+            input.classList.remove("input-error");
+
+            if (error) {
+                error.textContent = "";
+            }
+
+            if (input.value.trim() === "") {
+                input.classList.add("input-error");
+
+                if (error) {
+                    error.textContent = "Kolom ini wajib diisi.";
+                }
+
+                return false;
+            }
+
+            if (input.type === "email" && !input.validity.valid) {
+                input.classList.add("input-error");
+
+                if (error) {
+                    error.textContent = "Format email tidak valid.";
+                }
+
+                return false;
+            }
+
+            return true;
+        }
+
+        form.addEventListener("submit", function(event) {
+            let valid = true;
+
+            const inputs = form.querySelectorAll("input[required]");
+
+            inputs.forEach(function(input) {
+                if (!validateInput(input)) {
+                    valid = false;
+                }
+            });
+
+            if (!valid) {
+                event.preventDefault();
+            }
+        });
+
+        form.querySelectorAll("input[required]").forEach(function(input) {
+            input.addEventListener("input", function() {
+                validateInput(input);
+            });
+        });
+
     </script>
 </body>
 

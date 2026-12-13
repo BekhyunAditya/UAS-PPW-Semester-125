@@ -5,6 +5,15 @@ use Illuminate\Http\Request;
 
 define('LARAVEL_START', microtime(true));
 
+// Abaikan peringatan E_DEPRECATED pada PHP 8.6 agar tidak memicu ErrorException
+set_error_handler(function (int $severity, string $message, string $file, int $line): bool {
+    if ($severity === E_DEPRECATED) {
+        return true;
+    }
+
+    return false;
+});
+
 // Determine if the application is in maintenance mode...
 if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
     require $maintenance;
