@@ -51,4 +51,23 @@ class User extends Authenticatable
         $roleName = $this->role?->role_name;
         return in_array($roleName, ['Admin', 'Super_Admin'], true);
     }
+
+    public function isInternalStaff(): bool
+    {
+        if ($this->status !== 'active') {
+            return false;
+        }
+        $this->loadMissing('role');
+        $roleName = $this->role?->role_name;
+        return in_array($roleName, ['Admin', 'Super_Admin', 'Customer_Support'], true);
+    }
+
+    public function isPartner(): bool
+    {
+        if ($this->status !== 'active') {
+            return false;
+        }
+        $this->loadMissing('role');
+        return $this->role?->role_name === 'Partner';
+    }
 }

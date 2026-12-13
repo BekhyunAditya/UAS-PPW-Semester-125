@@ -10,6 +10,7 @@ use App\Models\HotelPhoto;
 use App\Models\Partner;
 use App\Models\Payment;
 use App\Models\Review;
+use App\Models\Role;
 use App\Models\Room;
 use App\Models\User;
 use App\Models\Voucher;
@@ -17,6 +18,7 @@ use App\Models\WisataDestination;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class AdminController extends Controller
@@ -400,7 +402,7 @@ class AdminController extends Controller
             Room::create([
                 'hotel_id' => $hotel->id,
                 'room_name' => 'Unit Utama ' . Str::limit($data['name'], 60, ''),
-                'room_type' => 'Entire Villa',
+                'room_type' => ($data['property_type'] ?? 'villa') === 'hotel' ? 'Deluxe Room' : 'Entire Villa',
                 'base_price' => $data['base_price'] ?? 1500000,
                 'capacity' => $data['max_guests'] ?? 4,
             ]);
@@ -467,7 +469,7 @@ class AdminController extends Controller
                     Room::create([
                         'hotel_id' => $hotel->id,
                         'room_name' => 'Unit Utama ' . Str::limit($hotel->name, 60, ''),
-                        'room_type' => 'Entire Villa',
+                        'room_type' => $hotel->property_type === 'hotel' ? 'Deluxe Room' : 'Entire Villa',
                         'base_price' => $data['base_price'],
                         'capacity' => $data['max_guests'] ?? $hotel->max_guests,
                     ]);
@@ -585,6 +587,105 @@ class AdminController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Unit kamar dihapus.',
+        ]);
+    }
+
+    public function storeStaff(Request $request)
+    {
+        $actor = $request->user();
+        $actorRole = $actor->role?->role_name;
+
+        $data = $request->validate([
+            'name' => 'required|string|max:150',
+            'email' => 'required|email|max:150|unique:users,email',
+            'phone' => 'nullable|string|max:20',
+            'password' => 'required|string|min:6',
+            'role_name' => 'required|in:Admin,Customer_Support,Super_Admin',
+        ]);
+
+        if ($data['role_name'] === 'Super_Admin' && $actorRole !== 'Super_Admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Hanya Super Admin yang dapat membuat akun Super Admin.',
+            ], 403);
+        }
+
+        $roleModel = Role::firstOrCreate(['role_name' => $data['role_name']]);
+
+        $user = new User([
+            'name' => trim($data['name']),
+            'email' => strtolower(trim($data['email'])),
+            'phone' => $data['phone'] ?? null,
+            'password' => Hash::make($data['password']),
+        ]);
+        $user->role_id = $roleModel->id;
+        $user->status = 'active';
+        $user->save();
+
+        $user->load(['role', 'customer', 'partner']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun karyawan internal berhasil dibuat.',
+            'data' => $user,
+        ], 201);
+    }
+
+    public function systemStatus()
+    {
+        $dbConnected = false;
+        try {
+            DB::select('SELECT 1');
+            $dbConnected = true;
+        } catch (\Throwable $e) {
+            $dbConnected = false;
+        }
+
+        $load = function_exists('sys_getloadavg') ? sys_getloadavg() : [0, 0, 0];
+        $uploadsDir = storage_path('app/public/uploads');
+        if (!is_dir($uploadsDir)) {
+            @mkdir($uploadsDir, 0775, true);
+        }
+
+        $diskFreeBytes = @disk_free_space(base_path());
+        $diskTotalBytes = @disk_total_space(base_path());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status kesehatan sistem TripStay.',
+            'data' => [
+                'database' => [
+                    'connected' => $dbConnected,
+                    'driver' => config('database.default'),
+                    'counts' => $dbConnected ? [
+                        'users' => User::count(),
+                        'partners' => Partner::count(),
+                        'properties' => Hotel::count(),
+                        'wisata' => WisataDestination::count(),
+                        'bookings' => Booking::count(),
+                        'payments' => Payment::count(),
+                        'vouchers' => Voucher::count(),
+                    ] : [],
+                ],
+                'midtrans' => [
+                    'mode' => config('services.midtrans.is_production', false) ? 'Production' : 'Sandbox',
+                    'server_key_configured' => trim((string) config('services.midtrans.server_key', '')) !== '',
+                    'override_notification_configured' => trim((string) config('services.midtrans.override_notification_url', '')) !== '',
+                ],
+                'runtime' => [
+                    'php_version' => PHP_VERSION,
+                    'laravel_version' => app()->version(),
+                    'app_env' => config('app.env'),
+                    'api_rate_limit_per_min' => 300,
+                    'cpu_load_1m' => round((float) ($load[0] ?? 0), 2),
+                    'cpu_load_5m' => round((float) ($load[1] ?? 0), 2),
+                    'memory_usage_mb' => round(memory_get_usage(true) / 1048576, 1),
+                    'disk_free_gb' => $diskFreeBytes !== false ? round($diskFreeBytes / 1073741824, 1) : null,
+                    'disk_total_gb' => $diskTotalBytes !== false ? round($diskTotalBytes / 1073741824, 1) : null,
+                    'uploads_writable' => is_writable($uploadsDir),
+                ],
+                'timestamp' => now()->toIso8601String(),
+            ],
         ]);
     }
 }

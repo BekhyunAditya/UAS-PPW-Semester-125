@@ -12,10 +12,20 @@ export interface Review {
   photoUrl?: string;
 }
 
+export interface VillaRoom {
+  id: number;
+  name: string;
+  type: string;
+  price: number;
+  capacity: number;
+}
+
 export interface Villa {
   id: string;
   backendId?: number;
   defaultRoomId?: number;
+  propertyType: 'villa' | 'hotel';
+  rooms?: VillaRoom[];
   slug?: string;
   name: string;
   location: string;
@@ -112,10 +122,15 @@ export interface AppUser {
   name: string;
   email: string;
   phone: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'partner' | 'admin' | 'staff';
   roleName?: string;
   status: 'Aktif' | 'Diblokir';
   joinedAt: string;
+  partnerProfile?: {
+    id: number;
+    companyName: string;
+    verifyStatus: 'pending' | 'verified' | 'rejected';
+  };
 }
 
 export interface PartnerItem {
@@ -201,4 +216,81 @@ export interface ToastMessage {
   id: string;
   type: 'success' | 'error' | 'info';
   message: string;
+}
+
+export interface SystemStatusData {
+  database: {
+    connected: boolean;
+    driver: string;
+    counts: {
+      users?: number;
+      partners?: number;
+      properties?: number;
+      wisata?: number;
+      bookings?: number;
+      payments?: number;
+      vouchers?: number;
+    };
+  };
+  midtrans: {
+    mode: string;
+    server_key_configured: boolean;
+    override_notification_configured: boolean;
+  };
+  runtime: {
+    php_version: string;
+    laravel_version: string;
+    app_env: string;
+    api_rate_limit_per_min: number;
+    cpu_load_1m: number;
+    cpu_load_5m: number;
+    memory_usage_mb: number;
+    disk_free_gb: number | null;
+    disk_total_gb: number | null;
+    uploads_writable: boolean;
+  };
+  timestamp: string;
+}
+
+export interface PartnerDashboardData {
+  partner: {
+    id: number;
+    company_name: string;
+    verify_status: 'pending' | 'verified' | 'rejected';
+  };
+  properties_count: number;
+  wisata_count: number;
+  vouchers_count: number;
+  total_bookings: number;
+  active_bookings: number;
+  gross_revenue: number;
+  platform_commission: number;
+  net_earnings: number;
+  recent_bookings: Reservation[];
+}
+
+export interface PartnerCommissionItem {
+  id: number;
+  booking_id: number;
+  booking_code: string;
+  customer_name: string;
+  item_name: string;
+  item_type: string;
+  check_in: string;
+  check_out: string;
+  gross_total: number;
+  commission_rate: number;
+  platform_share: number;
+  earnings_amount: number;
+  created_at: string;
+}
+
+export interface PartnerCommissionsData {
+  summary: {
+    gross_total: number;
+    platform_share: number;
+    earnings_amount: number;
+    transactions_count: number;
+  };
+  items: PartnerCommissionItem[];
 }

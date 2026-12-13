@@ -4,7 +4,8 @@ import { Plus, Download, Star } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
 import { BookingStatus } from '../../types';
-import { exportReservationsCsv, formatDateRange, formatIDR } from '../../utils/format';
+import { exportReservationsExcel } from '../../utils/exportExcel';
+import { formatDateRange, formatIDR } from '../../utils/format';
 
 const STATUS_OPTIONS: BookingStatus[] = ['Dikonfirmasi', 'Menunggu', 'Selesai', 'Dibatalkan'];
 
@@ -16,6 +17,7 @@ export const AdminDashboardPage: React.FC = () => {
     adminPromos,
     reviews,
     adminDashboard,
+    adminReports,
     isLoading,
     error,
     refreshData,
@@ -50,13 +52,13 @@ export const AdminDashboardPage: React.FC = () => {
     status?: string | null;
   } | null>(null);
 
-  const handleExportCsv = () => {
+  const handleExportExcel = async () => {
     if (reservations.length === 0) {
       showToast('Belum ada data reservasi untuk diekspor.', 'info');
       return;
     }
-    exportReservationsCsv(reservations);
-    showToast('Laporan CSV berhasil diunduh.');
+    await exportReservationsExcel(reservations, adminReports, adminDashboard);
+    showToast('Laporan Excel (.xlsx) berhasil diunduh.');
   };
 
   if (isLoading && !adminDashboard) {
@@ -102,11 +104,11 @@ export const AdminDashboardPage: React.FC = () => {
           </Link>
           <button
             type="button"
-            onClick={handleExportCsv}
+            onClick={handleExportExcel}
             className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl bg-[#171717] text-white text-xs font-semibold hover:bg-[#2c2c2c]"
           >
             <Download className="w-3.5 h-3.5 text-[#F5D45F]" aria-hidden="true" />
-            Ekspor CSV
+            Ekspor Excel (.xlsx)
           </button>
         </div>
       }

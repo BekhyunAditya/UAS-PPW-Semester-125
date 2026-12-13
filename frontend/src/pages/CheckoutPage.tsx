@@ -52,8 +52,10 @@ export const CheckoutPage: React.FC = () => {
     bookingDraft?.itemType === 'villa'
       ? calculateNights(bookingDraft.checkIn, bookingDraft.checkOut)
       : 1;
+  const selectedRoom = villa?.rooms?.find((r) => r.id === bookingDraft?.roomId) || villa?.rooms?.[0];
+  const villaRate = selectedRoom?.price ?? villa?.pricePerNight ?? 0;
   const subtotal = villa
-    ? villa.pricePerNight * nights
+    ? villaRate * nights
     : wisata && bookingDraft
     ? wisata.ticketPrice * bookingDraft.guests
     : 0;

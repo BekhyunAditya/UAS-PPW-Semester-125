@@ -32,6 +32,13 @@ import { AdminReservationsPage } from './pages/admin/AdminReservationsPage';
 import { AdminPromosPage } from './pages/admin/AdminPromosPage';
 import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { AdminReportsPage } from './pages/admin/AdminReportsPage';
+import { AdminIntegrationsPage } from './pages/admin/AdminIntegrationsPage';
+
+import { PartnerDashboardPage } from './pages/partner/PartnerDashboardPage';
+import { PartnerPropertiesPage } from './pages/partner/PartnerPropertiesPage';
+import { PartnerWisataPage } from './pages/partner/PartnerWisataPage';
+import { PartnerVouchersPage } from './pages/partner/PartnerVouchersPage';
+import { PartnerEarningsPage } from './pages/partner/PartnerEarningsPage';
 
 const ScrollToTop: React.FC = () => {
   const { pathname } = useLocation();
@@ -55,7 +62,7 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     );
   }
 
-  if (!currentUser || currentUser.role !== 'admin') {
+  if (!currentUser || (currentUser.role !== 'admin' && currentUser.role !== 'staff')) {
     return (
       <div className="min-h-dvh bg-[#F5F2EC] flex items-center justify-center px-4">
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-8 text-center space-y-4 max-w-md w-full">
@@ -87,11 +94,58 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
+const PartnerRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { currentUser, isLoading } = useApp();
+
+  if (isLoading && !currentUser) {
+    return (
+      <div className="min-h-dvh bg-[#F5F2EC] flex items-center justify-center px-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center space-y-2 max-w-sm w-full">
+          <p className="text-sm font-semibold text-[#171717]">Memeriksa akses mitra...</p>
+          <p className="text-xs text-[#525252]">Menghubungkan sesi ke server TripStay.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentUser || currentUser.role !== 'partner') {
+    return (
+      <div className="min-h-dvh bg-[#F5F2EC] flex items-center justify-center px-4">
+        <div className="bg-white border border-[#DDDDDD] rounded-2xl p-6 sm:p-8 text-center space-y-4 max-w-md w-full">
+          <h1 className="font-display text-2xl font-bold text-[#171717]">
+            Halaman Khusus Mitra Properti
+          </h1>
+          <p className="text-sm text-[#525252]">
+            Masuk menggunakan akun Mitra untuk mengelola properti villa/hotel, wisata, voucher, dan komisi.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+            <Link
+              to="/login"
+              className="px-5 py-2.5 rounded-xl bg-[#171717] text-white text-sm font-semibold hover:bg-[#2c2c2c]"
+            >
+              Masuk sebagai Mitra
+            </Link>
+            <Link
+              to="/register"
+              className="px-5 py-2.5 rounded-xl border border-[#DDDDDD] text-sm font-semibold text-[#171717] hover:bg-[#F5F2EC]"
+            >
+              Daftar Mitra
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+};
+
 const AppShell: React.FC = () => {
   const location = useLocation();
   const isSplash = location.pathname === '/splash';
   const isAdmin = location.pathname.startsWith('/admin');
-  const hideChrome = isSplash || isAdmin;
+  const isPartner = location.pathname.startsWith('/partner');
+  const hideChrome = isSplash || isAdmin || isPartner;
 
   return (
     <div className="min-h-dvh flex flex-col bg-white text-[#171717]">
@@ -180,6 +234,55 @@ const AppShell: React.FC = () => {
               <AdminRoute>
                 <AdminReportsPage />
               </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/integrations"
+            element={
+              <AdminRoute>
+                <AdminIntegrationsPage />
+              </AdminRoute>
+            }
+          />
+
+          <Route
+            path="/partner"
+            element={
+              <PartnerRoute>
+                <PartnerDashboardPage />
+              </PartnerRoute>
+            }
+          />
+          <Route
+            path="/partner/properties"
+            element={
+              <PartnerRoute>
+                <PartnerPropertiesPage />
+              </PartnerRoute>
+            }
+          />
+          <Route
+            path="/partner/wisata"
+            element={
+              <PartnerRoute>
+                <PartnerWisataPage />
+              </PartnerRoute>
+            }
+          />
+          <Route
+            path="/partner/vouchers"
+            element={
+              <PartnerRoute>
+                <PartnerVouchersPage />
+              </PartnerRoute>
+            }
+          />
+          <Route
+            path="/partner/earnings"
+            element={
+              <PartnerRoute>
+                <PartnerEarningsPage />
+              </PartnerRoute>
             }
           />
 

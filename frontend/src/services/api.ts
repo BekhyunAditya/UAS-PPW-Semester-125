@@ -3,11 +3,14 @@ import {
   AdminReportsData,
   AppUser,
   BookingStatus,
+  PartnerCommissionsData,
+  PartnerDashboardData,
   PartnerItem,
   PaymentMethod,
   Promo,
   Reservation,
   Review,
+  SystemStatusData,
   Villa,
   Wisata,
 } from '../types';
@@ -32,11 +35,15 @@ interface RawApiUser {
   created_at?: string;
   role?: RawApiRole | null;
   role_name?: string | null;
+  partner?: RawApiPartner | null;
 }
 
 interface RawApiRoom {
   id: number;
+  room_name?: string;
+  room_type?: string;
   base_price?: number | string;
+  capacity?: number | string;
 }
 
 interface RawApiHotelPhoto {
@@ -50,6 +57,7 @@ interface RawApiFacility {
 interface RawApiHotel {
   id: number | string;
   slug?: string;
+  property_type?: 'villa' | 'hotel' | string;
   name: string;
   location?: string;
   city?: string;
@@ -225,8 +233,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
-export function mapRoleToFrontend(roleName?: string | null): 'user' | 'admin' {
-  return roleName === 'Admin' || roleName === 'Super_Admin' ? 'admin' : 'user';
+export function mapRoleToFrontend(roleName?: string | null): 'user' | 'partner' | 'admin' | 'staff' {
+  if (roleName === 'Admin' || roleName === 'Super_Admin') return 'admin';
+  if (roleName === 'Customer_Support') return 'staff';
+  if (roleName === 'Partner') return 'partner';
+  return 'user';
 }
 
 export function mapUser(raw: RawApiUser): AppUser {
@@ -247,6 +258,13 @@ export function mapUser(raw: RawApiUser): AppUser {
           year: 'numeric',
         })
       : 'Terdaftar',
+    partnerProfile: raw.partner
+      ? {
+          id: Number(raw.partner.id),
+          companyName: raw.partner.company_name || 'Mitra TripStay',
+          verifyStatus: raw.partner.verify_status || 'pending',
+        }
+      : undefined,
   };
 }
 
@@ -254,6 +272,13 @@ export function mapVilla(raw: RawApiHotel): Villa {
   const rooms = Array.isArray(raw.rooms) ? [...raw.rooms] : [];
   rooms.sort((a, b) => Number(a.base_price ?? 0) - Number(b.base_price ?? 0));
   const defaultRoom = rooms.length > 0 ? rooms[0] : null;
+  const mappedRooms = rooms.map((r) => ({
+    id: Number(r.id),
+    name: r.room_name || 'Unit Utama',
+    type: r.room_type || (raw.property_type === 'hotel' ? 'Deluxe Room' : 'Entire Villa'),
+    price: Number(r.base_price ?? 0),
+    capacity: Number(r.capacity ?? raw.max_guests ?? 2),
+  }));
   const photos = Array.isArray(raw.gallery)
     ? raw.gallery
     : Array.isArray(raw.photos)
@@ -269,6 +294,8 @@ export function mapVilla(raw: RawApiHotel): Villa {
     id: raw.slug || String(raw.id),
     backendId: Number(raw.id),
     defaultRoomId: Number(raw.default_room_id || defaultRoom?.id || 0) || undefined,
+    propertyType: raw.property_type === 'hotel' ? 'hotel' : 'villa',
+    rooms: mappedRooms,
     slug: raw.slug,
     name: raw.name,
     location: raw.location || raw.city || '',
@@ -478,7 +505,14 @@ export const api = {
     return mapUser({ ...res.data.user, role_name: res.data.role });
   },
 
-  async register(name: string, email: string, password: string, phone = '') {
+  async register(
+    name: string,
+    email: string,
+    password: string,
+    phone = '',
+    accountType: 'customer' | 'partner' = 'customer',
+    companyName = ''
+  ) {
     const res = await request<{ data: { user: RawApiUser; role: string; token: string } }>('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -487,6 +521,8 @@ export const api = {
         phone: phone || null,
         password,
         password_confirmation: password,
+        account_type: accountType,
+        company_name: accountType === 'partner' ? companyName : undefined,
       }),
     });
     setAuthToken(res.data.token, true);
@@ -721,5 +757,149 @@ export const api = {
       body: JSON.stringify({ verify_status: verifyStatus }),
     });
     return mapPartner(res.data);
+  },
+
+  async uploadImage(file: File): Promise<string> {
+    const token = getAuthToken();
+    const form = new FormData();
+    form.append('image', file);
+    const res = await fetch(`${API_BASE_URL}/uploads/image`, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: form,
+    });
+    const payload = (await res.json().catch(() => ({}))) as {
+      message?: string;
+      errors?: Record<string, string[]>;
+      data?: { url?: string };
+    };
+    if (!res.ok) {
+      const firstError =
+        payload?.errors && typeof payload.errors === 'object'
+          ? Object.values(payload.errors).flat()[0]
+          : undefined;
+      throw new ApiError(firstError || payload?.message || `HTTP ${res.status}`, res.status);
+    }
+    if (!payload.data?.url) {
+      throw new ApiError('Server tidak mengembalikan URL gambar.', 500);
+    }
+    return payload.data.url;
+  },
+
+  async createAdminStaff(payload: {
+    name: string;
+    email: string;
+    phone?: string;
+    password: string;
+    role_name: 'Admin' | 'Customer_Support' | 'Super_Admin';
+  }) {
+    const res = await request<{ data: RawApiUser }>('/admin/staff', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return mapUser(res.data);
+  },
+
+  async fetchAdminSystemStatus() {
+    const res = await request<{ data: SystemStatusData }>('/admin/system-status');
+    return res.data;
+  },
+
+  async fetchPartnerDashboard(): Promise<PartnerDashboardData> {
+    const res = await request<{
+      data: Omit<PartnerDashboardData, 'recent_bookings'> & { recent_bookings: RawApiBooking[] };
+    }>('/partner/dashboard');
+    return {
+      ...res.data,
+      recent_bookings: (res.data.recent_bookings || []).map(mapReservation),
+    };
+  },
+
+  async fetchPartnerProperties() {
+    const res = await request<{ data: RawApiHotel[] }>('/partner/properties');
+    return (res.data || []).map(mapVilla);
+  },
+
+  async createPartnerProperty(payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiHotel }>('/partner/properties', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return mapVilla(res.data);
+  },
+
+  async updatePartnerProperty(id: number, payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiHotel }>(`/partner/properties/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    return mapVilla(res.data);
+  },
+
+  async deletePartnerProperty(id: number) {
+    await request(`/partner/properties/${id}`, { method: 'DELETE' });
+  },
+
+  async fetchPartnerWisata() {
+    const res = await request<{ data: RawApiWisata[] }>('/partner/wisata');
+    return (res.data || []).map(mapWisata);
+  },
+
+  async createPartnerWisata(payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiWisata }>('/partner/wisata', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return mapWisata(res.data);
+  },
+
+  async updatePartnerWisata(id: number, payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiWisata }>(`/partner/wisata/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    return mapWisata(res.data);
+  },
+
+  async deletePartnerWisata(id: number) {
+    await request(`/partner/wisata/${id}`, { method: 'DELETE' });
+  },
+
+  async fetchPartnerVouchers() {
+    const res = await request<{ data: RawApiVoucher[] }>('/partner/vouchers');
+    return (res.data || []).map(mapPromo);
+  },
+
+  async createPartnerVoucher(payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiVoucher }>('/partner/vouchers', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    return mapPromo(res.data);
+  },
+
+  async updatePartnerVoucher(id: number, payload: Record<string, unknown>) {
+    const res = await request<{ data: RawApiVoucher }>(`/partner/vouchers/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+    return mapPromo(res.data);
+  },
+
+  async deletePartnerVoucher(id: number) {
+    await request(`/partner/vouchers/${id}`, { method: 'DELETE' });
+  },
+
+  async fetchPartnerBookings() {
+    const res = await request<{ data: RawApiBooking[] }>('/partner/bookings');
+    return (res.data || []).map(mapReservation);
+  },
+
+  async fetchPartnerCommissions() {
+    const res = await request<{ data: PartnerCommissionsData }>('/partner/commissions');
+    return res.data;
   },
 };

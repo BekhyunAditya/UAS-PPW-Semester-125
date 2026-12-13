@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import {
   AdminDashboardData,
   AdminReportsData,
@@ -27,6 +27,7 @@ import { getDefaultDateOffset } from '../utils/format';
 export interface BookingDraft {
   itemType: ItemType;
   itemId: string;
+  roomId?: number;
   checkIn: string;
   checkOut: string;
   guests: number;
@@ -100,8 +101,15 @@ interface AppContextValue {
   dismissToast: (id: string) => void;
 
   login: (email: string, password: string, remember?: boolean) => Promise<AppUser | null>;
-  loginAsDemo: (role: 'user' | 'admin') => Promise<AppUser | null>;
-  register: (name: string, email: string, password: string, phone?: string) => Promise<boolean>;
+  loginAsDemo: (role: 'user' | 'partner' | 'admin') => Promise<AppUser | null>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+    phone?: string,
+    accountType?: 'customer' | 'partner',
+    companyName?: string
+  ) => Promise<AppUser | null>;
   logout: () => Promise<void>;
   updateProfile: (name: string, email: string, phone: string) => Promise<boolean>;
 
@@ -172,6 +180,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const refreshInFlightRef = useRef<Promise<void> | null>(null);
 
   useEffect(() => {
     try {
@@ -193,11 +202,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }, 3600);
   }, []);
 
-  const loadAuthenticatedData = useCallback(async (user: AppUser) => {
-    const bookingsData = await api.fetchBookings();
-    setReservations(bookingsData);
+  const reloadAdminOverview = useCallback(async () => {
+    const [dash, rep] = await Promise.all([
+      api.fetchAdminDashboard(),
+      api.fetchAdminReports(),
+    ]);
+    setAdminDashboard(dash);
+    setAdminReports(rep);
+  }, []);
 
-    if (user.role === 'admin') {
+  const loadAuthenticatedData = useCallback(async (user: AppUser) => {
+    if (user.role === 'user' || user.role === 'admin' || user.role === 'staff') {
+      const bookingsData = await api.fetchBookings();
+      setReservations(bookingsData);
+    } else {
+      setReservations([]);
+    }
+
+    if (user.role === 'admin' || user.role === 'staff') {
       const [dash, rep, allHotels, allWisata, allVouchers, usersData, partnersData] =
         await Promise.all([
           api.fetchAdminDashboard(),
@@ -219,46 +241,71 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAdminVillas([]);
       setAdminWisata([]);
       setAdminPromos([]);
+      setUsers([]);
+      setPartners([]);
+      setAdminDashboard(null);
+      setAdminReports(null);
     }
   }, []);
 
   const refreshData = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-    try {
-      const [villasData, wisataData, promosData] = await Promise.all([
-        api.fetchVillas(),
-        api.fetchWisata(),
-        api.fetchVouchers(false),
-      ]);
-      setVillas(villasData);
-      setWisataList(wisataData);
-      setPromos(promosData);
-
-      try {
-        const reviewsData = await api.fetchReviews(villasData, wisataData);
-        setReviews(reviewsData);
-      } catch {
-        setReviews([]);
-      }
-
-      if (getAuthToken()) {
-        try {
-          const me = await api.me();
-          setCurrentUser(me);
-          await loadAuthenticatedData(me);
-        } catch {
-          setAuthToken(null);
-          setCurrentUser(null);
-          setReservations([]);
-        }
-      }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Gagal memuat data dari server.';
-      setError(msg);
-    } finally {
-      setIsLoading(false);
+    if (refreshInFlightRef.current) {
+      return refreshInFlightRef.current;
     }
+    const run = (async () => {
+      setIsLoading(true);
+      setError(null);
+      try {
+        const [villasData, wisataData, promosData] = await Promise.all([
+          api.fetchVillas(),
+          api.fetchWisata(),
+          api.fetchVouchers(false),
+        ]);
+        setVillas(villasData);
+        setWisataList(wisataData);
+        setPromos(promosData);
+
+        try {
+          const reviewsData = await api.fetchReviews(villasData, wisataData);
+          setReviews(reviewsData);
+        } catch {
+          setReviews([]);
+        }
+
+        if (getAuthToken()) {
+          let me: AppUser | null = null;
+          try {
+            me = await api.me();
+            setCurrentUser(me);
+          } catch (meErr) {
+            if (meErr instanceof ApiError && meErr.status === 401) {
+              setAuthToken(null);
+              setCurrentUser(null);
+              setReservations([]);
+            }
+          }
+          if (me) {
+            try {
+              await loadAuthenticatedData(me);
+            } catch (authDataErr) {
+              if (authDataErr instanceof ApiError && authDataErr.status === 401) {
+                setAuthToken(null);
+                setCurrentUser(null);
+                setReservations([]);
+              }
+            }
+          }
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Gagal memuat data dari server.';
+        setError(msg);
+      } finally {
+        setIsLoading(false);
+        refreshInFlightRef.current = null;
+      }
+    })();
+    refreshInFlightRef.current = run;
+    return run;
   }, [loadAuthenticatedData]);
 
   useEffect(() => {
@@ -283,25 +330,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const loginAsDemo = useCallback(
-    async (role: 'user' | 'admin'): Promise<AppUser | null> => {
-      const email = role === 'admin' ? 'admin@tripstay.test' : 'naufal@tripstay.test';
+    async (role: 'user' | 'partner' | 'admin'): Promise<AppUser | null> => {
+      const email =
+        role === 'admin'
+          ? 'admin@tripstay.test'
+          : role === 'partner'
+          ? 'partner.nusantara@tripstay.test'
+          : 'naufal@tripstay.test';
       return login(email, 'password123', true);
     },
     [login]
   );
 
   const register = useCallback(
-    async (name: string, email: string, password: string, phone = ''): Promise<boolean> => {
+    async (
+      name: string,
+      email: string,
+      password: string,
+      phone = '',
+      accountType: 'customer' | 'partner' = 'customer',
+      companyName = ''
+    ): Promise<AppUser | null> => {
       try {
-        const user = await api.register(name, email, password, phone);
+        const user = await api.register(name, email, password, phone, accountType, companyName);
         setCurrentUser(user);
         await loadAuthenticatedData(user);
         showToast(`Akun ${user.name} berhasil dibuat!`);
-        return true;
+        return user;
       } catch (err) {
         const msg = err instanceof ApiError ? err.message : 'Registrasi gagal. Periksa input kamu.';
         showToast(msg, 'error');
-        return false;
+        return null;
       }
     },
     [loadAuthenticatedData, showToast]
@@ -325,8 +384,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // Ignore storage errors.
     }
     showToast('Kamu telah keluar dari akun.', 'info');
-    await refreshData();
-  }, [refreshData, showToast]);
+  }, [showToast]);
 
   const updateProfile = useCallback(
     async (name: string, email: string, phone: string): Promise<boolean> => {
@@ -453,7 +511,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           booking = await api.createBooking({
             item_type: 'villa',
             villa_id: villa.backendId,
-            room_id: villa.defaultRoomId,
+            room_id: draft.roomId || villa.defaultRoomId,
             check_in: draft.checkIn,
             check_out: draft.checkOut,
             guests: draft.guests,
@@ -504,7 +562,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       try {
         const snap = await api.createSnapPayment(booking.backendId!, paymentMethod);
-        await refreshData();
+        setReservations(await api.fetchBookings());
         return {
           reservation: booking,
           snapToken: snap.snap_token,
@@ -517,14 +575,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ? `${err.message} Lanjutkan pembayaran dari menu Pesanan.`
             : 'Reservasi tersimpan, lanjutkan pembayaran dari menu Pesanan.';
         showToast(msg, 'info');
-        await refreshData();
+        setReservations(await api.fetchBookings());
         return {
           reservation: booking,
           snapFailed: true,
         };
       }
     },
-    [currentUser, prefs.bookingDraft, refreshData, showToast, villas, wisataList]
+    [currentUser, prefs.bookingDraft, showToast, villas, wisataList]
   );
 
   const cancelReservation = useCallback(
@@ -532,12 +590,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.cancelBooking(Number(reservationId));
         showToast('Reservasi berhasil dibatalkan.', 'info');
-        await refreshData();
+        setReservations(await api.fetchBookings());
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal membatalkan reservasi.', 'error');
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const addReview = useCallback(
@@ -555,14 +613,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.createReview(Number(reservationId), rating, comment);
         showToast('Ulasan kamu berhasil dikirim!');
-        await refreshData();
+        const [reviewsData, bookingsData] = await Promise.all([
+          api.fetchReviews(villas, wisataList),
+          api.fetchBookings(),
+        ]);
+        setReviews(reviewsData);
+        setReservations(bookingsData);
         return true;
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal mengirim ulasan.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [showToast, villas, wisataList]
   );
 
   const markNotificationRead = useCallback((id: string) => {
@@ -585,6 +648,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.createAdminHotel({
           name: villa.name,
+          property_type: villa.propertyType,
           city: villa.location,
           region: villa.region,
           address: villa.address || `${villa.location}, ${villa.region}`,
@@ -597,14 +661,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           facilities: villa.facilities,
         });
         showToast(`${villa.name} berhasil ditambahkan!`);
-        await refreshData();
+        const [allHotels, pubVillas] = await Promise.all([api.fetchAdminHotels(), api.fetchVillas()]);
+        setAdminVillas(allHotels);
+        setVillas(pubVillas);
+        void reloadAdminOverview();
         return true;
       } catch (err) {
-        showToast(err instanceof ApiError ? err.message : 'Gagal menambahkan villa.', 'error');
+        showToast(err instanceof ApiError ? err.message : 'Gagal menambahkan properti.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [reloadAdminOverview, showToast]
   );
 
   const updateVilla = useCallback(
@@ -613,6 +680,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.updateAdminHotel(villa.backendId, {
           name: villa.name,
+          property_type: villa.propertyType,
           city: villa.location,
           region: villa.region,
           description: villa.description,
@@ -623,14 +691,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           facilities: villa.facilities,
         });
         showToast(`Data ${villa.name} diperbarui.`);
-        await refreshData();
+        const [allHotels, pubVillas] = await Promise.all([api.fetchAdminHotels(), api.fetchVillas()]);
+        setAdminVillas(allHotels);
+        setVillas(pubVillas);
+        void reloadAdminOverview();
         return true;
       } catch (err) {
-        showToast(err instanceof ApiError ? err.message : 'Gagal memperbarui villa.', 'error');
+        showToast(err instanceof ApiError ? err.message : 'Gagal memperbarui properti.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [reloadAdminOverview, showToast]
   );
 
   const deleteVilla = useCallback(
@@ -639,13 +710,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!target?.backendId) return;
       try {
         await api.deleteAdminHotel(target.backendId);
-        showToast('Villa berhasil dihapus atau dinonaktifkan.', 'info');
-        await refreshData();
+        showToast('Properti berhasil dihapus atau dinonaktifkan.', 'info');
+        const [allHotels, pubVillas] = await Promise.all([api.fetchAdminHotels(), api.fetchVillas()]);
+        setAdminVillas(allHotels);
+        setVillas(pubVillas);
+        void reloadAdminOverview();
       } catch (err) {
-        showToast(err instanceof ApiError ? err.message : 'Gagal menghapus villa.', 'error');
+        showToast(err instanceof ApiError ? err.message : 'Gagal menghapus properti.', 'error');
       }
     },
-    [adminVillas, refreshData, showToast, villas]
+    [adminVillas, reloadAdminOverview, showToast, villas]
   );
 
   const verifyVilla = useCallback(
@@ -654,13 +728,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!target?.backendId) return;
       try {
         await api.verifyHotel(target.backendId, status);
-        showToast(`Status villa diubah ke ${status}.`);
-        await refreshData();
+        showToast(`Status properti diubah ke ${status}.`);
+        const [allHotels, pubVillas] = await Promise.all([api.fetchAdminHotels(), api.fetchVillas()]);
+        setAdminVillas(allHotels);
+        setVillas(pubVillas);
+        void reloadAdminOverview();
       } catch (err) {
-        showToast(err instanceof ApiError ? err.message : 'Gagal memverifikasi villa.', 'error');
+        showToast(err instanceof ApiError ? err.message : 'Gagal memverifikasi properti.', 'error');
       }
     },
-    [adminVillas, refreshData, showToast, villas]
+    [adminVillas, reloadAdminOverview, showToast, villas]
   );
 
   const addWisata = useCallback(
@@ -678,14 +755,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           featured: wisata.featured ?? true,
         });
         showToast(`Destinasi ${wisata.name} berhasil ditambahkan!`);
-        await refreshData();
+        const [allWisata, pubWisata] = await Promise.all([api.fetchAdminWisata(), api.fetchWisata()]);
+        setAdminWisata(allWisata);
+        setWisataList(pubWisata);
         return true;
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal menambah destinasi.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const updateWisata = useCallback(
@@ -703,14 +782,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           facilities: wisata.facilities,
         });
         showToast(`Data ${wisata.name} diperbarui.`);
-        await refreshData();
+        const [allWisata, pubWisata] = await Promise.all([api.fetchAdminWisata(), api.fetchWisata()]);
+        setAdminWisata(allWisata);
+        setWisataList(pubWisata);
         return true;
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal memperbarui wisata.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const deleteWisata = useCallback(
@@ -720,12 +801,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.deleteAdminWisata(target.backendId);
         showToast('Destinasi wisata dihapus atau dinonaktifkan.', 'info');
-        await refreshData();
+        const [allWisata, pubWisata] = await Promise.all([api.fetchAdminWisata(), api.fetchWisata()]);
+        setAdminWisata(allWisata);
+        setWisataList(pubWisata);
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal menghapus destinasi.', 'error');
       }
     },
-    [adminWisata, refreshData, showToast, wisataList]
+    [adminWisata, showToast, wisataList]
   );
 
   const updateReservationStatus = useCallback(
@@ -733,12 +816,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.updateBookingStatus(Number(id), mapFrontendStatusToBackend(status));
         showToast(`Status reservasi diperbarui ke ${status}.`);
-        await refreshData();
+        setReservations(await api.fetchBookings());
+        void reloadAdminOverview();
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal memperbarui status.', 'error');
       }
     },
-    [refreshData, showToast]
+    [reloadAdminOverview, showToast]
   );
 
   const addPromo = useCallback(
@@ -759,14 +843,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           status: 'active',
         });
         showToast(`Promo ${promo.code} berhasil dibuat!`);
-        await refreshData();
+        const [allVouchers, pubVouchers] = await Promise.all([api.fetchVouchers(true), api.fetchVouchers(false)]);
+        setAdminPromos(allVouchers);
+        setPromos(pubVouchers);
         return true;
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal membuat promo.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const updatePromo = useCallback(
@@ -784,14 +870,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           end_date: promo.validUntilRaw || '2026-12-31',
         });
         showToast(`Promo ${promo.code} diperbarui.`);
-        await refreshData();
+        const [allVouchers, pubVouchers] = await Promise.all([api.fetchVouchers(true), api.fetchVouchers(false)]);
+        setAdminPromos(allVouchers);
+        setPromos(pubVouchers);
         return true;
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal memperbarui promo.', 'error');
         return false;
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const togglePromoStatus = useCallback(
@@ -802,12 +890,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.updateVoucher(target.backendId, { status: nextStatus });
         showToast('Status promo diperbarui.', 'info');
-        await refreshData();
+        const [allVouchers, pubVouchers] = await Promise.all([api.fetchVouchers(true), api.fetchVouchers(false)]);
+        setAdminPromos(allVouchers);
+        setPromos(pubVouchers);
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal ubah status promo.', 'error');
       }
     },
-    [adminPromos, promos, refreshData, showToast]
+    [adminPromos, promos, showToast]
   );
 
   const deletePromo = useCallback(
@@ -817,12 +907,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.deleteVoucher(target.backendId);
         showToast('Promo dihapus.', 'info');
-        await refreshData();
+        const [allVouchers, pubVouchers] = await Promise.all([api.fetchVouchers(true), api.fetchVouchers(false)]);
+        setAdminPromos(allVouchers);
+        setPromos(pubVouchers);
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal menghapus promo.', 'error');
       }
     },
-    [adminPromos, promos, refreshData, showToast]
+    [adminPromos, promos, showToast]
   );
 
   const toggleUserStatus = useCallback(
@@ -830,12 +922,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.toggleAdminUserStatus(Number(id));
         showToast('Status pengguna diperbarui.', 'info');
-        await refreshData();
+        setUsers(await api.fetchAdminUsers());
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal ubah status user.', 'error');
       }
     },
-    [refreshData, showToast]
+    [showToast]
   );
 
   const verifyPartner = useCallback(
@@ -843,12 +935,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         await api.verifyAdminPartner(partnerId, status);
         showToast(`Mitra ${status === 'verified' ? 'diverifikasi' : 'ditolak'}.`);
-        await refreshData();
+        setPartners(await api.fetchAdminPartners());
+        void reloadAdminOverview();
       } catch (err) {
         showToast(err instanceof ApiError ? err.message : 'Gagal memverifikasi mitra.', 'error');
       }
     },
-    [refreshData, showToast]
+    [reloadAdminOverview, showToast]
   );
 
   const unreadNotificationsCount = prefs.notifications.filter((n) => !n.read).length;

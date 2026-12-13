@@ -1,21 +1,75 @@
 import React, { useState } from 'react';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { CheckCircle2, UserPlus, XCircle } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { Modal } from '../../components/Modal';
 import { useApp } from '../../context/AppContext';
+import { api, ApiError } from '../../services/api';
 import { AppUser } from '../../types';
 
 export const AdminUsersPage: React.FC = () => {
-  const { users, partners, reservations, isLoading, toggleUserStatus, verifyPartner } = useApp();
-  const [activeTab, setActiveTab] = useState<'users' | 'partners'>('users');
+  const { users, partners, reservations, isLoading, currentUser, toggleUserStatus, verifyPartner, refreshData, showToast } = useApp();
+  const [activeTab, setActiveTab] = useState<'users' | 'partners' | 'staff'>('users');
   const [selectedUser, setSelectedUser] = useState<AppUser | null>(null);
+  const [staffModalOpen, setStaffModalOpen] = useState(false);
+  const [staffName, setStaffName] = useState('');
+  const [staffEmail, setStaffEmail] = useState('');
+  const [staffPhone, setStaffPhone] = useState('');
+  const [staffPassword, setStaffPassword] = useState('');
+  const [staffRole, setStaffRole] = useState<'Customer_Support' | 'Admin'>('Customer_Support');
+  const [creatingStaff, setCreatingStaff] = useState(false);
+
+  const staffUsers = users.filter((u) =>
+    ['Admin', 'Super_Admin', 'Customer_Support'].includes(u.roleName || '')
+  );
+
+  const handleCreateStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffName.trim() || !staffEmail.trim() || staffPassword.length < 6) {
+      showToast('Lengkapi nama, email, dan password minimal 6 karakter.', 'error');
+      return;
+    }
+    setCreatingStaff(true);
+    try {
+      await api.createAdminStaff({
+        name: staffName.trim(),
+        email: staffEmail.trim(),
+        phone: staffPhone.trim() || undefined,
+        password: staffPassword,
+        role_name: staffRole,
+      });
+      showToast(`Akun karyawan ${staffName} berhasil dibuat.`);
+      setStaffModalOpen(false);
+      setStaffName('');
+      setStaffEmail('');
+      setStaffPhone('');
+      setStaffPassword('');
+      await refreshData();
+      setActiveTab('staff');
+    } catch (err) {
+      showToast(err instanceof ApiError ? err.message : 'Gagal membuat akun karyawan.', 'error');
+    } finally {
+      setCreatingStaff(false);
+    }
+  };
 
   return (
     <AdminLayout
-      title="Pengguna & Verifikasi Mitra"
-      subtitle="Kelola status akun tamu serta verifikasi mitra properti villa dan wisata."
+      title="Pengguna, Mitra & Karyawan"
+      subtitle="Kelola akun tamu, verifikasi mitra properti, dan daftarkan karyawan internal."
+      action={
+        currentUser?.role === 'admin' ? (
+          <button
+            type="button"
+            onClick={() => setStaffModalOpen(true)}
+            className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#D9381E] hover:bg-[#B82D16] text-white text-xs font-bold uppercase tracking-wider"
+          >
+            <UserPlus className="w-4 h-4" aria-hidden="true" />
+            Tambah Karyawan
+          </button>
+        ) : undefined
+      }
     >
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Kelola Pengguna dan Mitra">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Kelola Pengguna, Mitra, dan Karyawan">
         <button
           type="button"
           role="tab"
@@ -42,20 +96,35 @@ export const AdminUsersPage: React.FC = () => {
         >
           Verifikasi Mitra ({partners.length})
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'staff'}
+          onClick={() => setActiveTab('staff')}
+          className={`px-4 min-h-[44px] py-2.5 rounded-xl text-xs font-bold transition-colors ${
+            activeTab === 'staff'
+              ? 'bg-[#171717] text-white'
+              : 'bg-white border border-[#949490] text-[#525252] hover:text-[#171717]'
+          }`}
+        >
+          Karyawan Internal ({staffUsers.length})
+        </button>
       </div>
 
       {isLoading && users.length === 0 && partners.length === 0 ? (
         <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
           <p className="text-sm font-semibold text-[#525252]">Memuat data pengguna dan mitra...</p>
         </div>
-      ) : activeTab === 'users' ? (
+      ) : activeTab === 'users' || activeTab === 'staff' ? (
         <div className="space-y-3">
-          {users.length === 0 ? (
+          {(activeTab === 'staff' ? staffUsers : users).length === 0 ? (
             <div className="bg-white border border-[#DDDDDD] rounded-2xl p-8 text-center">
-              <p className="text-sm text-[#525252]">Belum ada akun pengguna terdaftar.</p>
+              <p className="text-sm text-[#525252]">
+                {activeTab === 'staff' ? 'Belum ada akun karyawan internal.' : 'Belum ada akun pengguna terdaftar.'}
+              </p>
             </div>
           ) : (
-            users.map((u) => (
+            (activeTab === 'staff' ? staffUsers : users).map((u) => (
               <div
                 key={u.id}
                 className="bg-white border border-[#DDDDDD] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
@@ -209,6 +278,93 @@ export const AdminUsersPage: React.FC = () => {
             </button>
           </>
         )}
+      </Modal>
+      <Modal
+        open={staffModalOpen}
+        onClose={() => setStaffModalOpen(false)}
+        title="Tambah Karyawan Internal"
+      >
+        <form onSubmit={handleCreateStaff} className="space-y-3.5">
+          <div>
+            <label htmlFor="staff-name" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Nama Lengkap
+            </label>
+            <input
+              id="staff-name"
+              type="text"
+              required
+              value={staffName}
+              onChange={(e) => setStaffName(e.target.value)}
+              placeholder="Nama staf operasional"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
+            />
+          </div>
+          <div>
+            <label htmlFor="staff-email" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Email Kerja
+            </label>
+            <input
+              id="staff-email"
+              type="email"
+              required
+              value={staffEmail}
+              onChange={(e) => setStaffEmail(e.target.value)}
+              placeholder="staf@tripstay.test"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
+            />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="staff-phone" className="block text-xs font-semibold mb-1 text-[#171717]">
+                No. Telepon
+              </label>
+              <input
+                id="staff-phone"
+                type="tel"
+                value={staffPhone}
+                onChange={(e) => setStaffPhone(e.target.value)}
+                placeholder="08xxxxxxxxxx"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
+              />
+            </div>
+            <div>
+              <label htmlFor="staff-role" className="block text-xs font-semibold mb-1 text-[#171717]">
+                Peran Internal
+              </label>
+              <select
+                id="staff-role"
+                value={staffRole}
+                onChange={(e) => setStaffRole(e.target.value as 'Customer_Support' | 'Admin')}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
+              >
+                <option value="Customer_Support">Customer Support</option>
+                <option value="Admin">Admin Operasional</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label htmlFor="staff-pass" className="block text-xs font-semibold mb-1 text-[#171717]">
+              Password Awal (min. 6 karakter)
+            </label>
+            <input
+              id="staff-pass"
+              type="password"
+              required
+              minLength={6}
+              value={staffPassword}
+              onChange={(e) => setStaffPassword(e.target.value)}
+              placeholder="Masukkan password awal"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={creatingStaff}
+            className="w-full py-3.5 rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-sm font-semibold"
+          >
+            {creatingStaff ? 'Menyimpan...' : 'Buat Akun Karyawan'}
+          </button>
+        </form>
       </Modal>
     </AdminLayout>
   );

@@ -33,6 +33,9 @@ export const VillaDetailPage: React.FC = () => {
 
   const villa = villas.find((v) => v.id === id);
   const [activePhoto, setActivePhoto] = useState(villa?.image || '/images/villa-sunset.jpg');
+  const [selectedRoomId, setSelectedRoomId] = useState<number | undefined>(
+    villa?.defaultRoomId || villa?.rooms?.[0]?.id
+  );
   const [checkIn, setCheckIn] = useState(getDefaultDateOffset(1));
   const [checkOut, setCheckOut] = useState(getDefaultDateOffset(3));
   const [guests, setGuests] = useState(2);
@@ -41,7 +44,8 @@ export const VillaDetailPage: React.FC = () => {
     if (villa?.image) {
       setActivePhoto(villa.image);
     }
-  }, [villa?.id, villa?.image]);
+    setSelectedRoomId(villa?.defaultRoomId || villa?.rooms?.[0]?.id);
+  }, [villa?.id, villa?.image, villa?.defaultRoomId]);
 
   if (!villa) {
     if (isLoading) {
@@ -64,12 +68,17 @@ export const VillaDetailPage: React.FC = () => {
 
   const villaReviews = reviews.filter((r) => r.itemId === villa.id);
   const favorited = isFavorite('villa', villa.id);
+  const selectedRoom =
+    villa.rooms?.find((r) => r.id === selectedRoomId) || villa.rooms?.[0];
+  const activePrice = selectedRoom?.price || villa.pricePerNight;
+  const activeMaxGuests = selectedRoom?.capacity || villa.maxGuests;
+  const isHotel = villa.propertyType === 'hotel';
 
   const handleShare = () => {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(window.location.href).catch(() => {});
     }
-    showToast('Tautan villa berhasil disalin!');
+    showToast('Tautan properti berhasil disalin!');
   };
 
   const handleReserve = () => {
@@ -80,6 +89,7 @@ export const VillaDetailPage: React.FC = () => {
     setBookingDraft({
       itemType: 'villa',
       itemId: villa.id,
+      roomId: selectedRoom?.id || villa.defaultRoomId,
       checkIn,
       checkOut,
       guests,
@@ -184,7 +194,7 @@ export const VillaDetailPage: React.FC = () => {
             <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-8 space-y-5">
               <div className="flex flex-wrap items-center gap-3">
                 <span className="px-3 py-1 rounded-full bg-[#F4F2EC] text-[11px] font-bold uppercase tracking-wider text-[#161616]">
-                  Villa
+                  {isHotel ? 'Hotel' : 'Villa'}
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#161616]">
                   <Star className="w-4 h-4 fill-[#F5D45F] text-[#F5D45F]" aria-hidden="true" />
@@ -305,9 +315,11 @@ export const VillaDetailPage: React.FC = () => {
             <div className="bg-white border border-[#E5E4DE] rounded-2xl p-5 sm:p-7 shadow-editorial space-y-5">
               <div className="flex items-baseline justify-between pb-4 border-b border-[#E5E4DE]">
                 <div>
-                  <p className="text-xs text-[#525252]">Harga mulai dari</p>
+                  <p className="text-xs text-[#525252]">
+                    {isHotel ? 'Harga kamar per malam' : 'Harga sewa per malam'}
+                  </p>
                   <p className="font-display text-3xl font-bold text-[#161616]">
-                    {formatIDR(villa.pricePerNight)}
+                    {formatIDR(activePrice)}
                     <span className="font-sans text-sm font-normal text-[#525252]"> / malam</span>
                   </p>
                 </div>
@@ -316,6 +328,44 @@ export const VillaDetailPage: React.FC = () => {
                   {villa.rating > 0 ? villa.rating.toFixed(1) : 'Baru'}
                 </span>
               </div>
+
+              {villa.rooms && villa.rooms.length > 1 && (
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#525252]">
+                    Pilih Tipe Kamar
+                  </p>
+                  <div className="space-y-2">
+                    {villa.rooms.map((rm) => {
+                      const active = rm.id === selectedRoom?.id;
+                      return (
+                        <button
+                          key={rm.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedRoomId(rm.id);
+                            setGuests((g) => Math.min(g, rm.capacity));
+                          }}
+                          className={`w-full text-left px-3.5 py-3 min-h-[44px] rounded-xl border transition-colors flex items-center justify-between gap-3 ${
+                            active
+                              ? 'border-[#D9381E] bg-[#FDF0EC]'
+                              : 'border-[#949490] bg-[#FAF9F6] hover:border-[#161616]'
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-[#161616] truncate">{rm.name}</p>
+                            <p className="text-xs text-[#525252]">
+                              {rm.type} &bull; Maks. {rm.capacity} tamu
+                            </p>
+                          </div>
+                          <span className="text-sm font-bold text-[#C22D15] shrink-0">
+                            {formatIDR(rm.price)}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] cursor-pointer">
@@ -374,7 +424,7 @@ export const VillaDetailPage: React.FC = () => {
                   <button
                     type="button"
                     aria-label="Tambah jumlah tamu"
-                    onClick={() => setGuests((g) => Math.min(villa.maxGuests, g + 1))}
+                    onClick={() => setGuests((g) => Math.min(activeMaxGuests, g + 1))}
                     className="w-11 h-11 rounded-lg border border-[#949490] bg-white font-bold text-[#161616] hover:border-[#161616]"
                   >
                     +

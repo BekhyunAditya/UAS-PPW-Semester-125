@@ -151,7 +151,7 @@ export const HomePage: React.FC = () => {
                 </div>
               </label>
 
-              <label htmlFor="home-search-ci" className="lg:col-span-3 flex flex-col justify-center px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
+              <label htmlFor="home-search-ci" className="lg:col-span-2 flex flex-col justify-center px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white transition-colors">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#525252]">
                   CHECK-IN
                 </span>
@@ -218,12 +218,12 @@ export const HomePage: React.FC = () => {
                 </div>
               </label>
 
-              <div className="lg:col-span-2 flex">
+              <div className="lg:col-span-3 flex">
                 <button
                   type="submit"
-                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] active:scale-[0.98] text-white font-semibold text-sm shadow-sm transition-all"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-[#D9381E] hover:bg-[#B82D16] active:scale-[0.98] text-white font-semibold text-sm whitespace-nowrap shadow-sm transition-all"
                 >
-                  <Search className="w-4 h-4" aria-hidden="true" />
+                  <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>Cari Penginapan</span>
                 </button>
               </div>
@@ -247,7 +247,7 @@ export const HomePage: React.FC = () => {
               Riwayat dan status pesanan di akunmu
             </span>
           </div>
-          {error && villas.length === 0 && (
+          {error && (
             <div className="mt-6 p-4 rounded-xl bg-[#FDF0EC] border border-[#D9381E]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-xs font-medium text-[#9E2A2B]">Gagal terhubung ke server: {error}</p>
               <button
@@ -405,6 +405,8 @@ export const HomePage: React.FC = () => {
                     <StayCard
                       id={villa.id}
                       type="villa"
+                      propertyType={villa.propertyType}
+                      roomCount={villa.rooms?.length}
                       name={villa.name}
                       location={villa.location}
                       price={villa.pricePerNight}

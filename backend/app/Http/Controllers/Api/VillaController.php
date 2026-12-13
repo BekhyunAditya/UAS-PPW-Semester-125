@@ -16,6 +16,10 @@ class VillaController extends Controller
         $query = Hotel::with(['photos', 'rooms', 'facilities'])
             ->where('status', 'active');
 
+        if ($request->filled('property_type') && in_array($request->query('property_type'), ['villa', 'hotel'], true)) {
+            $query->where('property_type', $request->query('property_type'));
+        }
+
         if ($request->filled('city')) {
             $query->where('city', 'like', '%' . $request->query('city') . '%');
         }

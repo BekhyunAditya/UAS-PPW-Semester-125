@@ -8,6 +8,7 @@ import {
   Tag,
   Users,
   BarChart3,
+  Server,
   ArrowLeft,
   RefreshCw,
   LogOut,
@@ -30,7 +31,7 @@ const ADMIN_GROUPS = [
     items: [
       { to: '/admin', label: 'Ringkasan', icon: LayoutDashboard, end: true },
       { to: '/admin/reservations', label: 'Reservasi', icon: CalendarCheck },
-      { to: '/admin/villas', label: 'Properti Villa', icon: Home },
+      { to: '/admin/villas', label: 'Villa & Hotel', icon: Home },
       { to: '/admin/wisata', label: 'Destinasi Wisata', icon: Compass },
     ],
   },
@@ -38,8 +39,9 @@ const ADMIN_GROUPS = [
     group: 'Komersial & Pengguna',
     items: [
       { to: '/admin/promos', label: 'Promo & Voucher', icon: Tag },
-      { to: '/admin/users', label: 'Pengguna & Mitra', icon: Users },
+      { to: '/admin/users', label: 'Pengguna, Mitra & Tim', icon: Users },
       { to: '/admin/reports', label: 'Laporan', icon: BarChart3 },
+      { to: '/admin/integrations', label: 'Integrasi & Sistem', icon: Server },
     ],
   },
 ];

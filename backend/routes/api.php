@@ -4,9 +4,11 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\PartnerController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\RoomController;
+use App\Http\Controllers\Api\UploadController;
 use App\Http\Controllers\Api\VillaController;
 use App\Http\Controllers\Api\VoucherController;
 use App\Http\Controllers\Api\WisataController;
@@ -47,6 +49,22 @@ Route::prefix('v1')->group(function () {
 
     Route::get('/reviews', [ReviewController::class, 'index']);
 
+    Route::get('/regions', function () {
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'Aceh', 'Sumatera Utara', 'Sumatera Barat', 'Riau', 'Kepulauan Riau', 'Jambi',
+                'Sumatera Selatan', 'Kepulauan Bangka Belitung', 'Bengkulu', 'Lampung',
+                'DKI Jakarta', 'Banten', 'Jawa Barat', 'Jawa Tengah', 'DI Yogyakarta', 'Jawa Timur',
+                'Bali', 'Nusa Tenggara Barat', 'Nusa Tenggara Timur',
+                'Kalimantan Barat', 'Kalimantan Tengah', 'Kalimantan Selatan', 'Kalimantan Timur', 'Kalimantan Utara',
+                'Sulawesi Utara', 'Gorontalo', 'Sulawesi Tengah', 'Sulawesi Barat', 'Sulawesi Selatan', 'Sulawesi Tenggara',
+                'Maluku', 'Maluku Utara',
+                'Papua Barat', 'Papua Barat Daya', 'Papua', 'Papua Selatan', 'Papua Tengah', 'Papua Pegunungan',
+            ],
+        ]);
+    });
+
     // Midtrans Webhook (authenticated via SHA-512 signature verification; high burst limit)
     Route::post('/payments/midtrans/notification', [PaymentController::class, 'notification'])
         ->withoutMiddleware('throttle:api')
@@ -71,23 +89,58 @@ Route::prefix('v1')->group(function () {
         Route::post('/reviews', [ReviewController::class, 'store']);
         Route::delete('/reviews/{id}', [ReviewController::class, 'destroy']);
 
-        // Admin Routes (Role Admin / Super_Admin)
-        Route::middleware('role:Admin,Super_Admin')
+        Route::post('/uploads/image', [UploadController::class, 'uploadImage'])
+            ->middleware('role:Partner,Admin,Super_Admin');
+
+        // Partner Portal Routes
+        Route::middleware('role:Partner')
+            ->prefix('partner')
+            ->group(function () {
+                Route::get('/dashboard', [PartnerController::class, 'dashboard']);
+                Route::get('/properties', [PartnerController::class, 'properties']);
+                Route::post('/properties', [PartnerController::class, 'storeProperty']);
+                Route::put('/properties/{id}', [PartnerController::class, 'updateProperty']);
+                Route::delete('/properties/{id}', [PartnerController::class, 'destroyProperty']);
+
+                Route::get('/wisata', [PartnerController::class, 'wisata']);
+                Route::post('/wisata', [PartnerController::class, 'storeWisata']);
+                Route::put('/wisata/{id}', [PartnerController::class, 'updateWisata']);
+                Route::delete('/wisata/{id}', [PartnerController::class, 'destroyWisata']);
+
+                Route::get('/vouchers', [PartnerController::class, 'vouchers']);
+                Route::post('/vouchers', [PartnerController::class, 'storeVoucher']);
+                Route::put('/vouchers/{id}', [PartnerController::class, 'updateVoucher']);
+                Route::delete('/vouchers/{id}', [PartnerController::class, 'destroyVoucher']);
+
+                Route::get('/bookings', [PartnerController::class, 'bookings']);
+                Route::get('/commissions', [PartnerController::class, 'commissions']);
+            });
+
+        // Internal Staff Read & System Status Routes (Admin / Super_Admin / Customer_Support)
+        Route::middleware('role:Admin,Super_Admin,Customer_Support')
             ->prefix('admin')
             ->group(function () {
                 Route::get('/dashboard', [AdminController::class, 'dashboard']);
                 Route::get('/reports', [AdminController::class, 'reports']);
-
                 Route::get('/users', [AdminController::class, 'users']);
-                Route::patch('/users/{id}/status', [AdminController::class, 'toggleUserStatus']);
-
                 Route::get('/customers', [CustomerController::class, 'index']);
                 Route::get('/customers/{id}', [CustomerController::class, 'show']);
-
                 Route::get('/partners', [AdminController::class, 'partners']);
+                Route::get('/hotels', [AdminController::class, 'hotels']);
+                Route::get('/wisata', [WisataController::class, 'adminIndex']);
+                Route::get('/vouchers', [VoucherController::class, 'adminIndex']);
+                Route::get('/system-status', [AdminController::class, 'systemStatus']);
+            });
+
+        // Admin Mutation Routes (Admin / Super_Admin)
+        Route::middleware('role:Admin,Super_Admin')
+            ->prefix('admin')
+            ->group(function () {
+                Route::post('/staff', [AdminController::class, 'storeStaff']);
+                Route::patch('/users/{id}/status', [AdminController::class, 'toggleUserStatus']);
+
                 Route::patch('/partners/{id}/verify', [AdminController::class, 'verifyPartner']);
 
-                Route::get('/hotels', [AdminController::class, 'hotels']);
                 Route::patch('/hotels/{id}/verify', [AdminController::class, 'verifyHotel']);
                 Route::post('/hotels', [AdminController::class, 'storeHotel']);
                 Route::put('/hotels/{id}', [AdminController::class, 'updateHotel']);
@@ -97,12 +150,10 @@ Route::prefix('v1')->group(function () {
                 Route::put('/rooms/{id}', [AdminController::class, 'updateRoom']);
                 Route::delete('/rooms/{id}', [AdminController::class, 'destroyRoom']);
 
-                Route::get('/wisata', [WisataController::class, 'adminIndex']);
                 Route::post('/wisata', [WisataController::class, 'store']);
                 Route::put('/wisata/{id}', [WisataController::class, 'update']);
                 Route::delete('/wisata/{id}', [WisataController::class, 'destroy']);
 
-                Route::get('/vouchers', [VoucherController::class, 'adminIndex']);
                 Route::post('/vouchers', [VoucherController::class, 'store']);
                 Route::put('/vouchers/{id}', [VoucherController::class, 'update']);
                 Route::delete('/vouchers/{id}', [VoucherController::class, 'destroy']);

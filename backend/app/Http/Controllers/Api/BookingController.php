@@ -28,7 +28,7 @@ class BookingController extends Controller
             'review',
         ]);
 
-        if (!$user->isAdmin()) {
+        if (!$user->isInternalStaff()) {
             $customerId = $user->customer?->id;
             if (!$customerId) {
                 return response()->json([

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Lock } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, Copy } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { Modal } from '../components/Modal';
 
 export const LoginPage: React.FC = () => {
   const { login, loginAsDemo, showToast } = useApp();
@@ -13,6 +14,13 @@ export const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+
+  const routeByRole = (role: string) => {
+    if (role === 'admin' || role === 'staff') return '/admin';
+    if (role === 'partner') return '/partner';
+    return '/';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,19 +32,19 @@ export const LoginPage: React.FC = () => {
     try {
       const user = await login(email, password, remember);
       if (user) {
-        navigate(user.role === 'admin' ? '/admin' : '/');
+        navigate(routeByRole(user.role));
       }
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleDemoLogin = async (role: 'user' | 'admin') => {
+  const handleDemoLogin = async (role: 'user' | 'partner' | 'admin') => {
     setSubmitting(true);
     try {
       const user = await loginAsDemo(role);
       if (user) {
-        navigate(user.role === 'admin' ? '/admin' : '/');
+        navigate(routeByRole(user.role));
       }
     } finally {
       setSubmitting(false);
@@ -111,9 +119,7 @@ export const LoginPage: React.FC = () => {
             </label>
             <button
               type="button"
-              onClick={() =>
-                showToast('Hubungi support@tripstay.me untuk reset kata sandi akun.', 'info')
-              }
+              onClick={() => setForgotOpen(true)}
               className="min-h-[44px] font-semibold text-[#C22D15] hover:underline"
             >
               Lupa password?
@@ -134,14 +140,22 @@ export const LoginPage: React.FC = () => {
             <p className="text-xs font-bold uppercase tracking-widest text-[#525252]">
               AKSES CEPAT AKUN DATABASE DEMO
             </p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => handleDemoLogin('user')}
                 className="py-2.5 px-3 rounded-lg bg-[#F5F2EC] hover:bg-[#E5E4DE] disabled:opacity-60 text-xs font-semibold text-[#171717] transition-colors"
               >
-                Masuk Tamu (Naufal)
+                Masuk Tamu
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handleDemoLogin('partner')}
+                className="py-2.5 px-3 rounded-lg bg-[#FEF8E2] hover:bg-[#F5D45F]/50 disabled:opacity-60 text-xs font-semibold text-[#171717] transition-colors"
+              >
+                Masuk Mitra
               </button>
               <button
                 type="button"
@@ -162,6 +176,41 @@ export const LoginPage: React.FC = () => {
           </Link>
         </p>
       </div>
+
+      <Modal open={forgotOpen} onClose={() => setForgotOpen(false)} title="Bantuan Reset Password">
+        <div className="space-y-4 text-sm text-[#525252]">
+          <p className="leading-relaxed">
+            Untuk menjaga keamanan akun, permintaan reset password diproses langsung melalui tim Admin Operasional TripStay.
+          </p>
+          <div className="p-4 rounded-xl bg-[#FAF9F6] border border-[#DDDDDD] space-y-1">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#171717]">Email Layanan Akun</p>
+            <p className="text-sm font-semibold text-[#C22D15]">support@tripstay.me</p>
+            <p className="text-xs text-[#525252]">Sertakan email terdaftar beserta nama akun saat menghubungi admin.</p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (navigator.clipboard) {
+                  navigator.clipboard.writeText('support@tripstay.me').catch(() => {});
+                }
+                showToast('Email support@tripstay.me disalin.');
+              }}
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 min-h-[44px] rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white text-xs font-semibold"
+            >
+              <Copy className="w-4 h-4" aria-hidden="true" />
+              Salin Email Support
+            </button>
+            <button
+              type="button"
+              onClick={() => setForgotOpen(false)}
+              className="px-4 min-h-[44px] rounded-xl border border-[#949490] text-xs font-semibold text-[#171717]"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

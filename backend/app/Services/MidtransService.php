@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Booking;
+use App\Models\Commission;
 use App\Models\Payment;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -273,6 +274,27 @@ class MidtransService
 
             if ($mappedBookingStatus !== $booking->status) {
                 $booking->update(['status' => $mappedBookingStatus]);
+            }
+
+            if ($mappedPaymentStatus === 'paid') {
+                $booking->loadMissing(['room.hotel', 'wisata']);
+                $partnerId = $booking->item_type === 'wisata'
+                    ? $booking->wisata?->partner_id
+                    : $booking->room?->hotel?->partner_id;
+                if ($partnerId) {
+                    $gross = (float) $lockedPayment->amount;
+                    $platformShare = round($gross * 0.10, 2);
+                    $earnings = round($gross - $platformShare, 2);
+                    Commission::firstOrCreate(
+                        ['booking_id' => $booking->id],
+                        [
+                            'partner_id' => $partnerId,
+                            'commission_rate' => 10.00,
+                            'platform_share' => $platformShare,
+                            'earnings_amount' => $earnings,
+                        ]
+                    );
+                }
             }
 
             return $lockedPayment->fresh('booking');

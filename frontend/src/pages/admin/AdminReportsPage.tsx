@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Download } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { useApp } from '../../context/AppContext';
-import { exportReservationsCsv, formatIDR } from '../../utils/format';
+import { exportReservationsExcel } from '../../utils/exportExcel';
+import { formatIDR } from '../../utils/format';
 
 export const AdminReportsPage: React.FC = () => {
   const { reservations, adminDashboard, adminReports, isLoading, showToast } = useApp();
+  const [exporting, setExporting] = useState(false);
 
   const totalRevenue =
     adminReports?.total_paid_revenue ??
@@ -27,27 +29,33 @@ export const AdminReportsPage: React.FC = () => {
       )
     : 0;
 
-  const handleDownloadCSV = () => {
+  const handleDownloadExcel = async () => {
     if (reservations.length === 0) {
       showToast('Belum ada transaksi untuk diekspor.', 'info');
       return;
     }
-    exportReservationsCsv(reservations);
-    showToast('Laporan CSV berhasil diunduh!');
+    setExporting(true);
+    try {
+      await exportReservationsExcel(reservations, adminReports, adminDashboard);
+      showToast('Laporan Excel (.xlsx) berhasil diunduh!');
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
     <AdminLayout
       title="Laporan Keuangan & Transaksi"
-      subtitle="Ringkasan pendapatan transaksi lunas dan ekspor data reservasi CSV."
+      subtitle="Ringkasan pendapatan transaksi lunas dan ekspor workbook Excel (.xlsx) siap cetak."
       action={
         <button
           type="button"
-          onClick={handleDownloadCSV}
-          className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#171717] hover:bg-[#2c2c2c] text-white text-xs font-bold uppercase tracking-wider"
+          disabled={exporting}
+          onClick={handleDownloadExcel}
+          className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-xl bg-[#171717] hover:bg-[#2c2c2c] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider"
         >
           <Download className="w-4 h-4 text-[#F5D45F]" aria-hidden="true" />
-          Unduh Laporan CSV
+          {exporting ? 'Menyiapkan .xlsx...' : 'Unduh Laporan Excel (.xlsx)'}
         </button>
       }
     >

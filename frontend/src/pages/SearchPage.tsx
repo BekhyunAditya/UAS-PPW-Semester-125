@@ -6,7 +6,7 @@ import { StayCard } from '../components/StayCard';
 import { Reveal } from '../components/Reveal';
 import { ItemType } from '../types';
 
-type FilterTab = 'all' | 'villa' | 'wisata';
+type FilterTab = 'all' | 'villa' | 'hotel' | 'wisata';
 type SortMode = 'recommended' | 'price-asc' | 'price-desc' | 'rating';
 
 export const SearchPage: React.FC = () => {
@@ -26,7 +26,7 @@ export const SearchPage: React.FC = () => {
 
   useEffect(() => {
     const paramType = searchParams.get('type');
-    if (paramType === 'villa' || paramType === 'wisata') {
+    if (paramType === 'villa' || paramType === 'hotel' || paramType === 'wisata') {
       setTab(paramType);
     } else if (!paramType) {
       setTab('all');
@@ -39,6 +39,8 @@ export const SearchPage: React.FC = () => {
     const villaItems = villas.map((v) => ({
       id: v.id,
       type: 'villa' as ItemType,
+      propertyType: v.propertyType,
+      roomCount: v.rooms?.length ?? 1,
       name: v.name,
       location: v.location,
       region: v.region,
@@ -53,6 +55,8 @@ export const SearchPage: React.FC = () => {
     const wisataItems = wisataList.map((w) => ({
       id: w.id,
       type: 'wisata' as ItemType,
+      propertyType: undefined,
+      roomCount: 1,
       name: w.name,
       location: w.location,
       region: w.region,
@@ -75,7 +79,9 @@ export const SearchPage: React.FC = () => {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let list = combinedItems.filter((item) => {
-      if (tab !== 'all' && item.type !== tab) return false;
+      if (tab === 'villa' && (item.type !== 'villa' || item.propertyType === 'hotel')) return false;
+      if (tab === 'hotel' && (item.type !== 'villa' || item.propertyType !== 'hotel')) return false;
+      if (tab === 'wisata' && item.type !== 'wisata') return false;
       if (regionFilter !== 'Semua' && item.region !== regionFilter) return false;
       if (item.type === 'villa' && paramGuests > 0 && item.maxGuests < paramGuests) return false;
       if (
@@ -119,7 +125,7 @@ export const SearchPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
           <div>
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#161616]">
-              Cari villa dan tiket wisata.
+              Cari villa, hotel, dan tiket wisata.
             </h1>
           </div>
 
@@ -179,6 +185,7 @@ export const SearchPage: React.FC = () => {
               [
                 { key: 'all', label: 'Semua' },
                 { key: 'villa', label: 'Villa' },
+                { key: 'hotel', label: 'Hotel' },
                 { key: 'wisata', label: 'Wisata' },
               ] as const
             ).map((pill) => (
@@ -246,6 +253,8 @@ export const SearchPage: React.FC = () => {
                 <StayCard
                   id={item.id}
                   type={item.type}
+                  propertyType={item.propertyType}
+                  roomCount={item.roomCount}
                   name={item.name}
                   location={item.location}
                   price={item.price}

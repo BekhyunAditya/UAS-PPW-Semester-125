@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, User, Mail, Lock, Phone } from 'lucide-react';
+import { ArrowLeft, User, Mail, Lock, Phone, Building2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const RegisterPage: React.FC = () => {
   const { register, showToast } = useApp();
   const navigate = useNavigate();
 
+  const [accountType, setAccountType] = useState<'customer' | 'partner'>('customer');
+  const [companyName, setCompanyName] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -20,6 +22,10 @@ export const RegisterPage: React.FC = () => {
       showToast('Lengkapi nama lengkap dan email kamu.', 'error');
       return;
     }
+    if (accountType === 'partner' && !companyName.trim()) {
+      showToast('Masukkan nama perusahaan atau pengelola properti.', 'error');
+      return;
+    }
     if (password.length < 6) {
       showToast('Password minimal 6 karakter.', 'error');
       return;
@@ -30,9 +36,9 @@ export const RegisterPage: React.FC = () => {
     }
     setSubmitting(true);
     try {
-      const ok = await register(name, email, password, phone);
-      if (ok) {
-        navigate('/');
+      const user = await register(name, email, password, phone, accountType, companyName);
+      if (user) {
+        navigate(user.role === 'partner' ? '/partner' : '/');
       }
     } finally {
       setSubmitting(false);
@@ -52,14 +58,54 @@ export const RegisterPage: React.FC = () => {
           </Link>
         </div>
 
-        <div className="space-y-1 mb-5 sm:mb-6">
+        <div className="space-y-1 mb-4">
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">Buat Akun TripStay</h1>
           <p className="text-sm text-[#525252]">
-            Daftar gratis untuk memesan villa dan paket wisata serta memantau status transaksi.
+            Daftar sebagai tamu untuk memesan villa/wisata atau sebagai mitra untuk mengelola properti.
           </p>
         </div>
 
+        <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#F5F2EC] border border-[#DDDDDD] mb-4">
+          <button
+            type="button"
+            onClick={() => setAccountType('customer')}
+            className={`py-2.5 px-3 rounded-lg text-xs font-bold transition-colors ${
+              accountType === 'customer' ? 'bg-[#171717] text-white' : 'text-[#525252] hover:text-[#171717]'
+            }`}
+          >
+            Pelanggan
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccountType('partner')}
+            className={`py-2.5 px-3 rounded-lg text-xs font-bold transition-colors ${
+              accountType === 'partner' ? 'bg-[#171717] text-white' : 'text-[#525252] hover:text-[#171717]'
+            }`}
+          >
+            Mitra Properti
+          </button>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
+          {accountType === 'partner' && (
+            <div>
+              <label htmlFor="reg-company" className="block text-xs font-semibold text-[#171717] mb-1.5">
+                Nama Perusahaan / Usaha Properti
+              </label>
+              <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#949490] bg-[#FAF9F6] focus-within:border-[#171717] focus-within:bg-white">
+                <Building2 className="w-4 h-4 text-[#525252]" aria-hidden="true" />
+                <input
+                  id="reg-company"
+                  type="text"
+                  required
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  placeholder="Contoh: PT Villa Nusantara"
+                  className="w-full bg-transparent text-sm text-[#171717] placeholder:text-[#595959]"
+                />
+              </div>
+            </div>
+          )}
           <div>
             <label htmlFor="reg-name" className="block text-xs font-semibold text-[#171717] mb-1.5">
               Nama Lengkap

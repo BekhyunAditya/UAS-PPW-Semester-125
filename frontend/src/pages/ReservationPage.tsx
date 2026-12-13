@@ -49,10 +49,11 @@ export const ReservationPage: React.FC = () => {
     );
   }
 
-  const itemName = villa ? villa.name : wisata!.name;
+  const selectedRoom = villa?.rooms?.find((r) => r.id === bookingDraft?.roomId) || villa?.rooms?.[0];
+  const itemName = villa ? (selectedRoom && (villa.rooms?.length ?? 0) > 1 ? `${villa.name} (${selectedRoom.name})` : villa.name) : wisata!.name;
   const itemLocation = villa ? villa.location : wisata!.location;
   const itemImage = villa ? villa.image : wisata!.image;
-  const unitPrice = villa ? villa.pricePerNight : wisata!.ticketPrice;
+  const unitPrice = villa ? (selectedRoom?.price ?? villa.pricePerNight) : wisata!.ticketPrice;
   const nights = itemType === 'villa' ? calculateNights(checkIn, checkOut) : 1;
   const subtotal = itemType === 'villa' ? unitPrice * nights : unitPrice * guests;
   const serviceFee = itemType === 'villa' ? 25000 : 10000;
@@ -71,6 +72,7 @@ export const ReservationPage: React.FC = () => {
     setBookingDraft({
       itemType,
       itemId: villa ? villa.id : wisata!.id,
+      roomId: selectedRoom?.id || villa?.defaultRoomId,
       checkIn,
       checkOut: finalOut,
       guests,
@@ -166,7 +168,7 @@ export const ReservationPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() =>
-                      setGuests((g) => Math.min(villa ? villa.maxGuests : 20, g + 1))
+                      setGuests((g) => Math.min(selectedRoom?.capacity || villa?.maxGuests || 20, g + 1))
                     }
                     className="w-11 h-11 rounded-lg bg-white border border-[#949490] flex items-center justify-center hover:border-[#161616]"
                     aria-label="Tambah tamu"

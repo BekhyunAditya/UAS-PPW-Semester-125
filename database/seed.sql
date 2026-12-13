@@ -65,7 +65,7 @@ INSERT INTO `hotels` (`id`, `partner_id`, `slug`, `property_type`, `name`, `desc
 -- 8. HOTEL_PHOTOS
 INSERT INTO `hotel_photos` (`id`, `hotel_id`, `photo_url`, `is_primary`) VALUES
 (1, 1, '/images/villa-sunset.jpg', 1),
-(2, 1, '/images/villa-forest.jpg', 0),
+(2, 1, '/images/villa-sunset-2.jpg', 0),
 (3, 2, '/images/villa-forest.jpg', 1),
 (4, 3, '/images/villa-ocean.jpg', 1),
 (5, 4, '/images/villa-ubud.jpg', 1);

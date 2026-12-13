@@ -64,7 +64,7 @@ export const Navbar: React.FC = () => {
                 {item.label}
               </Link>
             ))}
-            {currentUser?.role === 'admin' && (
+            {(currentUser?.role === 'admin' || currentUser?.role === 'staff') && (
               <Link
                 to="/admin"
                 className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 transition-colors ${
@@ -75,6 +75,19 @@ export const Navbar: React.FC = () => {
               >
                 <ShieldCheck className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
                 Admin
+              </Link>
+            )}
+            {currentUser?.role === 'partner' && (
+              <Link
+                to="/partner"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md border whitespace-nowrap shrink-0 transition-colors ${
+                  location.pathname.startsWith('/partner')
+                    ? 'bg-[#171717] text-white border-[#171717]'
+                    : 'border-[#E5E4DE] text-[#525252] hover:border-[#171717] hover:text-[#171717]'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#D9381E]" aria-hidden="true" />
+                Portal Mitra
               </Link>
             )}
           </nav>
@@ -184,13 +197,22 @@ export const Navbar: React.FC = () => {
                 Riwayat Pemesanan
               </Link>
             )}
-            {currentUser?.role === 'admin' && (
+            {(currentUser?.role === 'admin' || currentUser?.role === 'staff') && (
               <Link
                 to="/admin"
                 onClick={() => setMobileOpen(false)}
                 className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-[#C22D15] hover:bg-[#FDF0EC]"
               >
                 Dashboard Admin
+              </Link>
+            )}
+            {currentUser?.role === 'partner' && (
+              <Link
+                to="/partner"
+                onClick={() => setMobileOpen(false)}
+                className="block px-3 py-2.5 rounded-lg text-sm font-semibold text-[#C22D15] hover:bg-[#FDF0EC]"
+              >
+                Portal Mitra
               </Link>
             )}
             <div className="pt-2 border-t border-[#E5E4DE] flex gap-2">

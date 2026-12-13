@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Partner;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,31 +20,44 @@ class AuthController extends Controller
             'email' => 'required|email|max:150|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:6|confirmed',
+            'account_type' => 'nullable|in:customer,partner',
+            'company_name' => 'required_if:account_type,partner|nullable|string|max:150',
         ]);
 
-        $customerRole = Role::firstOrCreate(['role_name' => 'Customer']);
+        $accountType = ($data['account_type'] ?? 'customer') === 'partner' ? 'partner' : 'customer';
+        $roleModel = Role::firstOrCreate([
+            'role_name' => $accountType === 'partner' ? 'Partner' : 'Customer',
+        ]);
 
-        $user = DB::transaction(function () use ($data, $customerRole) {
+        $user = DB::transaction(function () use ($data, $accountType, $roleModel) {
             $user = new User([
                 'name' => trim($data['name']),
                 'email' => strtolower(trim($data['email'])),
                 'password' => Hash::make($data['password']),
                 'phone' => $data['phone'] ?? null,
             ]);
-            $user->role_id = $customerRole->id;
+            $user->role_id = $roleModel->id;
             $user->status = 'active';
             $user->save();
 
-            Customer::create([
-                'user_id' => $user->id,
-                'full_name' => trim($data['name']),
-                'point_balance' => 0,
-            ]);
+            if ($accountType === 'partner') {
+                Partner::create([
+                    'user_id' => $user->id,
+                    'company_name' => trim((string) $data['company_name']),
+                    'verify_status' => 'pending',
+                ]);
+            } else {
+                Customer::create([
+                    'user_id' => $user->id,
+                    'full_name' => trim($data['name']),
+                    'point_balance' => 0,
+                ]);
+            }
 
             return $user;
         });
 
-        $user->load(['role', 'customer']);
+        $user->load(['role', 'customer', 'partner']);
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([

@@ -2,9 +2,17 @@ import React, { useState } from 'react';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { ConfirmModal, Modal } from '../../components/Modal';
+import { ImagePickerField } from '../../components/ImagePickerField';
+import { INDONESIA_PROVINCES, normalizeProvinceName } from '../../data/indonesiaProvinces';
 import { useApp } from '../../context/AppContext';
 import { Wisata } from '../../types';
 import { formatIDR } from '../../utils/format';
+
+const WISATA_PRESETS = [
+  { label: 'Pantai Dreamland', value: '/images/wisata-dreamland.jpg' },
+  { label: 'Kawah Putih', value: '/images/wisata-kawah.jpg' },
+  { label: 'Taman Budaya', value: '/images/wisata-taman.jpg' },
+];
 
 export const AdminWisataPage: React.FC = () => {
   const { adminWisata: wisataList, isLoading, addWisata, updateWisata, deleteWisata } = useApp();
@@ -40,7 +48,7 @@ export const AdminWisataPage: React.FC = () => {
     setEditing(w);
     setName(w.name);
     setLocation(w.location);
-    setRegion(w.region);
+    setRegion(normalizeProvinceName(w.region));
     setTicketPrice(String(w.ticketPrice));
     setOpenHours(w.openHours);
     setDescription(w.description);
@@ -225,7 +233,7 @@ export const AdminWisataPage: React.FC = () => {
             </div>
             <div>
               <label htmlFor="wis-reg" className="block text-xs font-semibold mb-1 text-[#171717]">
-                Wilayah
+                Provinsi (38 Provinsi)
               </label>
               <select
                 id="wis-reg"
@@ -233,10 +241,11 @@ export const AdminWisataPage: React.FC = () => {
                 onChange={(e) => setRegion(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
               >
-                <option value="Bali">Bali</option>
-                <option value="Jawa Barat">Jawa Barat</option>
-                <option value="DKI Jakarta">DKI Jakarta</option>
-                <option value="Yogyakarta">Yogyakarta</option>
+                {INDONESIA_PROVINCES.map((prov) => (
+                  <option key={prov} value={prov}>
+                    {prov}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -283,21 +292,13 @@ export const AdminWisataPage: React.FC = () => {
             />
           </div>
 
-          <div>
-            <label htmlFor="wis-img" className="block text-xs font-semibold mb-1 text-[#171717]">
-              Foto Destinasi
-            </label>
-            <select
-              id="wis-img"
-              value={image}
-              onChange={(e) => setImage(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#949490] text-sm bg-white"
-            >
-              <option value="/images/wisata-dreamland.jpg">Pantai Dreamland</option>
-              <option value="/images/wisata-kawah.jpg">Kawah Putih</option>
-              <option value="/images/wisata-taman.jpg">Taman Budaya</option>
-            </select>
-          </div>
+          <ImagePickerField
+            label="Foto Sampul Destinasi"
+            value={image}
+            onChange={setImage}
+            presets={WISATA_PRESETS}
+            fallbackSrc="/images/wisata-dreamland.jpg"
+          />
 
           <div>
             <label htmlFor="wis-desc" className="block text-xs font-semibold mb-1 text-[#171717]">

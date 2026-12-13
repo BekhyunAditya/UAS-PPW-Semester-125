@@ -8,6 +8,8 @@ import { formatIDR } from '../utils/format';
 interface StayCardProps {
   id: string;
   type: ItemType;
+  propertyType?: 'villa' | 'hotel';
+  roomCount?: number;
   name: string;
   location: string;
   price: number;
@@ -22,6 +24,8 @@ interface StayCardProps {
 export const StayCard: React.FC<StayCardProps> = ({
   id,
   type,
+  propertyType = 'villa',
+  roomCount = 1,
   name,
   location,
   price,
@@ -75,7 +79,8 @@ export const StayCard: React.FC<StayCardProps> = ({
             </p>
             <h3 className="font-display text-xl font-bold leading-snug">{name}</h3>
             <p className="text-xs text-white/95 mt-1.5 font-medium">
-              Mulai {formatIDR(price)}
+              {type === 'villa' && propertyType === 'hotel' && roomCount > 1 ? 'Mulai ' : ''}
+              {formatIDR(price)}
               <span className="text-white/85">{priceUnit}</span>
             </p>
           </div>
@@ -116,7 +121,7 @@ export const StayCard: React.FC<StayCardProps> = ({
             className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#161616]/90 text-white text-[10px] font-semibold uppercase tracking-wider">
-            {type === 'villa' ? 'Villa' : 'Wisata'}
+            {type === 'wisata' ? 'Wisata' : propertyType === 'hotel' ? 'Hotel' : 'Villa'}
           </span>
         </div>
 
@@ -139,6 +144,7 @@ export const StayCard: React.FC<StayCardProps> = ({
 
           <div className="pt-2 border-t border-[#E5E4DE]/70 flex items-baseline justify-between">
             <p className="text-base font-bold text-[#161616]">
+              {type === 'villa' && propertyType === 'hotel' && roomCount > 1 ? 'Mulai ' : ''}
               {formatIDR(price)}
               <span className="text-xs font-normal text-[#525252]">{priceUnit}</span>
             </p>

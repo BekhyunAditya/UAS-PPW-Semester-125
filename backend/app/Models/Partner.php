@@ -22,4 +22,14 @@ class Partner extends Model
     {
         return $this->hasMany(Hotel::class);
     }
+
+    public function wisataDestinations()
+    {
+        return $this->hasMany(WisataDestination::class);
+    }
+
+    public function commissions()
+    {
+        return $this->hasMany(Commission::class);
+    }
 }
