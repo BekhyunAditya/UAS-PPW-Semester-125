@@ -325,7 +325,7 @@ $homeUserRoleLabel = $homeUser !== null ? $homeRoleLabels[$homeUser['role']] : '
 
     <script src="../../public/js/language.js"></script>
     <?php if ($homeUser !== null): ?>
-        <script src="../../public/js/account-switcher.js"></script>
+        <script src="../../public/js/account-switcher.js?v=20261213-password-switch1"></script>
     <?php endif; ?>
 
 </body>
