@@ -139,7 +139,7 @@ require_once __DIR__ . '/../includes/auth_guard.php';
     </footer>
 
     <script src="../../public/js/language.js"></script>
-    <script src="../../public/js/account-switcher.js"></script>
+    <script src="../../public/js/account-switcher.js?v=20261213-password-switch1"></script>
     <script src="../../public/js/dashboard.js?v=20261211-payment2"></script>
     <script src="../../public/js/session.js"></script>
 </body>
