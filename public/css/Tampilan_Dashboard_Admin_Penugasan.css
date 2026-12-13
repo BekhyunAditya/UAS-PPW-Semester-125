@@ -781,3 +781,21 @@ nav {
         grid-template-columns: 1fr;
     }
 }
+
+/* ── FOOTER (seragam dengan halaman testimoni) ── */
+.footer {
+  background: #30557b; color: #fff; font-family: 'Baloo 2', cursive, sans-serif;
+  min-height: 198px; display: flex; align-items: center; justify-content: center;
+}
+.footer-container { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 20px; }
+.footer-logo img { height: 69px; }
+.footer-nav { display: flex; align-items: center; gap: 92px; flex-wrap: wrap; justify-content: center; }
+.footer-nav a { font-size: 16px; font-weight: 700; color: #fff; text-decoration: none; }
+.footer-nav a:hover { opacity: 0.85; }
+.footer-socials { display: flex; gap: 18px; }
+.footer-socials img { width: 24px; height: 24px; }
+.footer-copyright { display: flex; align-items: center; gap: 3px; font-size: 11px; }
+.footer-copyright img { width: 11px; height: 11px; }
+@media (max-width: 640px) {
+  .footer-nav { gap: 24px; }
+}

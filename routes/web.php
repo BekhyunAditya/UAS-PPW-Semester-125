@@ -66,6 +66,7 @@ $router->get('/booking/ukuran',   [PesananController::class, 'bookingUkuran'],  
 $router->get('/booking/alamat',   [PesananController::class, 'bookingAlamat'],  $pelanggan);
 $router->get('/booking/konfirmasi', [PesananController::class, 'bookingKonfirmasi'], $pelanggan);
 $router->get('/profil',           [BerandaController::class, 'profil'],         $pelanggan);
+$router->get('/testimoni',        [BerandaController::class, 'testimoni'],      $pelanggan);
 
 // Alias lama
 $router->get('/beranda.html',                  [BerandaController::class, 'index'],          $pelanggan);
@@ -78,6 +79,7 @@ $router->get('/booking_besar_rumah.html',      [PesananController::class, 'booki
 $router->get('/booking_alamat.html',           [PesananController::class, 'bookingAlamat'],  $pelanggan);
 $router->get('/booking_konfirmasi.html',       [PesananController::class, 'bookingKonfirmasi'], $pelanggan);
 $router->get('/profile.html',                  [BerandaController::class, 'profil'],         $pelanggan);
+$router->get('/testimoni.html',                [BerandaController::class, 'testimoni'],      $pelanggan);
 
 /* ---------- Admin ---------- */
 $admin = ['auth', 'role:admin'];

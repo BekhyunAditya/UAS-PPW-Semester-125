@@ -46,9 +46,10 @@ class Auth
     {
         session_regenerate_id(true);
         $_SESSION['pengguna'] = [
-            'id'   => (int) $user['id'],
-            'nama' => $user['nama'],
-            'role' => $user['role'],
+            'id'          => (int) $user['id'],
+            'nama'        => $user['nama'],
+            'role'        => $user['role'],
+            'foto_profil' => $user['foto_profil'] ?? null,
         ];
     }
 
@@ -57,6 +58,14 @@ class Auth
     {
         if (isset($_SESSION['pengguna'])) {
             $_SESSION['pengguna']['nama'] = $nama;
+        }
+    }
+
+    /** Menyegarkan foto profil di sesi setelah foto diubah. */
+    public static function perbaruiFoto(?string $foto): void
+    {
+        if (isset($_SESSION['pengguna'])) {
+            $_SESSION['pengguna']['foto_profil'] = $foto;
         }
     }
 

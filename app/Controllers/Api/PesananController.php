@@ -142,6 +142,46 @@ class PesananController extends Controller
         }
     }
 
+    // POST /api/pesanan/{id}/batal — membatalkan pesanan milik pelanggan yang belum ditugaskan
+    public function batal(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->gagal('Pesanan tidak ditemukan', 404);
+            return;
+        }
+
+        $alasan = mb_substr($this->teks('alasan'), 0, 255);
+        try {
+            $hasil = Pesanan::batalkanOlehPelanggan((int) $id, (int) Auth::pengguna()['id'], $alasan);
+            $this->sukses('Pesanan berhasil dibatalkan', $hasil);
+        } catch (\InvalidArgumentException $e) {
+            $this->gagal($e->getMessage(), 403);
+        } catch (\DomainException $e) {
+            $this->gagal($e->getMessage(), 409);
+        } catch (\RuntimeException $e) {
+            $this->gagal($e->getMessage(), 404);
+        }
+    }
+
+    // POST /api/admin/pesanan/{id}/tolak — menolak pembayaran oleh admin
+    public function tolak(string $id): void
+    {
+        if (!ctype_digit($id)) {
+            $this->gagal('Pesanan tidak ditemukan', 404);
+            return;
+        }
+
+        $alasan = mb_substr($this->teks('alasan'), 0, 255);
+        try {
+            $hasil = Pesanan::tolakPembayaran((int) $id, (int) Auth::pengguna()['id'], $alasan);
+            $this->sukses('Pembayaran ditolak dan pesanan dibatalkan', $hasil);
+        } catch (\DomainException $e) {
+            $this->gagal($e->getMessage(), 409);
+        } catch (\RuntimeException $e) {
+            $this->gagal($e->getMessage(), 404);
+        }
+    }
+
     // ------------------------------------------------------------------
 
     /** Membaca satu input sebagai teks (nilai bukan teks dianggap kosong). */

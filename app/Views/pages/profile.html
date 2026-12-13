@@ -125,12 +125,12 @@
         <a href="/layanan" class="nav-item">Layanan</a>
         <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
         <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
-        <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+        <a href="/testimoni" class="nav-item">Testimoni</a>
       </div>
 
       <a href="/profil" class="user-profile d-flex align-items-center text-decoration-none">
         <span class="user-name">{{nama_pengguna}}</span>
-        <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
+        <img id="navAvatar" src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle" style="object-fit:cover;">
       </a>
     </nav>
   </header>
@@ -141,7 +141,7 @@
         <!-- Left Sidebar -->
         <div class="col-md-3">
           <div class="d-flex align-items-center gap-3 mb-3">
-            <img src="/assets/imgEllipse2.png" alt="Foto profil" class="profile-sidebar-avatar rounded-circle">
+            <img id="sidebarAvatar" src="{{foto_profil}}" alt="Foto profil" class="profile-sidebar-avatar rounded-circle">
             <div>
               <div id="sidebarNama" style="font-weight: 700; font-size: 14px; color: #0f172a;">{{nama_pengguna}}</div>
               <div style="font-size: 12px; color: #64748b;">Edit Profil</div>
@@ -200,8 +200,11 @@
 
               <!-- Right Photo -->
               <div class="col-md-4 d-flex flex-column align-items-center pt-4">
-                <img src="/assets/imgEllipse2.png" alt="Profile Photo" class="profile-large-avatar">
-                <button type="button" class="btn-change-photo" disabled title="Segera hadir" style="opacity:.5;cursor:not-allowed">Ganti Foto</button>
+                <img id="profileLargeAvatar" src="{{foto_profil}}" alt="Profile Photo" class="profile-large-avatar border">
+                <input type="file" id="inputFotoProfil" accept="image/jpeg,image/png,image/webp" class="d-none">
+                <button type="button" id="btnGantiFoto" class="btn-change-photo">Ganti Foto</button>
+                <div class="text-muted text-center mt-2" style="font-size: 11px;">JPG, PNG, atau WEBP (maks. 2 MB)</div>
+                <div id="fotoMsg" class="mt-2 text-center" style="font-size: 12px; display: none;" role="status"></div>
               </div>
             </div>
           </div>
@@ -268,27 +271,44 @@
     </div>
   </main>
 
-  <!-- Footer -->
-  <footer class="footer py-5">
-    <div class="container text-center">
-      <div class="footer-logo mb-4">
-        <img src="/assets/imgGroup480959551.png" alt="Kleanly Logo White" height="45">
+  <!-- Modal Detail Status Pesanan -->
+  <div id="modalDetailPesanan" class="d-none" role="dialog" aria-modal="true" aria-labelledby="modalDetailJudul" style="position:fixed;inset:0;z-index:1060;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:16px;">
+    <div class="bg-white rounded-3 shadow-lg" style="width:100%;max-width:560px;max-height:88vh;overflow-y:auto;padding:24px;">
+      <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+        <div>
+          <h3 id="modalDetailJudul" style="font-size:17px;font-weight:700;color:#0f172a;margin:0;">Detail Pesanan</h3>
+          <div id="modalDetailKode" style="font-size:12px;color:#64748b;">-</div>
+        </div>
+        <button type="button" id="btnTutupModalDetail" class="btn-close" aria-label="Tutup"></button>
       </div>
-      <div class="footer-nav d-flex justify-content-center flex-wrap gap-4 mb-4">
+      <div id="modalDetailIsi" style="font-size:13px;color:#334155;">
+        Memuat detail pesanan...
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
         <a href="/beranda">Home</a>
-        <a href="/layanan">Aktivitas</a>
+        <a href="/layanan">Layanan</a>
         <a href="/booking/rumah">Booking</a>
         <a href="/kepegawaian">Kemitraan</a>
-        <a href="/beranda#testimoni">Testimoni</a>
+        <a href="/testimoni">Testimoni</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
       </div>
-      <div class="footer-socials d-flex justify-content-center gap-3 mb-4">
-        <a href="#" aria-label="Facebook"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Facebook" height="24"></a>
-        <a href="#" aria-label="Twitter"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Twitter" height="24"></a>
-        <a href="#" aria-label="Instagram"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram" height="24"></a>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
       </div>
-      <p class="footer-copyright mb-0 opacity-75">
-        &copy; 2026 Ilmu Komputer UNJ. All rights reserved.
-      </p>
     </div>
   </footer>
 

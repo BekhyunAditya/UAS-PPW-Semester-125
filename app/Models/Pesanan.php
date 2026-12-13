@@ -369,17 +369,19 @@ class Pesanan extends Model
     /** Daftar semua pesanan untuk dashboard admin (menunggu pembayaran di atas, lalu terbaru). */
     public static function daftarUntukAdmin(): array
     {
+        $kolomFoto = User::punyaKolomFotoProfil() ? 'u.foto_profil AS foto_pelanggan' : 'NULL AS foto_pelanggan';
         return Database::kueri(
-            'SELECT p.id, p.kode, p.tanggal, p.jam_mulai, p.jam_selesai_estimasi, p.alamat, p.catatan,
+            "SELECT p.id, p.kode, p.tanggal, p.jam_mulai, p.jam_selesai_estimasi, p.alamat, p.catatan,
                     p.total_harga, p.status, p.created_at,
                     l.nama AS layanan_nama, l.jenis_tempat,
                     tk.nama AS tingkat_kotor,
-                    u.nama AS nama_pelanggan, u.no_hp AS no_hp_pelanggan
+                    u.nama AS nama_pelanggan, u.no_hp AS no_hp_pelanggan,
+                    $kolomFoto
                FROM pesanan p
                LEFT JOIN layanan l ON l.id = p.layanan_id
                LEFT JOIN tingkat_kotor tk ON tk.id = p.tingkat_kotor_id
                LEFT JOIN users u ON u.id = p.pelanggan_id
-              ORDER BY (p.status = ?) DESC, p.id DESC',
+              ORDER BY (p.status = ?) DESC, p.id DESC",
             ['menunggu_pembayaran']
         )->fetchAll();
     }
@@ -418,6 +420,81 @@ class Pesanan extends Model
                 'id'     => (int) $p['id'],
                 'kode'   => $p['kode'],
                 'status' => 'dibayar',
+            ];
+        });
+    }
+
+    /** Membatalkan pesanan oleh pelanggan sebelum ditugaskan/dikerjakan. */
+    public static function batalkanOlehPelanggan(int $pesananId, int $pelangganId, string $alasan = ''): array
+    {
+        return Database::transaksi(function () use ($pesananId, $pelangganId, $alasan): array {
+            $p = Database::kueri(
+                'SELECT id, kode, pelanggan_id, status FROM pesanan WHERE id = ? FOR UPDATE',
+                [$pesananId]
+            )->fetch();
+
+            if (!$p) {
+                throw new \RuntimeException('Pesanan tidak ditemukan');
+            }
+            if ((int) $p['pelanggan_id'] !== $pelangganId) {
+                throw new \InvalidArgumentException('Anda tidak memiliki akses ke pesanan ini');
+            }
+            if (!in_array($p['status'], ['menunggu_pembayaran', 'dibayar'], true)) {
+                throw new \DomainException('Pesanan yang sudah ditugaskan atau selesai tidak dapat dibatalkan');
+            }
+
+            Database::kueri('UPDATE pesanan SET status = ? WHERE id = ?', ['dibatalkan', $pesananId]);
+
+            $catatan = $alasan !== '' ? 'Dibatalkan pelanggan: ' . $alasan : 'Dibatalkan oleh pelanggan';
+            Database::kueri(
+                'INSERT INTO riwayat_status (pesanan_id, status_lama, status_baru, diubah_oleh, catatan)
+                 VALUES (?, ?, ?, ?, ?)',
+                [$pesananId, $p['status'], 'dibatalkan', $pelangganId, $catatan]
+            );
+
+            return [
+                'id'     => (int) $p['id'],
+                'kode'   => $p['kode'],
+                'status' => 'dibatalkan',
+            ];
+        });
+    }
+
+    /** Menolak pembayaran oleh admin: status pesanan menjadi dibatalkan dan mencatat pembayaran ditolak. */
+    public static function tolakPembayaran(int $pesananId, int $adminId, string $alasan = ''): array
+    {
+        return Database::transaksi(function () use ($pesananId, $adminId, $alasan): array {
+            $p = Database::kueri(
+                'SELECT id, kode, total_harga, status FROM pesanan WHERE id = ? FOR UPDATE',
+                [$pesananId]
+            )->fetch();
+
+            if (!$p) {
+                throw new \RuntimeException('Pesanan tidak ditemukan');
+            }
+            if ($p['status'] !== 'menunggu_pembayaran') {
+                throw new \DomainException('Pesanan ini tidak lagi menunggu konfirmasi pembayaran');
+            }
+
+            Database::kueri('UPDATE pesanan SET status = ? WHERE id = ?', ['dibatalkan', $pesananId]);
+
+            Database::kueri(
+                'INSERT INTO pembayaran (pesanan_id, jenis, metode, jumlah, status, dikonfirmasi_oleh, dibayar_pada)
+                 VALUES (?, ?, ?, ?, ?, ?, NOW())',
+                [$pesananId, 'penuh', 'qris', (int) round((float) $p['total_harga']), 'ditolak', $adminId]
+            );
+
+            $catatan = $alasan !== '' ? 'Pembayaran ditolak admin: ' . $alasan : 'Pembayaran ditolak oleh admin';
+            Database::kueri(
+                'INSERT INTO riwayat_status (pesanan_id, status_lama, status_baru, diubah_oleh, catatan)
+                 VALUES (?, ?, ?, ?, ?)',
+                [$pesananId, 'menunggu_pembayaran', 'dibatalkan', $adminId, $catatan]
+            );
+
+            return [
+                'id'     => (int) $p['id'],
+                'kode'   => $p['kode'],
+                'status' => 'dibatalkan',
             ];
         });
     }

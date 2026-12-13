@@ -3,30 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="base-url" content="{{base_url}}">
+  <meta name="csrf-token" content="{{csrf_token}}">
   <title>Buat Testimoni - Kleanly</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&family=Mona+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../../../public/css/testimoni.css">
+  <link rel="stylesheet" href="/css/testimoni.css">
+  <link rel="icon" type="image/x-icon" href="/img/Logo_Kleanly.png">
 </head>
 <body>
 
   <!-- Navbar -->
   <header class="navbar-wrapper">
     <nav class="navbar">
-      <a href="main.html" class="logo-link">
-        <img src="../../../public/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
+      <a href="/beranda" class="logo-link">
+        <img src="/assets/imgGroup48095955.svg" alt="Kleanly Logo" class="brand-logo">
       </a>
       <div class="nav-links">
-        <a href="main.html" class="nav-item">Home</a>
-        <a href="Beranda_Layanan.html" class="nav-item">Layanan</a>
-        <a href="Booking_Milih_Rumah.html" class="btn-nav-booking">Booking</a>
-        <a href="kepegawaian.html" class="nav-item">Kepegawaian</a>
-        <a href="testimoni.html" class="nav-item active">Testimoni</a>
+        <a href="/beranda" class="nav-item">Home</a>
+        <a href="/layanan" class="nav-item">Layanan</a>
+        <a href="/booking/rumah" class="btn-nav-booking">Booking</a>
+        <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
+        <a href="/testimoni" class="nav-item active">Testimoni</a>
       </div>
-      <a href="profile.html" class="user-profile">
-        <span class="user-name">user1234</span>
-        <img src="../../../public/assets/imgEllipse2.png" alt="User Profile" class="user-avatar">
+      <a href="/profil" class="user-profile">
+        <span class="user-name">{{nama_pengguna}}</span>
+        <img src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle" style="object-fit:cover;">
       </a>
     </nav>
   </header>
@@ -46,18 +49,32 @@
       <form id="testimoniForm">
         <div class="form-row">
           <div class="form-group">
-            <label for="tNama">Nama</label>
-            <input type="text" id="tNama" placeholder="Contoh: Dagruel Manulo" required>
+            <label for="tPesanan">Pilih Pesanan</label>
+            <select id="tPesanan" required style="width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;">
+              <option value="">Memuat pesanan...</option>
+            </select>
           </div>
+          <div class="form-group">
+            <label for="tRating">Rating</label>
+            <select id="tRating" required style="width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;">
+              <option value="5">★★★★★ (5/5 - Sangat Puas)</option>
+              <option value="4">★★★★☆ (4/5 - Puas)</option>
+              <option value="3">★★★☆☆ (3/5 - Cukup)</option>
+              <option value="2">★★☆☆☆ (2/5 - Kurang)</option>
+              <option value="1">★☆☆☆☆ (1/5 - Kecewa)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
           <div class="form-group">
             <label for="tKota">Kota / Lokasi</label>
             <input type="text" id="tKota" placeholder="Contoh: Jakarta Barat" required>
           </div>
-        </div>
-
-        <div class="form-group">
-          <label for="tJudul">Judul Singkat</label>
-          <input type="text" id="tJudul" placeholder="Contoh: Rumah jadi sangat bersih dan rapi!" required>
+          <div class="form-group">
+            <label for="tJudul">Judul Singkat</label>
+            <input type="text" id="tJudul" placeholder="Contoh: Rumah jadi sangat bersih dan rapi!" required>
+          </div>
         </div>
 
         <div class="form-group">
@@ -66,7 +83,7 @@
         </div>
 
         <div class="form-actions">
-          <button type="submit" class="btn-submit">Kirim Testimoni</button>
+          <button type="submit" class="btn-submit" id="tSubmitBtn">Kirim Testimoni</button>
           <span id="tStatus" class="status-msg"></span>
         </div>
       </form>
@@ -82,27 +99,27 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-logo">
-        <img src="../../../public/assets/imgGroup480959551.png" alt="Kleanly">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
       </div>
       <nav class="footer-nav">
-        <a href="main.html">Home</a>
-        <a href="Beranda_Layanan.html">Aktivitas</a>
-        <a href="Booking_Milih_Rumah.html">Booking</a>
-        <a href="kepegawaian.html">Kemitraan</a>
-        <a href="testimoni.html">Testimoni</a>
+        <a href="/beranda">Home</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/booking/rumah">Booking</a>
+        <a href="/kepegawaian">Kemitraan</a>
+        <a href="/testimoni">Testimoni</a>
       </nav>
       <div class="footer-socials">
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
-        <a href="#"><img src="../../../public/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
       </div>
       <div class="footer-copyright">
-        <img src="../../../public/assets/imgCopyright.svg" alt="Copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
         <span>2026 Ilmu Komputer UNJ All rights reserved</span>
       </div>
     </div>
   </footer>
 
-  <script src="../../../public/js/testimoni.js"></script>
+  <script src="/js/testimoni.js"></script>
 </body>
 </html>

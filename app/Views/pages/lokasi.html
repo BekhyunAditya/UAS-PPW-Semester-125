@@ -25,12 +25,12 @@
         <a href="/layanan" class="nav-item">Layanan</a>
         <a href="/booking/rumah" class="btn-nav-booking">Booking</a>
         <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
-        <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+        <a href="/testimoni" class="nav-item">Testimoni</a>
       </div>
 
       <a href="/profil" class="user-profile" style="text-decoration:none;color:inherit" title="Profil saya">
         <span class="user-name">{{nama_pengguna}}</span>
-        <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar">
+        <img src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle" style="object-fit:cover;">
       </a>
 
       <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
@@ -144,29 +144,20 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-logo">
-        <img src="/assets/imgGroup480959551.png" alt="Kleanly Footer Logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
       </div>
-
       <nav class="footer-nav">
         <a href="/beranda">Home</a>
-        <a href="/layanan">Aktivitas</a>
+        <a href="/layanan">Layanan</a>
         <a href="/booking/rumah">Booking</a>
         <a href="/kepegawaian">Kemitraan</a>
-        <a href="/beranda#testimoni">Testimoni</a>
+        <a href="/testimoni">Testimoni</a>
       </nav>
-
       <div class="footer-socials">
-        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-          <img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook">
-        </a>
-        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
-          <img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter">
-        </a>
-        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
-          <img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram">
-        </a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
       </div>
-
       <div class="footer-copyright">
         <img src="/assets/imgCopyright.svg" alt="Copyright">
         <span>2026 Ilmu Komputer UNJ All rights reserved</span>

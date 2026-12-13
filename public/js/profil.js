@@ -2,9 +2,10 @@
  * profil.js — halaman Profil:
  *   - Tab switching: Profil, Alamat, Ganti Password, Riwayat
  *   - Profil: GET & POST /api/profil
+ *   - Foto Profil: POST /api/profil/foto
  *   - Alamat: POST /api/profil/alamat
  *   - Password: POST /api/profil/password
- *   - Riwayat: GET /api/riwayat (render dinamis, tidak hardcoded)
+ *   - Riwayat: GET /api/riwayat, GET /api/pesanan/{id} (modal detail & timeline), POST /api/pesanan/{id}/batal
  */
 (function () {
     'use strict';
@@ -21,10 +22,25 @@
     function tampilKe(el, teks, sukses) {
         if (!el) return;
         el.textContent = teks;
-        el.className = 'ms-3 ' + (sukses ? 'text-success' : 'text-danger');
-        el.style.display = 'inline';
+        var baseCls = el.id === 'fotoMsg' ? 'mt-2 text-center ' : 'ms-3 ';
+        el.className = baseCls + (sukses ? 'text-success' : 'text-danger');
+        el.style.display = el.id === 'fotoMsg' ? 'block' : 'inline';
         clearTimeout(timer);
         if (sukses) { timer = setTimeout(function () { el.style.display = 'none'; }, 2500); }
+    }
+
+    function urlFoto(fotoPath) {
+        if (!fotoPath) return BASE + '/img/default-avatar.svg';
+        if (String(fotoPath).indexOf('http') === 0) return fotoPath;
+        return BASE + fotoPath;
+    }
+
+    function perbaruiAvatar(fotoPath) {
+        var src = urlFoto(fotoPath);
+        ['navAvatar', 'sidebarAvatar', 'profileLargeAvatar'].forEach(function (id) {
+            var img = document.getElementById(id);
+            if (img) img.src = src;
+        });
     }
 
     function isi(data) {
@@ -32,6 +48,7 @@
         document.getElementById('profileHp').value = data.no_hp || '';
         document.getElementById('profileEmail').textContent = data.email || '';
         document.getElementById('sidebarNama').textContent = data.nama || '';
+        perbaruiAvatar(data.foto_profil || null);
         var alamatEl = document.getElementById('alamatInput');
         if (alamatEl && data.alamat) { alamatEl.value = data.alamat; }
         var sandi = document.getElementById('infoMasuk');
@@ -85,6 +102,53 @@
             isi(r.b.data);
         })
         .catch(function () { tampilKe(pesan, 'Tidak dapat terhubung ke server.', false); });
+
+    // 2b. Upload Foto Profil
+    var btnGantiFoto = document.getElementById('btnGantiFoto');
+    var inputFotoProfil = document.getElementById('inputFotoProfil');
+    var fotoMsg = document.getElementById('fotoMsg');
+    if (btnGantiFoto && inputFotoProfil) {
+        btnGantiFoto.addEventListener('click', function () {
+            inputFotoProfil.click();
+        });
+        inputFotoProfil.addEventListener('change', function () {
+            var file = inputFotoProfil.files && inputFotoProfil.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                tampilKe(fotoMsg, 'Ukuran foto maksimal 2 MB.', false);
+                inputFotoProfil.value = '';
+                return;
+            }
+            var fd = new FormData();
+            fd.append('foto', file);
+            btnGantiFoto.disabled = true;
+            btnGantiFoto.textContent = 'Mengunggah...';
+            fetch(BASE + '/api/profil/foto', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-Token': CSRF },
+                credentials: 'same-origin',
+                body: fd
+            })
+                .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+                .then(function (r) {
+                    btnGantiFoto.disabled = false;
+                    btnGantiFoto.textContent = 'Ganti Foto';
+                    inputFotoProfil.value = '';
+                    if (r.ok && r.b.data) {
+                        isi(r.b.data);
+                        tampilKe(fotoMsg, 'Foto profil diperbarui!', true);
+                        return;
+                    }
+                    tampilKe(fotoMsg, (r.b && r.b.message) || 'Gagal mengunggah foto.', false);
+                })
+                .catch(function () {
+                    btnGantiFoto.disabled = false;
+                    btnGantiFoto.textContent = 'Ganti Foto';
+                    inputFotoProfil.value = '';
+                    tampilKe(fotoMsg, 'Tidak dapat terhubung ke server.', false);
+                });
+        });
+    }
 
     // 3. Simpan Profil
     form.addEventListener('submit', function (ev) {
@@ -195,6 +259,13 @@
         return map[status] || status || '-';
     }
 
+    function kelasBadgeStatus(status) {
+        if (status === 'menunggu_pembayaran') return 'bg-warning-subtle text-warning-emphasis';
+        if (status === 'dibatalkan') return 'bg-danger-subtle text-danger-emphasis';
+        if (status === 'selesai') return 'bg-success-subtle text-success-emphasis';
+        return 'bg-info-subtle text-info-emphasis';
+    }
+
     function renderRiwayat(items) {
         var list = document.getElementById('riwayatList');
         if (!list) return;
@@ -210,29 +281,45 @@
                 jadwal += ' (' + escapeHtml(String(item.jam_mulai).slice(0, 5)) + ')';
             }
             var belumBayar = item.status === 'menunggu_pembayaran';
-            var badgeClass = belumBayar ? 'bg-warning-subtle text-warning-emphasis' : 'bg-success-subtle text-success-emphasis';
-            var isiKartu =
-                '<div style="min-width: 170px; font-size: 13px; line-height: 1.6; border-right: 1px solid #cbd5e1; padding-right: 16px;">' +
-                  (item.kode ? '<div style="font-size: 12px; color: #64748b;">' + escapeHtml(item.kode) + '</div>' : '') +
-                  '<div>Tipe Lokasi <strong>' + escapeHtml(item.tipe_lokasi || '-') + '</strong></div>' +
-                  '<div>Ukuran <strong>' + escapeHtml(item.ukuran || '-') + '</strong></div>' +
-                  '<div>Tingkat Kotor <strong>' + escapeHtml(item.tingkat_kotor || '-') + '</strong></div>' +
-                '</div>' +
-                '<div style="min-width: 130px; font-size: 14px; font-weight: 700; border-right: 1px solid #cbd5e1; padding-right: 16px; text-align: center;">' +
-                  '<div>' + formatRupiah(item.total_harga || item.harga) + '</div>' +
-                  '<div class="mt-1"><span class="badge ' + badgeClass + ' fw-semibold" style="font-size: 11px;">' + escapeHtml(labelStatus(item.status)) + '</span></div>' +
-                  (belumBayar ? '<div class="mt-1" style="font-size: 11px; font-weight: 600; color: #2563eb;">Klik untuk bayar QRIS &rarr;</div>' : '') +
-                '</div>' +
-                '<div style="font-size: 13px; color: #334155; flex: 1; min-width: 180px;">' +
-                  '<div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Jadwal: ' + jadwal + '</div>' +
-                  escapeHtml(item.alamat || '-') +
-                '</div>';
+            var bisaBatal = item.status === 'menunggu_pembayaran' || item.status === 'dibayar';
+            var sudahSelesai = item.status === 'selesai';
+            var badgeClass = kelasBadgeStatus(item.status);
+            var borderClass = belumBayar ? 'border-warning' : '';
 
+            var aksiHtml = '<div class="d-flex flex-wrap gap-2 mt-2">';
+            aksiHtml += '<button type="button" class="btn btn-sm btn-outline-secondary" data-detail-id="' + escapeHtml(item.id) + '">Detail Status</button>';
             if (belumBayar && item.id) {
-                var href = BASE + '/booking/konfirmasi?pesanan=' + encodeURIComponent(item.id);
-                return '<a href="' + escapeHtml(href) + '" class="d-flex flex-wrap align-items-center bg-white rounded-3 p-3 shadow-sm border border-warning text-decoration-none text-reset" style="gap: 16px; cursor: pointer;">' + isiKartu + '</a>';
+                var hrefBayar = BASE + '/booking/konfirmasi?pesanan=' + encodeURIComponent(item.id);
+                aksiHtml += '<a href="' + escapeHtml(hrefBayar) + '" class="btn btn-sm btn-primary">Bayar QRIS</a>';
             }
-            return '<div class="d-flex flex-wrap align-items-center bg-white rounded-3 p-3 shadow-sm border" style="gap: 16px;">' + isiKartu + '</div>';
+            if (bisaBatal && item.id) {
+                aksiHtml += '<button type="button" class="btn btn-sm btn-outline-danger" data-batal-id="' + escapeHtml(item.id) + '" data-kode="' + escapeHtml(item.kode || '') + '">Batalkan</button>';
+            }
+            if (sudahSelesai && item.id) {
+                var hrefUlasan = BASE + '/testimoni?pesanan=' + encodeURIComponent(item.id);
+                aksiHtml += '<a href="' + escapeHtml(hrefUlasan) + '" class="btn btn-sm btn-success">Beri Ulasan</a>';
+            }
+            aksiHtml += '</div>';
+
+            return (
+                '<div class="d-flex flex-wrap align-items-center bg-white rounded-3 p-3 shadow-sm border ' + borderClass + '" style="gap: 16px;">' +
+                  '<div style="min-width: 170px; font-size: 13px; line-height: 1.6; border-right: 1px solid #cbd5e1; padding-right: 16px;">' +
+                    (item.kode ? '<div style="font-size: 12px; color: #64748b;">' + escapeHtml(item.kode) + '</div>' : '') +
+                    '<div>Tipe Lokasi <strong>' + escapeHtml(item.tipe_lokasi || '-') + '</strong></div>' +
+                    '<div>Ukuran <strong>' + escapeHtml(item.ukuran || '-') + '</strong></div>' +
+                    '<div>Tingkat Kotor <strong>' + escapeHtml(item.tingkat_kotor || '-') + '</strong></div>' +
+                  '</div>' +
+                  '<div style="min-width: 140px; font-size: 14px; font-weight: 700; border-right: 1px solid #cbd5e1; padding-right: 16px; text-align: center;">' +
+                    '<div>' + formatRupiah(item.total_harga || item.harga) + '</div>' +
+                    '<div class="mt-1"><span class="badge ' + badgeClass + ' fw-semibold" style="font-size: 11px;">' + escapeHtml(labelStatus(item.status)) + '</span></div>' +
+                  '</div>' +
+                  '<div style="font-size: 13px; color: #334155; flex: 1; min-width: 200px;">' +
+                    '<div style="font-size: 12px; color: #64748b; margin-bottom: 4px;">Jadwal: ' + jadwal + '</div>' +
+                    '<div>' + escapeHtml(item.alamat || '-') + '</div>' +
+                    aksiHtml +
+                  '</div>' +
+                '</div>'
+            );
         }).join('');
     }
 
@@ -249,5 +336,128 @@
             .catch(function () {
                 list.innerHTML = '<div class="text-danger" style="font-size: 13px;">Tidak dapat terhubung ke server.</div>';
             });
+    }
+
+    // 7. Modal Detail & Linimasa Status + Pembatalan Pesanan
+    var modalDetail = document.getElementById('modalDetailPesanan');
+    var modalKode = document.getElementById('modalDetailKode');
+    var modalIsi = document.getElementById('modalDetailIsi');
+    var btnTutupModal = document.getElementById('btnTutupModalDetail');
+
+    function tutupModalDetail() {
+        if (modalDetail) modalDetail.classList.add('d-none');
+    }
+
+    if (btnTutupModal) {
+        btnTutupModal.addEventListener('click', tutupModalDetail);
+    }
+    if (modalDetail) {
+        modalDetail.addEventListener('click', function (ev) {
+            if (ev.target === modalDetail) tutupModalDetail();
+        });
+    }
+    document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && modalDetail && !modalDetail.classList.contains('d-none')) {
+            tutupModalDetail();
+        }
+    });
+
+    function bukaDetailPesanan(id) {
+        if (!modalDetail || !modalIsi) return;
+        modalKode.textContent = 'Memuat...';
+        modalIsi.innerHTML = '<div class="text-muted">Mengambil detail dan linimasa status...</div>';
+        modalDetail.classList.remove('d-none');
+
+        fetch(BASE + '/api/pesanan/' + encodeURIComponent(id), {
+            headers: { 'Accept': 'application/json' },
+            credentials: 'same-origin'
+        })
+            .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+            .then(function (res) {
+                if (!res.ok || !res.b.data) {
+                    modalKode.textContent = '-';
+                    modalIsi.innerHTML = '<div class="text-danger">' + escapeHtml((res.b && res.b.message) || 'Gagal memuat detail pesanan.') + '</div>';
+                    return;
+                }
+                var d = res.b.data;
+                modalKode.textContent = (d.kode || '-') + ' • ' + labelStatus(d.status);
+
+                var jadwal = (d.tanggal || '-') + (d.jam_mulai ? ' (' + String(d.jam_mulai).slice(0, 5) + (d.jam_selesai_estimasi ? ' - ' + String(d.jam_selesai_estimasi).slice(0, 5) : '') + ')' : '');
+                var html =
+                    '<div class="mb-3 p-3 rounded-2 bg-light border">' +
+                      '<div><strong>Layanan:</strong> ' + escapeHtml(d.layanan_nama || d.jenis_tempat || '-') + '</div>' +
+                      '<div><strong>Tingkat Kotor:</strong> ' + escapeHtml(d.tingkat_kotor_nama || '-') + '</div>' +
+                      '<div><strong>Jadwal:</strong> ' + escapeHtml(jadwal) + '</div>' +
+                      '<div><strong>Total:</strong> ' + escapeHtml(formatRupiah(d.total_harga)) + '</div>' +
+                      '<div><strong>Alamat:</strong> ' + escapeHtml(d.alamat || '-') + '</div>' +
+                    '</div>' +
+                    '<div style="font-weight:700;color:#0f172a;margin-bottom:10px;">Linimasa Status</div>';
+
+                var riwayat = Array.isArray(d.riwayat) ? d.riwayat : [];
+                if (!riwayat.length) {
+                    html += '<div class="text-muted">Belum ada catatan perubahan status.</div>';
+                } else {
+                    html += '<div class="d-flex flex-column gap-2">';
+                    riwayat.forEach(function (rw) {
+                        html +=
+                            '<div class="p-2 border-start border-3 border-primary bg-light rounded-end">' +
+                              '<div class="d-flex justify-content-between align-items-center">' +
+                                '<strong style="color:#0f172a;">' + escapeHtml(labelStatus(rw.status_baru)) + '</strong>' +
+                                '<span style="font-size:11px;color:#64748b;">' + escapeHtml(rw.created_at || '') + '</span>' +
+                              '</div>' +
+                              (rw.catatan ? '<div style="font-size:12px;color:#475569;margin-top:2px;">' + escapeHtml(rw.catatan) + '</div>' : '') +
+                            '</div>';
+                    });
+                    html += '</div>';
+                }
+                modalIsi.innerHTML = html;
+            })
+            .catch(function () {
+                modalKode.textContent = '-';
+                modalIsi.innerHTML = '<div class="text-danger">Tidak dapat terhubung ke server.</div>';
+            });
+    }
+
+    var riwayatList = document.getElementById('riwayatList');
+    if (riwayatList) {
+        riwayatList.addEventListener('click', function (ev) {
+            var detailBtn = ev.target.closest('[data-detail-id]');
+            if (detailBtn) {
+                bukaDetailPesanan(detailBtn.getAttribute('data-detail-id'));
+                return;
+            }
+
+            var batalBtn = ev.target.closest('[data-batal-id]');
+            if (batalBtn) {
+                var id = batalBtn.getAttribute('data-batal-id');
+                var kode = batalBtn.getAttribute('data-kode') || ('#' + id);
+                var alasan = window.prompt('Batalkan pesanan ' + kode + '?\nTuliskan alasan pembatalan (opsional):', '');
+                if (alasan === null) return;
+
+                batalBtn.disabled = true;
+                batalBtn.textContent = 'Membatalkan...';
+                fetch(BASE + '/api/pesanan/' + encodeURIComponent(id) + '/batal', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-Token': CSRF },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ alasan: alasan.trim() })
+                })
+                    .then(function (r) { return r.json().then(function (b) { return { ok: r.ok, b: b }; }); })
+                    .then(function (res) {
+                        if (res.ok) {
+                            loadRiwayat();
+                            return;
+                        }
+                        batalBtn.disabled = false;
+                        batalBtn.textContent = 'Batalkan';
+                        alert((res.b && res.b.message) || 'Gagal membatalkan pesanan.');
+                    })
+                    .catch(function () {
+                        batalBtn.disabled = false;
+                        batalBtn.textContent = 'Batalkan';
+                        alert('Tidak dapat terhubung ke server.');
+                    });
+            }
+        });
     }
 })();
