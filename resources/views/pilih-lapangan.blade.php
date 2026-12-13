@@ -14,7 +14,7 @@
 </head>
 
 <body>
-
+    @include('component.loading')
     <div class="site-card site-card--full-chrome">
         @include('partials.navbar', ['activeMenu' => 'lapangan'])
 
@@ -184,6 +184,17 @@
     });
 
     loadLapangan(1);
+        document.addEventListener("DOMContentLoaded", function () {
+        const loader = document.getElementById("page-loader");
+
+        if (!loader) return;
+
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                loader.classList.add("hide");
+            }, 2000);
+        });
+    });
     </script>
 </body>
 

@@ -14,6 +14,7 @@
 </head>
 
 <body>
+    @include('component.loading')
 
     <div class="site-card site-card--full-chrome">
         @include('partials.navbar', ['activeMenu' => 'beranda'])
@@ -110,6 +111,20 @@
         <img src="{{ asset('images/logo-2.jpeg') }}" alt="Maskot MainYuk!">
         <p>Main lebih seru bersama MainYuk!</p>
     </footer>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const loader = document.getElementById("page-loader");
+
+        if (!loader) return;
+
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                loader.classList.add("hide");
+            }, 2000);
+        });
+    });
+    </script>
 
 </body>
 
