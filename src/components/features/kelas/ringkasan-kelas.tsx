@@ -120,7 +120,7 @@ export function RingkasanKelas({
             </span>
           </div>
           <Link className="kelas-tautan-kecil" href={`/classes/${kelas.id}/progress`}>
-            Papan progress
+            Semua tugas
           </Link>
         </div>
 

@@ -161,7 +161,7 @@ export function RangkaKelas({
                 {kelas.jumlahJadwal} jadwal mingguan · {kelas.jumlahTugas} tugas tercatat
               </p>
               <Link className="kelas-progres-mini__tautan" href={`/classes/${kelas.id}/progress`}>
-                Buka papan progress
+                Buka daftar tugas
               </Link>
             </div>
           </div>
