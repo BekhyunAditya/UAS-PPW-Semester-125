@@ -25,12 +25,12 @@
                 <a href="/layanan" class="nav-item active">Layanan</a>
                 <a href="/booking/rumah" class="btn-nav-booking text-decoration-none">Booking</a>
                 <a href="/kepegawaian" class="nav-item">Kepegawaian</a>
-                <a href="/beranda#testimoni" class="nav-item">Testimoni</a>
+                <a href="/testimoni" class="nav-item">Testimoni</a>
             </div>
 
             <a href="{{base_url}}/profil" class="user-profile d-flex align-items-center text-decoration-none">
                 <span class="user-name">{{nama_pengguna}}</span>
-                <img src="/assets/imgEllipse2.png" alt="User Profile" class="user-avatar rounded-circle">
+                <img src="{{foto_profil}}" alt="User Profile" class="user-avatar rounded-circle">
             </a>
 
             <!-- Mobile Menu Toggle Button -->
@@ -110,23 +110,29 @@
         </div>
     </section>
 
-    <footer class="footer-layanan py-3">
-        <div class="logo-footer">
-            <img src="/img/Logo_Kleanly.png">
-        </div>
-        <ul class="foot-links">
-            <li><a href="/beranda">Beranda</a></li>
-            <li><a href="/layanan">Layanan</a></li>
-            <li><a href="/kepegawaian">Kepegawaian</a></li>
-            <li><a href="/beranda#testimoni">Testimoni</a></li>
-        </ul>
-        <div class="foot-logos">
-            <img src="/img/Facebook.png">
-            <img src="/img/X.png">
-            <img src="/img/Google.png">
-        </div>
-        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved </p>
-    </footer>
+    <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="/beranda">Home</a>
+        <a href="/layanan">Layanan</a>
+        <a href="/booking/rumah">Booking</a>
+        <a href="/kepegawaian">Kemitraan</a>
+        <a href="/testimoni">Testimoni</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
 
     <script src="/js/booking.js"></script>
     <script>

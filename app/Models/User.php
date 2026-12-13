@@ -52,6 +52,26 @@ class User extends Model
         return true;
     }
 
+    /** True jika tabel users sudah memiliki kolom foto_profil. */
+    public static function punyaKolomFotoProfil(): bool
+    {
+        static $ada = null;
+        if ($ada === null) {
+            $ada = (bool) Database::kueri("SHOW COLUMNS FROM users LIKE 'foto_profil'")->fetch();
+        }
+        return $ada;
+    }
+
+    /** Memperbarui path foto profil pengguna di DB jika kolom tersedia. */
+    public static function perbaruiFoto(int $id, ?string $path): bool
+    {
+        if (!self::punyaKolomFotoProfil()) {
+            return false;
+        }
+        Database::kueri('UPDATE users SET foto_profil = ? WHERE id = ?', [$path, $id]);
+        return true;
+    }
+
     /** Mengubah password pengguna. */
     public static function perbaruiPassword(int $id, string $passwordBaru): void
     {

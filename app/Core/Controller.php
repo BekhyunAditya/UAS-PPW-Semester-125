@@ -58,13 +58,19 @@ abstract class Controller
         }
 
         $pengguna = Auth::pengguna();
+        $base = Request::basePath();
+        $foto = $pengguna['foto_profil'] ?? null;
+        $fotoRel = ($foto !== null && $foto !== '') ? $foto : '/img/default-avatar.svg';
+        $fotoUrl = (strpos($fotoRel, 'http') === 0) ? $fotoRel : ($base . $fotoRel);
+
         return str_replace(
-            ['{{nama_pengguna}}', '{{csrf_token}}', '{{base_url}}', '{{google_client_id}}'],
+            ['{{nama_pengguna}}', '{{csrf_token}}', '{{base_url}}', '{{google_client_id}}', '{{foto_profil}}'],
             [
                 e($pengguna['nama'] ?? ''),
                 e(Auth::tokenCsrf()),
-                e(Request::basePath()),
+                e($base),
                 e(config('google_client_id', '')),
+                e($fotoUrl),
             ],
             $html
         );

@@ -61,28 +61,38 @@
     </section>
     <section class="daftar-pesanan">
         <h1 class="DP-H">Daftar Pesanan</h1>
+        <div id="filterPesananBar" class="d-flex flex-wrap justify-content-center gap-2 mb-4 px-3">
+            <button type="button" class="btn btn-sm btn-primary filter-pesanan-btn" data-filter="semua">Semua (<span data-count="semua">0</span>)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary filter-pesanan-btn" data-filter="menunggu">Menunggu Konfirmasi (<span data-count="menunggu">0</span>)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary filter-pesanan-btn" data-filter="terkonfirmasi">Sudah Dikonfirmasi (<span data-count="terkonfirmasi">0</span>)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary filter-pesanan-btn" data-filter="dibatalkan">Dibatalkan (<span data-count="dibatalkan">0</span>)</button>
+        </div>
         <div id="daftarPesananList">
             <p style="text-align:center;padding:24px;color:#475569;">Memuat daftar pesanan...</p>
         </div>
     </section>
-    <footer class="footer-layanan py-3">
-        <div class="logo-footer">
-            <img src="/img/Logo_Kleanly.png">
-            
-        </div>
-        <ul class="foot-links">
-            <li> <a href="#">Karyawan</a></li>
-            <li> <a href="#">Penugasan</a></li>
-            <li> <a href="#">Pesanan</a></li>
-            <li> <a href="#">Gudang</a></li>
-        </ul>
-        <div class="foot-logos">
-            <img src="/img/Facebook.png">
-            <img src="/img/X.png">
-            <img src="/img/Google.png">
-        </div>
-        <p style="color: white;">2026 Ilmu Komputer UNJ All rights reserved  </p>
-    </footer>
+    <footer class="footer">
+    <div class="footer-container">
+      <div class="footer-logo">
+        <img src="/assets/imgGroup480959551.png" alt="Kleanly">
+      </div>
+      <nav class="footer-nav">
+        <a href="/admin/karyawan">Karyawan</a>
+        <a href="/admin/penugasan">Penugasan</a>
+        <a href="/admin/pesanan">Pesanan</a>
+        <a href="/admin/gudang">Gudang</a>
+      </nav>
+      <div class="footer-socials">
+        <a href="#"><img src="/assets/imgStyleOriginalRoundTrue.svg" alt="Facebook"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalRoundFalse.svg" alt="Twitter"></a>
+        <a href="#"><img src="/assets/imgStyleOriginalSquaredFalse.svg" alt="Instagram"></a>
+      </div>
+      <div class="footer-copyright">
+        <img src="/assets/imgCopyright.svg" alt="Copyright">
+        <span>2026 Ilmu Komputer UNJ All rights reserved</span>
+      </div>
+    </div>
+  </footer>
 
     <script src="/js/sesi.js"></script>
     <script src="/js/admin_pesanan.js"></script>

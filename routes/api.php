@@ -12,6 +12,7 @@ use App\Controllers\Api\PesananController;
 use App\Controllers\Api\LayananController;
 use App\Controllers\Api\AuthController;
 use App\Controllers\Api\ProfilController;
+use App\Controllers\Api\TestimoniController;
 
 /** @var \App\Core\Router $router */
 
@@ -29,6 +30,7 @@ $router->get('/api/profil',           [ProfilController::class, 'show'],     ['a
 $router->post('/api/profil',          [ProfilController::class, 'update'],   ['auth', 'csrf']);
 $router->post('/api/profil/alamat',   [ProfilController::class, 'alamat'],   ['auth', 'csrf']);
 $router->post('/api/profil/password', [ProfilController::class, 'password'], ['auth', 'csrf']);
+$router->post('/api/profil/foto',     [ProfilController::class, 'foto'],     ['auth', 'csrf']);
 
 // Layanan (baca: publik)
 $router->get('/api/layanan',        [LayananController::class, 'index']);
@@ -38,11 +40,13 @@ $router->get('/api/layanan/{id}',   [LayananController::class, 'show']);
 $router->get('/api/riwayat',           [PesananController::class, 'riwayat'],  ['auth']);
 $router->post('/api/pesanan/estimasi', [PesananController::class, 'estimasi'], ['auth']);
 $router->post('/api/pesanan',          [PesananController::class, 'store'],    ['auth', 'role:pelanggan', 'csrf']);
-$router->get('/api/pesanan/{id}',      [PesananController::class, 'show'],     ['auth']);
+$router->get('/api/pesanan/{id}',       [PesananController::class, 'show'],     ['auth']);
+$router->post('/api/pesanan/{id}/batal', [PesananController::class, 'batal'],   ['auth', 'role:pelanggan', 'csrf']);
 
 // Admin: daftar pesanan & konfirmasi pembayaran
 $router->get('/api/admin/pesanan',                  [PesananController::class, 'adminIndex'], ['auth', 'role:admin']);
 $router->post('/api/admin/pesanan/{id}/konfirmasi', [PesananController::class, 'konfirmasi'], ['auth', 'role:admin', 'csrf']);
+$router->post('/api/admin/pesanan/{id}/tolak',      [PesananController::class, 'tolak'],      ['auth', 'role:admin', 'csrf']);
 
 // Admin: penugasan, gudang, karyawan & gaji
 $router->get('/api/admin/penugasan',                    [AdminController::class, 'penugasanIndex'],    ['auth', 'role:admin']);
@@ -61,3 +65,7 @@ $router->post('/api/admin/gudang/bahan/{id}/hapus',     [AdminController::class,
 $router->post('/api/admin/gudang/alat',                 [AdminController::class, 'gudangAlatStore'],   ['auth', 'role:admin', 'csrf']);
 $router->post('/api/admin/gudang/alat/{id}/status',     [AdminController::class, 'gudangAlatStatus'],  ['auth', 'role:admin', 'csrf']);
 $router->post('/api/admin/gudang/alat/{id}/hapus',      [AdminController::class, 'gudangAlatDelete'],  ['auth', 'role:admin', 'csrf']);
+
+// Testimoni (tabel ulasan)
+$router->get('/api/testimoni',  [TestimoniController::class, 'index'], ['auth']);
+$router->post('/api/testimoni', [TestimoniController::class, 'store'], ['auth', 'role:pelanggan', 'csrf']);

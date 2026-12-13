@@ -108,4 +108,81 @@ document.addEventListener('DOMContentLoaded', () => {
       );
     });
   });
+
+  // 7. Muat hingga 3 testimoni terbaru dari database ke bagian #testimoni di Home
+  const homeTestimoniGrid = document.getElementById('homeTestimoniGrid');
+  if (homeTestimoniGrid) {
+    const metaBase = document.querySelector('meta[name="base-url"]');
+    const baseUrl = (metaBase ? metaBase.getAttribute('content') : '').replace(/\/$/, '');
+
+    const escHtml = (t) => {
+      const d = document.createElement('div');
+      d.textContent = t ?? '';
+      return d.innerHTML;
+    };
+
+    const parseUlasan = (komentar) => {
+      const lines = String(komentar || '').trim().split('\n');
+      const header = lines[0] || 'Ulasan Pelanggan';
+      const pesan = lines.slice(1).join(' ').trim() || header;
+      const m = header.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      return {
+        judul: m ? m[1] : header,
+        kota: m ? m[2] : '',
+        pesan
+      };
+    };
+
+    fetch(`${baseUrl}/api/testimoni`, { credentials: 'same-origin' })
+      .then(r => r.json().catch(() => ({})))
+      .then(json => {
+        const items = (json && json.success && json.data && Array.isArray(json.data.items))
+          ? json.data.items.slice(0, 3)
+          : [];
+
+        if (!items.length) {
+          homeTestimoniGrid.innerHTML = `
+            <div class="col-lg-6 text-center">
+              <div class="review-card h-100 d-flex flex-column align-items-center justify-content-center py-4">
+                <p class="review-body mb-3">Belum ada ulasan pelanggan. Jadilah yang pertama membagikan pengalaman Anda!</p>
+                <a href="${baseUrl}/testimoni" class="btn-nav-booking text-decoration-none">Tulis Testimoni</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        homeTestimoniGrid.innerHTML = items.map(item => {
+          const parsed = parseUlasan(item.komentar);
+          const r = Math.max(1, Math.min(5, Number(item.rating) || 5));
+          const stars = '★'.repeat(r) + '☆'.repeat(5 - r);
+          const lokasi = parsed.kota || item.layanan_nama || 'Pelanggan Kleanly';
+          return `
+            <div class="col-lg-4 col-md-6">
+              <div class="review-card h-100 d-flex flex-column">
+                <div class="quote-icon mb-3 d-flex justify-content-between align-items-center">
+                  <img src="${baseUrl}/assets/imgBxsQuoteAltLeft.svg" alt="Quote">
+                  <span style="color:#f59e0b;font-size:15px;letter-spacing:1px;">${stars}</span>
+                </div>
+                <h4 class="review-headline mb-2">${escHtml(parsed.judul)}</h4>
+                <p class="review-body flex-grow-1 mb-4">${escHtml(parsed.pesan)}</p>
+                <div class="reviewer-meta d-flex align-items-center gap-3">
+                  <img src="${baseUrl}/assets/imgUnsplashWNoLnJo7TS8.png" alt="${escHtml(item.nama_pelanggan || 'Pelanggan')}" class="reviewer-avatar rounded-circle">
+                  <div class="reviewer-info">
+                    <h5 class="reviewer-name mb-0">${escHtml(item.nama_pelanggan || 'Pelanggan')}</h5>
+                    <span class="reviewer-location">${escHtml(lokasi)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      })
+      .catch(() => {
+        homeTestimoniGrid.innerHTML = `
+          <div class="col-12 text-center text-muted py-3">Gagal memuat testimoni pelanggan.</div>
+        `;
+      });
+  }
+
 });
