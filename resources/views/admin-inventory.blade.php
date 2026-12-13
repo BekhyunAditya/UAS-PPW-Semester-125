@@ -34,7 +34,7 @@
             <div class="user-dropdown">
                 <button type="button" class="dropdown-btn" onclick="this.parentElement.classList.toggle('open')">
                     <span class="user-avatar">N</span>
-                    <span>Nazwa Ismi Z.</span>
+                    <span>Admin Florist</span>
                     <span class="material-symbols-outlined arrow-down">keyboard_arrow_down</span>
                 </button>
                 <div class="dropdown-menu">

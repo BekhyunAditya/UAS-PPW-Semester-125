@@ -393,7 +393,7 @@
                 <div id="lacakProductList"></div>
 
                 <div class="progress-header">
-                    <h4 class="modal-section-title" style="margin:0;">Progress pesanan</h4>
+                    <h4 class="modal-section-title" style="margin:0;">Progres pesanan</h4>
                     <span class="progress-percent" id="lacakProgressText">60%</span>
                 </div>
                 <div class="progress-track">
@@ -499,7 +499,7 @@
 
                 <div class="modal-footer-actions">
                     <button type="button" class="btn-outline-pink" id="btnSwitchToDetail">Lihat Detail Transaksi</button>
-                    <a href="https://wa.me/6281234567890" target="_blank" class="btn-solid-pink" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Chat Penjual</a>
+                    <a href="https://wa.me/6281234567890" target="_blank" class="btn-solid-pink" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Hubungi Penjual</a>
                 </div>
             </div>
         </div>
