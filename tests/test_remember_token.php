@@ -5,8 +5,7 @@ declare(strict_types=1);
 // C:\\php\\php.exe tests/test_remember_token.php
 
 require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../app/models/UserModel.php';
-require_once __DIR__ . '/../app/models/RememberTokenModel.php';
+require_once __DIR__ . '/../app/includes/remember_auth.php';
 
 $userModel = new UserModel($pdo);
 $tokens = new RememberTokenModel($pdo);
@@ -25,6 +24,55 @@ try {
         throw new RuntimeException('Remember token hash does not match.');
     }
     echo "[PASS] Remember token is stored as a hash." . PHP_EOL;
+
+    // Existing PHP sessions must not remain authenticated after their user
+    // record has been removed from SQLite (for example, after a full reset).
+    $previousSession = $_SESSION ?? [];
+    $hadRememberCookie = array_key_exists(PETRIDE_REMEMBER_COOKIE, $_COOKIE);
+    $previousRememberCookie = $_COOKIE[PETRIDE_REMEMBER_COOKIE] ?? null;
+    try {
+        unset($_COOKIE[PETRIDE_REMEMBER_COOKIE]);
+        $_SESSION = [
+            'user' => [
+                'id_user' => $userId,
+                'nama' => 'Stale Name',
+                'email' => 'stale@example.test',
+                'role' => 'customer',
+            ],
+        ];
+
+        if (!petRideRestoreRememberedSession($userModel, $tokens)) {
+            throw new RuntimeException('An existing session for a valid account was rejected.');
+        }
+        if (($_SESSION['user']['email'] ?? '') !== $email) {
+            throw new RuntimeException('The session profile was not refreshed from the database.');
+        }
+        echo "[PASS] Existing sessions are checked against the current database account." . PHP_EOL;
+
+        $_SESSION = [
+            'user' => [
+                'id_user' => PHP_INT_MAX,
+                'nama' => 'Deleted Account',
+                'email' => 'deleted@example.test',
+                'role' => 'customer',
+            ],
+        ];
+
+        if (petRideRestoreRememberedSession($userModel, $tokens)) {
+            throw new RuntimeException('A session for a deleted account was accepted.');
+        }
+        if (isset($_SESSION['user'])) {
+            throw new RuntimeException('A deleted account remained in the PHP session.');
+        }
+        echo "[PASS] Sessions for deleted accounts are invalidated." . PHP_EOL;
+    } finally {
+        $_SESSION = $previousSession;
+        if ($hadRememberCookie) {
+            $_COOKIE[PETRIDE_REMEMBER_COOKIE] = $previousRememberCookie;
+        } else {
+            unset($_COOKIE[PETRIDE_REMEMBER_COOKIE]);
+        }
+    }
 
     $newValidator = bin2hex(random_bytes(32));
     $newExpiry = gmdate('Y-m-d H:i:s', time() + 30 * 86400);
