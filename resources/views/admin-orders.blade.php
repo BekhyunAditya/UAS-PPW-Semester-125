@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Orders Florist - Florea</title>
     <link rel="icon" type="image/png" href="{{ asset('images/Florea-logo.png') }}">
 
@@ -24,114 +25,7 @@
     @include('admin-sidebar')
 
     @php
-        $statusTabs = [
-            ['key' => 'all', 'label' => 'Semua'],
-            ['key' => 'accepted', 'label' => 'Diterima'],
-            ['key' => 'arranging', 'label' => 'Dirangkai'],
-            ['key' => 'preparing', 'label' => 'Sedang disiapkan'],
-            ['key' => 'completed', 'label' => 'Selesai!'],
-        ];
-
-        $orders = [
-            [
-                'id' => '#ORD-145',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Pink Roses Bouquet',
-                'total' => 350000,
-                'date' => '14 Des',
-                'schedule' => 'Dikirim hari ini',
-                'status' => 'preparing',
-                'status_label' => 'Sedang disiapkan',
-                'card_msg' => 'Selamat ulang tahun! Semoga sehat dan bahagia selalu.',
-                'img' => 'scarlet romance.png',
-            ],
-            [
-                'id' => '#ORD-144',
-                'customer' => 'Nazwa I.',
-                'items' => '1× White Lily Bundle',
-                'total' => 275000,
-                'date' => '13 Des',
-                'schedule' => 'Selesai diantar 13 Des',
-                'status' => 'completed',
-                'status_label' => 'Selesai!',
-                'card_msg' => 'Lekas sembuh ya, semangat!',
-                'img' => 'meadow fresh.png',
-            ],
-            [
-                'id' => '#ORD-143',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Sunflower Joy',
-                'total' => 220000,
-                'date' => '12 Des',
-                'schedule' => 'Dikirim besok, 10.00 WIB',
-                'status' => 'arranging',
-                'status_label' => 'Dirangkai',
-                'card_msg' => 'Happy Graduation! Sukses selalu ke depannya.',
-                'img' => 'golden sunshine.png',
-            ],
-            [
-                'id' => '#ORD-142',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Tulip Garden Mix',
-                'total' => 310000,
-                'date' => '11 Des',
-                'schedule' => 'Dikirim 15 Des, 14.00 WIB',
-                'status' => 'accepted',
-                'status_label' => 'Diterima',
-                'card_msg' => '-',
-                'img' => 'sweet spring.png',
-            ],
-            [
-                'id' => '#ORD-141',
-                'customer' => 'Nazwa I.',
-                'items' => "1× Baby's Breath Vase",
-                'total' => 190000,
-                'date' => '10 Des',
-                'schedule' => 'Dikirim hari ini',
-                'status' => 'preparing',
-                'status_label' => 'Sedang disiapkan',
-                'card_msg' => 'Terima kasih banyak atas bantuannya!',
-                'img' => 'fairy floss.png',
-            ],
-            [
-                'id' => '#ORD-140',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Red Rose Dozen',
-                'total' => 450000,
-                'date' => '9 Des',
-                'schedule' => 'Selesai diantar 9 Des',
-                'status' => 'completed',
-                'status_label' => 'Selesai!',
-                'card_msg' => 'Happy Anniversary!',
-                'img' => 'scarlet romance.png',
-            ],
-            [
-                'id' => '#ORD-139',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Lavender Bundle',
-                'total' => 180000,
-                'date' => '8 Des',
-                'schedule' => 'Dikirim besok, 13.00 WIB',
-                'status' => 'arranging',
-                'status_label' => 'Dirangkai',
-                'card_msg' => 'Semoga harimu menyenangkan.',
-                'img' => null,
-            ],
-            [
-                'id' => '#ORD-138',
-                'customer' => 'Nazwa I.',
-                'items' => '1× Peony Blush Box',
-                'total' => 520000,
-                'date' => '7 Des',
-                'schedule' => 'Dikirim 16 Des, 09.00 WIB',
-                'status' => 'accepted',
-                'status_label' => 'Diterima',
-                'card_msg' => 'Untuk Ibu tersayang.',
-                'img' => 'blushing peony.png',
-            ],
-        ];
-
-        $firstOrder = $orders[0];
+        $firstOrder = $orders->first();
     @endphp
 
     <main class="admin-main">
@@ -193,31 +87,33 @@
                                 <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody id="ordersTableBody">
-                            @foreach ($orders as $index => $order)
-                                <tr
-                                    class="{{ $index === 0 ? 'selected' : '' }}"
-                                    data-index="{{ $index }}"
-                                    data-id="{{ $order['id'] }}"
-                                    data-customer="{{ $order['customer'] }}"
-                                    data-items="{{ $order['items'] }}"
-                                    data-total="Rp{{ number_format($order['total'], 0, ',', '.') }}"
-                                    data-schedule="{{ $order['schedule'] }}"
-                                    data-status="{{ $order['status'] }}"
-                                    data-card-msg="{{ $order['card_msg'] }}"
-                                    data-img="{{ $order['img'] ? asset('images/' . $order['img']) : '' }}"
-                                >
-                                    <td class="col-id">{{ $order['id'] }}</td>
-                                    <td>{{ $order['customer'] }}</td>
-                                    <td class="col-items">{{ $order['items'] }}</td>
-                                    <td>Rp{{ number_format($order['total'], 0, ',', '.') }}</td>
-                                    <td>{{ $order['date'] }}</td>
-                                    <td class="col-status">
-                                        <span class="order-status-pill {{ $order['status'] }}">{{ $order['status_label'] }}</span>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
+                            <tbody id="ordersTableBody">
+                                @foreach ($orders as $index => $order)
+                                    <tr
+                                        class="{{ $index === 0 ? 'selected' : '' }}"
+                                        data-index="{{ $index }}"
+                                        data-id="{{ $order['id'] }}"
+                                        data-customer="{{ $order['customer'] }}"
+                                        data-items="{{ $order['items'] }}"
+                                        data-total="Rp{{ number_format($order['total'], 0, ',', '.') }}"
+                                        data-schedule="{{ $order['schedule'] }}"
+                                        data-status="{{ $order['status'] }}"
+                                        data-card-msg="{{ $order['card_msg'] }}"
+                                        data-img="{{ $order['img'] ? asset('images/' . $order['img']) : '' }}"
+                                    >
+                                        <td class="col-id">{{ $order['id'] }}</td>
+                                        <td>{{ $order['customer'] }}</td>
+                                        <td class="col-items">{{ $order['items'] }}</td>
+                                        <td>Rp{{ number_format($order['total'], 0, ',', '.') }}</td>
+                                        <td>{{ $order['date'] }}</td>
+                                        <td class="col-status">
+                                            <span class="order-status-pill {{ $order['status'] }}">
+                                                {{ $order['status_label'] }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
                     </table>
                 </div>
 
@@ -229,27 +125,56 @@
 
             {{-- Kolom Kanan: Detail Pesanan Aktif --}}
             <aside class="order-detail-card" id="orderDetailCard" data-active-index="0">
-                <h2 class="detail-order-id" id="detailOrderId">Detail {{ $firstOrder['id'] }}</h2>
-                <p class="detail-meta" id="detailOrderMeta">{{ $firstOrder['customer'] }} · {{ $firstOrder['schedule'] }}</p>
+                @if ($firstOrder)
+                    <h2 class="detail-order-id" id="detailOrderId">
+                        Detail {{ $firstOrder['id'] }}
+                    </h2>
 
-                <div class="detail-image-box" id="detailImageBox">
-                    @if ($firstOrder['img'])
-                        <img src="{{ asset('images/' . $firstOrder['img']) }}" alt="{{ $firstOrder['items'] }}" id="detailOrderImg">
-                    @else
-                        <div class="detail-img-placeholder" id="detailImgPlaceholder">
-                            <span class="material-symbols-outlined">local_florist</span>
-                        </div>
-                    @endif
-                </div>
+                    <p class="detail-meta" id="detailOrderMeta">
+                        {{ $firstOrder['customer'] }} · {{ $firstOrder['schedule'] }}
+                    </p>
 
-                <div class="detail-item-info">
-                    <p class="detail-items-text" id="detailItemsText">{{ $firstOrder['items'] }}</p>
-                    <strong class="detail-total-text" id="detailTotalText">Rp{{ number_format($firstOrder['total'], 0, ',', '.') }}</strong>
-                </div>
+                    <div class="detail-image-box" id="detailImageBox">
+                        @if ($firstOrder['img'])
+                            <img
+                                src="{{ asset('images/' . $firstOrder['img']) }}"
+                                alt="{{ $firstOrder['items'] }}"
+                                id="detailOrderImg"
+                            >
+                        @else
+                            <div class="detail-img-placeholder" id="detailImgPlaceholder">
+                                <span class="material-symbols-outlined">local_florist</span>
+                            </div>
+                        @endif
+                    </div>
 
-                <p class="detail-card-msg" id="detailCardMsg">Pesan kartu: {{ $firstOrder['card_msg'] }}</p>
+                    <div class="detail-item-info">
+                        <p class="detail-items-text" id="detailItemsText">
+                            {{ $firstOrder['items'] }}
+                        </p>
 
-                <button type="button" class="btn-update-status" id="openStatusModalBtn">Update status</button>
+                        <strong class="detail-total-text" id="detailTotalText">
+                            Rp{{ number_format($firstOrder['total'], 0, ',', '.') }}
+                        </strong>
+                    </div>
+
+                    <p class="detail-card-msg" id="detailCardMsg">
+                        Pesan kartu: {{ $firstOrder['card_msg'] }}
+                    </p>
+
+                    <button type="button" class="btn-update-status" id="openStatusModalBtn">
+                        Update status
+                    </button>
+                @else
+                    <h2 class="detail-order-id" id="detailOrderId">Belum ada pesanan</h2>
+                    <p class="detail-meta" id="detailOrderMeta">
+                        Pesanan dari pelanggan akan muncul di sini.
+                    </p>
+
+                    <button type="button" class="btn-update-status" id="openStatusModalBtn" disabled>
+                        Update status
+                    </button>
+                @endif
             </aside>
         </div>
     </main>
@@ -272,12 +197,12 @@
 
                 <div class="form-group">
                     <label for="modalOrderStatus">Status Pesanan</label>
-                    <select id="modalOrderStatus">
-                        <option value="accepted">Diterima</option>
-                        <option value="arranging">Dirangkai</option>
-                        <option value="preparing">Sedang disiapkan</option>
-                        <option value="completed">Selesai!</option>
-                    </select>
+                        <select id="modalOrderStatus">
+                            <option value="accepted">Pesanan dikonfirmasi</option>
+                            <option value="arranging">Dirangkai</option>
+                            <option value="ready">Siap diambil</option>
+                            <option value="completed">Selesai</option>
+                        </select>
                 </div>
 
                 <div class="admin-modal-actions">

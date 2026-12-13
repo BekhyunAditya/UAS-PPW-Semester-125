@@ -164,6 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const noEl = document.getElementById('lacakNoPesanan');
         const tglEl = document.getElementById('lacakTglBeli');
+
         if (noEl) noEl.textContent = data.id_order;
         if (tglEl) tglEl.textContent = data.date;
 
@@ -173,10 +174,71 @@ document.addEventListener('DOMContentLoaded', () => {
             el.textContent = data.short_date;
         });
 
+        // Status pesanan dari database
+        const status = (data.status || 'diterima').toLowerCase();
+
+        const statusSteps = {
+            diterima: 1,
+            accepted: 1,
+            arranging: 2,
+            ready: 3,
+            completed: 4,
+            selesai: 4
+        };
+
+        const currentStep = statusSteps[status] || 1;
+        const progress = currentStep * 25;
+
+        // Progress bar
+        const progressText = document.getElementById('lacakProgressText');
+        const progressBar = document.getElementById('lacakProgressBar');
+
+        if (progressText) progressText.textContent = `${progress}%`;
+        if (progressBar) progressBar.style.width = `${progress}%`;
+
+        // Badge status utama
+        const statusBadge = document.getElementById('lacakStatusBadge');
+
+        const statusLabels = {
+            diterima: 'Pesanan dikonfirmasi',
+            accepted: 'Pesanan dikonfirmasi',
+            arranging: 'Dirangkai',
+            ready: 'Siap diambil',
+            completed: 'Selesai',
+            selesai: 'Selesai'
+        };
+
+        if (statusBadge) {
+            statusBadge.textContent = statusLabels[status] || 'Sedang berlangsung';
+            statusBadge.className = `status-badge ${
+                currentStep === 4 ? 'badge-success' : 'badge-warning'
+            }`;
+        }
+
+        // Update timeline
+        const timelineItems = document.querySelectorAll('#modalLacak .timeline-item');
+
+        timelineItems.forEach((item, index) => {
+            const step = index + 1;
+            const badge = item.querySelector('.timeline-content + .status-badge');
+
+            if (badge) {
+                if (step < currentStep) {
+                    badge.textContent = 'Selesai';
+                    badge.className = 'status-badge badge-success';
+                } else if (step === currentStep) {
+                    badge.textContent = 'Saat ini';
+                    badge.className = 'status-badge badge-warning';
+                } else {
+                    badge.textContent = 'Menunggu';
+                    badge.className = 'status-badge badge-warning';
+                }
+            }
+        });
+
         modalDetail?.classList.remove('show');
         modalLacak?.classList.add('show');
     }
-
     // Klik tombol "Lihat Detail Transaksi" / "Lacak Pesanan" pada card order
     document.querySelector('.order-list')?.addEventListener('click', (e) => {
         const detailBtn = e.target.closest('.btn-open-detail');

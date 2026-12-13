@@ -12,6 +12,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\CustomOptionsController;
+use App\Http\Controllers\OrdersController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -101,9 +102,11 @@ Route::middleware('admin')->group(function () {
     ->name('admin-pricing.bulk-update');
 
 
-    Route::get('/admin-orders', function () {
-        return view('admin-orders');
-    })->name('admin-orders');
+    Route::get('/admin-orders', [OrdersController::class, 'index'])
+        ->name('admin-orders');
+
+    Route::patch('/admin-orders/{id}/status', [OrdersController::class, 'updateStatus'])
+        ->name('admin-orders.update-status');
 
     Route::get('/admin-statistics', function () {
         return view('admin-statistics');

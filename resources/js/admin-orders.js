@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', () => {
     const searchInput = document.getElementById('orderSearchInput');
     const filterPills = document.querySelectorAll('#orderStatusPills .filter-pill');
@@ -15,19 +16,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusModalOverlay = document.getElementById('statusModalOverlay');
     const modalOrderId = document.getElementById('modalOrderId');
     const modalOrderStatus = document.getElementById('modalOrderStatus');
+    const updateStatusForm = document.getElementById('updateStatusForm');
+    const saveButton = updateStatusForm.querySelector('[type="submit"]');
 
-    const statusLabelMap = {
-        accepted: 'Accepted',
-        arranging: 'Arranging',
-        preparing: 'Preparing',
-        completed: 'Completed',
+    const statusLabels = {
+        accepted: 'Pesanan dikonfirmasi',
+        arranging: 'Dirangkai',
+        ready: 'Siap diambil',
+        completed: 'Selesai',
     };
 
     let activeStatusFilter = 'all';
 
     function selectOrderRow(row) {
         if (!row) return;
-        tableBody.querySelectorAll('tr').forEach((tr) => tr.classList.remove('selected'));
+
+        tableBody.querySelectorAll('tr').forEach((tr) => {
+            tr.classList.remove('selected');
+        });
+
         row.classList.add('selected');
 
         detailCard.dataset.activeIndex = row.dataset.index;
@@ -38,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
         detailCardMsg.textContent = `Pesan kartu: ${row.dataset.cardMsg}`;
 
         const imgUrl = row.dataset.img;
+
         if (imgUrl) {
             detailImageBox.innerHTML = `<img src="${imgUrl}" alt="${row.dataset.items}">`;
         } else {
@@ -55,13 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
         let visibleCount = 0;
 
         rows.forEach((row) => {
-            const idText = row.dataset.id.toLowerCase();
-            const customerText = row.dataset.customer.toLowerCase();
-            const itemsText = row.dataset.items.toLowerCase();
-            const status = row.dataset.status;
+            const matchSearch =
+                row.dataset.id.toLowerCase().includes(keyword) ||
+                row.dataset.customer.toLowerCase().includes(keyword) ||
+                row.dataset.items.toLowerCase().includes(keyword);
 
-            const matchSearch = idText.includes(keyword) || customerText.includes(keyword) || itemsText.includes(keyword);
-            const matchStatus = activeStatusFilter === 'all' || status === activeStatusFilter;
+            const matchStatus =
+                activeStatusFilter === 'all' ||
+                row.dataset.status === activeStatusFilter;
 
             if (matchSearch && matchStatus) {
                 row.style.display = '';
@@ -80,53 +89,105 @@ document.addEventListener('DOMContentLoaded', () => {
         pill.addEventListener('click', () => {
             filterPills.forEach((p) => p.classList.remove('active'));
             pill.classList.add('active');
+
             activeStatusFilter = pill.dataset.status;
             filterOrders();
         });
     });
 
-    // Klik baris pesanan untuk menampilkan detail di panel kanan
     tableBody.addEventListener('click', (e) => {
         const row = e.target.closest('tr');
         if (row) selectOrderRow(row);
     });
 
-    // Buka modal Update status
-    document.getElementById('openStatusModalBtn').addEventListener('click', () => {
-        const activeIndex = detailCard.dataset.activeIndex;
-        const activeRow = tableBody.querySelector(`tr[data-index="${activeIndex}"]`);
-        if (!activeRow) return;
+    const openModalBtn = document.getElementById('openStatusModalBtn');
 
-        modalOrderId.value = activeRow.dataset.id;
-        modalOrderStatus.value = activeRow.dataset.status;
-        statusModalOverlay.classList.add('open');
-    });
+    if (openModalBtn) {
+        openModalBtn.addEventListener('click', () => {
+            const activeRow = tableBody.querySelector('tr.selected');
+
+            if (!activeRow) return;
+
+            modalOrderId.value = activeRow.dataset.id;
+            modalOrderStatus.value = activeRow.dataset.status;
+
+            statusModalOverlay.classList.add('open');
+        });
+    }
 
     function closeStatusModal() {
         statusModalOverlay.classList.remove('open');
     }
 
-    document.getElementById('closeStatusModalBtn').addEventListener('click', closeStatusModal);
-    document.getElementById('cancelStatusModalBtn').addEventListener('click', closeStatusModal);
+    document.getElementById('closeStatusModalBtn')
+        .addEventListener('click', closeStatusModal);
+
+    document.getElementById('cancelStatusModalBtn')
+        .addEventListener('click', closeStatusModal);
+
     statusModalOverlay.addEventListener('click', (e) => {
-        if (e.target === statusModalOverlay) closeStatusModal();
+        if (e.target === statusModalOverlay) {
+            closeStatusModal();
+        }
     });
 
-    // Simpan perubahan status
-    document.getElementById('updateStatusForm').addEventListener('submit', (e) => {
+    // Simpan perubahan status ke database
+    updateStatusForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+
         const activeIndex = detailCard.dataset.activeIndex;
-        const activeRow = tableBody.querySelector(`tr[data-index="${activeIndex}"]`);
+        const activeRow = tableBody.querySelector(
+            `tr[data-index="${activeIndex}"]`
+        );
+
+        if (!activeRow) return;
+
         const newStatus = modalOrderStatus.value;
+        const orderId = activeRow.dataset.id.replace(/^#/, '');
 
-        if (activeRow) {
-            activeRow.dataset.status = newStatus;
-            const pill = activeRow.querySelector('.order-status-pill');
-            pill.className = `order-status-pill ${newStatus}`;
-            pill.textContent = statusLabelMap[newStatus];
+        saveButton.disabled = true;
+        saveButton.textContent = 'Menyimpan...';
+
+        try {
+            const response = await fetch(
+                `/admin-orders/${encodeURIComponent(orderId)}/status`,
+                {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector(
+                            'meta[name="csrf-token"]'
+                        ).content,
+                    },
+                    body: JSON.stringify({
+                        status: newStatus,
+                    }),
+                }
+            );
+
+            const data = await response.json();
+            
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Gagal memperbarui status pesanan.');
+            }
+
+            // Perbarui data baris setelah database berhasil diubah
+            activeRow.dataset.status = data.status;
+
+            const statusPill = activeRow.querySelector('.order-status-pill');
+            statusPill.className = `order-status-pill ${data.status}`;
+            statusPill.textContent = data.status_label;
+
             filterOrders();
-        }
+            closeStatusModal();
 
-        closeStatusModal();
+        } catch (error) {
+            alert(error.message || 'Terjadi kesalahan saat menyimpan status.');
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = 'Simpan Status';
+        }
     });
 });
