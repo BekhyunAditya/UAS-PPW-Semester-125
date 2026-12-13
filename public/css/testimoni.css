@@ -1,0 +1,120 @@
+/* Testimoni Page — Simple, clean CSS */
+
+:root {
+  --blue: #30557b;
+  --cyan: #69d7ff;
+  --btn-dark: #2e6477;
+  --teal: #4a9bb9;
+  --yellow: #f8ff69;
+  --bg-blue: #eaf9ff;
+  --dark: #04080f;
+  --font: 'Mona Sans', system-ui, sans-serif;
+  --font-footer: 'Baloo 2', cursive, sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font); color: var(--dark); background: #fff; }
+a { text-decoration: none; color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* ── NAVBAR ── */
+.navbar-wrapper {
+  position: sticky; top: 0; z-index: 100;
+  background: #fff;
+  box-shadow: 0 4px 35px 6px rgba(0, 0, 0, 0.13);
+  border-radius: 0 0 10px 10px;
+}
+.navbar {
+  max-width: 1622px; height: 75px; margin: 0 auto; padding: 0 43px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand-logo { height: 55px; }
+.nav-links { display: flex; align-items: center; gap: 3.5rem; }
+.nav-item { font-size: 18px; color: #000; }
+.nav-item:hover, .nav-item.active { color: var(--teal); font-weight: 700; }
+.btn-nav-booking {
+  background: var(--yellow); color: #000;
+  font-size: 18px; font-weight: 700; padding: 8px 32px; border-radius: 17px;
+}
+.user-profile { display: flex; align-items: center; gap: 14px; }
+.user-name { font-size: 15px; }
+.user-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; }
+
+/* ── HERO ── */
+.hero-testimoni {
+  background: linear-gradient(270deg, #69d7ff 57%, #468faa 100%);
+  padding: 56px 24px;
+  text-align: center;
+  color: #fff;
+}
+.hero-inner h1 { font-size: 40px; font-weight: 800; margin-bottom: 10px; }
+.hero-inner .highlight { color: var(--yellow); }
+.hero-inner p { font-size: 17px; opacity: 0.95; }
+
+/* ── MAIN ── */
+.testimoni-main { max-width: 960px; margin: 48px auto 80px; padding: 0 24px; }
+
+.form-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgba(112, 138, 148, 0.16);
+  margin-bottom: 48px;
+}
+.form-card h2 { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-group label { font-size: 14px; font-weight: 600; color: #334155; }
+.form-group input,
+.form-group textarea {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+}
+.form-group input:focus,
+.form-group textarea:focus { outline: 2px solid var(--cyan); border-color: transparent; }
+
+.form-actions { display: flex; align-items: center; gap: 16px; }
+.btn-submit {
+  background: var(--teal); color: #fff;
+  font-family: inherit; font-size: 15px; font-weight: 700;
+  padding: 12px 28px; border: none; border-radius: 12px; cursor: pointer;
+}
+.btn-submit:hover { opacity: 0.9; }
+.status-msg { font-size: 14px; font-weight: 600; color: #16a34a; }
+
+.list-section h3 { font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+.testimoni-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.testimoni-card {
+  background: var(--bg-blue);
+  border-radius: 12px;
+  padding: 22px;
+}
+.testimoni-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.testimoni-card p { font-size: 14px; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+.testimoni-author { font-size: 13px; font-weight: 700; color: var(--blue); }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--blue); color: #fff; font-family: var(--font-footer);
+  min-height: 198px; display: flex; align-items: center; justify-content: center;
+}
+.footer-container { display: flex; flex-direction: column; align-items: center; gap: 13px; padding: 20px; }
+.footer-logo img { height: 69px; }
+.footer-nav { display: flex; align-items: center; gap: 92px; flex-wrap: wrap; justify-content: center; }
+.footer-nav a { font-size: 16px; font-weight: 700; color: #fff; }
+.footer-socials { display: flex; gap: 18px; }
+.footer-socials img { width: 24px; height: 24px; }
+.footer-copyright { display: flex; align-items: center; gap: 3px; font-size: 11px; }
+.footer-copyright img { width: 11px; height: 11px; }
+
+@media (max-width: 768px) {
+  .form-row, .testimoni-grid { grid-template-columns: 1fr; }
+  .nav-links { gap: 1.2rem; font-size: 14px; }
+  .user-name { display: none; }
+  .footer-nav { gap: 24px; }
+}
