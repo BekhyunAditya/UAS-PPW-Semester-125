@@ -44,9 +44,11 @@ class AuthController {
         $_SESSION['user'] = [
             'id' => (int)$user['ID_USER'],
             'nama' => $user['NAMA_USER'],
-            'email' => $user['EMAIL_USER']
+            'email' => $user['EMAIL_USER'],
+            'role' => $user['ROLE_USER'] ?? 'anggota'
         ];
-        echo 'Login berhasil. Selamat datang, ' . htmlspecialchars($user['NAMA_USER']);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['success' => true, 'message' => 'Login berhasil.', 'user' => $_SESSION['user']]);
     }
 
     public function logout(): void {
