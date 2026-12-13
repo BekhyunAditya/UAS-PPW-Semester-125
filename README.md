@@ -114,9 +114,7 @@ cd kuyfokus
 **2. Pasang dependensi PHP**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
 ```
 
 **3. Salin file konfigurasi**
@@ -133,7 +131,7 @@ cp .env.example .env
 
 **4. Buat database dan atur koneksi**
 
-Jalankan Apache dan MySQL dari XAMPP Control Panel. Buka `http://localhost/phpmyadmin`, lalu buat database baru bernama `kuyfokus` (collation `utf8mb4_unicode_ci`). Setelah itu ubah bagian database di `.env`:
+Jalankan **Apache** dan **MySQL** dari XAMPP Control Panel. Buka `http://localhost/phpmyadmin`, lalu buat database baru bernama `kuyfokus` (collation `utf8mb4_unicode_ci`). Setelah itu ubah bagian database di file `.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -148,7 +146,9 @@ DB_PASSWORD=
 
 **5. Buat application key**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan key:generate
+```
 
 **6. Buat tabel dan isi data demo**
 
