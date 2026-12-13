@@ -1,5 +1,5 @@
 .pembayaran-main {
-    background-color: #FDE8EF; 
+    background-color: #FDE8EF;
     padding: 48px 80px 80px;
     min-height: calc(100vh - 160px);
     color: #1E1436;
@@ -27,10 +27,11 @@
     font-size: 14px;
 }
 
+/* LAYOUT KIRI DAN KANAN */
 .pembayaran-grid {
     display: grid;
-    grid-template-columns: 1.55fr 1fr;
-    gap: 32px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
     align-items: start;
 }
 
@@ -41,10 +42,8 @@
     gap: 24px;
 }
 
-/* Sticky kolom kanan saat scroll di desktop */
-.pembayaran-right {
-    position: sticky;
-    top: 96px;
+.pembayaran-left > .card-box {
+    min-height: 400px;
 }
 
 .card-box {
@@ -72,6 +71,7 @@
     margin: 16px 0;
 }
 
+/* DETAIL PESANAN */
 .detail-item {
     display: flex;
     align-items: center;
@@ -112,129 +112,7 @@
     color: #D91B5B;
 }
 
-.payment-group {
-    margin-bottom: 24px;
-}
-
-.payment-group:last-child {
-    margin-bottom: 0;
-}
-
-.payment-group-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 14px;
-    color: #1E1436;
-    margin-bottom: 12px;
-}
-
-.payment-group-title .material-symbols-outlined {
-    font-size: 20px;
-    color: #1E1436;
-}
-
-.payment-options {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-}
-
-.payment-option {
-    cursor: pointer;
-    position: relative;
-}
-
-.payment-option input[type="radio"] {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.option-card {
-    position: relative;
-    height: 68px;
-    border: 1.5px solid #E4D9F7;
-    border-radius: 12px;
-    background-color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px;
-    transition: all 0.2s ease;
-}
-
-.option-card:hover {
-    border-color: #F48FB1;
-}
-
-.option-card img {
-    max-width: 80%;
-    max-height: 44px;
-    object-fit: contain;
-}
-
-.option-card img.logo-gopay {
-    width: 110px !important;
-    max-width: 95% !important;
-    max-height: 60px !important;
-    transform: scale(1.01) !important;
-}
-
-.option-card img.logo-spay {
-    max-height: 34px !important;
-}
-
-.vector-method {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    color: #1E1436;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.vector-method .material-symbols-outlined {
-    font-size: 24px;
-    color: #D91B5B;
-}
-
-.check-badge {
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background-color: #D91B5B;
-    color: #FFFFFF;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(217, 27, 91, 0.35);
-}
-
-.check-badge .material-symbols-outlined {
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.payment-option input[type="radio"]:checked + .option-card {
-    border: 2px solid #D91B5B;
-    background-color: #FFF9FB;
-}
-
-.payment-option input[type="radio"]:checked + .option-card .check-badge {
-    display: flex;
-}
-
-.payment-option input[type="radio"]:focus-visible + .option-card {
-    outline: 2px solid #3C5BDA;
-}
-
+/* RINGKASAN PESANAN */
 .summary-list {
     display: flex;
     flex-direction: column;
@@ -279,6 +157,7 @@
     color: #D91B5B;
 }
 
+/* PROMO */
 .promo-title {
     display: flex;
     align-items: center;
@@ -343,6 +222,7 @@
     outline: 2px solid #3C5BDA;
 }
 
+/* TOMBOL AKSI */
 .action-buttons {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
@@ -394,12 +274,12 @@
     outline: 2px solid #3C5BDA;
 }
 
-/* Sticky Bottom Bar (Tersembunyi di Desktop) */
+/* MOBILE STICKY PAY */
 .mobile-sticky-pay {
     display: none;
 }
 
-/* ================= RESPONSIVE PEMBAYARAN ================= */
+/* RESPONSIVE */
 @media (max-width: 992px) {
     .pembayaran-main {
         padding: 32px 24px 110px;
@@ -415,7 +295,6 @@
         gap: 20px;
     }
 
-    /* Sembunyikan tombol Bayar besar di kartu bawah karena sudah ada di sticky bar */
     .action-buttons {
         grid-template-columns: 1fr;
     }
@@ -494,13 +373,8 @@
     }
 
     .card-box {
-        padding: 18px 18px;
+        padding: 18px;
         border-radius: 16px;
-    }
-
-    .payment-options {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
     }
 
     .mobile-sticky-pay {

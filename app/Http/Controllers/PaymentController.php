@@ -41,8 +41,7 @@ class PaymentController extends Controller
     {
         $validated = $request->validate([
             'metode_pembayaran'  => 'nullable|string|max:50',
-            'order_type'         => 'nullable|string|max:50',
-            'fulfillment_method' => 'nullable|string|max:50',
+            'fulfillment_method' => 'nullable|string|max:50'
         ]);
 
         $user = Auth::user();
