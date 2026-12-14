@@ -26,30 +26,35 @@ class="staf-page"
 <main class="staf-workspace">
 <section class="staf-page-heading"><h1>Kelola Program Kerja</h1><p>Beranda › Dashboard › Kelola Program Kerja</p></section>
 <section class="staf-page-content">
+@if (auth()->user()?->role === 'ADMIN' && auth()->user()->status === 'AKTIF')
 <div class="staf-section-heading">
     <h2>Kelola Program Kerja</h2>
     <a class="staf-primary-btn" href="{{ route('dashboard.admin.program-form') }}">+ Tambah Program</a>
 </div>
 <div class="staf-toolbar">
-    <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Akademik</a>
-        <a class="staf-chip" href="#">Sosial</a>
-        <a class="staf-chip" href="#">Kreatif</a>
+    <div id="proker-admin-kategori" class="staf-filters" aria-label="Filter kategori">
+        <button type="button" class="staf-chip active" data-kategori="" aria-pressed="true">Semua</button>
+        <button type="button" class="staf-chip" data-kategori="AKADEMIK" aria-pressed="false">Akademik</button>
+        <button type="button" class="staf-chip" data-kategori="SOSIAL" aria-pressed="false">Sosial</button>
+        <button type="button" class="staf-chip" data-kategori="KREATIF" aria-pressed="false">Kreatif</button>
     </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari">
+    <input id="proker-admin-cari" class="staf-search" type="search" placeholder="Cari judul program..." aria-label="Cari judul program">
 </div>
+<p id="proker-admin-pesan" role="status">Memuat program kerja...</p>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Foto</th><th>Nama Program</th><th>Kategori</th><th>Tanggal</th><th>Aksi (Edit/Hapus)</th></tr></thead>
-<tbody>
-<tr><td><span class="admin-foto"></span></td><td>Program Studi Akademik</td><td>Open Recruitment</td><td>15 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="admin-foto"></span></td><td>Program Sosial</td><td>Rapat</td><td>10 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="admin-foto"></span></td><td>Program Kreatif</td><td>Kegiatan</td><td>5 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="admin-foto"></span></td><td>Pelatihan Teknologi</td><td>Akademik</td><td>1 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="admin-foto"></span></td><td>Kunjungan Industri</td><td>Sosial</td><td>28 Mei 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-</tbody></table></div>
+<thead><tr><th>Foto</th><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="proker-admin-baris" data-form-url="{{ route('dashboard.admin.program-form') }}"></tbody>
+</table>
+</div>
+@else
+    <p>Pengelolaan program kerja hanya tersedia untuk admin aktif.</p>
+@endif
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+    <script src="/frontend/assets/js/proker-admin.js" defer></script>
 @endsection

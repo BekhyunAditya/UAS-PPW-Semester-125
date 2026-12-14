@@ -59,205 +59,36 @@
 
         <div class="work-filter">
 
-            <button class="filter-btn active" data-filter="all">
+            <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
                 Semua
             </button>
 
-            <button class="filter-btn" data-filter="akademik">
+            <button type="button" class="filter-btn" data-filter="akademik" aria-pressed="false">
                 Akademik
             </button>
 
-            <button class="filter-btn" data-filter="sosial">
+            <button type="button" class="filter-btn" data-filter="sosial" aria-pressed="false">
                 Sosial
             </button>
 
-            <button class="filter-btn" data-filter="kreatif">
+            <button type="button" class="filter-btn" data-filter="kreatif" aria-pressed="false">
                 Kreatif
             </button>
 
         </div>
 
 
-        <!-- DAFTAR CARD PROGRAM -->
-
-        <div class="work-container">
-
-
-            <!-- PROGRAM 1 -->
-
-            <div class="work-card" data-category="akademik">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/program-akademik.jpg"
-                        alt="Program Studi Akademik">
-
-                </div>
-
+        <p id="proker-pesan" role="status">Memuat program kerja...</p>
+        <div id="proker-daftar" class="work-container"></div>
+        <template id="proker-kartu">
+            <article class="work-card">
+                <div class="work-image"><img alt="" loading="lazy"></div>
                 <div class="work-info">
-
-                    <h3>Program Studi Akademik</h3>
-
-                    <p>
-                        Meningkatkan kualitas akademik mahasiswa
-                        lewat seminar dan workshop.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
+                    <h3></h3>
+                    <p></p>
                 </div>
-
-            </div>
-
-
-            <!-- PROGRAM 2 -->
-
-            <div class="work-card" data-category="sosial">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/program-sosial.jpg"
-                        alt="Program Sosial">
-
-                </div>
-
-                <div class="work-info">
-
-                    <h3>Program Sosial</h3>
-
-                    <p>
-                        Berbagi untuk masyarakat melalui kegiatan
-                        bakti sosial.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROGRAM 3 -->
-
-            <div class="work-card" data-category="kreatif">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/program-kreatif.jpg"
-                        alt="Program Kreatif">
-
-                </div>
-
-                <div class="work-info">
-
-                    <h3>Program Kreatif</h3>
-
-                    <p>
-                        Mengembangkan kreativitas dan minat
-                        bakat mahasiswa.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROGRAM 4 -->
-
-            <div class="work-card" data-category="akademik">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/pelatihan-teknologi.jpg"
-                        alt="Pelatihan Teknologi">
-
-                </div>
-
-                <div class="work-info">
-
-                    <h3>Pelatihan Teknologi</h3>
-
-                    <p>
-                        Pelatihan keterampilan teknologi
-                        untuk mahasiswa Ilkom.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROGRAM 5 -->
-
-            <div class="work-card" data-category="akademik">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/kunjungan-industri.jpg"
-                        alt="Kunjungan Industri">
-
-                </div>
-
-                <div class="work-info">
-
-                    <h3>Kunjungan Industri</h3>
-
-                    <p>
-                        Mengenal dunia kerja lewat kunjungan
-                        ke perusahaan teknologi.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-            <!-- PROGRAM 6 -->
-
-            <div class="work-card" data-category="kreatif">
-
-                <div class="work-image">
-
-                    <img src="/frontend/assets/lomba-kompetisi.jpg"
-                        alt="Lomba Kompetisi">
-
-                </div>
-
-                <div class="work-info">
-
-                    <h3>Lomba Kompetisi</h3>
-
-                    <p>
-                        Wadah mengikuti dan menyelenggarakan
-                        kompetisi.
-                    </p>
-
-                    <a href="/program-kerja">
-                        Lihat Detail →
-                    </a>
-
-                </div>
-
-            </div>
-
-
-        </div>
+            </article>
+        </template>
 
     </section>
 
@@ -270,50 +101,6 @@
 @endsection
 
 @section('scripts')
-<!-- ================= JAVASCRIPT FILTER ================= -->
-
-    <script>
-
-        const filterButtons = document.querySelectorAll(".filter-btn");
-
-        const workCards = document.querySelectorAll(".work-card");
-
-        filterButtons.forEach(button => {
-
-            button.addEventListener("click", function () {
-
-                // Menghapus class active dari semua tombol
-                filterButtons.forEach(btn => {
-                    btn.classList.remove("active");
-                });
-
-                // Menambahkan class active pada tombol yang dipilih
-                this.classList.add("active");
-
-                const selectedCategory = this.getAttribute("data-filter");
-
-                workCards.forEach(card => {
-
-                    const cardCategory = card.getAttribute("data-category");
-
-                    if (
-                        selectedCategory === "all" ||
-                        selectedCategory === cardCategory
-                    ) {
-
-                        card.style.display = "block";
-
-                    } else {
-
-                        card.style.display = "none";
-
-                    }
-
-                });
-
-            });
-
-        });
-
-    </script>
+    <script src="/frontend/assets/js/session-auth.js" data-public defer></script>
+    <script src="/frontend/assets/js/proker-publik.js" defer></script>
 @endsection
