@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -23,30 +24,9 @@
 <body class="admin-body">
     @include('admin-sidebar')
 
-    @php
-        $kpiCards = [
-            ['id' => 'statRevenue', 'label' => 'Total pendapatan', 'value' => 'Rp50.000.000'],
-            ['id' => 'statOrders', 'label' => 'Total pesanan', 'value' => '320'],
-            ['id' => 'statAvgOrder', 'label' => 'Rata-rata order', 'value' => 'Rp156.000'],
-            ['id' => 'statNewCustomers', 'label' => 'Pelanggan baru', 'value' => '48'],
-        ];
-
-        $categorySales = [
-            ['name' => 'Buket', 'percent' => 80],
-            ['name' => 'Karangan Bunga', 'percent' => 55],
-            ['name' => 'Hampers', 'percent' => 40],
-            ['name' => 'Bunga kering', 'percent' => 25],
-        ];
-
-        $bestSellers = [
-            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'revenue' => 14700000],
-            ['name' => 'Buket 12 Mawar Merah', 'sold' => 31, 'revenue' => 13950000],
-            ['name' => 'Kotak Bunga Peony', 'sold' => 20, 'revenue' => 10400000],
-        ];
-    @endphp
-
     <main class="admin-main">
-        {{-- Topbar Judul & Profil --}}
+
+        {{-- Topbar --}}
         <div class="dashboard-topbar">
             <div class="greeting-box">
                 <h1>Statistik</h1>
@@ -59,6 +39,7 @@
                     <span>Admin Florist</span>
                     <span class="material-symbols-outlined arrow-down">keyboard_arrow_down</span>
                 </button>
+
                 <div class="dropdown-menu">
                     <a href="{{ url('/') }}" class="dropdown-item logout">
                         <span class="material-symbols-outlined dropdown-icon">logout</span>
@@ -68,23 +49,51 @@
             </div>
         </div>
 
-        {{-- 4 Kartu Ringkasan KPI --}}
+        {{-- KPI --}}
         <section class="stats-summary-grid">
-            @foreach ($kpiCards as $kpi)
-                <div class="stats-summary-card">
-                    <span class="stats-card-label">{{ $kpi['label'] }}</span>
-                    <strong class="stats-card-value" id="{{ $kpi['id'] }}">{{ $kpi['value'] }}</strong>
-                </div>
-            @endforeach
+            <div class="stats-summary-card">
+                <span class="stats-card-label">Total pendapatan</span>
+                <strong class="stats-card-value" id="statRevenue">
+                    Rp{{ number_format($kpi7['revenue'], 0, ',', '.') }}
+                </strong>
+            </div>
+
+            <div class="stats-summary-card">
+                <span class="stats-card-label">Total pesanan</span>
+                <strong class="stats-card-value" id="statOrders">
+                    {{ number_format($kpi7['orders'], 0, ',', '.') }}
+                </strong>
+            </div>
+
+            <div class="stats-summary-card">
+                <span class="stats-card-label">Rata-rata order</span>
+                <strong class="stats-card-value" id="statAvgOrder">
+                    Rp{{ number_format($kpi7['avg'], 0, ',', '.') }}
+                </strong>
+            </div>
+
+            <div class="stats-summary-card">
+                <span class="stats-card-label">Pelanggan baru</span>
+                <strong class="stats-card-value" id="statNewCustomers">
+                    {{ number_format($customers7, 0, ',', '.') }}
+                </strong>
+            </div>
         </section>
 
-        {{-- Baris Grafik: Revenue Mingguan (Kiri) & Penjualan per Kategori (Kanan) --}}
+        {{-- Grafik dan Kategori --}}
         <div class="stats-charts-grid">
-            {{-- Kartu Kiri: Grafik Garis Revenue --}}
+
+            {{-- Grafik Revenue --}}
             <section class="stats-panel">
                 <div class="stats-panel-header">
                     <h2 id="chartTitle">Pendapatan Mingguan</h2>
-                    <button type="button" class="btn-period-toggle" id="periodToggleBtn" data-period="7d">7 hari</button>
+
+                    <button type="button"
+                        class="btn-period-toggle"
+                        id="periodToggleBtn"
+                        data-period="7d">
+                        7 hari
+                    </button>
                 </div>
 
                 <div class="revenue-chart-wrap">
@@ -94,29 +103,35 @@
                 </div>
             </section>
 
-            {{-- Kartu Kanan: Progress Bar Kategori --}}
+            {{-- Penjualan per Kategori --}}
             <section class="stats-panel">
                 <div class="stats-panel-header">
                     <h2>Penjualan per Kategori</h2>
                 </div>
 
                 <div class="category-bars-list">
-                    @foreach ($categorySales as $cat)
+                    @forelse ($categorySales as $cat)
                         <div class="category-bar-item">
                             <div class="category-bar-top">
                                 <span class="category-bar-name">{{ $cat['name'] }}</span>
                                 <span class="category-bar-percent">{{ $cat['percent'] }}%</span>
                             </div>
+
                             <div class="category-bar-track">
-                                <div class="category-bar-fill" style="width: {{ $cat['percent'] }}%;"></div>
+                                <div class="category-bar-fill"
+                                    style="width: {{ $cat['percent'] }}%;">
+                                </div>
                             </div>
                         </div>
-                    @endforeach
+                    @empty
+                        <p>Belum ada data penjualan kategori.</p>
+                    @endforelse
                 </div>
             </section>
+
         </div>
 
-        {{-- Tabel Bawah: Produk Terlaris --}}
+        {{-- Produk Terlaris --}}
         <section class="stats-panel">
             <div class="stats-panel-header">
                 <h2>Produk Terlaris</h2>
@@ -131,18 +146,60 @@
                             <th>Pendapatan</th>
                         </tr>
                     </thead>
+
                     <tbody>
-                        @foreach ($bestSellers as $item)
+                        @forelse ($bestSellers as $item)
                             <tr>
-                                <td class="col-product">{{ $item['name'] }}</td>
-                                <td>{{ $item['sold'] }}</td>
-                                <td class="col-revenue">Rp{{ number_format($item['revenue'], 0, ',', '.') }}</td>
+                                <td class="col-product">{{ $item->name }}</td>
+                                <td>{{ $item->sold }}</td>
+                                <td class="col-revenue">
+                                    Rp{{ number_format($item->revenue, 0, ',', '.') }}
+                                </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="3" style="text-align: center;">
+                                    Belum ada data produk terjual.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
         </section>
+
     </main>
+
+    {{-- Data dari Controller untuk JavaScript --}}
+    <script>
+        window.statisticsData = {
+            '7d': {
+                title: 'Pendapatan Mingguan',
+                btnText: '7 hari',
+                kpi: {
+                    revenue: {{ $kpi7['revenue'] }},
+                    orders: {{ $kpi7['orders'] }},
+                    avg: {{ $kpi7['avg'] }},
+                    customers: {{ $customers7 }}
+                },
+                labels: @json($labels7),
+                values: @json($values7)
+            },
+
+            '30d': {
+                title: 'Pendapatan 30 Hari Terakhir',
+                btnText: '30 hari',
+                kpi: {
+                    revenue: {{ $kpi30['revenue'] }},
+                    orders: {{ $kpi30['orders'] }},
+                    avg: {{ $kpi30['avg'] }},
+                    customers: {{ $customers30 }}
+                },
+                labels: @json($labels30),
+                values: @json($values30)
+            }
+        };
+    </script>
+
 </body>
 </html>
