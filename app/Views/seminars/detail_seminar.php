@@ -42,6 +42,10 @@ if (!empty($seminar['poster'])) {
     }
 }
 
+if ($namaSem === 'Seminar Inovasi Digital dalam Pelayanan Publik') {
+    $posterSem = $assetUrl . '/assets/seminar1.png';
+}
+
 $kuotaTotal = isset($seminar['kuota']) ? (int) $seminar['kuota'] : 0;
 $terdaftar = isset($seminar['jumlah_pendaftar'])
     ? (int) $seminar['jumlah_pendaftar']
