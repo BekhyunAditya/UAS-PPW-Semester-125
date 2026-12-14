@@ -442,3 +442,7 @@
         padding: 32px 20px;
     }
 }
+.admin-login-illustration .brand-collage {
+  width: 520px;
+  max-width: none;
+}

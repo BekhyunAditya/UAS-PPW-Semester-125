@@ -1,3 +1,4 @@
+import BrandCollage from '../../components/BrandCollage';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import CustomerNavbar from '../../components/CustomerNavbar';
@@ -211,15 +212,7 @@ export default function CustomerHome() {
         </div>
 
         <div className="hero-right-visual" aria-hidden="true">
-          <span className="hero-floating-tee solid-tee top-right">
-            <TshirtSilhouette size={105} />
-          </span>
-          <div className="hero-glow-ring solid-tee">
-            <TshirtSilhouette size={220} />
-          </div>
-          <span className="hero-floating-tee solid-tee bottom-left">
-            <TshirtSilhouette size={95} />
-          </span>
+          <BrandCollage />
         </div>
       </section>
 

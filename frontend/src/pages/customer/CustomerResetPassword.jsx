@@ -1,20 +1,10 @@
+import BrandCollage from '../../components/BrandCollage';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Logo from '../../components/Logo';
 import '../../styles/customer-auth.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-
-function TshirtOutline({ size = 165, strokeWidth = 1.15 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}>
-      <path
-        d="M8.5 4.5C9.3 5.7 10.6 6.3 12 6.3C13.4 6.3 14.7 5.7 15.5 4.5L20 6.8L18.3 10.8L16 9.8V19.2C16 19.64 15.64 20 15.2 20H8.8C8.36 20 8 19.64 8 19.2V9.8L5.7 10.8L4 6.8L8.5 4.5Z"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function PadlockIcon() {
   return (
@@ -319,17 +309,7 @@ export default function CustomerResetPassword() {
         </Link>
 
         <div className="cauth-illustration-stage" aria-hidden="true">
-          <span className="cauth-mini-tee top-right">
-            <TshirtOutline size={74} strokeWidth={1.2} />
-          </span>
-
-          <div className="cauth-glow-circle">
-            <TshirtOutline size={185} strokeWidth={1.1} />
-          </div>
-
-          <span className="cauth-mini-tee bottom-left">
-            <TshirtOutline size={74} strokeWidth={1.2} />
-          </span>
+          <BrandCollage />
         </div>
 
         <div className="cauth-left-copy">

@@ -1,29 +1,10 @@
+import BrandCollage from '../../components/BrandCollage';
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Logo from '../../components/Logo';
 import '../../styles/admin-login.css';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
-
-function TshirtOutline({ size = 240, className = '' }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 240 240"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      <path
-        d="M84 44C92 56 105 62 120 62C135 62 148 56 156 44L198 66L182 104L160 94V194C160 198.418 156.418 202 152 202H88C83.5817 202 80 198.418 80 194V94L58 104L42 66L84 44Z"
-        stroke="rgba(255, 255, 255, 0.16)"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 export default function CheckEmail() {
   const location = useLocation();
@@ -77,9 +58,7 @@ export default function CheckEmail() {
 
         {/* Ilustrasi Lingkaran & Tiga Siluet Kaos */}
         <div className="admin-login-illustration" aria-hidden="true">
-          <TshirtOutline size={104} className="admin-shirt-top-right" />
-          <TshirtOutline size={236} />
-          <TshirtOutline size={92} className="admin-shirt-bottom-left" />
+          <BrandCollage />
         </div>
 
         <div className="admin-login-brand-copy">

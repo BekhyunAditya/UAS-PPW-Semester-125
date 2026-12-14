@@ -1,3 +1,4 @@
+import BrandCollage from '../../components/BrandCollage';
 import { useState } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import Logo from '../../components/Logo';
@@ -71,14 +72,7 @@ export default function AdminLogin() {
         </div>
 
         <div className="admin-login-illustration" aria-hidden="true">
-          <svg width="240" height="240" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M84 44C92 56 105 62 120 62C135 62 148 56 156 44L198 66L182 104L160 94V194C160 198.418 156.418 202 152 202H88C83.5817 202 80 198.418 80 194V94L58 104L42 66L84 44Z"
-              stroke="rgba(255, 255, 255, 0.16)"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <BrandCollage />
         </div>
 
         <div className="admin-login-brand-copy">

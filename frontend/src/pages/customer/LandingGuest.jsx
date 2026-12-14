@@ -1,3 +1,4 @@
+import BrandCollage from '../../components/BrandCollage';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GuestNavbar from '../../components/GuestNavbar';
@@ -179,17 +180,6 @@ const FAQ_ITEMS = [
   },
 ];
 
-function TshirtOutline({ size = 140, strokeWidth = 1.1 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth}>
-      <path
-        d="M8.5 4.5C9.3 5.7 10.6 6.3 12 6.3C13.4 6.3 14.7 5.7 15.5 4.5L20 6.8L18.3 10.8L16 9.8V19.2C16 19.64 15.64 20 15.2 20H8.8C8.36 20 8 19.64 8 19.2V9.8L5.7 10.8L4 6.8L8.5 4.5Z"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function TshirtSilhouette({ size = 86 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
@@ -276,15 +266,7 @@ export default function LandingGuest() {
         </div>
 
         <div className="hero-right-visual" aria-hidden="true">
-          <span className="hero-floating-tee top-right">
-            <TshirtOutline size={96} strokeWidth={1.1} />
-          </span>
-          <div className="hero-glow-ring">
-            <TshirtOutline size={235} strokeWidth={1.05} />
-          </div>
-          <span className="hero-floating-tee bottom-left">
-            <TshirtOutline size={88} strokeWidth={1.1} />
-          </span>
+          <BrandCollage />
         </div>
       </section>
 
