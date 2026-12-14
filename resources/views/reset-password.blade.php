@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Florea - Atur Ulang Kata Sandi</title>
+    <title>Florea - Reset Kata Sandi</title>
     <link rel="icon" type="image/png" href="{{ asset('images/Florea-logo.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
-    @vite(['resources/css/global.css', 'resources/css/auth.css', 'resources/js/global.js', 'resources/js/auth.js'])
+    @vite(['resources/css/global.css', 'resources/css/auth.css', 'resources/js/global.js'])
 </head>
 <body>
     <header class="auth-header">
@@ -26,48 +26,35 @@
 
             <div class="auth-card">
                 <div class="auth-card-header">
-                    <h1 class="auth-heading">KATA SANDI BARU</h1>
-                    <p class="auth-deskripsi">Buat kata sandi baru untuk akunmu.</p>
+                    <h1 class="auth-heading">BUAT KATA SANDI BARU</h1>
+                    <p class="auth-deskripsi">Masukkan kata sandi baru untuk akun <strong>{{ $email }}</strong>.</p>
                 </div>
 
                 <hr>
 
-                @if ($errors->any())
-                    <div class="auth-alert">
-                        <span class="material-symbols-outlined">error</span>
-                        <span>{{ $errors->first() }}</span>
-                    </div>
-                @endif
-
                 <form action="{{ route('password.update') }}" method="POST" class="auth-form" novalidate>
                     @csrf
+                    <input type="hidden" name="token" value="{{ $token }}">
+                    <input type="hidden" name="email" value="{{ $email }}">
 
-                    <div class="form-group">
-                        <label class="form-label">EMAIL</label>
-                        <div class="input-wrapper">
-                            <input type="email" class="form-input" value="{{ $email }}" disabled>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
+                    <div class="form-group {{ $errors->has('password') ? 'has-error' : '' }}">
                         <label for="password" class="form-label">KATA SANDI BARU</label>
-                        <div class="password-wrapper">
+                        <div class="input-wrapper">
                             <input type="password" id="password" name="password" class="form-input"
                                    placeholder="Minimal 6 karakter" required>
-                            <button type="button" class="toggle-password" data-target="password">
-                                <span class="material-symbols-outlined">visibility_off</span>
-                            </button>
+                            <span class="material-symbols-outlined input-error-icon">error</span>
                         </div>
+                        <p class="field-error-msg">
+                            <span class="material-symbols-outlined">error</span>
+                            <span class="error-text">{{ $errors->first('password') }}</span>
+                        </p>
                     </div>
 
                     <div class="form-group">
                         <label for="password_confirmation" class="form-label">KONFIRMASI KATA SANDI</label>
-                        <div class="password-wrapper">
+                        <div class="input-wrapper">
                             <input type="password" id="password_confirmation" name="password_confirmation" class="form-input"
                                    placeholder="Ulangi kata sandi baru" required>
-                            <button type="button" class="toggle-password" data-target="password_confirmation">
-                                <span class="material-symbols-outlined">visibility_off</span>
-                            </button>
                         </div>
                     </div>
 

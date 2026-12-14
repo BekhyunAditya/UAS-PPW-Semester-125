@@ -32,6 +32,12 @@
 
                 <hr>
 
+                @if (session('success'))
+                    <div style="background:#e7f6ec;color:#1b7a3d;border:1px solid #b6e0c4;border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:14px;">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
                 <form action="{{ route('password.check') }}" method="POST" class="auth-form" novalidate>
                     @csrf
                     <div class="form-group {{ $errors->has('email') ? 'has-error' : '' }}">

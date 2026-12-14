@@ -15,7 +15,7 @@ class AuthController extends Controller
 {
     public function showRegister()
     {
-        return view('daftar'); 
+        return view('daftar');
     }
 
     public function showLogin()
@@ -40,7 +40,7 @@ class AuthController extends Controller
             'role'     => 'customer',
         ]);
 
-        Auth::login($user); 
+        Auth::login($user);
         return redirect('/beranda')->with('success', 'Pendaftaran berhasil!');
     }
 
@@ -64,13 +64,13 @@ class AuthController extends Controller
             'email' => 'Email atau kata sandi salah.',
         ])->onlyInput('email');
     }
-    
+
     public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/beranda');   
+        return redirect('/beranda');
     }
 
     private function generateId(): string
@@ -86,7 +86,7 @@ class AuthController extends Controller
         return view('lupa-password');
     }
 
-    // Cek email terdaftar, lalu lanjut ke halaman ganti password
+    // Kirim link reset ke email user
     public function checkEmail(Request $request)
     {
         $request->validate(['email' => 'required|email']);
@@ -96,37 +96,85 @@ class AuthController extends Controller
             return back()->withErrors(['email' => 'Email tidak terdaftar.'])->onlyInput('email');
         }
 
-        // simpan email terverifikasi ke session
-        session(['reset_email' => $user->email]);
+        // Token asli dikirim via email yang disimpan di DB hash
+        $token = Str::random(64);
 
-        return redirect()->route('password.reset');
-    }
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            [
+                'token'      => Hash::make($token),
+                'created_at' => now(),
+            ]
+        );
 
-    // Tampilkan form ganti password (harus sudah lewat langkah cek email)
-    public function showResetPassword()
-    {
-        if (!session('reset_email')) {
-            return redirect()->route('password.request');
+        $resetUrl = route('password.reset', [
+            'token' => $token,
+            'email' => $user->email,
+        ]);
+
+        try {
+            Mail::raw(
+                "Halo {$user->name},\n\n"
+                . "Kami menerima permintaan reset kata sandi untuk akun Florea kamu.\n\n"
+                . "Klik link berikut untuk membuat kata sandi baru (berlaku 60 menit):\n"
+                . "{$resetUrl}\n\n"
+                . "Kalau kamu tidak merasa meminta ini, abaikan email ini.\n\n"
+                . "Salam,\nTim Florea",
+                function ($message) use ($user) {
+                    $message->to($user->email)->subject('Reset Kata Sandi Florea');
+                }
+            );
+        } catch (\Throwable $e) {
+            return back()
+                ->withErrors(['email' => 'Gagal mengirim email: ' . $e->getMessage()])
+                ->onlyInput('email');
         }
 
-        return view('reset-password', ['email' => session('reset_email')]);
+        return back()->with('success', 'Link reset sudah dikirim ke ' . $user->email . '. Cek inbox atau folder spam ya.');
     }
 
-    // Simpan password baru ke DB
+    // Tampilkan form reset (token & email dari link di email)
+    public function showResetPassword(Request $request)
+    {
+        $token = $request->query('token');
+        $email = $request->query('email');
+
+        if (!$token || !$email) {
+            return redirect()->route('password.request')
+                ->withErrors(['email' => 'Link reset tidak valid atau tidak lengkap.']);
+        }
+
+        return view('reset-password', [
+            'token' => $token,
+            'email' => $email,
+        ]);
+    }
+
+    // Simpan password baru setelah verifikasi token
     public function resetPassword(Request $request)
     {
         $request->validate([
+            'token'    => 'required|string',
+            'email'    => 'required|email',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
-        $email = session('reset_email');
-        if (!$email) {
-            return redirect()->route('password.request');
+        $record = DB::table('password_reset_tokens')
+            ->where('email', $request->email)
+            ->first();
+
+        if (!$record || !Hash::check($request->token, $record->token)) {
+            return back()->withErrors(['password' => 'Link reset tidak valid. Silakan minta link baru.']);
         }
 
-        $user = Users::where('email', $email)->first();
+        if (Carbon::parse($record->created_at)->addMinutes(60)->isPast()) {
+            DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+            return redirect()->route('password.request')
+                ->withErrors(['email' => 'Link reset sudah kedaluwarsa. Silakan minta link baru.']);
+        }
+
+        $user = Users::where('email', $request->email)->first();
         if (!$user) {
-            session()->forget('reset_email');
             return redirect()->route('password.request')
                 ->withErrors(['email' => 'Email tidak terdaftar.']);
         }
@@ -134,7 +182,7 @@ class AuthController extends Controller
         $user->password = Hash::make($request->password);
         $user->save();
 
-        session()->forget('reset_email');
+        DB::table('password_reset_tokens')->where('email', $request->email)->delete();
 
         return redirect('/login')->with('success', 'Kata sandi berhasil diubah. Silakan masuk.');
     }
