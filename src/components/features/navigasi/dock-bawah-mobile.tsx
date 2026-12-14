@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Compass, FolderPlus, KeyRound, LayoutDashboard, Settings, User } from "lucide-react";
+import { Compass, FolderPlus, KeyRound, LayoutDashboard, Pin, Settings, User } from "lucide-react";
 
 import { AvatarPengguna } from "@/components/shared/avatar-pengguna";
 import { LambangKlass } from "@/components/shared/lambang-klass";
 import type { PenggunaNavbar } from "@/components/shared/navbar";
 import { cn } from "@/lib/utils";
 
-type TabAplikasi = "meja" | "kelas" | "profil";
+type TabAplikasi = "meja" | "kelas" | "poster" | "profil";
 
 /**
  * Navbar melayang di bagian bawah khusus tampilan mobile (< 768px).
@@ -88,6 +88,18 @@ export function DockBawahMobile({
               <Compass size={15} />
             </span>
             <span>Daftar kelas</span>
+          </Link>
+
+          <Link
+            href="/poster"
+            role="menuitem"
+            className={cn("dock-mobile__item", tabAktif === "poster" && "is-active")}
+            onClick={() => setMenuTerbuka(false)}
+          >
+            <span className="dock-mobile__item-ikon" aria-hidden="true">
+              <Pin size={15} />
+            </span>
+            <span>Papan poster</span>
           </Link>
 
           {classIdAktif ? (
