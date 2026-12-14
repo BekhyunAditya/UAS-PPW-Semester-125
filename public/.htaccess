@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Keep archived frontend HTML files inaccessible while leaving assets public.
+    RewriteRule ^frontend/.*\.html$ - [R=404,L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

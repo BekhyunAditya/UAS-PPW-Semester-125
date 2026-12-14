@@ -6261,3 +6261,127 @@ body {
     max-width: min(420px, calc(100% - 24px));
     box-shadow: 0 5px 20px rgb(18 49 47 / 15%);
 }
+
+
+/* =========================================================
+   21. PERAPIAN RESPONSIVE (harus tetap di paling bawah)
+========================================================= */
+
+/* Tablet & HP: sidebar jadi satu baris menu yang bisa digeser */
+@media (max-width: 900px) {
+    .bendahara-page .bendahara-sidebar,
+    .kategori-page .kategori-sidebar,
+    .produk-page .produk-sidebar,
+    .orders-page .orders-sidebar,
+    .verification-page .verification-sidebar,
+    .staf-page .staf-sidebar {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        min-width: 0;
+        flex: 0 0 auto;
+        padding: 10px 16px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        white-space: nowrap;
+        border-right: 0;
+        border-bottom: 1px solid #e3ebeb;
+    }
+
+    /* Pembungkus grup dilebur supaya semua link sejajar */
+    .bendahara-page .sidebar-group, .kategori-page .kategori-menu-group, .produk-page .produk-menu-group, .orders-page .orders-sidebar-group, .verification-page .verification-sidebar-group {
+        display: contents;
+    }
+
+    .bendahara-page .bendahara-sidebar > *,
+    .kategori-page .kategori-sidebar > *,
+    .produk-page .produk-sidebar > *,
+    .orders-page .orders-sidebar > *,
+    .verification-page .verification-sidebar > *,
+    .staf-page .staf-sidebar > *,
+    .bendahara-page .sidebar-group > *, .kategori-page .kategori-menu-group > *, .produk-page .produk-menu-group > *, .orders-page .orders-sidebar-group > *, .verification-page .verification-sidebar-group > * {
+        flex: 0 0 auto;
+    }
+
+    .bendahara-page .bendahara-sidebar a,
+    .kategori-page .kategori-sidebar a,
+    .produk-page .produk-sidebar a,
+    .orders-page .orders-sidebar a,
+    .verification-page .verification-sidebar a,
+    .staf-page .staf-sidebar a {
+        margin: 0;
+        padding: 8px 12px;
+    }
+
+    /* Judul grup (UMUM, SEKRETARIS, dll.) jadi label kecil sebaris */
+    .staf-page .staf-sidebar .staf-sidebar-title,
+    .bendahara-page .bendahara-sidebar .sidebar-heading,
+    .kategori-page .kategori-menu-group h4,
+    .produk-page .produk-menu-group h4,
+    .orders-page .orders-sidebar-group h4,
+    .verification-page .verification-sidebar-group h4 {
+        width: auto;
+        margin: 0 2px 0 8px;
+    }
+
+    /* Area konten memenuhi lebar layar */
+    .staf-main, .staf-workspace,
+    .bendahara-main,
+    .kategori-main,
+    .produk-main,
+    .orders-main,
+    .verification-main {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Footer: deskripsi satu baris penuh */
+    .bendahara-page .bendahara-footer > :first-child,
+    .kategori-page .kategori-footer > :first-child,
+    .produk-page .produk-footer > :first-child,
+    .orders-page .orders-footer > :first-child,
+    .verification-page .verification-footer > :first-child,
+    .staf-page .staf-footer > :first-child {
+        grid-column: 1 / -1;
+    }
+
+    /* Form dua kolom jadi satu kolom */
+    .admin-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-actions,
+    .sekretaris-actions,
+    .admin-form-actions {
+        flex-wrap: wrap;
+    }
+
+    /* Judul halaman & tombol tidak saling berdesakan */
+    .staf-section-heading,
+    .bendahara-page .content-heading {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .staf-title, .staf-page-heading,
+    .bendahara-page .bendahara-title,
+    .kategori-page .kategori-title,
+    .produk-page .produk-title,
+    .orders-page .orders-title,
+    .verification-page .verification-title {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .order-modal-content {
+        width: calc(100% - 32px);
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+}

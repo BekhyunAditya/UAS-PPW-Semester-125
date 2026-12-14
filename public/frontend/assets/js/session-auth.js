@@ -7,17 +7,10 @@
     };
 
     const dashboardByRole = {
-        STAFF: '/frontend/assets/staf/staf.html',
-        SEKRETARIS: '/frontend/assets/staf/staf.html',
-        BENDAHARA: '/frontend/assets/bendahara/bendahara.html',
-        ADMIN: '/frontend/assets/staf/staf.html',
-    };
-
-    const sectionRoles = {
-        UMUM: ['STAFF', 'SEKRETARIS', 'BENDAHARA', 'ADMIN'],
-        SEKRETARIS: ['SEKRETARIS', 'ADMIN'],
-        BENDAHARA: ['BENDAHARA', 'ADMIN'],
-        ADMIN: ['ADMIN'],
+        STAFF: '/dashboard/staf',
+        SEKRETARIS: '/dashboard/staf',
+        BENDAHARA: '/dashboard/staf',
+        ADMIN: '/dashboard/staf',
     };
 
     function readCookie(name) {
@@ -73,114 +66,6 @@
         }
 
         return result;
-    }
-
-    function rolesForPath(path) {
-        if (path.includes('/assets/bendahara/')) {
-            return ['BENDAHARA', 'ADMIN'];
-        }
-
-        if (path.includes('/assets/sekretaris/')) {
-            return ['SEKRETARIS', 'ADMIN'];
-        }
-
-        if (
-            path.includes('/assets/admin/kelola-pengumuman.html')
-            || path.includes('/assets/admin/form-pengumuman.html')
-        ) {
-            return ['SEKRETARIS', 'ADMIN'];
-        }
-
-        if (path.includes('/assets/admin/')) {
-            return ['ADMIN'];
-        }
-
-        if (path.endsWith('/assets/staf/laporan-keuangan-staf.html')) {
-            return ['BENDAHARA', 'ADMIN'];
-        }
-
-        return null;
-    }
-
-    function allowedRolesForSection(heading) {
-        const name = heading.textContent.trim().toLocaleUpperCase('id-ID');
-
-        return sectionRoles[name] || sectionRoles.UMUM;
-    }
-
-    function isSectionHeading(element) {
-        return element.matches(
-            '.staf-sidebar-title, .sidebar-heading, .kategori-menu-group h4, .produk-menu-group h4, .orders-sidebar-group h4, .verification-sidebar-group h4',
-        );
-    }
-
-    function filterLinks(links, userRole, allowedRoles) {
-        links.forEach((link) => {
-            const path = new URL(link.href, window.location.origin).pathname;
-            const pathRoles = rolesForPath(path);
-            const permittedRoles = pathRoles
-                ? allowedRoles.filter((role) => pathRoles.includes(role))
-                : allowedRoles;
-
-            link.hidden = !permittedRoles.includes(userRole);
-        });
-    }
-
-    function filterSidebar(userRole) {
-        document.querySelectorAll('aside').forEach((sidebar) => {
-            const sectionedLinks = new Set();
-            const headings = [...sidebar.querySelectorAll(
-                '.staf-sidebar-title, .sidebar-heading, .kategori-menu-group h4, .produk-menu-group h4, .orders-sidebar-group h4, .verification-sidebar-group h4',
-            )];
-
-            headings.forEach((heading) => {
-                const allowedRoles = allowedRolesForSection(heading);
-                const container = heading.closest(
-                    '.sidebar-group, .kategori-menu-group, .produk-menu-group, .orders-sidebar-group, .verification-sidebar-group',
-                );
-
-                if (container) {
-                    const links = [...container.querySelectorAll('a[href]')];
-                    links.forEach((link) => sectionedLinks.add(link));
-                    filterLinks(links, userRole, allowedRoles);
-                    heading.hidden = !allowedRoles.includes(userRole)
-                        || !links.some((link) => !link.hidden);
-
-                    return;
-                }
-
-                const links = [];
-                let sibling = heading.nextElementSibling;
-
-                while (sibling && !isSectionHeading(sibling)) {
-                    if (sibling.matches('a[href]')) {
-                        links.push(sibling);
-                    } else if (sibling.querySelectorAll) {
-                        sibling.querySelectorAll('a[href]').forEach((link) => links.push(link));
-                    }
-
-                    sibling = sibling.nextElementSibling;
-                }
-
-                links.forEach((link) => sectionedLinks.add(link));
-                filterLinks(links, userRole, allowedRoles);
-                heading.hidden = !allowedRoles.includes(userRole)
-                    || !links.some((link) => !link.hidden);
-            });
-
-            const groupedLinks = new Set(
-                [...sidebar.querySelectorAll('.sidebar-group, .kategori-menu-group, .produk-menu-group, .orders-sidebar-group, .verification-sidebar-group')]
-                    .flatMap((group) => [...group.querySelectorAll('a[href]')]),
-            );
-            const ungroupedLinks = [...sidebar.querySelectorAll('a[href]')]
-                .filter((link) => !groupedLinks.has(link) && !sectionedLinks.has(link));
-
-            filterLinks(
-                ungroupedLinks,
-                userRole,
-                sectionRoles.UMUM,
-            );
-        });
     }
 
     function showPageError(message) {
@@ -249,7 +134,6 @@
             }
 
             setUserDetails(user);
-            filterSidebar(user.role);
         } catch (error) {
             if (window.location.pathname === '/login') {
                 return;
