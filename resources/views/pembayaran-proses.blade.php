@@ -90,7 +90,7 @@
             <div class="total">Rp {{ number_format($order->total_price, 0, ',', '.') }}</div>
 
             <button class="btn" id="btn-pay">Bayar Sekarang</button>
-            <a href="{{ route('beranda') }}" class="btn btn-ghost">Bayar nanti</a>
+            <!-- <a href="{{ route('beranda') }}" class="btn btn-ghost">Bayar nanti</a> -->
         @endif
     </div>
 
