@@ -28,7 +28,7 @@ class="staf-page"
 <section class="staf-page-content">
 <div class="staf-section-heading">
     <h2>Kelola Pengumuman</h2>
-    <a class="staf-primary-btn" href="/dashboard/admin/pengumuman/buat">+ Buat Pengumuman</a>
+    <a class="staf-primary-btn" href="{{ route('dashboard.admin.announcement-form') }}">+ Buat Pengumuman</a>
 </div>
 <div class="staf-toolbar">
     <div class="staf-filters">

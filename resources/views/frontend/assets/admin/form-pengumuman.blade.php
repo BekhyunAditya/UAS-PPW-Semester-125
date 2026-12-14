@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/style.css.css">
+    <link rel="stylesheet" href="/frontend/style.css">
 @endsection
 
 @section('body-attributes')
@@ -30,14 +30,34 @@ class="staf-page"
     <h2>Buat Pengumuman</h2>
 </div>
 <div class="staf-profile-form">
-<div class="admin-form-grid">
-    <div class="staf-form-group"><label>Judul</label><input class="staf-form-control" type="text" placeholder="Masukkan judul"></div>
-    <div class="staf-form-group"><label>Kategori</label><input class="staf-form-control" type="text" placeholder="Masukkan kategori"></div>
-    <div class="staf-form-group"><label>Tanggal</label><input class="staf-form-control" type="text" placeholder="Masukkan tanggal"></div>
-    <div class="staf-form-group"><label>Foto</label><input class="staf-form-control" type="text" placeholder="Masukkan foto"></div>
-    <div class="staf-form-group admin-form-full"><label>Isi pengumuman</label><textarea class="staf-form-control admin-textarea" placeholder="Masukkan isi pengumuman"></textarea></div>
-</div>
-<div class="admin-form-actions"><a class="staf-outline-btn" href="/dashboard/admin/pengumuman">Batal</a><a class="staf-primary-btn" href="#">Simpan</a></div>
+<form id="pengumuman-form">
+    <div class="admin-form-grid">
+        <div class="staf-form-group">
+            <label for="pengumuman-judul">Judul</label>
+            <input class="staf-form-control" type="text" id="pengumuman-judul" name="judul" maxlength="160" placeholder="Masukkan judul">
+        </div>
+        <div class="staf-form-group">
+            <label for="pengumuman-kategori">Kategori</label>
+            <input class="staf-form-control" type="text" id="pengumuman-kategori" name="kategori" maxlength="80" placeholder="Masukkan kategori">
+        </div>
+        <div class="staf-form-group">
+            <label for="pengumuman-tanggal">Tanggal</label>
+            <input class="staf-form-control" type="date" id="pengumuman-tanggal" name="tanggal_publikasi">
+        </div>
+        <div class="staf-form-group">
+            <label for="pengumuman-foto">Foto</label>
+            <input class="staf-form-control" type="text" id="pengumuman-foto" name="gambar" maxlength="255" placeholder="Masukkan foto">
+        </div>
+        <div class="staf-form-group admin-form-full">
+            <label for="pengumuman-isi">Isi pengumuman</label>
+            <textarea class="staf-form-control admin-textarea" id="pengumuman-isi" name="isi" placeholder="Masukkan isi pengumuman"></textarea>
+        </div>
+    </div>
+    <div class="admin-form-actions">
+        <a class="staf-outline-btn" href="{{ route('dashboard.admin.announcements') }}">Batal</a>
+        <button class="staf-primary-btn" type="button">Simpan</button>
+    </div>
+</form>
 </div>
 </section>
 </main>

@@ -29,7 +29,7 @@ class="staf-page"
 
 <div class="staf-section-heading">
     <h2>Kelola Struktur Organisasi</h2>
-    <a class="staf-primary-btn" href="#">+ Tambah Jabatan</a>
+    <a class="staf-primary-btn" href="{{ route('dashboard.secretary.structure-form') }}">+ Tambah Jabatan</a>
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">

@@ -28,7 +28,10 @@ class="staf-page"
 <section class="staf-page-content">
 <div class="staf-section-heading">
     <h2>Akun Pengguna</h2>
-    <button class="staf-primary-btn" id="create-account-button" type="button">+ Buat Akun</button>
+    <div class="admin-actions">
+        <a class="staf-outline-btn" href="{{ route('dashboard.admin.account-form') }}">Form Akun</a>
+        <button class="staf-primary-btn" id="create-account-button" type="button">+ Buat Akun</button>
+    </div>
 </div>
 <p id="account-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">

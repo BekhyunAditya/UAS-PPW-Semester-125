@@ -29,7 +29,7 @@ class="staf-page"
 
 <div class="staf-section-heading">
     <h2>Sesi &amp; Rekap Absensi</h2>
-    <a class="staf-primary-btn" href="#">+ Buka Sesi Absensi</a>
+    <a class="staf-primary-btn" href="{{ route('dashboard.secretary.attendance-form') }}">+ Buka Sesi Absensi</a>
 </div>
 <div class="staf-toolbar">
     <div class="staf-filters">

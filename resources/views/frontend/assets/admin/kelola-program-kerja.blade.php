@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/style.csstyle.css?v=2">
+    <link rel="stylesheet" href="/frontend/style.css">
 @endsection
 
 @section('body-attributes')
@@ -28,7 +28,7 @@ class="staf-page"
 <section class="staf-page-content">
 <div class="staf-section-heading">
     <h2>Kelola Program Kerja</h2>
-    <a class="staf-primary-btn" href="#">+ Tambah Program</a>
+    <a class="staf-primary-btn" href="{{ route('dashboard.admin.program-form') }}">+ Tambah Program</a>
 </div>
 <div class="staf-toolbar">
     <div class="staf-filters">

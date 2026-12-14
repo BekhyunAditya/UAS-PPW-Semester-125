@@ -29,7 +29,7 @@ class="staf-page"
 
 <div class="staf-section-heading">
     <h2>Kelola Anggota</h2>
-    <a class="staf-primary-btn" href="#">+ Tambah Anggota</a>
+    <a class="staf-primary-btn" href="{{ route('dashboard.secretary.member-form') }}">+ Tambah Anggota</a>
 </div>
 <div class="staf-toolbar">
     <div class="staf-filters">
