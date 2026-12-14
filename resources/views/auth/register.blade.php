@@ -6,39 +6,32 @@
     <title>Daftar Akun - KuyFokus</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
-    <!-- Font modern dari Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- CSS utama aplikasi -->
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
     <div class="auth-split">
 
-        <!-- ==================== KOLOM KIRI: FORM REGISTER ==================== -->
         <section class="auth-left">
             <div class="auth-box">
 
-                <!-- Tombol Kembali ke Halaman Awal -->
                 <a href="{{ route('home') }}" class="auth-back anim-masuk delay-1">
                     &larr; Kembali ke Beranda
                 </a>
 
-                <!-- Logo -->
                 <a href="{{ route('home') }}" class="auth-brand anim-masuk delay-1">
                     <img src="{{ asset('logo.png') }}" alt="Logo KuyFokus" class="brand-logo">
                     <span>KuyFokus</span>
                 </a>
 
-                <!-- Judul & Deskripsi -->
                 <h1 class="auth-title anim-masuk delay-1">Buat Akun</h1>
                 <p class="auth-subtitle anim-masuk delay-2">
                     Daftar gratis untuk mulai mengelola tugas dan waktu luangmu.
                 </p>
 
-                <!-- Area Notifikasi Sukses / Error -->
                 <div class="notification-area">
                     @if (session('success'))
                         <div class="alert alert-success" role="alert">
@@ -55,11 +48,9 @@
                     @endif
                 </div>
 
-                <!-- Form Register -->
                 <form action="{{ route('register.store') }}" method="POST" novalidate>
                     @csrf
 
-                    <!-- Input Nama Lengkap -->
                     <div class="form-group anim-masuk delay-3">
                         <label for="nama" class="form-label">Nama Lengkap</label>
                         <div class="glass-input @error('nama') is-invalid @enderror">
@@ -78,7 +69,6 @@
                         @enderror
                     </div>
 
-                    <!-- Input Email -->
                     <div class="form-group anim-masuk delay-4">
                         <label for="email" class="form-label">Alamat Email</label>
                         <div class="glass-input @error('email') is-invalid @enderror">
@@ -96,7 +86,6 @@
                         @enderror
                     </div>
 
-                    <!-- Input Password -->
                     <div class="form-group anim-masuk delay-5">
                         <label for="password" class="form-label">Password</label>
                         <div class="glass-input has-toggle @error('password') is-invalid @enderror">
@@ -121,7 +110,6 @@
                         @enderror
                     </div>
 
-                    <!-- Input Konfirmasi Password -->
                     <div class="form-group anim-masuk delay-6">
                         <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
                         <div class="glass-input has-toggle @error('password') is-invalid @enderror">
@@ -141,11 +129,9 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Submit -->
                     <button type="submit" class="btn-auth anim-masuk delay-7">Daftar Sekarang</button>
                 </form>
 
-                <!-- Link Login -->
                 <p class="auth-footer anim-masuk delay-7">
                     Sudah punya akun?
                     <a href="{{ route('login') }}" class="auth-link">Masuk di sini</a>
@@ -154,12 +140,10 @@
             </div>
         </section>
 
-        <!-- ==================== KOLOM KANAN: GAMBAR & TESTIMONI ==================== -->
         @include('auth.partials.hero')
 
     </div>
 
-    <!-- JS sederhana untuk lihat/sembunyikan password & auto-tutup notifikasi 5 detik -->
     <script>
         function togglePassword(idInput, tombol) {
             const input = document.getElementById(idInput);

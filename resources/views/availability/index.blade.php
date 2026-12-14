@@ -4,24 +4,20 @@
 @section('page-title', 'Waktu Luang')
 
 @section('content')
-    <!-- ==================== HEADER HALAMAN ==================== -->
     <div class="page-header-row anim-masuk delay-1">
         <div>
             <p>Atur jadwal waktu luang mingguan dan pengecualian tanggal tertentu. Setiap perubahan otomatis menyusun ulang jadwal belajarmu.</p>
         </div>
     </div>
 
-    <!-- ==================== 2 KOLOM: MINGGUAN & PENGECUALIAN ==================== -->
     <div class="dash-grid">
 
-        <!-- ==================== PANEL KIRI: JADWAL LUANG MINGGUAN ==================== -->
         <div class="card anim-masuk delay-2">
             <div class="section-header">
                 <h3 class="section-title" id="judulFormMingguan">Jadwal Luang Mingguan</h3>
                 <span class="badge badge-indigo" id="jumlahMingguan">0 Slot</span>
             </div>
 
-            <!-- Form Input / Edit Jadwal Mingguan -->
             <form id="formMingguan" onsubmit="simpanMingguan(event)" style="margin-bottom: 22px;">
                 <input type="hidden" id="weekly_id">
 
@@ -60,20 +56,17 @@
                 </div>
             </form>
 
-            <!-- Daftar Slot Mingguan -->
             <div class="item-list" id="daftarMingguan">
                 <div class="empty-state">Memuat jadwal mingguan...</div>
             </div>
         </div>
 
-        <!-- ==================== PANEL KANAN: PENGECUALIAN TANGGAL ==================== -->
         <div class="card anim-masuk delay-3">
             <div class="section-header">
                 <h3 class="section-title" id="judulFormPengecualian">Pengecualian Tanggal</h3>
                 <span class="badge badge-amber" id="jumlahPengecualian">0 Pengecualian</span>
             </div>
 
-            <!-- Form Input / Edit Pengecualian Tanggal -->
             <form id="formPengecualian" onsubmit="simpanPengecualian(event)" style="margin-bottom: 22px;">
                 <input type="hidden" id="exception_id">
 
@@ -92,7 +85,6 @@
                     </div>
                 </div>
 
-                <!-- Jam khusus hanya tampil jika status = Tersedia (1) -->
                 <div class="form-grid" id="grupJamPengecualian" style="display: none;">
                     <div class="form-group">
                         <label for="exception_start" class="form-label">Jam Mulai Khusus</label>
@@ -120,7 +112,6 @@
                 </div>
             </form>
 
-            <!-- Daftar Pengecualian Tanggal -->
             <div class="item-list" id="daftarPengecualian">
                 <div class="empty-state">Memuat data pengecualian...</div>
             </div>

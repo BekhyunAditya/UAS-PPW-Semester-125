@@ -4,7 +4,6 @@
 @section('page-title', 'Daftar Tugas')
 
 @section('content')
-    <!-- ==================== HEADER HALAMAN ==================== -->
     <div class="page-header-row anim-masuk delay-1">
         <div>
             <p>Kelola tugas kuliah, filter berdasarkan status atau jenis pekerjaan, dan pantau prioritas otomatis.</p>
@@ -14,7 +13,6 @@
         </button>
     </div>
 
-    <!-- ==================== FORM TAMBAH / EDIT TUGAS ==================== -->
     <div class="card form-panel hidden anim-masuk" id="panelFormTugas">
         <div class="section-header">
             <h3 class="section-title" id="judulFormTugas">Tambah Tugas Baru</h3>
@@ -22,7 +20,6 @@
         </div>
 
         <form id="formTugas" onsubmit="simpanTugas(event)">
-            <!-- ID tugas disimpan di sini saat mode Edit -->
             <input type="hidden" id="task_id">
 
             <div class="form-grid">
@@ -67,7 +64,6 @@
         </form>
     </div>
 
-    <!-- ==================== BAR FILTER TUGAS ==================== -->
     <div class="card anim-masuk delay-2" style="margin-bottom: 20px;">
         <div class="filter-bar" style="margin-bottom: 0;">
             <div>
@@ -108,7 +104,6 @@
         </div>
     </div>
 
-    <!-- ==================== DAFTAR KARTU TUGAS ==================== -->
     <div class="anim-masuk delay-3">
         <div class="section-header" style="border-bottom: none; padding-bottom: 0;">
             <h3 class="section-title">Semua Tugas</h3>

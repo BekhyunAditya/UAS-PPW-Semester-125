@@ -1,9 +1,7 @@
-<!-- Kolom Kanan: Gambar Hero & Testimoni Bergantian (2 kartu per 6 detik) -->
 <section class="auth-right">
     <div class="auth-hero anim-kanan delay-3">
         <div class="testimonial-slider">
 
-            <!-- Slide 1: Dayat & Reynaldo -->
             <div class="testimonial-slide active">
                 <div class="testimonial-card">
                     <div class="testimonial-avatar">DY</div>
@@ -28,7 +26,6 @@
                 </div>
             </div>
 
-            <!-- Slide 2: Justin & Nabil -->
             <div class="testimonial-slide">
                 <div class="testimonial-card">
                     <div class="testimonial-avatar">JM</div>
@@ -53,7 +50,6 @@
                 </div>
             </div>
 
-            <!-- Slide 3: Calvin & Fathi -->
             <div class="testimonial-slide">
                 <div class="testimonial-card">
                     <div class="testimonial-avatar">JC</div>
@@ -78,7 +74,6 @@
                 </div>
             </div>
 
-            <!-- Indikator titik di bawah kartu -->
             <div class="testimonial-dots">
                 <button type="button" class="testimonial-dot active" onclick="pilihSlide(0)" aria-label="Slide 1"></button>
                 <button type="button" class="testimonial-dot" onclick="pilihSlide(1)" aria-label="Slide 2"></button>
@@ -89,7 +84,6 @@
     </div>
 </section>
 
-<!-- JS sederhana: ganti slide testimoni otomatis setiap 6 detik -->
 <script>
     const daftarSlide = document.querySelectorAll('.testimonial-slide');
     const daftarTitik = document.querySelectorAll('.testimonial-dot');

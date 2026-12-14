@@ -4,7 +4,6 @@
 @section('page-title', 'Jadwal Otomatis')
 
 @section('content')
-    <!-- ==================== HEADER HALAMAN ==================== -->
     <div class="page-header-row anim-masuk delay-1">
         <div>
             <p>Jadwal belajar disusun otomatis dari daftar tugas aktif dan slot waktu luangmu.</p>
@@ -19,7 +18,6 @@
         </div>
     </div>
 
-    <!-- ==================== RINGKASAN STATUS JADWAL ==================== -->
     <section class="stats-grid anim-masuk delay-2" style="grid-template-columns: repeat(3, 1fr);">
         <div class="stat-card">
             <div>
@@ -63,7 +61,6 @@
         </div>
     </section>
 
-    <!-- ==================== DAFTAR BLOK JADWAL OTOMATIS ==================== -->
     <div class="card anim-masuk delay-3">
         <div class="section-header">
             <h3 class="section-title">Daftar Blok Jadwal Belajar</h3>

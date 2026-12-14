@@ -7,27 +7,22 @@
     <title>@yield('title', 'KuyFokus')</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
 
-    <!-- Font modern dari Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- CSS utama aplikasi -->
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
-    <!-- Tempat CSS tambahan khusus halaman tertentu -->
     @stack('styles')
 </head>
 <body>
     <div class="app-layout">
 
-        <!-- Overlay gelap saat sidebar dibuka di layar HP -->
         <div class="sidebar-overlay" id="sidebarOverlay" onclick="tutupSidebar()"></div>
 
-        <!-- ==================== SIDEBAR NAVIGASI ==================== -->
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <a href="{{ route('dashboard') }}" class="brand">
+                <a href="{{ route('home') }}" class="brand">
                     <img src="{{ asset('logo.png') }}" alt="Logo KuyFokus" class="brand-logo">
                     <span>KuyFokus</span>
                 </a>
@@ -86,7 +81,6 @@
                 </a>
             </nav>
 
-            <!-- Info pengguna yang sedang login + tombol logout -->
             @auth
                 <div class="sidebar-footer">
                     <div class="user-info">
@@ -102,10 +96,8 @@
             @endauth
         </aside>
 
-        <!-- ==================== AREA UTAMA ==================== -->
         <div class="main-wrapper">
 
-            <!-- Navbar Atas -->
             <header class="navbar">
                 <div class="navbar-left">
                     <button type="button" class="menu-toggle" onclick="bukaSidebar()" aria-label="Buka menu">
@@ -123,10 +115,8 @@
                 </div>
             </header>
 
-            <!-- Konten Utama Halaman -->
             <main class="main-content">
 
-                <!-- Area Notifikasi Sukses & Error -->
                 <div class="notification-area" id="notificationArea">
                     @if (session('success'))
                         <div class="alert alert-success" role="alert">
@@ -157,14 +147,12 @@
                     @endif
                 </div>
 
-                <!-- Isi konten dari halaman anak (@section('content')) -->
                 @yield('content')
 
             </main>
         </div>
     </div>
 
-    <!-- Mini Timer Pomodoro Mengambang (tetap tampil saat pindah halaman) -->
     <a href="{{ route('focus-sessions.page') }}" class="pomodoro-float" id="pomodoroFloat" title="Buka halaman Sesi Pomodoro">
         <span class="pomodoro-dot" id="pomodoroFloatDot"></span>
         <div>
@@ -173,7 +161,6 @@
         </div>
     </a>
 
-    <!-- JavaScript sederhana untuk sidebar responsif, notifikasi, & mini timer global -->
     <script>
         function bukaSidebar() {
             document.getElementById('sidebar').classList.add('open');
@@ -274,7 +261,6 @@
         })();
     </script>
 
-    <!-- Tempat JS tambahan khusus halaman tertentu -->
     @stack('scripts')
 </body>
 </html>

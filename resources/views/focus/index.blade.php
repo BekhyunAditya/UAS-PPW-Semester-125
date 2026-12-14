@@ -4,7 +4,6 @@
 @section('page-title', 'Sesi Pomodoro')
 
 @section('content')
-    <!-- ==================== HEADER HALAMAN ==================== -->
     <div class="page-header-row anim-masuk delay-1">
         <div>
             <p>Pilih blok jadwal atau metode yang direkomendasikan sistem, lalu mulai sesi fokus Pomodoro.</p>
@@ -14,17 +13,14 @@
         </a>
     </div>
 
-    <!-- ==================== 2 KOLOM: TIMER & REKOMENDASI METODE ==================== -->
     <div class="dash-grid" style="margin-bottom: 24px;">
 
-        <!-- ==================== KOLOM KIRI: TIMER POMODORO ==================== -->
         <div class="card anim-masuk delay-2">
             <div class="section-header">
                 <h3 class="section-title">Timer Fokus</h3>
                 <span class="badge badge-green" id="labelModeTimer">Mode Fokus</span>
             </div>
 
-            <!-- Pilih Blok Jadwal -->
             <div class="form-group">
                 <label for="pilihBlok" class="form-label">Blok Jadwal (Opsional untuk catat ke server)</label>
                 <select id="pilihBlok" class="form-input" onchange="ubahBlokTerpilih()">
@@ -32,7 +28,6 @@
                 </select>
             </div>
 
-            <!-- Pilihan Metode Pomodoro -->
             <div class="form-group">
                 <label for="metodePomodoro" class="form-label">Metode Pomodoro</label>
                 <select id="metodePomodoro" class="form-input" onchange="resetTimer()">
@@ -45,7 +40,6 @@
                 </select>
             </div>
 
-            <!-- Banner Sesi Aktif -->
             <div class="session-active-bar" id="barSesiAktif">
                 <div>
                     <strong>Sesi Fokus Berjalan:</strong>
@@ -57,7 +51,6 @@
                 </div>
             </div>
 
-            <!-- Kotak Timer Utama -->
             <div class="timer-box">
                 <div class="timer-tabs">
                     <button type="button" class="timer-tab active" id="tabFokus" onclick="pilihMode('fokus')">Fokus</button>
@@ -77,7 +70,6 @@
             </div>
         </div>
 
-        <!-- ==================== KOLOM KANAN: REKOMENDASI METODE ==================== -->
         <div class="card anim-masuk delay-3">
             <div class="section-header">
                 <h3 class="section-title">Rekomendasi Metode</h3>
@@ -91,7 +83,6 @@
 
     </div>
 
-    <!-- ==================== RIWAYAT SESI FOKUS ==================== -->
     <div class="card anim-masuk delay-4">
         <div class="section-header">
             <h3 class="section-title">Riwayat Sesi Fokus</h3>

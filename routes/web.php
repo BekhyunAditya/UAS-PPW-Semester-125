@@ -13,7 +13,7 @@ use App\Http\Controllers\TugasController;
 
 
 // HALAMAN AWAL
-Route::get('/', function () { return view('welcome'); })->middleware('guest')->name('home');
+Route::get('/', function () { return view('welcome'); })->name('home');
 
 
 // LOGIN DAN REGISTER

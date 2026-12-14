@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 110" preserveAspectRatio="none">
+    <rect width="1440" height="110" fill="#faf7f2"/>
+    <path d="M0,42 C260,96 540,12 840,58 C1100,98 1300,32 1440,62 L1440,110 L0,110 Z" fill="#a06d3b" fill-opacity="0.10"/>
+    <path d="M0,66 C300,24 600,104 920,64 C1160,34 1320,86 1440,68 L1440,110 L0,110 Z" fill="#f5eee4"/>
+    <path d="M0,84 C280,110 560,52 880,84 C1140,108 1320,70 1440,86 L1440,110 L0,110 Z" fill="#ffffff"/>
+</svg>

@@ -9,7 +9,6 @@
         $namaPengguna = $pengguna['name'] ?? auth()->user()->name;
     @endphp
 
-    <!-- ==================== BANNER SAMBUTAN ==================== -->
     <div class="dash-banner anim-masuk delay-1">
         <div>
             <h2>Halo, {{ $namaPengguna }}!</h2>
@@ -24,10 +23,8 @@
         </div>
     </div>
 
-    <!-- ==================== 4 KARTU RINGKASAN ==================== -->
     <section class="stats-grid">
 
-        <!-- Kartu 1: Tugas Aktif -->
         <div class="stat-card anim-masuk delay-2">
             <div>
                 <div class="stat-label">Tugas Aktif</div>
@@ -42,7 +39,6 @@
             </div>
         </div>
 
-        <!-- Kartu 2: Tugas Selesai -->
         <div class="stat-card anim-masuk delay-3">
             <div>
                 <div class="stat-label">Tugas Selesai</div>
@@ -57,7 +53,6 @@
             </div>
         </div>
 
-        <!-- Kartu 3: Tugas Berisiko -->
         <div class="stat-card {{ $ringkasanTugas['berisiko'] > 0 ? 'stat-danger' : '' }} anim-masuk delay-4">
             <div>
                 <div class="stat-label">Berisiko Terlambat</div>
@@ -75,7 +70,6 @@
             </div>
         </div>
 
-        <!-- Kartu 4: Fokus Hari Ini -->
         <div class="stat-card anim-masuk delay-5">
             <div>
                 <div class="stat-label">Fokus Hari Ini</div>
@@ -92,10 +86,8 @@
 
     </section>
 
-    <!-- ==================== JADWAL TERDEKAT & PERINGATAN BERISIKO ==================== -->
     <section class="dash-grid">
 
-        <!-- Kolom Kiri: Daftar Jadwal Terdekat -->
         <div class="card anim-masuk delay-6">
             <div class="section-header">
                 <h3 class="section-title">Jadwal Terdekat</h3>
@@ -132,7 +124,6 @@
             @endif
         </div>
 
-        <!-- Kolom Kanan: Peringatan Tugas Berisiko Terlambat -->
         <div class="card anim-masuk delay-7">
             <div class="section-header">
                 <h3 class="section-title">Peringatan Tugas Berisiko</h3>
