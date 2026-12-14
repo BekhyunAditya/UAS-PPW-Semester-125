@@ -52,9 +52,7 @@
                         @foreach ($cart as $item)
                             <div class="detail-item">
                                 <div class="detail-thumb">
-                                    @if (!empty($item->img))
-                                        <img src="{{ asset('images/' . $item->img) }}" alt="{{ $item->name }}">
-                                    @endif
+                                    <img src="{{ asset('images/' . ($item->img ?: 'Florea-logo.png')) }}" alt="{{ $item->name }}">
                                 </div>
 
                                 <div class="detail-info">

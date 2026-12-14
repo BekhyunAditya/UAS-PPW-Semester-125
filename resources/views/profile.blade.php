@@ -218,13 +218,12 @@
                                         'qty'   => $d->item_qty,
                                         'price' => 'Rp. ' . number_format($d->item_price, 0, ',', '.'),
                                         'notes' => $d->custom_notes ?? '',
-                                        'img'   => ($d->product && $d->product->img_product) ? asset('images/' . $d->product->img_product) : '',
+                                        'img'   => ($d->product && $d->product->img_product) ? asset('images/' . $d->product->img_product) : asset('images/Florea-logo.png'),
                                     ];
                                 }
                                 $oShip = (int) ($order->shipping_cost ?? 0);
                                 $oGift = max($order->total_price - $oSub - $oShip, 0);
 
-                                                                // Info pengiriman + progress
                                 $isPickup = ($order->fulfillment_method ?? 'delivery') === 'pickup';
 
                                 // No resi otomatis (hanya untuk pengiriman); pickup = '-'
@@ -278,10 +277,14 @@
 
                                 @foreach ($order->details as $d)
                                     <div class="order-card-body">
+                                        @php
+                                            $hasProductImg = $d->product && $d->product->img_product;
+                                            $thumbImg = $hasProductImg
+                                                ? asset('images/' . $d->product->img_product)
+                                                : asset('images/Florea-logo.png');
+                                        @endphp
                                         <div class="order-thumb"
-                                            @if ($d->product && $d->product->img_product)
-                                                style="background-image:url('{{ asset('images/' . $d->product->img_product) }}');background-size:cover;background-position:center;"
-                                            @endif>
+                                            style="background-image:url('{{ $thumbImg }}');background-size:{{ $hasProductImg ? 'cover' : 'contain' }};background-position:center;background-repeat:no-repeat;">
                                         </div>
                                         <div class="order-product-info">
                                             <h4>{{ $d->product->name_product ?? 'Custom Buket' }}</h4>
