@@ -1,4 +1,4 @@
-/* ========== FONT ========== */
+/* Font
 @font-face {
   font-family: 'Open Sauce';
   src: url('../assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
@@ -21,7 +21,7 @@
   font-display: swap;
 }
 
-/* ========== VARIABEL ========== */
+/* Menyimpan warna dan ukuran utama dalam variabel agar mudah digunakan ulang */
 :root {
   --navy: #17386d;
   --blue: #2563a6;
@@ -34,13 +34,14 @@
   --topbar-h: 84px;
 }
 
-/* ========== RESET ========== */
+/* Mengatur ulang margin, padding, dan perhitungan ukuran elemen */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Mengatur font, background, dan warna dasar halaman */
 body {
   font-family: 'Open Sauce', 'Mulish', sans-serif;
   background: var(--page-bg) url('../assets/BGKelolaP.png') no-repeat top right / cover;
@@ -48,11 +49,16 @@ body {
   color: var(--navy);
 }
 
+/* Menghilangkan garis bawah link dan mengikuti warna teks induknya */
 a { text-decoration: none; color: inherit; }
+
+/* Menyamakan font tombol dan menghilangkan tampilan bawaan browser */
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+/* Menghilangkan bullet pada daftar */
 ul { list-style: none; }
 
-/* ========== SIDEBAR ========== */
+/* Menempatkan sidebar tetap di sisi kiri layar */
 .sidebar {
   position: fixed;
   top: 0;
@@ -67,6 +73,7 @@ ul { list-style: none; }
   transition: transform .3s ease;
 }
 
+/* Menyusun logo dan tombol tutup di bagian atas sidebar */
 .sidebar-header {
   display: flex;
   align-items: center;
@@ -75,9 +82,11 @@ ul { list-style: none; }
   margin-bottom: 36px;
 }
 
+/* Mengatur ukuran logo umum */
 .logo { height: 60px; width: auto; display: block; }
 .logo-sidebar { height: 130px; margin: -35px 0 -35px -22px; }
 
+/* Mengatur tampilan tombol untuk menutup sidebar */
 .btn-close {
   font-size: 30px;
   line-height: 1;
@@ -88,8 +97,10 @@ ul { list-style: none; }
 }
 .btn-close:hover { background: rgba(23, 56, 109, .1); }
 
+/* Menyusun menu sidebar secara vertikal */
 .menu { display: flex; flex-direction: column; gap: 14px; flex: 1; }
 
+/* Mengatur tampilan setiap item menu sidebar */
 .menu-item {
   display: flex;
   align-items: center;
@@ -102,6 +113,7 @@ ul { list-style: none; }
   transition: background .2s;
 }
 
+/* Mengatur ukuran ikon dan mengubah warnanya menjadi navy */
 .menu-item img {
   width: 44px;
   height: 44px;
@@ -110,23 +122,27 @@ ul { list-style: none; }
   filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%);
 }
 
+/* Memberi warna berbeda saat item menu diarahkan kursor */
 .menu-item:hover { background: var(--blue); color: #fff; }
 .menu-item:hover img,
 .menu-item.active img {
   filter: brightness(0) invert(1);
 }
+
+/* Menandai menu yang sedang aktif */
 .menu-item.active { background: var(--blue); color: #fff; }
 
+/* Mendorong menu keluar ke bagian bawah sidebar */
 .menu-exit { margin-top: auto; }
 
-/* ========== MAIN ========== */
+/* Memberi ruang di sebelah kiri konten utama sesuai lebar sidebar */
 .main {
   margin-left: var(--sidebar-w);
   min-height: 100vh;
   transition: margin-left .3s ease;
 }
 
-/* ========== TOPBAR ========== */
+/* Membuat topbar tetap di bagian atas saat halaman digulir */
 .topbar {
   position: sticky;
   top: 0;
@@ -140,15 +156,19 @@ ul { list-style: none; }
   padding: 0 40px;
 }
 
+/* Menyusun elemen di sisi kiri topbar */
 .topbar-left { display: flex; align-items: center; gap: 28px; }
 .logo-topbar { height: 90px; margin: -10px 0 -10px -20px; }
 
+/* Menyusun garis-garis ikon hamburger */
 .btn-burger {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 6px;
 }
+
+/* Mengatur bentuk setiap garis pada ikon hamburger */
 .btn-burger span {
   display: block;
   width: 34px;
@@ -157,15 +177,18 @@ ul { list-style: none; }
   border-radius: 3px;
 }
 
+/* Menyembunyikan bagian kiri topbar selama sidebar masih terbuka */
 .topbar-left { visibility: hidden; }
 
+/* Menggeser sidebar keluar layar ketika body memiliki class collapsed */
 body.collapsed .sidebar { transform: translateX(-100%); }
 body.collapsed .main { margin-left: 0; }
 body.collapsed .topbar-left { visibility: visible; }
 
-/* ========== PROFIL & DROPDOWN ========== */
+/* Menjadi acuan posisi untuk dropdown profil */
 .profile { position: relative; }
 
+/* Menyusun ikon profil, nama pengguna, dan tanda panah */
 .profile-btn {
   display: flex;
   align-items: center;
@@ -176,6 +199,7 @@ body.collapsed .topbar-left { visibility: visible; }
 }
 .profile-btn:hover { background: #eef2f8; }
 
+/* Membuat gambar profil berbentuk lingkaran */
 .profile-icon {
   width: 44px;
   height: 44px;
@@ -185,8 +209,11 @@ body.collapsed .topbar-left { visibility: visible; }
 }
 .profile-name { font-size: 22px; font-weight: 600; }
 .chevron { width: 20px; height: 12px; object-fit: contain; transition: transform .25s; }
+
+/* Memutar tanda panah ketika dropdown dibuka */
 .profile.open .chevron { transform: rotate(180deg); }
 
+/* Mengatur posisi dan tampilan menu dropdown profil */
 .dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -203,8 +230,11 @@ body.collapsed .topbar-left { visibility: visible; }
   transform: translateY(-6px);
   transition: all .2s ease;
 }
+
+/* Menampilkan dropdown ketika profil memiliki class open */
 .profile.open .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
 
+/* Mengatur tampilan link di dalam dropdown */
 .dropdown a {
   display: block;
   padding: 10px 14px;
@@ -216,13 +246,15 @@ body.collapsed .topbar-left { visibility: visible; }
 .dropdown a:hover { background: #eef2f8; }
 .dropdown a.danger { color: #c0392b; }
 .dropdown .divider { height: 1px; background: var(--line); margin: 6px 0; }
-/* ========== ISI HALAMAN ========== */
+
+/* Mengatur lebar maksimal dan jarak isi halaman */
 .content {
   max-width: 1120px;
   margin: 0 auto;
   padding: 36px 32px 60px;
 }
 
+/* Mengatur tampilan judul utama halaman */
 h1 {
   font-family: 'Bevan', serif;
   font-weight: 400;
@@ -231,13 +263,14 @@ h1 {
   line-height: 1.15;
 }
 
+/* Mengatur tampilan teks penjelas di bawah judul */
 .subtitle {
   font-size: 18px;
   color: var(--navy);
   margin: 6px 0 24px;
 }
 
-/* ========== FILTER BAR ========== */
+/* Menyusun pilihan filter dan pencarian dalam satu baris */
 .filter-bar {
   display: flex;
   align-items: center;
@@ -247,6 +280,7 @@ h1 {
   flex-wrap: wrap;
 }
 
+/* Menyamakan tampilan dropdown filter dan filter status */
 .filter-select,
 .status-filter {
   height: 44px;
@@ -261,10 +295,12 @@ h1 {
   outline: none;
 }
 
+/* Menentukan lebar minimum dropdown kategori */
 .filter-select {
   min-width: 280px;
 }
 
+/* Menyusun kolom pencarian dan tombol pencarian */
 .search-box {
   display: flex;
   align-items: center;
@@ -272,6 +308,7 @@ h1 {
   flex-wrap: wrap;
 }
 
+/* Mengatur tampilan kolom untuk memasukkan kata pencarian */
 .search-box input {
   height: 44px;
   width: 220px;
@@ -285,6 +322,7 @@ h1 {
   outline: none;
 }
 
+/* Mengatur tampilan tombol pencarian */
 .btn-search {
   height: 44px;
   width: 44px;
@@ -298,22 +336,24 @@ h1 {
 .btn-search:hover { background: #eef4fb; }
 .btn-search img { width: 20px; height: 20px; object-fit: contain; }
 
-/* ========== LAYOUT KIRI (DETAIL) & KANAN (TABEL) ========== */
+/* Menyusun area detail dan tabel menggunakan CSS Grid */
 .data-layout {
   display: grid;
   gap: 24px;
   align-items: start;
 }
 
+/* Menggunakan satu kolom ketika hanya tabel yang ditampilkan */
 .data-layout.table-only {
   grid-template-columns: 1fr;
 }
 
+/* Membagi layout menjadi kolom detail dan kolom tabel */
 .data-layout.has-detail {
   grid-template-columns: 340px minmax(0, 1fr);
 }
 
-/* ========== PANEL DETAIL (KIRI) ========== */
+/* Mengatur tampilan panel informasi detail peserta */
 .detail-panel {
   background: #fff;
   border-radius: 20px;
@@ -322,6 +362,7 @@ h1 {
   border: 1px solid var(--line);
 }
 
+/* Menyusun judul panel dan tombol tutup */
 .detail-header {
   display: flex;
   align-items: center;
@@ -331,12 +372,14 @@ h1 {
   border-bottom: 1px solid var(--line);
 }
 
+/* Mengatur tampilan judul panel detail */
 .detail-header h2 {
   font-size: 20px;
   font-weight: 700;
   color: var(--navy);
 }
 
+/* Mengatur tampilan tombol untuk menutup panel detail */
 .btn-tutup-detail {
   font-size: 26px;
   line-height: 1;
@@ -349,12 +392,14 @@ h1 {
   color: var(--navy);
 }
 
+/* Menyusun seluruh informasi detail secara vertikal */
 .detail-body {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+/* Mengatur jarak dan garis pemisah setiap informasi */
 .detail-item {
   display: flex;
   flex-direction: column;
@@ -367,6 +412,7 @@ h1 {
   padding-bottom: 0;
 }
 
+/* Mengatur tampilan label informasi seperti nama atau email */
 .detail-label {
   font-size: 12px;
   font-weight: 700;
@@ -375,6 +421,7 @@ h1 {
   letter-spacing: .3px;
 }
 
+/* Mengatur tampilan nilai atau isi dari setiap informasi */
 .detail-value {
   font-size: 15px;
   font-weight: 600;
@@ -382,10 +429,12 @@ h1 {
   word-break: break-word;
 }
 
+/* Memberi jarak pada bagian bawah panel detail */
 .detail-footer {
   margin-top: 20px;
 }
 
+/* Mengatur tampilan tombol untuk mengelola data peserta */
 .btn-kelola {
   display: block;
   width: 100%;
@@ -400,7 +449,7 @@ h1 {
 }
 .btn-kelola:hover { background: var(--navy); }
 
-/* ========== TABEL DATA PESERTA (KANAN) ========== */
+/* Menjadi wadah utama tabel data peserta */
 .table-card {
   background: #dcebfa;
   border-radius: 20px;
@@ -408,16 +457,19 @@ h1 {
   box-shadow: 0 6px 24px rgba(23, 56, 109, .06);
 }
 
+/* Mengizinkan tabel digulir horizontal jika tidak muat */
 .table-responsive {
   width: 100%;
   overflow-x: auto;
 }
 
+/* Mengatur ukuran tabel dan menggabungkan garis antar sel */
 .peserta-table {
   width: 100%;
   border-collapse: collapse;
 }
 
+/* Mengatur tampilan judul kolom tabel */
 .peserta-table thead th {
   text-align: left;
   font-size: 14px;
@@ -427,12 +479,14 @@ h1 {
   white-space: nowrap;
 }
 
+/* Mengatur tampilan dan interaksi setiap baris peserta */
 .peserta-row {
   background: #fff;
   cursor: pointer;
   transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
 }
 
+/* Mengatur jarak, warna, dan posisi isi setiap sel tabel */
 .peserta-row td {
   padding: 16px 14px;
   font-size: 14px;
@@ -442,38 +496,45 @@ h1 {
   vertical-align: middle;
 }
 
+/* Memberi bentuk sudut kiri pada sel pertama */
 .peserta-row td:first-child {
   border-top-left-radius: 12px;
   border-bottom-left-radius: 12px;
   font-weight: 600;
 }
 
+/* Memberi bentuk sudut kanan pada sel terakhir */
 .peserta-row td:last-child {
   border-top-right-radius: 12px;
   border-bottom-right-radius: 12px;
   white-space: nowrap;
 }
 
+/* Mengubah background baris saat diarahkan kursor */
 .peserta-row:hover td {
   background: #f8fbff;
 }
 
+/* Menandai baris peserta yang sedang dipilih */
 .peserta-row.selected td {
   background: #eef6ff;
   border-top-color: var(--blue);
   border-bottom-color: var(--blue);
 }
 
+/* Menebalkan teks pada kolom nama peserta */
 .col-nama {
   font-weight: 700;
 }
 
+/* Membatasi tampilan email agar tidak melebar */
 .col-email {
   max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Mengatur tampilan pesan ketika tabel tidak memiliki data */
 .empty-row {
   text-align: center;
   padding: 28px 16px !important;
@@ -483,7 +544,7 @@ h1 {
   color: var(--text-muted);
 }
 
-/* ========== BADGE STATUS ========== */
+/* Mengatur bentuk dan tampilan label status pendaftaran */
 .status-badge {
   display: inline-block;
   padding: 6px 14px;
@@ -493,28 +554,32 @@ h1 {
   line-height: 1.2;
 }
 
+/* Menandai status pendaftaran yang masih menunggu */
 .badge-wait {
   background: var(--yellow);
   color: var(--navy);
 }
 
+/* Menandai status pendaftaran yang diterima */
 .badge-ok {
   background: #9ce0ab;
   color: #124722;
 }
 
+/* Menandai status pendaftaran yang ditolak */
 .badge-no {
   background: #f4a6a0;
   color: #6b1d18;
 }
 
-/* ========== RESPONSIF ========== */
+/* Menumpuk panel detail dan tabel menjadi satu kolom pada layar lebih kecil */
 @media (max-width: 980px) {
   .data-layout.has-detail {
     grid-template-columns: 1fr;
   }
 }
 
+/* Menyesuaikan sidebar, topbar, judul, dan filter untuk layar tablet */
 @media (max-width: 900px) {
   .main { margin-left: 0; }
   .topbar-left { visibility: visible; }

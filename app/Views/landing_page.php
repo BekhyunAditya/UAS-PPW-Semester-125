@@ -1,4 +1,5 @@
 <?php
+// Mengecek dan memulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -6,6 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Mengambil data user dan role dari session
 $user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
 ?>

@@ -1,7 +1,6 @@
 <?php
-// ==========================================
+
 // SESSION DAN VALIDASI LOGIN
-// ==========================================
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -11,14 +10,14 @@ $assetUrl = ASSET_URL;
 
 $userSession = $_SESSION['user'] ?? null;
 
+// Mengecek apakah user sudah login
 if (!$userSession) {
     header('Location: ' . $baseUrl . '?page=login');
     exit;
 }
 
-// ==========================================
 // AMBIL DATA PROFIL
-// ==========================================
+// Mengambil data profil dari userProfile atau session jika belum tersedia
 $profileData = (isset($userProfile) && is_array($userProfile))
     ? $userProfile
     : $userSession;
@@ -33,9 +32,8 @@ $roleUser = $userSession['role'] ?? 'peserta';
 $roleProfil = ($roleUser === 'penyelenggara') ? 'Penyelenggara' : 'Peserta';
 $idUser = (int) ($userSession['id_user'] ?? 0);
 
-// ==========================================
 // INISIAL FOTO PROFIL
-// ==========================================
+// Membuat inisial dari huruf pertama nama dan nama terakhir
 $words = preg_split('/\s+/', trim($namaProfil));
 $inisial = '';
 
@@ -47,15 +45,16 @@ if (count($words) > 1) {
     $inisial .= strtoupper(mb_substr($words[count($words) - 1], 0, 1, 'UTF-8'));
 }
 
+// Menggunakan huruf U jika nama belum tersedia
 if ($inisial === '') {
     $inisial = 'U';
 }
 
-// ==========================================
+
 // RIWAYAT PENDAFTARAN
-// ==========================================
 $historyList = [];
 
+// Mengambil riwayat pendaftaran berdasarkan ID user
 if (
     isset($registrationModel) &&
     is_object($registrationModel) &&
@@ -64,9 +63,8 @@ if (
     $historyList = $registrationModel->getByPeserta($idUser);
 }
 
-// ==========================================
 // FUNGSI KEAMANAN OUTPUT
-// ==========================================
+// Mengamankan teks sebelum ditampilkan ke halaman
 function profileEscape($value)
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES, 'UTF-8');
@@ -168,6 +166,7 @@ function profileEscape($value)
               </button>
             </div>
 
+            <!-- Menampilkan pesan berhasil atau gagal dari session -->
             <?php if (!empty($_SESSION['success'])): ?>
               <p class="success-message">
                 <?= profileEscape($_SESSION['success']) ?>
@@ -284,6 +283,7 @@ function profileEscape($value)
           <section class="info-card history-card">
             <h2 class="card-title">Riwayat Pendaftaran</h2>
 
+            <!-- Menampilkan seluruh riwayat pendaftaran user -->
             <?php if (!empty($historyList)): ?>
               <?php foreach ($historyList as $reg): ?>
                 <?php
@@ -291,6 +291,7 @@ function profileEscape($value)
                 $tglReg = $reg['tanggal'] ?? $reg['tanggal_pendaftaran'] ?? '-';
                 $statusReg = $reg['status_pendaftaran'] ?? $reg['status'] ?? 'Menunggu';
 
+                // Menentukan warna badge berdasarkan status pendaftaran
                 $badgeClass = 'status-badge';
                 if (strcasecmp($statusReg, 'Menunggu') === 0) {
                     $badgeClass .= ' status-menunggu';
@@ -326,12 +327,14 @@ function profileEscape($value)
     const profileDisplay = document.getElementById('profileDisplay');
     const profileForm = document.getElementById('profileForm');
 
+    // Menampilkan form edit ketika tombol Edit Profil diklik
     editButton.addEventListener('click', function () {
       profileDisplay.hidden = true;
       profileForm.hidden = false;
       editButton.style.display = 'none';
     });
 
+    // Mengembalikan tampilan profil ketika tombol Batal diklik
     cancelButton.addEventListener('click', function () {
       profileForm.reset();
       profileForm.hidden = true;
@@ -344,10 +347,12 @@ function profileEscape($value)
     const photoInput = document.getElementById('photoInput');
     const profileAvatar = document.getElementById('profileAvatar');
 
+    // Membuka pilihan file ketika tombol Ubah Foto diklik
     changePhotoButton.addEventListener('click', function () {
       photoInput.click();
     });
 
+    // Mengecek file yang dipilih dan menampilkan foto sementara
     photoInput.addEventListener('change', function () {
       const file = this.files[0];
       if (!file) return;

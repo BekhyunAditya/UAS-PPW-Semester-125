@@ -1,4 +1,5 @@
 /* ========== FONT ========== */
+/* Mendaftarkan font Open Sauce dari file lokal agar bisa digunakan di halaman */
 @font-face {
   font-family: 'Open Sauce';
   src: url('../assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
@@ -6,6 +7,8 @@
   font-weight: 400;
   font-display: swap;
 }
+
+/* Mendaftarkan variasi font Open Sauce dengan ketebalan SemiBold */
 @font-face {
   font-family: 'Open Sauce';
   src: url('../assets/fonts/OpenSauceOne-SemiBold.woff2') format('woff2'),
@@ -13,6 +16,8 @@
   font-weight: 600;
   font-display: swap;
 }
+
+/* Mendaftarkan variasi font Open Sauce dengan ketebalan Bold */
 @font-face {
   font-family: 'Open Sauce';
   src: url('../assets/fonts/OpenSauceOne-Bold.woff2') format('woff2'),
@@ -22,12 +27,14 @@
 }
 
 /* ========== RESET ========== */
+/* Mengatur ulang margin, padding, dan perhitungan ukuran semua elemen */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Mengatur tampilan dasar halaman, termasuk background, font, dan tinggi halaman */
 body {
   font-family: 'Open Sauce', 'Mulish', sans-serif;
   background: #f5f7fb url('../assets/BGKelolaP.png') no-repeat top right / cover;
@@ -37,11 +44,13 @@ body {
   overflow-x: hidden;
 }
 
+/* Menghilangkan garis bawah link dan menggunakan warna teks dari elemen induknya */
 a {
   text-decoration: none;
   color: inherit;
 }
 
+/* Mengatur tampilan dasar seluruh tombol */
 button {
   font-family: inherit;
   cursor: pointer;
@@ -49,11 +58,13 @@ button {
   background: none;
 }
 
+/* Menghilangkan tanda bullet pada daftar */
 ul {
   list-style: none;
 }
 
 /* ========== SIDEBAR ========== */
+/* Membuat sidebar berada tetap di sisi kiri layar */
 .sidebar {
   position: fixed;
   top: 0;
@@ -68,6 +79,7 @@ ul {
   transition: transform 0.3s ease;
 }
 
+/* Mengatur posisi logo dan tombol tutup pada bagian atas sidebar */
 .sidebar-header {
   display: flex;
   align-items: center;
@@ -76,17 +88,20 @@ ul {
   margin-bottom: 36px;
 }
 
+/* Mengatur ukuran dan tampilan logo */
 .logo {
   height: 60px;
   width: auto;
   display: block;
 }
 
+/* Mengatur ukuran dan posisi logo khusus yang ada di sidebar */
 .logo-sidebar {
   height: 130px;
   margin: -35px 0 -35px -22px;
 }
 
+/* Mengatur tampilan tombol untuk menutup sidebar */
 .btn-close {
   font-size: 30px;
   line-height: 1;
@@ -96,10 +111,12 @@ ul {
   border-radius: 8px;
 }
 
+/* Memberi efek background saat tombol tutup diarahkan kursor */
 .btn-close:hover {
   background: rgba(23, 56, 109, 0.1);
 }
 
+/* Menyusun seluruh menu sidebar secara vertikal */
 .menu {
   display: flex;
   flex-direction: column;
@@ -107,6 +124,7 @@ ul {
   flex: 1;
 }
 
+/* Mengatur tampilan setiap item menu sidebar */
 .menu-item {
   display: flex;
   align-items: center;
@@ -119,6 +137,7 @@ ul {
   transition: background 0.2s ease, color 0.2s ease;
 }
 
+/* Mengatur ukuran dan warna ikon pada setiap item menu */
 .menu-item img {
   width: 44px;
   height: 44px;
@@ -127,26 +146,31 @@ ul {
   filter: brightness(0) saturate(100%) invert(18%) sepia(45%) saturate(1800%) hue-rotate(205deg) brightness(92%);
 }
 
+/* Mengubah background dan warna teks menu saat diarahkan kursor */
 .menu-item:hover {
   background: #2563a6;
   color: #ffffff;
 }
 
+/* Mengubah warna ikon menjadi putih saat menu diarahkan kursor atau sedang aktif */
 .menu-item:hover img,
 .menu-item.active img {
   filter: brightness(0) invert(1);
 }
 
+/* Memberi tampilan khusus pada menu yang sedang aktif */
 .menu-item.active {
   background: #2563a6;
   color: #ffffff;
 }
 
+/* Menempatkan menu keluar di bagian bawah sidebar */
 .menu-exit {
   margin-top: auto;
 }
 
 /* ========== MAIN ========== */
+/* Mengatur area konten utama agar dimulai setelah sidebar */
 .main {
   margin-left: 300px;
   min-height: 100vh;
@@ -154,6 +178,7 @@ ul {
 }
 
 /* ========== TOPBAR ========== */
+/* Membuat navbar bagian atas tetap berada di posisi atas ketika halaman digulir */
 .topbar {
   position: sticky;
   top: 0;
@@ -167,6 +192,7 @@ ul {
   padding: 0 40px;
 }
 
+/* Mengatur posisi elemen di sisi kiri topbar */
 .topbar-left {
   display: flex;
   align-items: center;
@@ -174,11 +200,13 @@ ul {
   visibility: hidden;
 }
 
+/* Mengatur ukuran dan posisi logo pada topbar */
 .logo-topbar {
   height: 90px;
   margin: -10px 0 -10px -20px;
 }
 
+/* Menyusun garis-garis ikon hamburger secara vertikal */
 .btn-burger {
   display: flex;
   flex-direction: column;
@@ -186,6 +214,7 @@ ul {
   padding: 6px;
 }
 
+/* Mengatur bentuk setiap garis pada tombol hamburger */
 .btn-burger span {
   display: block;
   width: 34px;
@@ -195,23 +224,28 @@ ul {
 }
 
 /* Kondisi menu tertutup */
+/* Menggeser sidebar keluar dari layar ketika class collapsed aktif pada body */
 body.collapsed .sidebar {
   transform: translateX(-100%);
 }
 
+/* Menghilangkan jarak kiri konten utama ketika sidebar ditutup */
 body.collapsed .main {
   margin-left: 0;
 }
 
+/* Menampilkan bagian kiri topbar ketika sidebar ditutup */
 body.collapsed .topbar-left {
   visibility: visible;
 }
 
 /* ========== PROFIL & DROPDOWN ========== */
+/* Menjadi pembungkus untuk tombol profil dan dropdown */
 .profile {
   position: relative;
 }
 
+/* Menyusun ikon profil, nama pengguna, dan tanda panah */
 .profile-btn {
   display: flex;
   align-items: center;
@@ -221,10 +255,12 @@ body.collapsed .topbar-left {
   color: #17386d;
 }
 
+/* Memberi efek background saat tombol profil diarahkan kursor */
 .profile-btn:hover {
   background: #eef2f8;
 }
 
+/* Mengatur ukuran gambar profil agar berbentuk lingkaran */
 .profile-icon {
   width: 44px;
   height: 44px;
@@ -233,11 +269,13 @@ body.collapsed .topbar-left {
   flex-shrink: 0;
 }
 
+/* Mengatur ukuran dan ketebalan nama pengguna */
 .profile-name {
   font-size: 22px;
   font-weight: 600;
 }
 
+/* Mengatur ukuran dan transisi ikon panah dropdown */
 .chevron {
   width: 20px;
   height: 12px;
@@ -245,10 +283,12 @@ body.collapsed .topbar-left {
   transition: transform 0.25s ease;
 }
 
+/* Memutar ikon panah ketika dropdown profil dibuka */
 .profile.open .chevron {
   transform: rotate(180deg);
 }
 
+/* Mengatur posisi dan tampilan menu dropdown profil */
 .dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -266,12 +306,14 @@ body.collapsed .topbar-left {
   transition: all 0.2s ease;
 }
 
+/* Menampilkan dropdown ketika class open aktif pada profil */
 .profile.open .dropdown {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
 }
 
+/* Mengatur tampilan setiap link di dalam dropdown */
 .dropdown a {
   display: block;
   padding: 10px 14px;
@@ -281,14 +323,17 @@ body.collapsed .topbar-left {
   font-size: 15px;
 }
 
+/* Memberi efek background pada link dropdown saat diarahkan kursor */
 .dropdown a:hover {
   background: #eef2f8;
 }
 
+/* Memberi warna merah pada link yang memiliki class danger */
 .dropdown a.danger {
   color: #c0392b;
 }
 
+/* Membuat garis pemisah antarbagian menu dropdown */
 .dropdown .divider {
   height: 1px;
   background: #dde4ee;
@@ -296,16 +341,19 @@ body.collapsed .topbar-left {
 }
 
 /* ========== ISI HALAMAN ========== */
+/* Mengatur lebar, posisi, dan jarak konten utama halaman */
 .content {
   max-width: 1000px;
   margin: 0 auto;
   padding: 40px 32px 60px;
 }
 
+/* Memberi jarak antara bagian judul halaman dan konten di bawahnya */
 .page-header {
   margin-bottom: 28px;
 }
 
+/* Mengatur tampilan judul utama halaman */
 .page-header h1 {
   font-family: 'Bevan', serif;
   font-weight: 400;
@@ -315,12 +363,14 @@ body.collapsed .topbar-left {
   margin-bottom: 4px;
 }
 
+/* Mengatur tampilan teks subtitle di bawah judul halaman */
 .subtitle {
   font-size: 20px;
   color: #17386d;
 }
 
 /* ========== SUMMARY CARDS ========== */
+/* Menyusun tiga kartu ringkasan dalam bentuk grid */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -328,6 +378,7 @@ body.collapsed .topbar-left {
   margin-bottom: 28px;
 }
 
+/* Mengatur tampilan umum kartu ringkasan statistik */
 .stat-card {
   position: relative;
   min-width: 0;
@@ -344,28 +395,34 @@ body.collapsed .topbar-left {
 }
 
 
+/* Memberi efek kartu sedikit terangkat ketika diarahkan kursor */
 .stat-card:hover {
   transform: translateY(-2px);
 }
 
+/* Mengatur background khusus untuk kartu seminar */
 .card-seminar {
   background-color: #ffffff;
 }
 
+/* Mengatur background khusus untuk kartu jumlah pendaftar */
 .card-pendaftar {
   background-color: #ffc83d;
 }
 
+/* Memperbesar ikon pada kartu jumlah pendaftar dan mengatur jaraknya */
 .card-pendaftar .stat-logo {
   transform: scale(1.52);
   margin-left: 6px;
   margin-right: 4px;
 }
 
+/* Mengatur background khusus untuk kartu seminar aktif */
 .card-aktif {
   background-color: #ffffff;
 }
 
+/* Mengatur ukuran dan posisi gambar ikon pada kartu statistik */
 .stat-logo {
   width: 96px;
   height: 82px;
@@ -374,10 +431,12 @@ body.collapsed .topbar-left {
   display: block;
 }
 
+/* Mengatur area informasi berupa judul dan angka statistik */
 .stat-info {
   min-width: 0;
 }
 
+/* Mengatur tampilan judul pada setiap kartu statistik */
 .stat-info h2 {
   font-size: 17px;
   font-weight: 700;
@@ -386,6 +445,7 @@ body.collapsed .topbar-left {
   margin-bottom: 10px;
 }
 
+/* Mengatur tampilan angka statistik agar lebih menonjol */
 .stat-number {
   font-size: 30px;
   font-weight: 700;
@@ -394,6 +454,7 @@ body.collapsed .topbar-left {
 }
 
 /* ========== BOTTOM GRID ========== */
+/* Membagi bagian bawah halaman menjadi dua kolom dengan ukuran berbeda */
 .content-grid {
   display: grid;
   grid-template-columns: 1.65fr 1fr;
@@ -401,6 +462,7 @@ body.collapsed .topbar-left {
   align-items: stretch;
 }
 
+/* Mengatur tampilan panel yang berisi grafik atau informasi seminar */
 .panel {
   background-color: #ffffff;
   border-radius: 28px;
@@ -408,6 +470,7 @@ body.collapsed .topbar-left {
   box-shadow: 0 4px 20px rgba(23, 56, 109, 0.05);
 }
 
+/* Mengatur tampilan judul pada setiap panel */
 .panel-title {
   font-size: 20px;
   font-weight: 700;
@@ -415,26 +478,31 @@ body.collapsed .topbar-left {
   margin-bottom: 18px;
 }
 
+/* Menentukan area dan tinggi untuk menampilkan grafik */
 .chart-wrapper {
   position: relative;
   height: 245px;
   width: 100%;
 }
 
+/* Mengatur jarak dan garis pemisah pada setiap item seminar */
 .seminar-item {
   padding: 15px 0;
   border-bottom: 1px solid #dde4ee;
 }
 
+/* Mengurangi jarak bagian atas item seminar pertama */
 .seminar-item:first-child {
   padding-top: 4px;
 }
 
+/* Menghilangkan garis bawah pada item seminar terakhir */
 .seminar-item:last-child {
   border-bottom: none;
   padding-bottom: 4px;
 }
 
+/* Mengatur tampilan judul setiap item seminar */
 .seminar-item h3 {
   font-size: 16px;
   font-weight: 700;
@@ -442,33 +510,41 @@ body.collapsed .topbar-left {
   margin-bottom: 4px;
 }
 
+/* Mengatur tampilan keterangan pada setiap item seminar */
 .seminar-item p {
   font-size: 14px;
   color: #4a5d7a;
 }
 
 /* ========== RESPONSIF ========== */
+/* Menyesuaikan tata letak halaman untuk layar dengan lebar maksimal 900px */
 @media (max-width: 900px) {
+  /* Menghilangkan jarak kiri karena sidebar tidak lagi mengambil ruang utama */
   .main {
     margin-left: 0;
   }
 
+  /* Menampilkan bagian kiri topbar pada layar yang lebih kecil */
   .topbar-left {
     visibility: visible;
   }
 
+  /* Memberikan bayangan pada sidebar agar terlihat terpisah dari konten */
   .sidebar {
     box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
   }
 
+  /* Mengurangi jarak horizontal pada topbar */
   .topbar {
     padding: 0 16px;
   }
 
+  /* Memperkecil ukuran judul halaman */
   .page-header h1 {
     font-size: 32px;
   }
 
+  /* Mengubah kartu ringkasan dan konten bawah menjadi satu kolom */
   .summary-grid,
   .content-grid {
     grid-template-columns: 1fr;
