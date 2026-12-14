@@ -62,7 +62,12 @@
         }
 
         if (!response.ok) {
-            throw new Error(result.message || 'Permintaan gagal. Silakan coba lagi.');
+            const error = new Error(result.message || 'Permintaan gagal. Silakan coba lagi.');
+            error.status = response.status;
+            error.errors = result.errors || {};
+            error.data = result;
+
+            throw error;
         }
 
         return result;
