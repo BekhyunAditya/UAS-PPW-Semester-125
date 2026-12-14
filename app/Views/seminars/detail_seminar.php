@@ -1,4 +1,5 @@
 <?php
+// Memulai session jika belum aktif
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -6,12 +7,14 @@ if (session_status() === PHP_SESSION_NONE) {
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Mengambil data user yang sedang login
 $user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
 $namaUser = ($user && !empty($user['nama'])) ? $user['nama'] : '';
 
 $idParam = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
+// Mengambil data seminar berdasarkan ID
 if (!isset($seminar) || !is_array($seminar)) {
     if (isset($seminarModel) && is_object($seminarModel) && $idParam > 0 && method_exists($seminarModel, 'getById')) {
         $seminar = $seminarModel->getById($idParam);
@@ -20,6 +23,7 @@ if (!isset($seminar) || !is_array($seminar)) {
     }
 }
 
+// Mengambil detail informasi seminar
 $idSem = isset($seminar['id_seminar']) ? (int) $seminar['id_seminar'] : $idParam;
 $namaSem = !empty($seminar['nama_seminar']) ? $seminar['nama_seminar'] : 'Seminar Inovasi Digital dalam Pelayanan Publik';
 $penyelenggaraSem = !empty($seminar['penyelenggara'])
@@ -32,6 +36,7 @@ $tglSem = !empty($seminar['tanggal']) ? $seminar['tanggal'] : '-';
 $waktuSem = !empty($seminar['waktu']) ? $seminar['waktu'] : '-';
 $lokasiSem = !empty($seminar['lokasi']) ? $seminar['lokasi'] : '-';
 
+// Menentukan gambar poster seminar
 $posterSem = $assetUrl . '/assets/banner-seminar.png';
 if (!empty($seminar['poster'])) {
     $posterVal = $seminar['poster'];
@@ -42,6 +47,7 @@ if (!empty($seminar['poster'])) {
     }
 }
 
+// Menggunakan poster khusus berdasarkan nama seminar
 if (trim($namaSem) === 'Seminar Inovasi Digital dalam Pelayanan Publik') {
     $posterSem = $assetUrl . '/assets/seminar1.png';
 
@@ -49,11 +55,13 @@ if (trim($namaSem) === 'Seminar Inovasi Digital dalam Pelayanan Publik') {
     $posterSem = $assetUrl . '/assets/seminar2.png';
 }
 
+// Menghitung jumlah kuota dan peserta yang sudah terdaftar
 $kuotaTotal = isset($seminar['kuota']) ? (int) $seminar['kuota'] : 0;
 $terdaftar = isset($seminar['jumlah_pendaftar'])
     ? (int) $seminar['jumlah_pendaftar']
     : (isset($seminar['terdaftar']) ? (int) $seminar['terdaftar'] : 0);
 
+// Menghitung sisa kuota seminar
 if (isset($seminar['sisa_kuota'])) {
     $sisaKuota = max(0, (int) $seminar['sisa_kuota']);
 } elseif ($kuotaTotal > 0) {
@@ -62,6 +70,7 @@ if (isset($seminar['sisa_kuota'])) {
     $sisaKuota = null;
 }
 
+// Menentukan teks informasi kuota yang ditampilkan
 if ($sisaKuota !== null && $kuotaTotal > 0) {
     $teksKuota = $sisaKuota . ' dari ' . $kuotaTotal . ' tersisa';
 } elseif ($kuotaTotal > 0) {
@@ -70,6 +79,7 @@ if ($sisaKuota !== null && $kuotaTotal > 0) {
     $teksKuota = 'Tersedia';
 }
 
+// Mengecek apakah kuota seminar sudah habis
 $kuotaHabis = ($sisaKuota !== null && $sisaKuota <= 0);
 ?>
 <!DOCTYPE html>
@@ -190,6 +200,7 @@ $kuotaHabis = ($sisaKuota !== null && $sisaKuota <= 0);
             </div>
           </div>
 
+          <!-- Tombol daftar disesuaikan dengan ketersediaan kuota -->
           <?php if ($kuotaHabis): ?>
             <span class="btn-daftar-sekarang disabled" aria-disabled="true">Kuota Penuh</span>
           <?php else: ?>

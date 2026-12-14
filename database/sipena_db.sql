@@ -15,17 +15,20 @@
 -- jangan mengandalkan file ini saja.
 -- ============================================================
 
+-- Membuat database sipena_db jika belum tersedia.
+-- Menggunakan charset utf8mb4 agar mendukung berbagai karakter.
 CREATE DATABASE IF NOT EXISTS `sipena_db`
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
+-- Memilih database sipena_db agar perintah berikutnya dijalankan di database ini.
 USE `sipena_db`;
 
+-- Mengatur charset koneksi SQL menjadi utf8mb4.
 SET NAMES utf8mb4;
 
--- ------------------------------------------------------------
 -- Tabel users
--- ------------------------------------------------------------
+-- Membuat tabel users untuk menyimpan data akun peserta dan penyelenggara.
 CREATE TABLE IF NOT EXISTS `users` (
   `id_user` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `nama` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -40,9 +43,12 @@ CREATE TABLE IF NOT EXISTS `users` (
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------
+-- id_user menjadi primary key dan AUTO_INCREMENT agar nilainya bertambah otomatis.
+-- Email dibuat UNIQUE supaya satu email tidak bisa digunakan oleh beberapa akun.
+-- Role membedakan akun peserta dan penyelenggara.
+
 -- Tabel seminars
--- ------------------------------------------------------------
+-- Membuat tabel seminars untuk menyimpan informasi seminar yang dibuat penyelenggara.
 CREATE TABLE IF NOT EXISTS `seminars` (
   `id_seminar` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `id_penyelenggara` int(10) UNSIGNED NOT NULL,
@@ -61,9 +67,13 @@ CREATE TABLE IF NOT EXISTS `seminars` (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------
+-- id_seminar menjadi primary key untuk membedakan setiap seminar.
+-- id_penyelenggara menjadi foreign key yang menghubungkan seminar dengan akun penyelenggara.
+-- ON DELETE CASCADE berarti seminar ikut terhapus jika akun penyelenggaranya dihapus.
+-- ON UPDATE CASCADE berarti perubahan id_user akan diterapkan pada foreign key terkait.
+
 -- Tabel registrations
--- ------------------------------------------------------------
+-- Membuat tabel registrations untuk menyimpan data pendaftaran peserta ke seminar.
 CREATE TABLE IF NOT EXISTS `registrations` (
   `id_pendaftaran` int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
   `id_peserta` int(10) UNSIGNED NOT NULL,
@@ -81,9 +91,14 @@ CREATE TABLE IF NOT EXISTS `registrations` (
     ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- ------------------------------------------------------------
+-- id_pendaftaran menjadi primary key untuk setiap data pendaftaran.
+-- id_peserta dan id_seminar menjadi foreign key yang menghubungkan tiga tabel.
+-- UNIQUE KEY mencegah peserta mendaftar seminar yang sama lebih dari satu kali.
+-- Status pendaftaran dapat berupa Menunggu, Terverifikasi, atau Ditolak.
+
 -- Akun contoh. Password semuanya: password
--- ------------------------------------------------------------
+-- Memasukkan akun panitia dan dua akun peserta sebagai data contoh.
+-- INSERT IGNORE mencegah data dengan email yang sudah ada dimasukkan kembali.
 INSERT IGNORE INTO `users`
   (`nama`, `email`, `password`, `no_telepon`, `nim_nip`, `instansi`, `role`)
 VALUES
@@ -91,9 +106,10 @@ VALUES
   ('Anggun Dyah', 'anggun@sipena.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '089567835672', '1313625065', 'FMIPA UNJ', 'peserta'),
   ('Peserta Contoh Tiga', 'peserta3@sipena.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '081200000003', '1300000003', 'FMIPA UNJ', 'peserta');
 
--- ------------------------------------------------------------
 -- Seminar contoh (hanya ditambah kalau belum ada)
--- ------------------------------------------------------------
+-- Memasukkan seminar pertama menggunakan SELECT dari tabel users.
+-- id_user milik panitia digunakan sebagai id_penyelenggara.
+-- NOT EXISTS mengecek apakah seminar dengan nama yang sama sudah tersedia.
 INSERT INTO `seminars`
   (`id_penyelenggara`, `nama_seminar`, `deskripsi`, `tanggal`, `waktu`, `lokasi`, `kuota`, `status`)
 SELECT
@@ -108,10 +124,12 @@ SELECT
 FROM `users` u
 WHERE u.email = 'panitia@sipena.test'
   AND NOT EXISTS (
+    -- Mengecek tabel seminars untuk memastikan seminar belum pernah dimasukkan.
     SELECT 1 FROM `seminars` s
     WHERE s.nama_seminar = 'Seminar Inovasi Digital dalam Pelayanan Publik'
   );
 
+-- Memasukkan seminar kedua jika belum ada seminar dengan nama yang sama.
 INSERT INTO `seminars`
   (`id_penyelenggara`, `nama_seminar`, `deskripsi`, `tanggal`, `waktu`, `lokasi`, `kuota`, `status`)
 SELECT
@@ -126,6 +144,7 @@ SELECT
 FROM `users` u
 WHERE u.email = 'panitia@sipena.test'
   AND NOT EXISTS (
+    -- Mengecek apakah seminar kedua sudah tersimpan di database.
     SELECT 1 FROM `seminars` s
     WHERE s.nama_seminar = 'Seminar Lingkungan dan Pembangunan Berkelanjutan'
   );

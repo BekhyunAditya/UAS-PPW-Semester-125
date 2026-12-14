@@ -1,19 +1,18 @@
-
 <?php
 
+// Model buat ngurus data user (tabel users)
 class UserModel
 {
+    // Koneksi PDO ke database
     private PDO $db;
 
+    // Constructor buat nerima koneksi database
     public function __construct(PDO $db)
     {
         $this->db = $db;
     }
 
-    // ==========================================
-    // MENCARI USER BERDASARKAN EMAIL
-    // ==========================================
-
+    // Cari user berdasarkan email
     public function findByEmail($email)
     {
         $stmt = $this->db->prepare(
@@ -23,19 +22,19 @@ class UserModel
              LIMIT 1"
         );
 
+        // Jalanin query dengan email yang dicari
         $stmt->execute([
             ':email' => $email
         ]);
 
+        // Ambil data user dari hasil query
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Balikin data user, atau null kalo ga ditemukan
         return $user ?: null;
     }
 
-    // ==========================================
-    // MENCARI USER BERDASARKAN ID
-    // ==========================================
-
+    // Cari user berdasarkan ID
     public function findById($id)
     {
         $stmt = $this->db->prepare(
@@ -46,21 +45,22 @@ class UserModel
              LIMIT 1"
         );
 
+        // Jalanin query berdasarkan ID user
         $stmt->execute([
             ':id' => $id
         ]);
 
+        // Ambil data user dari hasil query
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        // Balikin data user, atau null kalo ga ditemukan
         return $user ?: null;
     }
 
-    // ==========================================
-    // MEMBUAT USER BARU / REGISTER
-    // ==========================================
-
+    // Simpen data user baru saat proses registrasi
     public function create(array $data)
     {
+        // Pastikan role yang dipake cuma peserta atau penyelenggara
         $role = in_array(
             $data['role'] ?? '',
             ['peserta', 'penyelenggara'],
@@ -77,11 +77,13 @@ class UserModel
             )"
         );
 
+        // Enkripsi password sebelum disimpen ke database
         $hashedPassword = password_hash(
             $data['password'],
             PASSWORD_DEFAULT
         );
 
+        // Masukin data user baru ke tabel users
         $ok = $stmt->execute([
             ':nama' => $data['nama'],
             ':email' => $data['email'],
@@ -96,17 +98,17 @@ class UserModel
             ':role' => $role
         ]);
 
+        // Balikin ID user kalo berhasil, atau false kalo gagal
         return $ok ? (int) $this->db->lastInsertId() : false;
     }
 
-    // ==========================================
-    // LOGIN / AUTENTIKASI
-    // ==========================================
-
+    // Cek email dan password user saat login
     public function authenticate($email, $password)
     {
+        // Cari user berdasarkan email
         $user = $this->findByEmail($email);
 
+        // Tolak login kalo user ga ditemukan atau password ga cocok
         if (
             !$user ||
             !password_verify($password, $user['password'])
@@ -114,15 +116,13 @@ class UserModel
             return null;
         }
 
+        // Hapus password dari data sebelum dikirim balik
         unset($user['password']);
 
         return $user;
     }
 
-    // ==========================================
-    // UPDATE PROFIL
-    // ==========================================
-
+    // Update data profil user berdasarkan ID
     public function updateProfile(int $id, array $data): bool
     {
         $stmt = $this->db->prepare(
@@ -135,6 +135,7 @@ class UserModel
              WHERE id_user = :id"
         );
 
+        // Rapihin data input lalu simpen perubahan ke database
         return $stmt->execute([
             ':nama' => trim($data['nama']),
             ':email' => trim($data['email']),

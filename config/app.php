@@ -11,9 +11,11 @@
  * set environment variable APP_BASE_PATH, contoh: APP_BASE_PATH=/sipena
  */
 
+// Mengambil base path dari environment variable jika tersedia
 $basePath = getenv('APP_BASE_PATH');
 
 if ($basePath === false || $basePath === '') {
+    // Mendeteksi lokasi index.php yang sedang dijalankan
     $scriptName = isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/index.php';
     $basePath = str_replace('\\', '/', dirname($scriptName));
 
@@ -23,8 +25,10 @@ if ($basePath === false || $basePath === '') {
     }
 }
 
+// Menghapus garis miring di bagian akhir base path
 $basePath = rtrim($basePath, '/');
 
+// Menyimpan base path sebagai konstanta jika belum didefinisikan
 if (!defined('APP_BASE_PATH')) {
     define('APP_BASE_PATH', $basePath);
 }

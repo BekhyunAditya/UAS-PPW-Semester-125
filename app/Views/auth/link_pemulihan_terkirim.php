@@ -1,21 +1,30 @@
 <?php
+
+// Cek apakah session sudah berjalan, kalau belum maka session dimulai.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+// Ambil URL utama aplikasi dan URL untuk mengakses file aset.
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Ambil email yang digunakan untuk pemulihan akun.
 $recoveryEmail = isset($recoveryEmail)
     ? $recoveryEmail
     : (isset($_SESSION['recovery_email']) ? $_SESSION['recovery_email'] : '');
 
+// Ambil data user yang sedang login dari session.
 $user = (isset($_SESSION['user']) && is_array($_SESSION['user'])) ? $_SESSION['user'] : null;
+
+// Ambil role user untuk menentukan menu yang akan ditampilkan.
 $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
+
+  <!-- PENGATURAN HALAMAN DAN CSS -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Link Pemulihan Terkirim - SIPENA</title>
@@ -28,6 +37,7 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
   <link rel="stylesheet" href="<?= $assetUrl ?>/css/navbar.css">
 </head>
 <body>
+
   <!-- Navbar -->
   <header class="navbar">
     <div class="logo">
@@ -39,6 +49,8 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
     <nav class="nav-menu">
       <a href="<?= $baseUrl ?>?page=landing_page" class="active">Beranda</a>
       <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
+
+      <!-- Menampilkan menu sesuai role user -->
       <?php if ($roleUser === 'penyelenggara'): ?>
         <a href="<?= $baseUrl ?>?page=dashboard">Dashboard</a>
       <?php else: ?>
@@ -46,6 +58,7 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
       <?php endif; ?>
     </nav>
 
+    <!-- Menampilkan tombol sesuai status login user -->
     <div class="auth-buttons">
       <?php if ($user): ?>
         <a href="<?= $baseUrl ?>?page=logout" class="btn-daftar">Keluar</a>
@@ -59,7 +72,9 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
   <!-- Main Content -->
   <main class="main-wrapper">
     <div class="container content-grid">
+
       <!-- Left -->
+      <!-- Bagian kiri berisi informasi dan ilustrasi SIPENA -->
       <section class="informasi">
         <h1>SIPENA</h1>
         <h2>Sistem Informasi Pendaftaran Seminar</h2>
@@ -71,18 +86,22 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
       </section>
 
       <!-- Right -->
+      <!-- Bagian kanan menampilkan informasi bahwa link pemulihan sudah dikirim -->
       <section class="login">
         <h1>Link Pemulihan Terkirim</h1>
 
+        <!-- Menampilkan email tujuan pemulihan jika tersedia -->
         <h2 class="subjudul-login">
           Cek email kamu untuk memulihkan akun<?php if ($recoveryEmail !== ''): ?><br><strong><?= htmlspecialchars($recoveryEmail) ?></strong><?php endif; ?>
         </h2>
 
+        <!-- Tombol untuk kembali ke halaman login -->
         <a href="<?= $baseUrl ?>?page=login" class="tombol-masuk" style="text-decoration: none;">
           <span>Kembali ke Login</span>
           <img src="<?= $assetUrl ?>/assets/logo-panah-kanan.png" alt="Panah">
         </a>
 
+        <!-- Link untuk mengirim ulang permintaan pemulihan akun -->
         <div class="kembali">
           <a href="<?= $baseUrl ?>?page=pemulihan_akun">Kirim Ulang</a>
         </div>

@@ -1,9 +1,11 @@
+/* Mengatur ulang margin, padding, dan ukuran elemen agar konsisten */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Mengatur tampilan dasar halaman, termasuk font, warna, dan susunan konten */
 body {
   font-family: 'Open Sauce Sans', sans-serif;
   background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
@@ -13,6 +15,7 @@ body {
   flex-direction: column;
 }
 
+/* Mengatur lebar maksimal konten dan membuat posisinya berada di tengah */
 .container {
   max-width: 1200px;
   width: 100%;
@@ -20,6 +23,7 @@ body {
   padding: 0 36px;
 }
 
+/* Menyusun tombol masuk dan daftar secara horizontal */
 .auth-buttons {
   display: flex;
   align-items: center;
@@ -27,6 +31,7 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur tampilan umum tombol masuk dan daftar */
 .btn-masuk,
 .btn-daftar {
   display: inline-flex;
@@ -41,23 +46,27 @@ body {
   white-space: nowrap;
 }
 
+/* Mengatur tampilan tombol masuk */
 .btn-masuk {
   color: #193f75;
   border: 2px solid #193f75;
   background-color: transparent;
 }
 
+/* Memberi efek perubahan warna saat tombol masuk diarahkan kursor */
 .btn-masuk:hover {
   background-color: #193f75;
   color: #ffffff;
 }
 
+/* Mengatur tampilan tombol daftar dengan warna kuning */
 .btn-daftar {
   background-color: #ffc333;
   color: #193f75;
   border: 2px solid #ffc333;
 }
 
+/* Mengubah warna tombol daftar saat diarahkan kursor */
 .btn-daftar:hover {
   background-color: #dcae37;
   border-color: #dcae37;
@@ -65,6 +74,7 @@ body {
 }
 
 /* ========== MAIN CONTENT ========== */
+/* Mengatur area konten utama agar mengisi ruang halaman yang tersedia */
 .main-wrapper {
   flex: 1;
   display: flex;
@@ -72,6 +82,7 @@ body {
   padding: 36px 0 48px;
 }
 
+/* Membagi konten menjadi dua kolom, yaitu informasi dan formulir */
 .content-grid {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -80,6 +91,7 @@ body {
 }
 
 /* Left */
+/* Mengatur tampilan judul utama pada bagian informasi sebelah kiri */
 .left-info h1 {
   font-family: 'Bevan', serif;
   font-size: 46px;
@@ -89,6 +101,7 @@ body {
   margin-bottom: 6px;
 }
 
+/* Mengatur tampilan subjudul pada bagian informasi sebelah kiri */
 .left-info h2 {
   font-family: 'Bevan', serif;
   font-size: 24px;
@@ -98,6 +111,7 @@ body {
   margin-bottom: 14px;
 }
 
+/* Membuat garis dekorasi berwarna kuning di bawah judul */
 .yellow-line {
   width: 140px;
   height: 4px;
@@ -106,6 +120,7 @@ body {
   margin-bottom: 16px;
 }
 
+/* Mengatur ukuran, jarak, dan tampilan paragraf informasi */
 .left-info p {
   font-size: 16px;
   line-height: 1.45;
@@ -114,6 +129,7 @@ body {
   margin-bottom: 24px;
 }
 
+/* Mengatur ukuran gambar ilustrasi pada bagian kiri */
 .illustration-box img {
   width: 100%;
   max-width: 340px;
@@ -122,6 +138,7 @@ body {
 }
 
 /* Right */
+/* Mengatur tampilan kotak formulir pendaftaran */
 .form-card {
   background-color: #ffffff;
   border-radius: 18px;
@@ -129,6 +146,7 @@ body {
   box-shadow: 0 8px 30px rgba(25, 63, 117, 0.1);
 }
 
+/* Menyusun ikon dan judul formulir secara horizontal */
 .card-header {
   display: flex;
   align-items: center;
@@ -136,12 +154,14 @@ body {
   margin-bottom: 22px;
 }
 
+/* Mengatur ukuran ikon pada bagian judul formulir */
 .header-icon {
   width: 34px;
   height: 34px;
   object-fit: contain;
 }
 
+/* Mengatur tampilan judul pada bagian atas formulir */
 .card-header h2 {
   font-family: 'Bevan', serif;
   font-size: 28px;
@@ -149,6 +169,7 @@ body {
   color: #193f75;
 }
 
+/* Mengatur tampilan pesan error yang muncul pada formulir */
 .alert-error {
   color: #b91c1c;
   background: #fee2e2;
@@ -160,6 +181,7 @@ body {
 }
 
 /* Form Input Grid */
+/* Menyusun kolom input formulir menjadi dua kolom */
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -167,6 +189,7 @@ body {
   margin-bottom: 18px;
 }
 
+/* Mengatur tampilan label untuk setiap kolom input */
 .form-group label {
   display: block;
   font-size: 14px;
@@ -175,12 +198,14 @@ body {
   margin-bottom: 6px;
 }
 
+/* Menjadi pembungkus input agar ikon bisa ditempatkan di dalamnya */
 .input-wrapper {
   position: relative;
   display: flex;
   align-items: center;
 }
 
+/* Mengatur posisi ikon di sebelah kiri kolom input */
 .input-icon {
   position: absolute;
   left: 14px;
@@ -190,6 +215,7 @@ body {
   pointer-events: none;
 }
 
+/* Mengatur ukuran, warna, dan tampilan kolom input */
 .input-wrapper input {
   width: 100%;
   height: 44px;
@@ -203,20 +229,24 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Mengatur warna teks petunjuk di dalam kolom input */
 .input-wrapper input::placeholder {
   color: #6b7280;
 }
 
+/* Memberi efek pada kolom input ketika sedang dipilih */
 .input-wrapper input:focus {
   border-color: #193f75;
   box-shadow: 0 0 0 3px rgba(25, 63, 117, 0.1);
 }
 
 /* Jenis Akun */
+/* Memberi jarak pada bagian pemilihan jenis akun */
 .account-type-section {
   margin-bottom: 14px;
 }
 
+/* Mengatur tampilan label pada bagian pemilihan jenis akun */
 .section-label {
   display: block;
   font-size: 14px;
@@ -225,12 +255,14 @@ body {
   margin-bottom: 8px;
 }
 
+/* Menyusun pilihan jenis akun menjadi dua kolom */
 .role-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
 }
 
+/* Mengatur tampilan setiap pilihan jenis akun */
 .role-card {
   display: flex;
   align-items: center;
@@ -242,12 +274,14 @@ body {
   transition: all 0.2s ease;
 }
 
+/* Memberi efek ketika pilihan akun diarahkan kursor atau sudah dipilih */
 .role-card:hover,
 .role-card:has(input:checked) {
   border-color: #193f75;
   background-color: #f4f8fd;
 }
 
+/* Mengatur tampilan tombol radio untuk memilih jenis akun */
 .role-card input[type="radio"] {
   width: 19px;
   height: 19px;
@@ -256,6 +290,7 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur ukuran ikon pada setiap pilihan jenis akun */
 .role-icon {
   width: 32px;
   height: 32px;
@@ -263,11 +298,13 @@ body {
   flex-shrink: 0;
 }
 
+/* Menyusun nama dan keterangan jenis akun secara vertikal */
 .role-info {
   display: flex;
   flex-direction: column;
 }
 
+/* Mengatur tampilan nama jenis akun */
 .role-info strong {
   font-size: 13.5px;
   font-weight: 700;
@@ -275,6 +312,7 @@ body {
   margin-bottom: 2px;
 }
 
+/* Mengatur tampilan keterangan jenis akun */
 .role-info span {
   font-size: 11.5px;
   color: #4a5d7a;
@@ -282,6 +320,7 @@ body {
 }
 
 /* Terms, Submit & Footer */
+/* Menyusun checkbox persetujuan dan keterangannya */
 .terms-group {
   display: flex;
   align-items: center;
@@ -289,6 +328,7 @@ body {
   margin: 12px 0 18px;
 }
 
+/* Mengatur ukuran dan warna checkbox persetujuan */
 .terms-group input[type="checkbox"] {
   width: 18px;
   height: 18px;
@@ -297,6 +337,7 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur tampilan teks persetujuan */
 .terms-group label {
   font-size: 13px;
   font-weight: 600;
@@ -304,22 +345,26 @@ body {
   cursor: pointer;
 }
 
+/* Mengatur tampilan tautan pada teks persetujuan */
 .terms-group a {
   color: #2866a8;
   text-decoration: none;
   font-weight: 700;
 }
 
+/* Memberi garis bawah pada tautan saat diarahkan kursor */
 .terms-group a:hover {
   text-decoration: underline;
 }
 
+/* Mengatur font untuk nama brand yang muncul di dalam teks */
 .inline-brand {
   font-family: 'Bevan', serif;
   font-size: 12px;
   letter-spacing: 0.5px;
 }
 
+/* Mengatur tampilan tombol untuk mengirim formulir */
 .btn-submit {
   width: 100%;
   height: 46px;
@@ -338,16 +383,19 @@ body {
   transition: background-color 0.25s ease;
 }
 
+/* Mengubah warna tombol kirim ketika diarahkan kursor */
 .btn-submit:hover {
   background-color: #193f75;
 }
 
+/* Mengatur ukuran ikon pada tombol kirim */
 .btn-icon {
   width: 20px;
   height: 20px;
   object-fit: contain;
 }
 
+/* Mengatur posisi dan tampilan teks ajakan untuk login */
 .login-prompt {
   text-align: center;
   margin-top: 14px;
@@ -356,6 +404,7 @@ body {
   color: #193f75;
 }
 
+/* Mengatur warna dan tampilan tautan login */
 .login-prompt a {
   color: #2866a8;
   font-weight: 700;
@@ -363,16 +412,19 @@ body {
 }
 
 /* ========== RESPONSIVE ========== */
+/* Menyesuaikan susunan konten untuk layar dengan lebar maksimal 992px */
 @media (max-width: 992px) {
   .nav-menu {
     gap: 28px;
   }
 
+  /* Mengubah susunan informasi dan formulir menjadi satu kolom */
   .content-grid {
     grid-template-columns: 1fr;
     gap: 32px;
   }
 
+  /* Memusatkan informasi dan ilustrasi pada layar yang lebih kecil */
   .left-info {
     text-align: center;
     display: flex;
@@ -385,6 +437,7 @@ body {
   }
 }
 
+/* Menyesuaikan tampilan halaman untuk layar HP */
 @media (max-width: 768px) {
   body {
     min-height: auto;
@@ -402,6 +455,7 @@ body {
     width: 140px;
   }
 
+  /* Memindahkan menu navigasi ke baris berikutnya */
   .nav-menu {
     order: 3;
     width: 100%;
@@ -414,20 +468,24 @@ body {
     font-size: 15px;
   }
 
+  /* Menyesuaikan ukuran tombol masuk dan daftar pada layar HP */
   .btn-masuk,
   .btn-daftar {
     font-size: 13px;
     padding: 8px 14px;
   }
 
+  /* Mengurangi jarak sisi konten agar sesuai dengan layar HP */
   .container {
     padding: 0 20px;
   }
 
+  /* Mengurangi padding kotak formulir */
   .form-card {
     padding: 24px 20px;
   }
 
+  /* Mengubah input dan pilihan jenis akun menjadi satu kolom */
   .form-grid,
   .role-grid {
     grid-template-columns: 1fr;

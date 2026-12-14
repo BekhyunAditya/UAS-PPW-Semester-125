@@ -1,9 +1,11 @@
+/* Mengatur ulang margin, padding, dan ukuran box untuk semua elemen. */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Mengatur tampilan dasar seluruh halaman website. */
 body {
   font-family: 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif;
   color: #193f75;
@@ -11,6 +13,7 @@ body {
   min-height: 100vh;
 }
 
+/* Mengatur lebar maksimal konten dan posisi agar berada di tengah halaman. */
 .container {
   max-width: 1220px;
   margin: 0 auto;
@@ -18,6 +21,8 @@ body {
 }
 
 /* ========== HERO BERANDA ========== */
+
+/* Mengatur layout utama bagian hero yang berisi teks dan gambar. */
 .hero {
   display: flex;
   align-items: center;
@@ -27,11 +32,13 @@ body {
   background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
 }
 
+/* Mengatur lebar area teks pada bagian hero. */
 .hero-content {
   max-width: 560px;
   width: 52%;
 }
 
+/* Mengatur tampilan judul utama pada bagian hero. */
 .hero-content h1 {
   font-family: 'Open Sauce Sans', 'Plus Jakarta Sans', sans-serif;
   font-size: 32px;
@@ -41,6 +48,7 @@ body {
   margin-bottom: 10px;
 }
 
+/* Mengatur tampilan paragraf deskripsi pada bagian hero. */
 .hero-content p {
   font-size: 16px;
   line-height: 1.45;
@@ -48,6 +56,7 @@ body {
   margin-bottom: 20px;
 }
 
+/* Mengatur tampilan tombol untuk menuju halaman seminar. */
 .btn-seminar {
   display: inline-flex;
   align-items: center;
@@ -62,14 +71,17 @@ body {
   transition: background-color 0.3s ease;
 }
 
+/* Mengubah warna tombol ketika kursor diarahkan ke tombol. */
 .btn-seminar:hover {
   background-color: #193f75;
 }
 
+/* Mengatur ukuran teks atau ikon panah di dalam tombol seminar. */
 .btn-seminar span {
   font-size: 19px;
 }
 
+/* Mengatur posisi dan ukuran area gambar hero. */
 .hero-image {
   width: 44%;
   display: flex;
@@ -77,6 +89,7 @@ body {
   align-items: center;
 }
 
+/* Mengatur ukuran gambar agar tetap proporsional dan tidak terpotong. */
 .hero-image img {
   width: 100%;
   max-width: 340px;
@@ -86,12 +99,16 @@ body {
 }
 
 /* ========== MAIN CONTENT ========== */
+
+/* Mengatur jarak dan warna latar belakang bagian konten utama. */
 .main-content {
   padding: 28px 0 52px;
   background: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
 }
 
 /* Stats */
+
+/* Mengatur susunan empat kartu statistik menggunakan CSS Grid. */
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -99,6 +116,7 @@ body {
   margin-bottom: 26px;
 }
 
+/* Mengatur tampilan setiap kartu statistik. */
 .stat-card {
   display: flex;
   align-items: center;
@@ -109,6 +127,7 @@ body {
   border-radius: 12px;
 }
 
+/* Mengatur ukuran ikon pada kartu statistik agar tidak mengecil. */
 .stat-icon {
   width: 36px;
   height: 36px;
@@ -116,11 +135,13 @@ body {
   flex-shrink: 0;
 }
 
+/* Menyusun informasi statistik secara vertikal. */
 .stat-info {
   display: flex;
   flex-direction: column;
 }
 
+/* Mengatur tampilan angka utama pada kartu statistik. */
 .stat-info strong {
   font-size: 20px;
   font-weight: 700;
@@ -128,6 +149,7 @@ body {
   color: #193f75;
 }
 
+/* Mengatur tampilan keterangan pada kartu statistik. */
 .stat-info span {
   font-size: 13px;
   font-weight: 500;
@@ -135,12 +157,15 @@ body {
 }
 
 /* Panels */
+
+/* Menyusun dua panel konten secara berdampingan. */
 .panels-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 24px;
 }
 
+/* Mengatur tampilan kotak panel yang menampung informasi. */
 .panel-box {
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
@@ -148,6 +173,7 @@ body {
   padding: 20px;
 }
 
+/* Mengatur posisi judul panel dan link agar berada di sisi berlawanan. */
 .panel-header {
   display: flex;
   align-items: center;
@@ -156,12 +182,14 @@ body {
   margin-bottom: 16px;
 }
 
+/* Menyusun ikon dan judul panel secara horizontal. */
 .panel-title {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
+/* Mengatur ukuran ikon pada judul panel. */
 .panel-icon {
   width: 22px;
   height: 22px;
@@ -169,12 +197,14 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur tampilan judul pada setiap panel. */
 .panel-title h2 {
   font-size: 18px;
   font-weight: 700;
   color: #193f75;
 }
 
+/* Mengatur tampilan link untuk melihat seluruh daftar. */
 .see-all-link {
   display: inline-flex;
   align-items: center;
@@ -186,10 +216,12 @@ body {
   white-space: nowrap;
 }
 
+/* Memberikan garis bawah pada link ketika kursor diarahkan ke sana. */
 .see-all-link:hover {
   text-decoration: underline;
 }
 
+/* Mengatur ukuran ikon panah pada link lihat semua. */
 .small-arrow {
   width: 14px;
   height: 14px;
@@ -197,6 +229,8 @@ body {
 }
 
 /* Seminar Card */
+
+/* Mengatur susunan gambar dan informasi seminar dalam satu kartu. */
 .seminar-card {
   display: flex;
   align-items: center;
@@ -207,11 +241,13 @@ body {
   background-color: #ffffff;
 }
 
+/* Mengatur tampilan kartu ketika belum ada seminar yang ditampilkan. */
 .seminar-card-empty {
   background-color: #f8fafc;
   min-height: 148px;
 }
 
+/* Mengatur judul pada kartu seminar kosong. */
 .seminar-card-empty h3 {
   font-size: 16px;
   font-weight: 700;
@@ -219,11 +255,13 @@ body {
   margin-bottom: 6px;
 }
 
+/* Mengatur teks keterangan pada kartu seminar kosong. */
 .seminar-card-empty p {
   font-size: 13.5px;
   color: #334155;
 }
 
+/* Mengatur ukuran gambar thumbnail seminar. */
 .seminar-thumb {
   width: 175px;
   height: 125px;
@@ -232,11 +270,13 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur area informasi seminar agar mengisi ruang yang tersedia. */
 .seminar-body {
   flex: 1;
   min-width: 0;
 }
 
+/* Menyusun judul seminar dan badge status dalam satu baris. */
 .seminar-top {
   display: flex;
   align-items: flex-start;
@@ -245,6 +285,7 @@ body {
   margin-bottom: 10px;
 }
 
+/* Mengatur tampilan nama seminar. */
 .seminar-top h3 {
   font-size: 15px;
   font-weight: 700;
@@ -252,6 +293,7 @@ body {
   color: #193f75;
 }
 
+/* Mengatur tampilan label status atau ketersediaan seminar. */
 .badge {
   font-size: 11.5px;
   font-weight: 700;
@@ -260,12 +302,14 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur warna badge untuk seminar yang sudah terdaftar atau masih tersedia. */
 .badge-terdaftar,
 .badge-tersedia {
   background-color: #ffc333;
   color: #193f75;
 }
 
+/* Menyusun informasi tanggal, waktu, dan lokasi seminar secara vertikal. */
 .seminar-meta {
   display: flex;
   flex-direction: column;
@@ -273,6 +317,7 @@ body {
   margin-bottom: 12px;
 }
 
+/* Menyusun ikon dan teks informasi seminar secara horizontal. */
 .meta-row {
   display: flex;
   align-items: center;
@@ -281,6 +326,7 @@ body {
   color: #193f75;
 }
 
+/* Mengatur ukuran ikon pada informasi seminar. */
 .meta-icon {
   width: 14px;
   height: 14px;
@@ -288,11 +334,13 @@ body {
   flex-shrink: 0;
 }
 
+/* Mengatur posisi tombol detail agar berada di sebelah kanan kartu. */
 .seminar-action {
   display: flex;
   justify-content: flex-end;
 }
 
+/* Mengatur tampilan tombol untuk membuka detail seminar. */
 .btn-detail {
   display: inline-flex;
   align-items: center;
@@ -307,10 +355,12 @@ body {
   transition: background-color 0.2s ease;
 }
 
+/* Mengubah warna tombol detail ketika kursor diarahkan ke tombol. */
 .btn-detail:hover {
   background-color: #193f75;
 }
 
+/* Mengatur ukuran ikon panah kecil pada tombol detail. */
 .btn-arrow-sm {
   width: 14px;
   height: 14px;
@@ -318,21 +368,27 @@ body {
 }
 
 /* ========== RESPONSIVE ========== */
+
+/* Menyesuaikan layout ketika lebar layar maksimal 1080px. */
 @media (max-width: 1080px) {
   .nav-menu {
     gap: 32px;
   }
 
+  /* Mengubah kartu statistik menjadi dua kolom. */
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  /* Mengubah panel menjadi satu kolom agar lebih mudah dibaca. */
   .panels-grid {
     grid-template-columns: 1fr;
   }
 }
 
+/* Menyesuaikan tampilan halaman untuk perangkat dengan layar maksimal 768px. */
 @media (max-width: 768px) {
+  /* Mengatur navbar agar elemen bisa menyesuaikan lebar layar. */
   .navbar {
     display: flex;
     justify-content: space-between;
@@ -342,10 +398,12 @@ body {
     gap: 15px;
   }
 
+  /* Memperkecil ukuran logo pada layar HP. */
   .logo img {
     width: 140px;
   }
 
+  /* Memindahkan menu navigasi ke baris berikutnya dan menempatkannya di tengah. */
   .nav-menu {
     order: 3;
     width: 100%;
@@ -353,44 +411,53 @@ body {
     gap: 20px;
   }
 
+  /* Mengatur ukuran tulisan menu navigasi pada layar HP. */
   .nav-menu a {
     font-size: 15px;
   }
 
+  /* Mengubah susunan hero menjadi vertikal pada layar HP. */
   .hero {
     flex-direction: column;
     padding: 32px 20px;
     text-align: center;
   }
 
+  /* Membuat area teks dan gambar menggunakan lebar penuh. */
   .hero-content,
   .hero-image {
     width: 100%;
   }
 
+  /* Memperkecil ukuran judul hero pada layar HP. */
   .hero-content h1 {
     font-size: 26px;
   }
 
+  /* Menempatkan tombol seminar di tengah. */
   .btn-seminar {
     margin: 0 auto;
   }
 
+  /* Menampilkan kartu statistik dalam satu kolom pada layar HP. */
   .stats-grid {
     grid-template-columns: 1fr;
   }
 
+  /* Mengubah susunan kartu seminar menjadi vertikal. */
   .seminar-card {
     flex-direction: column;
     align-items: stretch;
   }
 
+  /* Membuat gambar seminar memenuhi lebar kartu pada layar HP. */
   .seminar-thumb {
     width: 100%;
     height: 170px;
   }
 }
 
+/* Menyesuaikan lebar minimum menu akun pada layar maksimal 768px. */
 @media (max-width: 768px) {
   .account-menu {
     min-width: auto;

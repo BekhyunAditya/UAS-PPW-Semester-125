@@ -1,14 +1,18 @@
 <?php
 
+// Model buat ngurus data pendaftaran seminar (tabel registrations)
 class RegistrationModel
 {
+    // Koneksi PDO ke database
     private PDO $db;
 
+    // Constructor buat nerima koneksi database
     public function __construct(PDO $db)
     {
         $this->db = $db;
     }
 
+    // Rapihin variasi penulisan status biar seragam sesuai nilai di DB
     private function normalizeStatus(string $status): string
     {
         $clean = trim($status);
@@ -25,6 +29,7 @@ class RegistrationModel
         return $clean;
     }
 
+    // Cek apakah peserta ini udah pernah daftar di seminar yang sama
     public function isAlreadyRegistered($idPeserta, $idSeminar): bool
     {
         $stmt = $this->db->prepare(
@@ -41,6 +46,7 @@ class RegistrationModel
         return (bool) $stmt->fetch();
     }
 
+    // Itung jumlah pendaftar aktif di seminar; status 'Ditolak' ga diitung biar kuota ga kepake
     public function countBySeminar($idSeminar): int
     {
         $stmt = $this->db->prepare(
@@ -55,16 +61,19 @@ class RegistrationModel
         return isset($row['total']) ? (int) $row['total'] : 0;
     }
 
+    // Simpen pendaftaran baru ke DB; balikin ID pendaftaran atau false kalo gagal
     public function create($idPeserta, $idSeminar, $status = 'Menunggu')
     {
         $idPeserta = (int) $idPeserta;
         $idSeminar = (int) $idSeminar;
         $statusNorm = $this->normalizeStatus((string) $status);
 
+        // Tolak kalo ID peserta atau seminar ga valid
         if ($idPeserta <= 0 || $idSeminar <= 0) {
             return false;
         }
 
+        // Cegah daftar dobel di seminar yang sama
         if ($this->isAlreadyRegistered($idPeserta, $idSeminar)) {
             return false;
         }
@@ -90,6 +99,7 @@ class RegistrationModel
         return (int) $this->db->lastInsertId();
     }
 
+    // Ambil semua riwayat pendaftaran milik satu peserta beserta info seminarnya
     public function getByPeserta($idPeserta): array
     {
         $stmt = $this->db->prepare(
@@ -104,6 +114,7 @@ class RegistrationModel
         return $stmt->fetchAll();
     }
 
+    // Ambil daftar peserta pada satu seminar, bisa difilter berdasarkan status
     public function getBySeminar($idSeminar, $status = ''): array
     {
         $sql = "SELECT r.*,
@@ -115,6 +126,7 @@ class RegistrationModel
                 WHERE r.id_seminar = :id_seminar";
         $params = [':id_seminar' => (int) $idSeminar];
 
+        // Filter status cuma dipasang kalo diisi dan bukan 'semua'
         if (trim((string) $status) !== '' && strtolower(trim((string) $status)) !== 'semua') {
             $sql .= " AND r.status_pendaftaran = :status";
             $params[':status'] = $this->normalizeStatus((string) $status);
@@ -128,6 +140,7 @@ class RegistrationModel
         return $stmt->fetchAll();
     }
 
+    // Ambil semua pendaftaran di seminar milik penyelenggara tertentu (opsional filter seminar & status)
     public function getByPenyelenggara($idPenyelenggara, $idSeminar = 0, $status = ''): array
     {
         $sql = "SELECT r.*,
@@ -139,11 +152,13 @@ class RegistrationModel
                 WHERE s.id_penyelenggara = :id_penyelenggara";
         $params = [':id_penyelenggara' => (int) $idPenyelenggara];
 
+        // Filter per seminar kalo id_seminar valid (> 0)
         if ((int) $idSeminar > 0) {
             $sql .= " AND r.id_seminar = :id_seminar";
             $params[':id_seminar'] = (int) $idSeminar;
         }
 
+        // Filter status cuma dipasang kalo diisi dan bukan 'semua'
         if (trim((string) $status) !== '' && strtolower(trim((string) $status)) !== 'semua') {
             $sql .= " AND r.status_pendaftaran = :status";
             $params[':status'] = $this->normalizeStatus((string) $status);
@@ -157,6 +172,7 @@ class RegistrationModel
         return $stmt->fetchAll();
     }
 
+    // Ambil seluruh data pendaftaran lintas seminar & user (opsional filter status)
     public function getAll($status = ''): array
     {
         $sql = "SELECT r.*,
@@ -168,6 +184,7 @@ class RegistrationModel
                 WHERE 1=1";
         $params = [];
 
+        // Filter status cuma dipasang kalo diisi dan bukan 'semua'
         if (trim((string) $status) !== '' && strtolower(trim((string) $status)) !== 'semua') {
             $sql .= " AND r.status_pendaftaran = :status";
             $params[':status'] = $this->normalizeStatus((string) $status);
@@ -181,6 +198,7 @@ class RegistrationModel
         return $stmt->fetchAll();
     }
 
+    // Cari detail satu data pendaftaran berdasarkan ID; balikin null kalo ga ketemu
     public function findById($idPendaftaran): ?array
     {
         $stmt = $this->db->prepare(
@@ -199,12 +217,14 @@ class RegistrationModel
         return $row ?: null;
     }
 
+    // Ubah status pendaftaran (Menunggu / Terverifikasi / Ditolak) buat acc atau tolak peserta
     public function updateStatus($idPendaftaran, $status): bool
     {
         $idPendaftaran = (int) $idPendaftaran;
         $statusNorm = $this->normalizeStatus((string) $status);
         $allowed = ['Menunggu', 'Terverifikasi', 'Ditolak'];
 
+        // Pastiin ID valid dan status udah masuk daftar yang diizinkan
         if ($idPendaftaran <= 0 || !in_array($statusNorm, $allowed, true)) {
             return false;
         }
