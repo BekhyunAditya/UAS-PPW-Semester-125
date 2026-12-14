@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import '../../styles/admin-inventory.css';
 
-import { apiRequest, fetchCategories } from '../../services/api';
+import { apiRequest, fetchCategories, resolveImageUrl } from '../../services/api';
 import { productCode } from '../../services/store';
 
 const PER_PAGE = 8;
@@ -26,6 +26,7 @@ function toRow(v) {
     size: v.size,
     stock: v.stock,
     threshold: v.low_stock_threshold ?? 5,
+    image: resolveImageUrl(v.product?.primary_image?.image_path || v.product?.primary_image?.image_url),
   };
 }
 
@@ -395,6 +396,16 @@ export default function Inventory() {
                         <div className="inv-info-cell">
                           <div className="inv-thumb" aria-hidden="true">
                             <TshirtThumbIcon />
+                            {row.image && (
+                              <img
+                                src={row.image}
+                                alt=""
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none';
+                                }}
+                              />
+                            )}
                           </div>
                           <div>
                             <div className="inv-name">{row.name}</div>

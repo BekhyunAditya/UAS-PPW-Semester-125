@@ -3,7 +3,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import DeleteProductModal from '../../components/DeleteProductModal';
 import '../../styles/admin-products.css';
 
-import { apiRequest, fetchCategories } from '../../services/api';
+import { apiRequest, fetchCategories, resolveImageUrl } from '../../services/api';
 import { productCode } from '../../services/store';
 
 const PER_PAGE = 8;
@@ -28,6 +28,7 @@ function toRow(p) {
     price: p.base_price,
     stock: p.total_stock ?? 0,
     status: STATUS_LABEL[p.stock_status] || 'Out of Stock',
+    image: resolveImageUrl(p.primary_image?.image_path || p.primary_image?.image_url),
   };
 }
 
@@ -368,6 +369,16 @@ export default function Products() {
                       <div className="prod-info-cell">
                         <div className="prod-thumb" aria-hidden="true">
                           <TshirtThumbIcon />
+                          {product.image && (
+                            <img
+                              src={product.image}
+                              alt=""
+                              style={{ position: 'absolute', inset: 0 }}
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                            />
+                          )}
                         </div>
                         <div>
                           <div className="prod-name">{product.name}</div>

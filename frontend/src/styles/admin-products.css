@@ -253,6 +253,7 @@
     justify-content: center;
     flex-shrink: 0;
     overflow: hidden;
+    position: relative;
 }
 
 .prod-thumb img {
