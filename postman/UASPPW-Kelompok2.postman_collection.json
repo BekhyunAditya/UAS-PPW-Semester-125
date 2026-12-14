@@ -1,0 +1,142 @@
+﻿{
+  "info": {
+    "name": "UASPPW Kelompok 2 - Kas & Danus",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "7. Danus - Publik",
+      "item": [
+        {
+          "name": "M7-01 Daftar Menu Aktif",
+          "request": { "method": "GET", "url": "{{base_url}}/danus/menu" }
+        },
+        {
+          "name": "M7-02 Info Pengaturan & QRIS",
+          "request": { "method": "GET", "url": "{{base_url}}/danus/pengaturan" }
+        },
+        {
+          "name": "M7-20a Buat Pesanan Tunai Valid (201 dikumpulkan)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pembeli\": \"Budi Santoso\",\n  \"no_whatsapp\": \"081234567890\",\n  \"metode_pembayaran\": \"TUNAI\",\n  \"metode_penerimaan\": \"AMBIL\",\n  \"items\": [\n    { \"id_menu\": 1, \"jumlah\": 2 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/danus/pesanan"
+          }
+        },
+        {
+          "name": "M7-21b Pesanan QRIS Tanpa Bukti (422)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pembeli\": \"Siti Aminah\",\n  \"no_whatsapp\": \"081234567891\",\n  \"metode_pembayaran\": \"QRIS\",\n  \"items\": [\n    { \"id_menu\": 1, \"jumlah\": 1 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/danus/pesanan"
+          }
+        },
+        {
+          "name": "M7-22 WhatsApp Tidak Valid (422)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_pembeli\": \"Tes Salah WA\",\n  \"no_whatsapp\": \"12345\",\n  \"metode_pembayaran\": \"TUNAI\",\n  \"items\": [\n    { \"id_menu\": 1, \"jumlah\": 1 }\n  ]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/danus/pesanan"
+          }
+        },
+        {
+          "name": "M7-03 Cek Status via Kode Pesanan",
+          "request": { "method": "GET", "url": "{{base_url}}/danus/pesanan/D-0001" }
+        },
+        {
+          "name": "M7-24a Pengunjung Akses Daftar Pesanan (401)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/danus/pesanan"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Danus - Bendahara / Admin",
+      "item": [
+        {
+          "name": "M7-08 Semua Menu Termasuk Nonaktif",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-Demo-Role", "value": "{{demo_role}}" }
+            ],
+            "url": "{{base_url}}/danus/menu?semua=1"
+          }
+        },
+        {
+          "name": "M7-24b Staf Ubah Menu (403)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-Demo-Role", "value": "STAFF" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"harga\": 6000 }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/danus/menu/1"
+          }
+        },
+        {
+          "name": "M7-12 Daftar Semua Pesanan",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-Demo-Role", "value": "{{demo_role}}" }
+            ],
+            "url": "{{base_url}}/danus/pesanan"
+          }
+        },
+        {
+          "name": "M7-14 Verifikasi Lunas & Auto Catat Kas",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-Demo-Role", "value": "{{demo_role}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status_pembayaran\": \"LUNAS\" }",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/danus/pesanan/6"
+          }
+        },
+        {
+          "name": "M7-19 Rekap Penjualan Danus",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "X-Demo-Role", "value": "{{demo_role}}" }
+            ],
+            "url": "{{base_url}}/danus/rekap"
+          }
+        }
+      ]
+    }
+  ]
+}
