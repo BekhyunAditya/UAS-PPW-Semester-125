@@ -208,17 +208,26 @@ class PaymentController extends Controller
         return view('pembayaran-berhasil', compact('order'));
     }
 
-        private function generateOrderId(): string
+    //     private function generateOrderId(): string
+    // {
+    //     $last = Orders::where('id_order', 'REGEXP', '^ORD[0-9]+$')
+    //         ->orderByRaw('CAST(SUBSTRING(id_order, 4) AS UNSIGNED) DESC')
+    //         ->value('id_order');
+
+    //     $n = $last ? (int) substr($last, 3) : 0;
+
+    //     do {
+    //         $n++;
+    //         $orderId = 'ORD' . str_pad($n, 3, '0', STR_PAD_LEFT);
+    //     } while (Orders::where('id_order', $orderId)->exists());
+
+    //     return $orderId;
+    // }
+
+    private function generateOrderId(): string
     {
-        $last = Orders::where('id_order', 'REGEXP', '^ORD[0-9]+$')
-            ->orderByRaw('CAST(SUBSTRING(id_order, 4) AS UNSIGNED) DESC')
-            ->value('id_order');
-
-        $n = $last ? (int) substr($last, 3) : 0;
-
         do {
-            $n++;
-            $orderId = 'ORD' . str_pad($n, 3, '0', STR_PAD_LEFT);
+            $orderId = 'ORD' . now()->format('ymd') . strtoupper(bin2hex(random_bytes(2)));
         } while (Orders::where('id_order', $orderId)->exists());
 
         return $orderId;
