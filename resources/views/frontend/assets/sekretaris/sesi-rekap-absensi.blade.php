@@ -24,31 +24,48 @@ class="staf-page"
 <div class="staf-layout">
 <x-frontend.dashboard-sidebar active="attendance" />
 <main class="staf-workspace">
-<section class="staf-page-heading"><h1>Sesi & Rekap Absensi</h1><p>Beranda › Dashboard › Sesi &amp; Rekap Absensi</p></section>
+<section class="staf-page-heading"><h1>Sesi &amp; Rekap Absensi</h1><p>Beranda › Dashboard › Sesi &amp; Rekap Absensi</p></section>
 <section class="staf-page-content">
 
 <div class="staf-section-heading">
     <h2>Sesi &amp; Rekap Absensi</h2>
     <a class="staf-primary-btn" href="{{ route('dashboard.secretary.attendance-form') }}">+ Buka Sesi Absensi</a>
 </div>
+<p id="absensi-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
-    <div class="staf-filters">
-        <a class="staf-chip active" href="#">Sesi Aktif</a>
-        <a class="staf-chip" href="#">Rekap</a>
-    </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari rapat">
+    <input class="staf-search" id="absensi-month" type="month" aria-label="Pilih bulan rapat">
+    <input class="staf-search" id="absensi-search" type="search" placeholder="Cari rapat..." aria-label="Cari rapat">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Rapat</th><th>Hadir</th><th>Izin</th><th>Alpa</th></tr></thead>
-<tbody>
-<tr><td>Rapat Evaluasi Proker</td><td>30</td><td>4</td><td>2</td></tr>
-<tr><td>Rapat Pleno</td><td>28</td><td>5</td><td>3</td></tr>
-<tr><td>Rapat Danus</td><td>33</td><td>2</td><td>1</td></tr>
-<tr><td>Rapat Humas</td><td>31</td><td>3</td><td>2</td></tr>
-<tr><td>Rapat Pleno</td><td>29</td><td>4</td><td>3</td></tr>
-</tbody></table></div>
+<thead><tr><th>Rapat</th><th>Hadir</th><th>Izin</th><th>Alpa</th><th>Belum</th><th>Aksi</th></tr></thead>
+<tbody id="absensi-recap-list"><tr><td colspan="6">Memuat sesi absensi...</td></tr></tbody></table></div>
+
+<section class="absensi-detail-section" id="absensi-detail" hidden>
+    <div class="staf-section-heading">
+        <h2 id="absensi-detail-title">Detail Rekap</h2>
+    </div>
+    <p class="staf-note" id="absensi-summary"></p>
+
+    <div class="staf-table-wrap">
+    <table class="staf-table">
+    <thead><tr><th>Anggota</th><th>Status</th><th>Waktu Absen</th><th>Keterangan</th><th>Ubah Manual</th></tr></thead>
+    <tbody id="absensi-rows"><tr><td colspan="5">Belum memilih rapat.</td></tr></tbody></table></div>
+
+    <div class="staf-section-heading">
+        <h2>Belum Mengisi</h2>
+    </div>
+    <div class="staf-table-wrap">
+    <table class="staf-table">
+    <thead><tr><th>Anggota</th><th>Tandai Manual</th></tr></thead>
+    <tbody id="absensi-belum-rows"><tr><td colspan="2">Belum memilih rapat.</td></tr></tbody></table></div>
+</section>
+
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/absensi-management.js" defer></script>
 @endsection

@@ -83,29 +83,6 @@
             <div class="calendar-stat-container">
 
 
-                <!-- KARTU RAPAT MENDATANG -->
-
-                <div class="calendar-stat-card">
-
-                    <div class="calendar-stat-icon meeting-icon">
-                        <span>📅</span>
-                    </div>
-
-                    <div class="calendar-stat-info">
-
-                        <h3>2</h3>
-
-                        <p>Rapat Mendatang</p>
-
-                        <a href="#detail-rapat">
-                            Lihat Detail →
-                        </a>
-
-                    </div>
-
-                </div>
-
-
                 <!-- KARTU SALDO KAS -->
 
                 <div class="calendar-stat-card">
@@ -157,50 +134,27 @@
         </div>
 
 
-        <!-- DETAIL RAPAT -->
+        <!-- JADWAL RAPAT -->
 
         <div class="calendar-detail" id="detail-rapat">
 
             <div class="calendar-detail-heading">
 
-                <h2>Rapat Mendatang</h2>
+                <h2>Jadwal Rapat</h2>
 
                 <span class="calendar-detail-badge">
-                    2 Rapat
+                    Khusus Anggota
                 </span>
 
             </div>
 
             <div class="calendar-detail-item">
 
-                <div class="calendar-date-box">
-                    <strong>02</strong>
-                    <span>Des</span>
-                </div>
-
                 <div class="calendar-event-info">
 
-                    <h3>Rapat Koordinasi Pengurus</h3>
+                    <h3>Tidak ditampilkan secara publik</h3>
 
-                    <p>Koordinasi kegiatan dan evaluasi program kerja BEMP.</p>
-
-                </div>
-
-            </div>
-
-
-            <div class="calendar-detail-item">
-
-                <div class="calendar-date-box">
-                    <strong>05</strong>
-                    <span>Des</span>
-                </div>
-
-                <div class="calendar-event-info">
-
-                    <h3>Rapat Evaluasi Divisi</h3>
-
-                    <p>Evaluasi perkembangan program kerja masing-masing divisi.</p>
+                    <p>Jadwal dan riwayat rapat hanya tersedia di dashboard anggota setelah login.</p>
 
                 </div>
 

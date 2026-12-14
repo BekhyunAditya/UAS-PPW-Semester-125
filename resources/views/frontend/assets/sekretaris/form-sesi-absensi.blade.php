@@ -29,35 +29,45 @@ class="staf-page"
 <div class="staf-section-heading">
     <h2>Buka Sesi Absensi</h2>
 </div>
+<p id="sesi-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-profile-form">
-<form id="sesi-absensi-form">
+<form id="sesi-form">
     <div class="admin-form-grid">
+        <div class="staf-form-group">
+            <label for="sesi-month">Bulan Rapat</label>
+            <input class="staf-form-control" type="month" id="sesi-month" name="bulan">
+        </div>
         <div class="staf-form-group admin-form-full">
             <label for="sesi-rapat">Rapat</label>
-            <select class="staf-form-control" id="sesi-rapat" name="rapat">
-                <option value="" selected disabled>Pilih rapat</option>
+            <select class="staf-form-control" id="sesi-rapat" name="rapat" required>
+                <option value="" selected disabled>Pilih rapat terjadwal</option>
             </select>
         </div>
-        <div class="staf-form-group">
-            <label for="sesi-tanggal">Tanggal</label>
-            <input class="staf-form-control" type="date" id="sesi-tanggal" name="tanggal">
-        </div>
-        <div class="staf-form-group">
-            <label for="sesi-jam-buka">Jam Buka</label>
-            <input class="staf-form-control" type="time" id="sesi-jam-buka" name="jam_buka">
-        </div>
-        <div class="staf-form-group">
-            <label for="sesi-jam-tutup">Jam Tutup</label>
-            <input class="staf-form-control" type="time" id="sesi-jam-tutup" name="jam_tutup">
-        </div>
     </div>
+    <p class="staf-note">Kode absensi dibuat otomatis dan hanya ditampilkan sekali setelah sesi dibuka. Bagikan kode tersebut kepada anggota yang hadir.</p>
     <div class="admin-form-actions">
         <a class="staf-outline-btn" href="{{ route('dashboard.secretary.attendance') }}">Batal</a>
-        <button class="staf-primary-btn" type="button">Simpan</button>
+        <button class="staf-primary-btn" type="submit" id="sesi-submit">Buka Sesi</button>
     </div>
 </form>
 </div>
 </section>
 </main>
 </div>
+
+<div class="absensi-code-modal" id="sesi-code-modal" aria-hidden="true">
+    <div class="absensi-code-modal-content" role="dialog" aria-modal="true" aria-labelledby="sesi-code-title">
+        <h2 id="sesi-code-title">Kode Absensi</h2>
+        <p>Bagikan kode ini kepada anggota. Kode tidak dapat dilihat kembali setelah modal ditutup.</p>
+        <span class="absensi-code-value" id="sesi-code-value"></span>
+        <div class="admin-form-actions">
+            <button class="staf-outline-btn" type="button" id="sesi-code-copy">Salin Kode</button>
+            <button class="staf-primary-btn" type="button" id="sesi-code-close">Tutup</button>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/absensi-management.js" defer></script>
 @endsection

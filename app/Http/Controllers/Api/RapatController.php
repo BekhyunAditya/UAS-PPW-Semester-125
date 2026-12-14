@@ -48,9 +48,15 @@ class RapatController extends Controller
         return RapatResource::make($rapat)->response()->setStatusCode(Response::HTTP_CREATED);
     }
 
-    public function update(UpdateRapatRequest $request, string $id): RapatResource
+    public function update(UpdateRapatRequest $request, string $id): RapatResource|JsonResponse
     {
         $rapat = Rapat::query()->findOrFail($id);
+
+        if ($rapat->status !== 'TERJADWAL') {
+            return response()->json([
+                'message' => 'Rapat yang sudah berjalan, selesai, atau dibatalkan tidak dapat diubah.',
+            ], Response::HTTP_CONFLICT);
+        }
 
         $rapat->update($request->validated());
 
@@ -60,6 +66,12 @@ class RapatController extends Controller
     public function destroy(string $id): JsonResponse|Response
     {
         $rapat = Rapat::query()->findOrFail($id);
+
+        if (! in_array($rapat->status, ['TERJADWAL', 'DIBATALKAN'], true)) {
+            return response()->json([
+                'message' => 'Rapat yang sedang berlangsung atau sudah selesai tidak dapat dihapus.',
+            ], Response::HTTP_CONFLICT);
+        }
 
         if ($rapat->attendances()->exists()) {
             return response()->json([

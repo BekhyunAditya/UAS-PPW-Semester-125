@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AbsensiController;
 use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\ApplicantController;
 use App\Http\Controllers\Api\AuthController;
@@ -51,5 +52,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', [RapatController::class, 'store']);
             Route::patch('/{id}', [RapatController::class, 'update'])->whereNumber('id');
             Route::delete('/{id}', [RapatController::class, 'destroy'])->whereNumber('id');
+
+            Route::post('/{id}/absensi/buka', [AbsensiController::class, 'openSession'])->whereNumber('id');
+            Route::post('/{id}/absensi/tutup', [AbsensiController::class, 'closeSession'])->whereNumber('id');
+            Route::get('/{id}/absensi', [AbsensiController::class, 'recap'])->whereNumber('id');
+            Route::post('/{id}/absensi/manual', [AbsensiController::class, 'storeManual'])->whereNumber('id');
         });
+
+    Route::middleware(EnsureUserIsActive::class)
+        ->post('/absensi', [AbsensiController::class, 'storeSelf'])
+        ->middleware('throttle:10,1');
 });

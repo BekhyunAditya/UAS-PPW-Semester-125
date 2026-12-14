@@ -6429,3 +6429,89 @@ body {
         overflow-y: auto;
     }
 }
+
+/* ABSENSI RAPAT */
+
+.absensi-code-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 35, 34, .55);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.absensi-code-modal.show {
+    display: flex;
+}
+
+.absensi-code-modal-content {
+    background: white;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    border-radius: 10px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.absensi-code-modal-content h2 {
+    color: #006b68;
+    font-size: 18px;
+    margin: 0 0 8px;
+}
+
+.absensi-code-modal-content p {
+    color: #526866;
+    font-size: 12px;
+    margin: 0 0 16px;
+}
+
+.absensi-code-value {
+    display: block;
+    font-family: monospace;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #006b68;
+    background: #edf8f7;
+    border: 1px dashed #006b68;
+    border-radius: 8px;
+    padding: 14px 8px;
+    margin-bottom: 16px;
+}
+
+.absensi-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.absensi-inline-form .staf-form-group {
+    flex: 1;
+    min-width: 180px;
+}
+
+.absensi-manual-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.absensi-manual-controls select,
+.absensi-manual-controls input {
+    min-height: 28px;
+    padding: 4px 6px;
+    border: 1px solid #c8d8d5;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+.absensi-detail-section {
+    margin-top: 24px;
+}

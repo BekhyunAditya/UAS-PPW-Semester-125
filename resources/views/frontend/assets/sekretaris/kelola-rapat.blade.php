@@ -33,13 +33,20 @@ class="staf-page"
 </div>
 <p id="rapat-list-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
+    <div class="staf-filters">
+        <button class="staf-chip active" type="button" data-status-filter="">Semua</button>
+        <button class="staf-chip" type="button" data-status-filter="TERJADWAL">Terjadwal</button>
+        <button class="staf-chip" type="button" data-status-filter="BERLANGSUNG">Berlangsung</button>
+        <button class="staf-chip" type="button" data-status-filter="SELESAI">Selesai</button>
+        <button class="staf-chip" type="button" data-status-filter="DIBATALKAN">Dibatalkan</button>
+    </div>
     <input class="staf-search" id="rapat-month" type="month" aria-label="Pilih bulan rapat">
     <input class="staf-search" id="rapat-search" type="search" placeholder="Cari agenda atau tempat..." aria-label="Cari rapat">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Agenda</th><th>Tanggal &amp; Jam</th><th>Tempat</th><th>Aksi (Edit/Hapus)</th></tr></thead>
-<tbody id="rapat-list" data-form-url="{{ route('dashboard.secretary.meeting-form') }}"><tr><td colspan="4">Memuat rapat...</td></tr></tbody></table></div>
+<thead><tr><th>Agenda</th><th>Tanggal &amp; Jam</th><th>Tempat</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="rapat-list" data-form-url="{{ route('dashboard.secretary.meeting-form') }}" data-session-url="{{ route('dashboard.secretary.attendance-form') }}" data-recap-url="{{ route('dashboard.secretary.attendance') }}"><tr><td colspan="5">Memuat rapat...</td></tr></tbody></table></div>
 
 </section>
 </main>

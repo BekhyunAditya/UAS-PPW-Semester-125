@@ -28,25 +28,35 @@ class="staf-page"
 <section class="staf-page-content">
 
 <div class="staf-section-heading"><h2>Jadwal &amp; Riwayat Rapat</h2></div>
+<p id="jadwal-message" class="account-message" role="status" aria-live="polite" hidden></p>
+
+<form id="absensi-form" class="absensi-inline-form">
+    <div class="staf-form-group">
+        <label for="absensi-kode">Kode Absensi Rapat</label>
+        <input class="staf-form-control" type="text" id="absensi-kode" name="kode_absensi" maxlength="6" placeholder="ABC123" autocomplete="off" required>
+    </div>
+    <button class="staf-primary-btn" type="submit" id="absensi-submit">Isi Absensi</button>
+</form>
+
 <div class="staf-toolbar">
     <div class="staf-filters">
-        <a class="staf-chip active" href="#">Mendatang</a>
-        <a class="staf-chip" href="#">Riwayat</a>
+        <button class="staf-chip active" type="button" data-jadwal-filter="mendatang">Mendatang</button>
+        <button class="staf-chip" type="button" data-jadwal-filter="riwayat">Riwayat</button>
+        <button class="staf-chip" type="button" data-jadwal-filter="semua">Semua</button>
     </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari rapat">
+    <input class="staf-search" id="jadwal-month" type="month" aria-label="Pilih bulan rapat">
+    <input class="staf-search" id="jadwal-search" type="search" placeholder="Cari agenda atau tempat..." aria-label="Cari rapat">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
 <thead><tr><th>Agenda</th><th>Tanggal</th><th>Tempat</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>Rapat Evaluasi Proker</td><td>15 Jun 2026</td><td>Ruang 301</td><td><span class="staf-status green">Diterima</span></td></tr>
-<tr><td>Rapat Persiapan Bakti Sosial</td><td>10 Jun 2026</td><td>Gedung Dewi Sartika</td><td><span class="staf-status yellow">Menunggu</span></td></tr>
-<tr><td>Rapat Pleno</td><td>5 Jun 2026</td><td>Online (Zoom)</td><td><span class="staf-status green">Selesai</span></td></tr>
-<tr><td>Rapat Divisi Humas</td><td>1 Jun 2026</td><td>Ruang 305</td><td><span class="staf-status red">Ditolak</span></td></tr>
-<tr><td>Rapat Danus</td><td>28 Mei 2026</td><td>Ruang 301</td><td><span class="staf-status yellow">Proses</span></td></tr>
-</tbody></table></div>
+<tbody id="jadwal-list"><tr><td colspan="4">Memuat rapat...</td></tr></tbody></table></div>
 
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/absensi-management.js" defer></script>
 @endsection

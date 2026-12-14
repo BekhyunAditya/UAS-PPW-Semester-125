@@ -22,6 +22,9 @@ class RapatResource extends JsonResource
             'status' => $this->status,
             'id_divisi' => $this->id_divisi,
             'dibuat_oleh' => $this->dibuat_oleh,
+            'sesi_absensi_aktif' => (bool) $this->sesi_absensi_aktif,
+            'absensi_dibuka_pada' => $this->absensi_dibuka_pada?->toISOString(),
+            'absensi_ditutup_pada' => $this->absensi_ditutup_pada?->toISOString(),
         ];
     }
 }

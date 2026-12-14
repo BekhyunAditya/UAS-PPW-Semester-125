@@ -146,6 +146,14 @@
                 );
                 const meeting = result.data;
 
+                if (meeting.status !== 'TERJADWAL') {
+                    showMessage(message, `Rapat ini sudah tidak dapat diubah karena statusnya ${meeting.status}.`, true);
+                    form.querySelectorAll('input, select, textarea, button').forEach((element) => {
+                        element.disabled = true;
+                    });
+                    return;
+                }
+
                 form.elements.agenda.value = meeting.agenda || '';
                 form.elements.lokasi.value = meeting.lokasi || '';
                 form.elements.tanggal.value = toDateInput(meeting.mulai);
@@ -225,7 +233,17 @@
         const monthInput = document.getElementById('rapat-month');
         const searchInput = document.getElementById('rapat-search');
         const formUrl = tableBody.dataset.formUrl;
+        const sessionUrl = tableBody.dataset.sessionUrl;
+        const recapUrl = tableBody.dataset.recapUrl;
         let meetings = [];
+        let selectedStatus = '';
+
+        const statusMeta = {
+            TERJADWAL: { label: 'Terjadwal', className: 'yellow' },
+            BERLANGSUNG: { label: 'Sedang Berlangsung', className: 'blue' },
+            SELESAI: { label: 'Selesai', className: 'green' },
+            DIBATALKAN: { label: 'Dibatalkan', className: 'red' },
+        };
 
         const currentMonth = jakartaParts(new Date());
 
@@ -240,12 +258,31 @@
             return cell;
         }
 
+        function createActionButton(text, className, onClick) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = className;
+            button.textContent = text;
+            button.addEventListener('click', onClick);
+            return button;
+        }
+
+        function createActionLink(text, href) {
+            const link = document.createElement('a');
+            link.className = 'staf-outline-btn';
+            link.textContent = text;
+            link.href = href;
+            return link;
+        }
+
         function renderMeetings() {
             const query = searchInput.value.trim().toLocaleLowerCase('id-ID');
             const visibleMeetings = meetings.filter((meeting) => {
-                return `${meeting.agenda} ${meeting.lokasi}`
+                const matchesQuery = `${meeting.agenda} ${meeting.lokasi}`
                     .toLocaleLowerCase('id-ID')
                     .includes(query);
+                const matchesStatus = !selectedStatus || meeting.status === selectedStatus;
+                return matchesQuery && matchesStatus;
             });
 
             tableBody.replaceChildren();
@@ -253,7 +290,7 @@
             if (visibleMeetings.length === 0) {
                 const row = document.createElement('tr');
                 const cell = createCell('Tidak ada rapat pada bulan ini.');
-                cell.colSpan = 4;
+                cell.colSpan = 5;
                 row.append(cell);
                 tableBody.append(row);
 
@@ -265,27 +302,51 @@
                 row.dataset.id = meeting.id_rapat;
                 const actionCell = document.createElement('td');
                 const actions = document.createElement('div');
-                const editLink = document.createElement('a');
-                const deleteButton = document.createElement('button');
+                const statusCell = document.createElement('td');
+                const statusBadge = document.createElement('span');
+                const meta = statusMeta[meeting.status] || { label: meeting.status, className: '' };
 
-                editLink.className = 'staf-outline-btn';
-                editLink.textContent = 'Edit';
-                editLink.href = `${formUrl}?id=${encodeURIComponent(meeting.id_rapat)}`;
+                statusBadge.className = `staf-status ${meta.className}`.trim();
+                statusBadge.textContent = meta.label;
+                statusCell.append(statusBadge);
 
-                deleteButton.type = 'button';
-                deleteButton.className = 'staf-outline-btn';
-                deleteButton.textContent = 'Hapus';
-                deleteButton.addEventListener('click', () => {
-                    deleteMeeting(meeting, deleteButton);
-                });
+                if (meeting.status === 'TERJADWAL') {
+                    actions.append(
+                        createActionLink('Edit', `${formUrl}?id=${encodeURIComponent(meeting.id_rapat)}`),
+                        createActionLink('Buka Sesi', `${sessionUrl}?rapat=${encodeURIComponent(meeting.id_rapat)}`),
+                        createActionButton('Batalkan', 'staf-outline-btn', (event) => {
+                            cancelMeeting(meeting, event.currentTarget);
+                        }),
+                        createActionButton('Hapus', 'staf-outline-btn', (event) => {
+                            deleteMeeting(meeting, event.currentTarget);
+                        }),
+                    );
+                } else if (meeting.status === 'BERLANGSUNG') {
+                    actions.append(
+                        createActionButton('Tutup Sesi', 'staf-outline-btn', (event) => {
+                            closeSession(meeting, event.currentTarget);
+                        }),
+                        createActionLink('Rekap', `${recapUrl}?rapat=${encodeURIComponent(meeting.id_rapat)}`),
+                    );
+                } else if (meeting.status === 'SELESAI') {
+                    actions.append(
+                        createActionLink('Rekap', `${recapUrl}?rapat=${encodeURIComponent(meeting.id_rapat)}`),
+                    );
+                } else if (meeting.status === 'DIBATALKAN') {
+                    actions.append(
+                        createActionButton('Hapus', 'staf-outline-btn', (event) => {
+                            deleteMeeting(meeting, event.currentTarget);
+                        }),
+                    );
+                }
 
                 actions.className = 'sekretaris-actions';
-                actions.append(editLink, deleteButton);
                 actionCell.append(actions);
                 row.append(
                     createCell(meeting.agenda),
                     createCell(formatDateTime(meeting.mulai)),
                     createCell(meeting.lokasi),
+                    statusCell,
                     actionCell,
                 );
                 tableBody.append(row);
@@ -298,7 +359,7 @@
 
             const loadingRow = document.createElement('tr');
             const loadingCell = createCell('Memuat rapat...');
-            loadingCell.colSpan = 4;
+            loadingCell.colSpan = 5;
             loadingRow.append(loadingCell);
             tableBody.append(loadingRow);
 
@@ -343,6 +404,64 @@
                 button.disabled = false;
             }
         }
+
+        async function cancelMeeting(meeting, button) {
+            if (!window.confirm(`Batalkan rapat "${meeting.agenda}"? Rapat yang dibatalkan tidak dapat dibuka sesi absensinya.`)) {
+                return;
+            }
+
+            showMessage(message, '', false);
+            button.disabled = true;
+
+            try {
+                await window.WebBempAuth.apiRequest(
+                    `/api/rapat/${encodeURIComponent(meeting.id_rapat)}`,
+                    {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'DIBATALKAN' }),
+                    },
+                );
+
+                await loadMeetings();
+                showMessage(message, 'Rapat berhasil dibatalkan.', false);
+            } catch (error) {
+                showMessage(message, errorMessage(error), true);
+                button.disabled = false;
+            }
+        }
+
+        async function closeSession(meeting, button) {
+            if (!window.confirm(`Tutup sesi absensi rapat "${meeting.agenda}"? Setelah ditutup, anggota tidak dapat lagi memasukkan kode.`)) {
+                return;
+            }
+
+            showMessage(message, '', false);
+            button.disabled = true;
+
+            try {
+                await window.WebBempAuth.apiRequest(
+                    `/api/rapat/${encodeURIComponent(meeting.id_rapat)}/absensi/tutup`,
+                    { method: 'POST' },
+                );
+
+                await loadMeetings();
+                showMessage(message, 'Sesi absensi berhasil ditutup.', false);
+            } catch (error) {
+                showMessage(message, errorMessage(error), true);
+                button.disabled = false;
+            }
+        }
+
+        document.querySelectorAll('[data-status-filter]').forEach((chip) => {
+            chip.addEventListener('click', () => {
+                selectedStatus = chip.dataset.statusFilter || '';
+                document.querySelectorAll('[data-status-filter]').forEach((item) => {
+                    item.classList.toggle('active', item === chip);
+                });
+                renderMeetings();
+            });
+        });
 
         monthInput.addEventListener('change', loadMeetings);
         searchInput.addEventListener('input', renderMeetings);
