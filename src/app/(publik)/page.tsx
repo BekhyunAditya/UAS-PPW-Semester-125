@@ -27,6 +27,7 @@ export const metadata: Metadata = {
 
 const navigasi = [
   { label: "Jelajah", href: "#explore" },
+  { label: "Poster", href: "/poster" },
   { label: "Fitur", href: "#features" },
   { label: "Cara kerja", href: "#how-it-works" },
   { label: "Tanya jawab", href: "#faq" },
@@ -210,7 +211,7 @@ const tautanFooter = [
   { label: "Kenapa", href: "#tentang" },
   { label: "Fitur", href: "#features" },
   { label: "Kelas", href: "#explore" },
-  { label: "Kabar", href: "#broadcast" },
+  { label: "Poster", href: "/poster" },
   { label: "Tanya", href: "#faq" },
 ];
 
@@ -285,14 +286,17 @@ async function PapanKabarServer() {
   await connection();
 
   let poster: PosterDto[] = [];
+  let totalPoster = 0;
   try {
-    const hasil = await listPosters(new URLSearchParams({ status: "active", limit: "6" }));
+    const hasil = await listPosters(new URLSearchParams({ status: "active", limit: "9" }));
     poster = hasil.items;
+    totalPoster = hasil.meta.total;
   } catch {
     poster = [];
+    totalPoster = 0;
   }
 
-  return <PapanKabar siaran={siaran} poster={poster} />;
+  return <PapanKabar siaran={siaran} poster={poster} totalPoster={totalPoster} />;
 }
 
 /**

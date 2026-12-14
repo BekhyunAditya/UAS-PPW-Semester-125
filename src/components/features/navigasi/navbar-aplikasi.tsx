@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { DockBawahMobile } from "./dock-bawah-mobile";
 
-export type TabAplikasi = "meja" | "kelas" | "profil";
+export type TabAplikasi = "meja" | "kelas" | "poster" | "profil";
 
 type DialogCepat = "gabung" | "ajukan" | null;
 
@@ -37,6 +37,11 @@ export function buatMenuAplikasi(aktif?: TabAplikasi, isSuperadmin = false): Ite
       aktif: aktif === "kelas",
     },
     {
+      label: "Poster",
+      href: "/poster",
+      aktif: aktif === "poster",
+    },
+    {
       label: "Profil",
       href: "/profile",
       aktif: aktif === "profil",
@@ -48,6 +53,7 @@ function tabDariPathname(pathname: string | null): TabAplikasi | undefined {
   if (!pathname) return undefined;
   if (pathname.startsWith("/dashboard")) return "meja";
   if (pathname.startsWith("/classes")) return "kelas";
+  if (pathname.startsWith("/poster")) return "poster";
   if (pathname.startsWith("/profile")) return "profil";
   return undefined;
 }

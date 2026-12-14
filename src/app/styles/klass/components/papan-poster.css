@@ -1,0 +1,817 @@
+/* ==========================================================================
+   Component: Papan Poster (Moodboard / Attention Centre)
+   Papan mading taktil bergaya kertas & map manila: seluruh poster aktif
+   tampil bersamaan dengan pin & selotip, dapat diklik untuk pratinjau penuh.
+   ========================================================================== */
+
+.ds .papan-poster-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-5);
+}
+
+/* --- Kontrol pencarian & tata letak (halaman /poster) --- */
+.ds .papan-poster__kontrol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+}
+
+.ds .papan-poster__cari {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  flex: 1 1 260px;
+  max-width: 380px;
+  padding: 0 var(--ds-space-3);
+  height: 40px;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-slip);
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .papan-poster__cari:focus-within {
+  box-shadow: 0 0 0 3px var(--ds-color-primary);
+}
+
+.ds .papan-poster__cari input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: var(--ds-text-sm);
+  color: var(--ds-color-ink);
+  outline: none;
+}
+
+.ds .papan-poster__cari input::placeholder {
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .papan-poster__tampilan {
+  display: inline-flex;
+  padding: 3px;
+  background-color: var(--ds-color-paper-well);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-slip);
+}
+
+.ds .papan-poster__mode-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: calc(var(--ds-radius-sm) - 3px);
+  background: transparent;
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ds-color-ink-secondary);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.ds .papan-poster__mode-btn:hover {
+  color: var(--ds-color-ink);
+}
+
+.ds .papan-poster__mode-btn.is-active {
+  background-color: var(--ds-color-primary);
+  color: var(--ds-color-ink);
+  box-shadow: inset 0 0 0 1.5px var(--ds-color-border-ink);
+}
+
+/* --- Badan papan mading (corkboard / bulletin board) --- */
+.ds .papan-poster {
+  position: relative;
+  padding: clamp(var(--ds-space-5), 3vw, var(--ds-space-8));
+  background-color: var(--ds-color-desk);
+  background-image:
+    radial-gradient(rgba(28, 25, 23, 0.09) 1px, transparent 1px),
+    radial-gradient(rgba(184, 134, 11, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position:
+    0 0,
+    10px 10px;
+  border: var(--ds-border-thick) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-md);
+  box-shadow:
+    inset 0 0 0 6px var(--ds-color-folder-bg),
+    inset 0 0 0 8px var(--ds-color-folder-edge),
+    var(--ds-shadow-poster);
+}
+
+/* Paku sudut papan */
+.ds .papan-poster__paku {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border-radius: var(--ds-radius-pill);
+  background: radial-gradient(circle at 35% 35%, #fff8dc 0%, #c9a24b 55%, #7c5c19 100%);
+  border: 1.5px solid var(--ds-color-border-ink);
+  box-shadow: 0 1px 0 rgba(28, 25, 23, 0.25);
+  pointer-events: none;
+}
+
+.ds .papan-poster__paku--tl {
+  top: 12px;
+  left: 12px;
+}
+
+.ds .papan-poster__paku--tr {
+  top: 12px;
+  right: 12px;
+}
+
+.ds .papan-poster__paku--bl {
+  bottom: 12px;
+  left: 12px;
+}
+
+.ds .papan-poster__paku--br {
+  bottom: 12px;
+  right: 12px;
+}
+
+/* Kepala strip papan mading */
+.ds .papan-poster__kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-2) var(--ds-space-3);
+  margin-bottom: var(--ds-space-6);
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  box-shadow: 2px 2px 0 rgba(28, 25, 23, 0.14);
+}
+
+.ds .papan-poster__kepala-kiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-2);
+}
+
+.ds .papan-poster__label-mading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background-color: var(--ds-color-primary);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ds-color-ink);
+}
+
+.ds .papan-poster__hitung,
+.ds .papan-poster__petunjuk {
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .papan-poster__tautan-penuh {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  background-color: var(--ds-color-paper-well);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ds-color-ink);
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--ds-color-border-ink);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.ds .papan-poster__tautan-penuh:hover {
+  background-color: var(--ds-color-primary);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ds-color-border-ink);
+}
+
+/* --- Grid moodboard & grid rapi --- */
+.ds .papan-poster__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(var(--ds-space-5), 2.5vw, var(--ds-space-8));
+  margin: 0;
+  padding: var(--ds-space-2) 0;
+  list-style: none;
+  align-items: start;
+}
+
+@media (min-width: 600px) {
+  .ds .papan-poster__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ds .papan-poster__grid--tunggal {
+    grid-template-columns: minmax(0, 520px);
+    justify-content: center;
+  }
+}
+
+@media (min-width: 960px) {
+  .ds .papan-poster__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ds .papan-poster__grid--tunggal {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  .ds .papan-poster__grid--dua {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Poster terbaru (#01) menjadi pusat perhatian (spotlight 2 kolom) di mode moodboard */
+  .ds .papan-poster__grid--moodboard .papan-poster__slot--utama {
+    grid-column: span 2;
+  }
+}
+
+/* Kemiringan organik tiap lembar di mode moodboard */
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-1 {
+  --poster-rot: -0.9deg;
+}
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-2 {
+  --poster-rot: 1.15deg;
+}
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-3 {
+  --poster-rot: -0.65deg;
+}
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-4 {
+  --poster-rot: 0.95deg;
+}
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-5 {
+  --poster-rot: -1.1deg;
+}
+.ds .papan-poster__grid--moodboard .papan-poster__slot--rot-6 {
+  --poster-rot: 0.6deg;
+}
+
+.ds .papan-poster__grid--rapi .papan-poster__slot {
+  --poster-rot: 0deg;
+}
+
+/* --- Kartu lembar poster --- */
+.ds .kartu-poster {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 12px 12px 14px;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: 3px;
+  box-shadow: 4px 5px 0 rgba(28, 25, 23, 0.18);
+  text-align: left;
+  color: var(--ds-color-ink);
+  cursor: pointer;
+  transform: rotate(var(--poster-rot, 0deg));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds .kartu-poster:hover,
+.ds .kartu-poster:focus-visible {
+  transform: rotate(0deg) translateY(-5px) scale(1.012);
+  box-shadow: 7px 10px 0 rgba(28, 25, 23, 0.22);
+  z-index: 3;
+  outline: none;
+}
+
+.ds .kartu-poster:focus-visible {
+  box-shadow:
+    0 0 0 3px var(--ds-color-primary),
+    7px 10px 0 rgba(28, 25, 23, 0.22);
+}
+
+/* Pengait kertas: selotip & push-pin */
+.ds .kartu-poster__tempel {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ds .kartu-poster--selotip-kuning .kartu-poster__tempel,
+.ds .kartu-poster--selotip-merahmuda .kartu-poster__tempel {
+  width: 82px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2.5deg);
+  box-shadow: var(--ds-shadow-tape);
+}
+
+.ds .kartu-poster--selotip-kuning .kartu-poster__tempel {
+  background-color: var(--ds-color-tape);
+}
+
+.ds .kartu-poster--selotip-merahmuda .kartu-poster__tempel {
+  background-color: var(--ds-color-tape-pink);
+  transform: translateX(-50%) rotate(2deg);
+}
+
+.ds .kartu-poster--pin-merah .kartu-poster__tempel,
+.ds .kartu-poster--pin-biru .kartu-poster__tempel,
+.ds .kartu-poster--pin-hijau .kartu-poster__tempel {
+  top: -9px;
+  width: 20px;
+  height: 20px;
+  transform: translateX(-50%);
+  border-radius: var(--ds-radius-pill);
+  border: 2px solid var(--ds-color-border-ink);
+  box-shadow: 0 3px 0 rgba(28, 25, 23, 0.26);
+}
+
+.ds .kartu-poster--pin-merah .kartu-poster__tempel {
+  background: radial-gradient(circle at 32% 32%, #fca5a5 0%, var(--ds-color-stamp-red) 70%);
+}
+
+.ds .kartu-poster--pin-biru .kartu-poster__tempel {
+  background: radial-gradient(circle at 32% 32%, #dbeafe 0%, var(--ds-color-secondary-hover) 72%);
+}
+
+.ds .kartu-poster--pin-hijau .kartu-poster__tempel {
+  background: radial-gradient(circle at 32% 32%, #bbf7d0 0%, var(--ds-color-success) 72%);
+}
+
+/* Bingkai foto poster */
+.ds .kartu-poster__bingkai {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--ds-color-paper-well);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: 2px;
+}
+
+.ds .kartu-poster--utama .kartu-poster__bingkai {
+  aspect-ratio: 16 / 10;
+}
+
+.ds .kartu-poster__bingkai img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds .kartu-poster:hover .kartu-poster__bingkai img {
+  transform: scale(1.03);
+}
+
+.ds .kartu-poster__lencana-baru {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  background-color: var(--ds-color-primary);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  box-shadow: 2px 2px 0 var(--ds-color-border-ink);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-color-ink);
+}
+
+.ds .kartu-poster__zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  background-color: rgba(23, 20, 18, 0.84);
+  color: var(--ds-color-ink-inverse);
+  border-radius: var(--ds-radius-xs);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.ds .kartu-poster:hover .kartu-poster__zoom,
+.ds .kartu-poster:focus-visible .kartu-poster__zoom {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Keterangan bawah ala polaroid / label arsip */
+.ds .kartu-poster__meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "nomor judul"
+    "tanggal tanggal";
+  align-items: baseline;
+  gap: 4px 8px;
+  padding-top: 11px;
+}
+
+.ds .kartu-poster__nomor {
+  grid-area: nomor;
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--ds-color-stamp-red);
+}
+
+.ds .kartu-poster__judul {
+  grid-area: judul;
+  margin: 0;
+  font-size: var(--ds-text-base);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ds-color-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ds .kartu-poster--utama .kartu-poster__judul {
+  font-size: var(--ds-text-lg);
+}
+
+.ds .kartu-poster__tanggal {
+  grid-area: tanggal;
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ds-color-ink-muted);
+}
+
+/* --- Keadaan kosong di atas papan --- */
+.ds .papan-poster__kosong {
+  position: relative;
+  max-width: 440px;
+  margin: var(--ds-space-6) auto;
+  padding: var(--ds-space-6);
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) dashed var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  box-shadow: var(--ds-shadow-slip);
+  text-align: center;
+  transform: rotate(-0.6deg);
+}
+
+.ds .papan-poster__kosong-tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  transform: translateX(-50%) rotate(1.5deg);
+  background-color: var(--ds-color-tape);
+  box-shadow: var(--ds-shadow-tape);
+}
+
+.ds .papan-poster__kosong-eyebrow {
+  margin: 0 0 var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .papan-poster__kosong h3 {
+  margin: 0 0 var(--ds-space-2);
+  font-size: var(--ds-text-lg);
+  font-weight: 800;
+}
+
+.ds .papan-poster__kosong p {
+  margin: 0 0 var(--ds-space-4);
+  font-size: var(--ds-text-sm);
+  line-height: 1.6;
+  color: var(--ds-color-ink-secondary);
+}
+
+.ds .papan-poster__kosong p:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Kaki papan (saat ada poster lebih banyak di /poster) --- */
+.ds .papan-poster__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-6);
+  padding-top: var(--ds-space-4);
+  border-top: var(--ds-border-base) dashed rgba(28, 25, 23, 0.25);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  color: var(--ds-color-ink-secondary);
+}
+
+.ds .papan-poster__kaki-tautan {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 800;
+  color: var(--ds-color-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* --- Lightbox pratinjau penuh --- */
+.ds .poster-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--ds-space-4);
+  background-color: rgba(23, 20, 18, 0.78);
+  backdrop-filter: blur(4px);
+  animation: posterLightboxMasuk 180ms ease-out;
+}
+
+.ds .poster-lightbox__kotak {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 100%);
+  max-height: min(90dvh, 840px);
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thick) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  animation: posterLightboxPop 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ds .poster-lightbox__kepala {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border-bottom: var(--ds-border-base) solid var(--ds-color-border-ink);
+  background-color: var(--ds-color-paper-bg);
+}
+
+.ds .poster-lightbox__info {
+  min-width: 0;
+}
+
+.ds .poster-lightbox__nomor {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--ds-font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ds-color-stamp-red);
+}
+
+.ds .poster-lightbox__judul {
+  margin: 0;
+  font-size: var(--ds-text-lg);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ds-color-ink);
+}
+
+.ds .poster-lightbox__tutup {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: 2px 2px 0 var(--ds-color-border-ink);
+  color: var(--ds-color-ink);
+  cursor: pointer;
+}
+
+.ds .poster-lightbox__tutup:hover {
+  background-color: var(--ds-color-primary);
+}
+
+.ds .poster-lightbox__media {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: var(--ds-space-4);
+  background-color: var(--ds-color-night);
+  overflow: hidden;
+}
+
+.ds .poster-lightbox__media img {
+  display: block;
+  max-width: 100%;
+  max-height: 65dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+.ds .poster-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-pill);
+  box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.35);
+  color: var(--ds-color-ink);
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.ds .poster-lightbox__nav:hover {
+  background-color: var(--ds-color-primary);
+}
+
+.ds .poster-lightbox__nav--kiri {
+  left: var(--ds-space-3);
+}
+
+.ds .poster-lightbox__nav--kanan {
+  right: var(--ds-space-3);
+}
+
+.ds .poster-lightbox__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-3) var(--ds-space-5);
+  border-top: var(--ds-border-thin) dashed var(--ds-color-rule-dashed);
+  background-color: var(--ds-color-paper-bg);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .poster-lightbox__hint {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .ds .poster-lightbox__hint {
+    display: inline;
+  }
+}
+
+/* --- Halaman khusus /poster --- */
+.ds .halaman-poster {
+  padding-top: clamp(var(--ds-space-8), 5vw, var(--ds-space-12));
+  padding-bottom: clamp(var(--ds-space-12), 6vw, var(--ds-space-20));
+}
+
+.ds .halaman-poster__kepala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-5);
+  margin-bottom: var(--ds-space-8);
+  padding-bottom: var(--ds-space-6);
+  border-bottom: var(--ds-border-base) dashed var(--ds-color-rule-dashed);
+}
+
+.ds .halaman-poster__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--ds-space-2);
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: var(--ds-color-stamp-red);
+}
+
+.ds .halaman-poster__judul {
+  margin: 0 0 var(--ds-space-2);
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.ds .halaman-poster__sub {
+  margin: 0;
+  max-width: 56ch;
+  font-size: var(--ds-text-base);
+  line-height: 1.6;
+  color: var(--ds-color-ink-secondary);
+}
+
+.ds .halaman-poster__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ds-space-3);
+}
+
+@keyframes posterLightboxMasuk {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes posterLightboxPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 639px) {
+  .ds .papan-poster {
+    padding: var(--ds-space-4);
+    box-shadow:
+      inset 0 0 0 4px var(--ds-color-folder-bg),
+      inset 0 0 0 5px var(--ds-color-folder-edge),
+      var(--ds-shadow-poster);
+  }
+
+  .ds .kartu-poster {
+    transform: none;
+  }
+
+  .ds .kartu-poster:hover {
+    transform: translateY(-2px);
+  }
+
+  .ds .kartu-poster__zoom {
+    opacity: 0.92;
+    transform: none;
+  }
+}
