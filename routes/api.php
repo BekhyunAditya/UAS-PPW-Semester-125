@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DivisiController;
 use App\Http\Controllers\Api\PendaftaranController;
 use App\Http\Controllers\Api\PeriodeOprecController;
+use App\Http\Controllers\Api\RapatController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -35,5 +36,20 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::get('/', [ApplicantController::class, 'index']);
             Route::patch('/{id}', [ApplicantController::class, 'update'])->whereNumber('id');
+        });
+
+    Route::middleware(EnsureUserIsActive::class)
+        ->prefix('rapat')
+        ->group(function () {
+            Route::get('/', [RapatController::class, 'index']);
+            Route::get('/{id}', [RapatController::class, 'show'])->whereNumber('id');
+        });
+
+    Route::middleware(['role:SEKRETARIS,ADMIN', EnsureUserIsActive::class])
+        ->prefix('rapat')
+        ->group(function () {
+            Route::post('/', [RapatController::class, 'store']);
+            Route::patch('/{id}', [RapatController::class, 'update'])->whereNumber('id');
+            Route::delete('/{id}', [RapatController::class, 'destroy'])->whereNumber('id');
         });
 });
