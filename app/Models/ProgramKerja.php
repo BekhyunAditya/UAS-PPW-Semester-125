@@ -33,4 +33,9 @@ class ProgramKerja extends Model
     {
         return $this->belongsTo(User::class, 'dibuat_oleh');
     }
+
+    public static function gambarUnggahan(?string $path): bool
+    {
+        return preg_match('#^proker/[a-zA-Z0-9]{40}\.(?:jpe?g|png)$#D', $path ?? '') === 1;
+    }
 }
