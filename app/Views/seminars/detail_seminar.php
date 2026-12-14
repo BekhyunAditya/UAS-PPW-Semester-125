@@ -42,8 +42,11 @@ if (!empty($seminar['poster'])) {
     }
 }
 
-if ($namaSem === 'Seminar Inovasi Digital dalam Pelayanan Publik') {
+if (trim($namaSem) === 'Seminar Inovasi Digital dalam Pelayanan Publik') {
     $posterSem = $assetUrl . '/assets/seminar1.png';
+
+} elseif (trim($namaSem) === 'Seminar Lingkungan dan Pembangunan Berkelanjutan') {
+    $posterSem = $assetUrl . '/assets/seminar2.png';
 }
 
 $kuotaTotal = isset($seminar['kuota']) ? (int) $seminar['kuota'] : 0;
