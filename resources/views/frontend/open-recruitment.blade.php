@@ -29,9 +29,9 @@
             <div class="recruitment-hero-container">
 
                 <div class="recruitment-hero-content">
-                    <span class="recruitment-status">
+                    <span class="recruitment-status" id="recruitmentStatus">
                         <span class="status-dot"></span>
-                        Pendaftaran Dibuka
+                        Memeriksa pendaftaran...
                     </span>
 
                     <h1>
@@ -46,10 +46,16 @@
 
                     <div class="recruitment-period">
                         <span>Periode Pendaftaran</span>
-                        <strong>1 – 30 Juni 2026</strong>
+                        <strong id="recruitmentPeriod">Memuat periode...</strong>
                     </div>
 
-                    <a href="/open-recruitment/formulir" class="btn-recruitment-apply">
+                    <a
+                        id="recruitmentApplyButton"
+                        href="/open-recruitment/formulir"
+                        class="btn-recruitment-apply"
+                        aria-disabled="true"
+                        tabindex="-1"
+                    >
                         Daftar Sekarang
                         <span>→</span>
                     </a>
@@ -187,4 +193,8 @@
 
 @section('footer')
 <x-frontend.public-footer />
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/recruitment.js" defer></script>
 @endsection

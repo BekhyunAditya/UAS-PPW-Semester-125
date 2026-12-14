@@ -1,11 +1,20 @@
 <?php
 
 use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\ApplicantController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DivisiController;
+use App\Http\Controllers\Api\PendaftaranController;
+use App\Http\Controllers\Api\PeriodeOprecController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+Route::get('/periode-oprec', [PeriodeOprecController::class, 'index']);
+Route::get('/divisi', [DivisiController::class, 'index']);
+Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
+    ->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -19,5 +28,12 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/', [AccountController::class, 'index']);
             Route::post('/', [AccountController::class, 'store']);
             Route::patch('/{id}', [AccountController::class, 'update'])->whereNumber('id');
+        });
+
+    Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
+        ->prefix('pendaftar')
+        ->group(function () {
+            Route::get('/', [ApplicantController::class, 'index']);
+            Route::patch('/{id}', [ApplicantController::class, 'update'])->whereNumber('id');
         });
 });

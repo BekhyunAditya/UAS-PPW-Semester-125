@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/style.css.css">
+    <link rel="stylesheet" href="/frontend/style.css">
 @endsection
 
 @section('body-attributes')
@@ -28,24 +28,74 @@ class="staf-page"
 <section class="staf-page-content">
 <div class="staf-section-heading">
     <h2>Open Recruitment</h2>
-    <a class="staf-primary-btn" href="#">Atur Periode &amp; Divisi</a>
 </div>
+<p id="applicant-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-summary-grid">
-    <div class="staf-summary-card"><p>Total Pendaftar</p><h2>48</h2></div>
-    <div class="staf-summary-card"><p>Lolos Berkas</p><h2>31</h2></div>
-    <div class="staf-summary-card"><p>Wawancara</p><h2>12</h2></div>
+    <div class="staf-summary-card"><p>Total Pendaftar</p><h2 id="applicant-summary-total">0</h2></div>
+    <div class="staf-summary-card"><p>Lolos Berkas</p><h2 id="applicant-summary-seleksi">0</h2></div>
+    <div class="staf-summary-card"><p>Wawancara</p><h2 id="applicant-summary-wawancara">0</h2></div>
+</div>
+<div class="staf-toolbar">
+    <label class="account-filter">
+        <span>Filter status</span>
+        <select id="applicant-status-filter">
+            <option value="">Semua status</option>
+            <option value="MENDAFTAR">Mendaftar</option>
+            <option value="SELEKSI_BERKAS">Seleksi Berkas</option>
+            <option value="WAWANCARA">Wawancara</option>
+            <option value="LOLOS">Lolos</option>
+            <option value="DITOLAK">Ditolak</option>
+        </select>
+    </label>
+    <input class="staf-search" id="applicant-search" type="search" placeholder="Cari nama atau NIM..." aria-label="Cari pendaftar">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
 <thead><tr><th>Nama</th><th>NIM</th><th>Divisi 1</th><th>Divisi 2</th><th>Status</th><th>Detail</th></tr></thead>
-<tbody>
-<tr><td>Rafli Pratama</td><td>1313624001</td><td>Humas</td><td>Media Kreatif</td><td><span class="staf-status green">Diterima</span></td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Salsabila Putri</td><td>1313624012</td><td>Akademik</td><td>-</td><td><span class="staf-status yellow">Menunggu</span></td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Dimas Aditama</td><td>1313624023</td><td>Media Kreatif</td><td>Humas</td><td><span class="staf-status green">Selesai</span></td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Nayla Febriani</td><td>1313624034</td><td>Kewirausahaan</td><td>-</td><td><span class="staf-status red">Ditolak</span></td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Naufal Hakim</td><td>1313624045</td><td>Akademik</td><td>Kewirausahaan</td><td><span class="staf-status yellow">Proses</span></td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-</tbody></table></div>
+<tbody id="applicant-list"><tr><td colspan="6">Memuat pendaftar...</td></tr></tbody></table></div>
 </section>
 </main>
 </div>
+
+<dialog id="applicant-detail-dialog" class="account-dialog">
+    <form id="applicant-detail-form" class="account-form">
+        <h2 id="applicant-detail-title">Detail Pendaftar</h2>
+        <dl class="applicant-detail-list">
+            <dt>NIM</dt><dd data-field="nim"></dd>
+            <dt>Email</dt><dd data-field="email"></dd>
+            <dt>WhatsApp</dt><dd data-field="no_whatsapp"></dd>
+            <dt>Angkatan</dt><dd data-field="angkatan"></dd>
+            <dt>Divisi 1</dt><dd data-field="divisi_1"></dd>
+            <dt>Divisi 2</dt><dd data-field="divisi_2"></dd>
+            <dt>Alasan</dt><dd data-field="alasan"></dd>
+            <dt>CV</dt><dd data-field="berkas_cv"></dd>
+            <dt>KRS</dt><dd data-field="berkas_krs"></dd>
+        </dl>
+        <label>Status
+            <select name="status" required>
+                <option value="MENDAFTAR">Mendaftar</option>
+                <option value="SELEKSI_BERKAS">Seleksi Berkas</option>
+                <option value="WAWANCARA">Wawancara</option>
+                <option value="LOLOS">Lolos</option>
+                <option value="DITOLAK">Ditolak</option>
+            </select>
+        </label>
+        <label>Divisi diterima
+            <select name="id_divisi_diterima">
+                <option value="">Belum ditentukan</option>
+            </select>
+        </label>
+        <label>Catatan seleksi
+            <textarea name="catatan_seleksi" rows="3" maxlength="2000"></textarea>
+        </label>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit">Simpan perubahan</button>
+        </div>
+    </form>
+</dialog>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/recruitment-admin.js" defer></script>
 @endsection

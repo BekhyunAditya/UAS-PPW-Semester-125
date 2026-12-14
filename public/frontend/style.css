@@ -5582,6 +5582,11 @@ body {
 .btn-recruitment-apply:hover { background-color: #f0cc00; }
 .btn-recruitment-apply span { transition: transform 0.3s; }
 .btn-recruitment-apply:hover span { transform: translateX(4px); }
+.btn-recruitment-apply[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
+}
 
 .recruitment-hero-image {
     width: 45%;
@@ -6031,6 +6036,14 @@ body {
     transform: translateY(-2px);
 }
 
+.btn-registration-submit:disabled {
+    border-color: var(--primary);
+    background-color: var(--primary);
+    cursor: not-allowed;
+    opacity: 0.6;
+    transform: none;
+}
+
 /* Desktop */
 @media (min-width: 761px) {
     .recruitment-status { font-size: 12px; }
@@ -6251,6 +6264,36 @@ body {
 .account-status-select:disabled {
     cursor: not-allowed;
     opacity: .65;
+}
+
+.account-form textarea {
+    min-height: 70px;
+    padding: 5px 8px;
+    border: 1px solid #d5e2e0;
+    border-radius: 6px;
+    background: #fff;
+    color: #315653;
+    font: inherit;
+    resize: vertical;
+}
+
+.applicant-detail-list {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px 12px;
+    margin: 0;
+    font-size: 12px;
+}
+
+.applicant-detail-list dt {
+    color: #526866;
+    font-weight: 600;
+}
+
+.applicant-detail-list dd {
+    margin: 0;
+    color: #244c49;
+    word-break: break-word;
 }
 
 .session-auth-error {

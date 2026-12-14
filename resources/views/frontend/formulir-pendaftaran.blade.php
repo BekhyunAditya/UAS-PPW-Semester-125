@@ -71,11 +71,13 @@
                     Divisi 1 wajib diisi, divisi 2 opsional dan tidak boleh
                     sama dengan divisi 1. Satu NIM hanya dapat mendaftar
                     satu kali per periode.
+                    <p id="registrationPeriodInfo">Memeriksa periode pendaftaran...</p>
                 </div>
 
 
                 <!-- FORM -->
-                <form id="registrationForm">
+                <form id="registrationForm" enctype="multipart/form-data">
+                    <input type="hidden" id="idPeriode" name="id_periode">
 
                     <div class="registration-form-grid">
 
@@ -87,7 +89,7 @@
                             <input
                                 type="text"
                                 id="namaLengkap"
-                                name="namaLengkap"
+                                name="nama"
                                 placeholder="Masukkan nama lengkap"
                                 required
                             >
@@ -104,20 +106,27 @@
                                 id="nim"
                                 name="nim"
                                 placeholder="Masukkan NIM"
+                                maxlength="20"
                                 required
                             >
+                        </div>
+
+                        <div class="registration-field">
+                            <label for="angkatan">Angkatan <span>*</span></label>
+                            <select id="angkatan" name="angkatan" required>
+                                <option value="">Pilih angkatan</option>
+                                @php($angkatanTerbaru = now()->year)
+                                @for ($angkatan = $angkatanTerbaru; $angkatan >= $angkatanTerbaru - 2; $angkatan--)
+                                    <option value="{{ $angkatan }}">{{ $angkatan }}</option>
+                                @endfor
+                            </select>
                         </div>
 
 
                         <!-- PROGRAM STUDI -->
                         <div class="registration-field">
-                            <label for="programStudi">
-                                Program Studi <span>*</span>
-                            </label>
-                            <select id="programStudi" name="programStudi" required>
-                                <option value="">Pilih program studi</option>
-                                <option value="Ilmu Komputer">Ilmu Komputer</option>
-                            </select>
+                            <label for="programStudi">Program Studi</label>
+                            <input id="programStudi" type="text" value="Ilmu Komputer" disabled>
                         </div>
 
 
@@ -129,7 +138,7 @@
                             <input
                                 type="tel"
                                 id="whatsapp"
-                                name="whatsapp"
+                                name="no_whatsapp"
                                 placeholder="08xxxxxxxxxx"
                                 required
                             >
@@ -156,12 +165,8 @@
                             <label for="divisi1">
                                 Divisi 1 <span>*</span>
                             </label>
-                            <select id="divisi1" name="divisi1" required>
+                            <select id="divisi1" name="id_divisi_1" required>
                                 <option value="">Pilih divisi</option>
-                                <option value="Humas">Humas</option>
-                                <option value="Akademik">Akademik</option>
-                                <option value="Kewirausahaan">Kewirausahaan</option>
-                                <option value="Media Kreatif">Media Kreatif</option>
                             </select>
                         </div>
 
@@ -171,12 +176,8 @@
                             <label for="divisi2">
                                 Divisi 2 <small>(opsional)</small>
                             </label>
-                            <select id="divisi2" name="divisi2">
+                            <select id="divisi2" name="id_divisi_2">
                                 <option value="">Pilih divisi</option>
-                                <option value="Humas">Humas</option>
-                                <option value="Akademik">Akademik</option>
-                                <option value="Kewirausahaan">Kewirausahaan</option>
-                                <option value="Media Kreatif">Media Kreatif</option>
                             </select>
                         </div>
 
@@ -188,7 +189,7 @@
                             </label>
                             <textarea
                                 id="motivasi"
-                                name="motivasi"
+                                name="alasan"
                                 rows="5"
                                 placeholder="Tuliskan motivasi bergabung dengan BEMP..."
                                 required
@@ -212,7 +213,7 @@
                                         <input
                                             type="file"
                                             id="fileCV"
-                                            name="fileCV"
+                                            name="berkas_cv"
                                             accept=".pdf,application/pdf"
                                             required
                                         >
@@ -223,7 +224,7 @@
                                         <input
                                             type="file"
                                             id="fileKRS"
-                                            name="fileKRS"
+                                            name="berkas_krs"
                                             accept=".pdf,application/pdf"
                                             required
                                         >
@@ -239,7 +240,7 @@
 
 
                     <!-- PESAN VALIDASI -->
-                    <p id="registrationMessage" class="registration-message"></p>
+                    <p id="registrationMessage" class="registration-message" role="alert" aria-live="polite"></p>
 
 
                     <!-- TOMBOL -->
@@ -249,7 +250,7 @@
                             Batal
                         </a>
 
-                        <button type="submit" class="btn-registration-submit">
+                        <button type="submit" class="btn-registration-submit" disabled>
                             Kirim Pendaftaran →
                         </button>
 
@@ -272,90 +273,5 @@
 @endsection
 
 @section('scripts')
-<!-- JAVASCRIPT -->
-    <script>
-        const registrationForm = document.getElementById("registrationForm");
-        const registrationMessage = document.getElementById("registrationMessage");
-
-        const divisi1 = document.getElementById("divisi1");
-        const divisi2 = document.getElementById("divisi2");
-
-        // DIVISI 2 TIDAK BOLEH SAMA DENGAN DIVISI 1
-        function checkDivision() {
-            if (divisi1.value && divisi1.value === divisi2.value) {
-                registrationMessage.textContent =
-                    "Divisi 2 tidak boleh sama dengan Divisi 1.";
-
-                registrationMessage.className =
-                    "registration-message error";
-
-                divisi2.value = "";
-            } else {
-                registrationMessage.textContent = "";
-                registrationMessage.className = "registration-message";
-            }
-        }
-
-        divisi1.addEventListener("change", checkDivision);
-        divisi2.addEventListener("change", checkDivision);
-
-
-        // VALIDASI FILE PDF MAKSIMAL 2 MB
-        function validatePDF(input) {
-            const file = input.files[0];
-
-            if (!file) return true;
-
-            const maxSize = 2 * 1024 * 1024;
-            const isPDF = file.type === "application/pdf" ||
-                          file.name.toLowerCase().endsWith(".pdf");
-
-            if (!isPDF) {
-                alert("File harus berformat PDF.");
-                input.value = "";
-                return false;
-            }
-
-            if (file.size > maxSize) {
-                alert("Ukuran file maksimal 2 MB.");
-                input.value = "";
-                return false;
-            }
-
-            return true;
-        }
-
-        document.getElementById("fileCV").addEventListener("change", function() {
-            validatePDF(this);
-        });
-
-        document.getElementById("fileKRS").addEventListener("change", function() {
-            validatePDF(this);
-        });
-
-
-        // PROSES KIRIM FORM
-        registrationForm.addEventListener("submit", function(event) {
-            event.preventDefault();
-
-            checkDivision();
-
-            if (divisi1.value === divisi2.value && divisi2.value !== "") {
-                return;
-            }
-
-            const cvValid = validatePDF(document.getElementById("fileCV"));
-            const krsValid = validatePDF(document.getElementById("fileKRS"));
-
-            if (!cvValid || !krsValid) {
-                return;
-            }
-
-            registrationMessage.textContent =
-                "Data berhasil divalidasi. Formulir siap dikirim setelah sistem pendaftaran terhubung.";
-
-            registrationMessage.className =
-                "registration-message success";
-        });
-    </script>
+<script src="/frontend/assets/js/recruitment.js" defer></script>
 @endsection
