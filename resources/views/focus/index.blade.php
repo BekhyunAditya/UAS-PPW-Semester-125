@@ -118,8 +118,6 @@
     let kanvasPip = null;
     let videoPip = null;
 
-    // ==================== 1. MUAT BLOK JADWAL & REKOMENDASI ====================
-
     async function muatBlokJadwal() {
         try {
             const res = await fetch('{{ route("schedule.index") }}', { headers: { 'Accept': 'application/json' } });
@@ -134,14 +132,12 @@
                     return `<option value="${b.id}">${amanHtml(b.task_title || 'Tugas')} (${formatRentangWaktu(b.start_time, b.end_time)})</option>`;
                 }).join('');
 
-            // Jika datang dari tombol "Mulai Fokus" di halaman Jadwal (?block_id=...), otomatis pilih bloknya
             const blockIdDariUrl = new URLSearchParams(window.location.search).get('block_id');
             if (blockIdDariUrl && daftarBlok.some(b => String(b.id) === String(blockIdDariUrl))) {
                 select.value = blockIdDariUrl;
                 await ubahBlokTerpilih();
             }
         } catch (err) {
-            // Biarkan opsi default jika gagal
         }
     }
 
@@ -210,8 +206,6 @@
         pilihMode('fokus');
         tampilkanNotifikasi('Metode Pomodoro diatur ke ' + namaMetode + '.', 'success');
     }
-
-    // ==================== 2. TIMER POMODORO & LOCALSTORAGE ====================
 
     function ambilDurasiMenit() {
         const metode = document.getElementById('metodePomodoro').value;
@@ -340,8 +334,6 @@
         }
     }
 
-    // ==================== 3. MODE MENGAMBANG (PICTURE-IN-PICTURE) ====================
-
     async function bukaModeMengambang() {
         const teksJam = document.getElementById('tampilanJam').textContent;
         const labelMode = modeTimer === 'fokus' ? 'Mode Fokus' : 'Mode Istirahat';
@@ -397,8 +389,6 @@
         ctx.textAlign = 'center';
         ctx.fillText(teksJam, 160, 110);
     }
-
-    // ==================== 4. INTEGRASI SESI FOKUS BACKEND ====================
 
     async function muatSisaMenitTugas(taskId) {
         if (!taskId) return;

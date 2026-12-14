@@ -172,7 +172,6 @@
             document.getElementById('sidebarOverlay').classList.remove('show');
         }
 
-        // Helper untuk menampilkan notifikasi dari JavaScript (AJAX / fetch)
         function tampilkanNotifikasi(pesan, tipe = 'success') {
             const area = document.getElementById('notificationArea');
             const alertBox = document.createElement('div');
@@ -194,7 +193,6 @@
             alertBox.appendChild(tombolTutup);
             area.appendChild(alertBox);
 
-            // Hilangkan notifikasi otomatis setelah 5 detik
             hilangkanOtomatis(alertBox);
         }
 
@@ -208,12 +206,10 @@
             }, 5000);
         }
 
-        // Hilangkan otomatis notifikasi dari server (login berhasil, error, dll.) setelah 5 detik
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('.notification-area .alert').forEach(hilangkanOtomatis);
         });
 
-        // Mini Timer Global: baca status timer dari localStorage agar tetap terlihat saat pindah halaman
         (function jalankanMiniTimerGlobal() {
             const judulAsli = document.title;
             const sedangDiHalamanTimer = window.location.pathname.includes('/focus-sessions');
@@ -239,10 +235,8 @@
                 const detik = String(sisa % 60).padStart(2, '0');
                 const teksJam = `${menit}:${detik}`;
 
-                // Tampilkan waktu di tab browser saat sedang berjalan
                 document.title = data.berjalan ? `(${teksJam}) ${judulAsli}` : judulAsli;
 
-                // Di halaman timer sendiri tidak perlu tampilkan pill mengambang (sudah ada timer besar)
                 if (sedangDiHalamanTimer) {
                     wadah.classList.remove('show');
                     return;

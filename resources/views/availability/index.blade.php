@@ -126,7 +126,6 @@
     let dataMingguan = [];
     let dataPengecualian = [];
 
-    // 1. Ambil seluruh data ketersediaan (mingguan + pengecualian)
     async function muatKetersediaan() {
         try {
             const res = await fetch('{{ route("availability.index") }}', {
@@ -144,7 +143,6 @@
         }
     }
 
-    // 2. Render daftar jadwal mingguan
     function tampilkanMingguan() {
         const wadah = document.getElementById('daftarMingguan');
         document.getElementById('jumlahMingguan').textContent = dataMingguan.length + ' Slot';
@@ -173,7 +171,6 @@
         }).join('');
     }
 
-    // 3. Render daftar pengecualian tanggal
     function tampilkanPengecualian() {
         const wadah = document.getElementById('daftarPengecualian');
         document.getElementById('jumlahPengecualian').textContent = dataPengecualian.length + ' Pengecualian';
@@ -213,7 +210,6 @@
         }).join('');
     }
 
-    // 4. Simpan (tambah / update) slot mingguan
     async function simpanMingguan(event) {
         event.preventDefault();
 
@@ -258,7 +254,6 @@
         await kirimRequest(`/availability/weekly/${id}`, 'DELETE', null, muatKetersediaan);
     }
 
-    // 5. Simpan (tambah / update) pengecualian tanggal
     function aturTampilanJamPengecualian() {
         const tersedia = document.getElementById('is_available').value === '1';
         const grupJam = document.getElementById('grupJamPengecualian');
@@ -330,7 +325,6 @@
         await kirimRequest(`/availability/exceptions/${id}`, 'DELETE', null, muatKetersediaan);
     }
 
-    // Helper kirim request fetch ke backend
     async function kirimRequest(url, method, payload, onSukses) {
         try {
             const opsi = {
@@ -361,7 +355,6 @@
         }
     }
 
-    // Helper format jam & tanggal
     function potongJam(waktu) {
         return waktu ? String(waktu).slice(0, 5) : '';
     }
@@ -380,7 +373,6 @@
         return div.innerHTML;
     }
 
-    // Muat data otomatis saat halaman dibuka
     document.addEventListener('DOMContentLoaded', muatKetersediaan);
 </script>
 @endpush

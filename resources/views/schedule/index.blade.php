@@ -78,7 +78,6 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     const urlPomodoro = '{{ route("focus-sessions.page") }}';
 
-    // 1. Ambil daftar jadwal dari backend
     async function muatJadwal() {
         try {
             const res = await fetch('{{ route("schedule.index") }}', {
@@ -91,12 +90,10 @@
         }
     }
 
-    // 2. Render daftar blok jadwal + tombol Mulai Fokus ke halaman Sesi Pomodoro
     function tampilkanJadwal(daftar) {
         const wadah = document.getElementById('daftarJadwal');
         document.getElementById('jumlahJadwal').textContent = daftar.length + ' Blok';
 
-        // Hitung ringkasan atas
         const aktif = daftar.filter(b => b.block_status === 'Terjadwal' || b.block_status === 'Berjalan').length;
         const selesai = daftar.filter(b => b.block_status === 'Selesai').length;
         document.getElementById('statTotalBlok').textContent = daftar.length;
@@ -135,7 +132,6 @@
         }).join('');
     }
 
-    // 3. Susun ulang jadwal otomatis
     async function susunUlangJadwal() {
         try {
             const res = await fetch('{{ route("schedule.rebuild") }}', {
@@ -159,7 +155,6 @@
         }
     }
 
-    // Helper warna & format
     function warnaStatusBlok(status) {
         if (status === 'Selesai') return 'badge-green';
         if (status === 'Berjalan') return 'badge-amber';

@@ -123,7 +123,6 @@
     const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
     let semuaDataTugas = [];
 
-    // 1. Ambil daftar tugas dari backend (menggunakan endpoint /tasks/filter)
     async function muatTugas() {
         const params = new URLSearchParams();
 
@@ -149,7 +148,6 @@
         }
     }
 
-    // 2. Tampilkan daftar tugas ke dalam kartu HTML
     function tampilkanDaftarTugas(daftar) {
         const wadah = document.getElementById('daftarTugas');
         document.getElementById('jumlahTugas').textContent = daftar.length + ' Tugas';
@@ -204,7 +202,6 @@
         }).join('');
     }
 
-    // 3. Buka form mode Tambah
     function bukaFormTambah() {
         document.getElementById('formTugas').reset();
         document.getElementById('task_id').value = '';
@@ -214,7 +211,6 @@
         document.getElementById('title').focus();
     }
 
-    // 4. Buka form mode Edit dan isi data tugas yang dipilih
     function bukaFormEdit(id) {
         const tugas = semuaDataTugas.find(item => item.id === id);
         if (!tugas) return;
@@ -237,7 +233,6 @@
         document.getElementById('panelFormTugas').classList.add('hidden');
     }
 
-    // 5. Simpan tugas baru (POST) atau perubahan tugas (PATCH)
     async function simpanTugas(event) {
         event.preventDefault();
 
@@ -280,7 +275,6 @@
         }
     }
 
-    // 6. Tandai tugas selesai
     async function tandaiSelesai(id) {
         try {
             const res = await fetch(`/tasks/${id}/complete`, {
@@ -299,7 +293,6 @@
         }
     }
 
-    // 7. Hapus tugas
     async function hapusTugas(id) {
         if (!confirm('Yakin ingin menghapus tugas ini?')) return;
 
@@ -320,7 +313,6 @@
         }
     }
 
-    // 8. Reset filter
     function resetFilter() {
         document.getElementById('filterSearch').value = '';
         document.getElementById('filterStatus').value = '';
@@ -329,7 +321,6 @@
         muatTugas();
     }
 
-    // Helper warna badge & format teks
     function warnaStatus(status) {
         if (status === 'Selesai') return 'badge-green';
         if (status === 'Berisiko' || status === 'Terlewat') return 'badge-red';
@@ -358,7 +349,6 @@
         return div.innerHTML;
     }
 
-    // Muat data otomatis saat halaman dibuka
     document.addEventListener('DOMContentLoaded', muatTugas);
 </script>
 @endpush

@@ -505,7 +505,6 @@
 
         perbaruiTampilanTimer();
 
-        // Efek bayangan navbar saat halaman di-scroll
         const lpNav = document.getElementById('lpNav');
         window.addEventListener('scroll', function () {
             if (lpNav) {
@@ -513,7 +512,6 @@
             }
         }, { passive: true });
 
-        // Animasi muncul halus saat section masuk ke layar
         (function () {
             const elemen = document.querySelectorAll('.lp-reveal');
             if (!('IntersectionObserver' in window)) {
