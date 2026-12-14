@@ -227,7 +227,7 @@ class PaymentController extends Controller
     private function generateOrderId(): string
     {
         do {
-            $orderId = 'ORD' . now()->format('ymd') . strtoupper(bin2hex(random_bytes(2)));
+            $orderId = 'ORD' . strtoupper(substr(bin2hex(random_bytes(5)), 0, 7));
         } while (Orders::where('id_order', $orderId)->exists());
 
         return $orderId;
