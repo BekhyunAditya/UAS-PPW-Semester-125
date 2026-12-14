@@ -223,8 +223,8 @@
                         </option>
                     @endforeach
 
-                    <!-- Flower dan Wrapper dari inventory_items -->
-                    @foreach (($inventoryItems ?? $stockItems ?? []) as $item)
+                   <!-- Data stok dari products dan custom_options -->
+                    @foreach ($stockItems ?? [] as $item)
                         <option
                             value="{{ data_get($item, 'name') }}"
                             data-id="{{ data_get($item, 'id') }}"
