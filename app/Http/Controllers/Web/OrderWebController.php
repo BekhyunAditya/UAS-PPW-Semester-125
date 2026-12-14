@@ -7,6 +7,7 @@ use App\Http\Requests\StoreOrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
 use DomainException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,6 +55,7 @@ class OrderWebController extends Controller
      */
     public function activeQueue(Request $request): JsonResponse
     {
+        /** @var Collection<int, Order> $orders */
         $orders = Order::query()
             ->with(['items.menu:id,nama_menu,kategori,harga'])
             ->where('user_id', $request->user()->id)
@@ -91,17 +93,18 @@ class OrderWebController extends Controller
      */
     public function history(Request $request): View
     {
+        /** @var Collection<int, Order> $orders */
         $orders = Order::query()
             ->with(['items.menu:id,nama_menu,kategori,harga'])
             ->where('user_id', $request->user()->id)
             ->orderByDesc('id')
             ->get();
 
-        $activeOrders = $orders->filter(fn (Order $order) => in_array($order->status, [
+        $activeOrders = $orders->whereIn('status', [
             Order::STATUS_DITERIMA,
             Order::STATUS_DISIAPKAN,
             Order::STATUS_SIAP_DIAMBIL,
-        ], true));
+        ])->values();
 
         return view('pembeli.riwayat', [
             'orders' => $orders,

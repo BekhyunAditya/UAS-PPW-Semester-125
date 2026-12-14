@@ -37,7 +37,6 @@ class Menu extends Model
         'kategori',
         'deskripsi',
         'harga',
-        'rating',
         'gambar',
         'is_tersedia',
     ];
@@ -51,7 +50,6 @@ class Menu extends Model
     {
         return [
             'harga' => 'integer',
-            'rating' => 'decimal:1',
             'is_tersedia' => 'boolean',
         ];
     }

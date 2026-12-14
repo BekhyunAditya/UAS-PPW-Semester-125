@@ -92,7 +92,6 @@ erDiagram
         enum kategori "Makanan|Minuman|Snack"
         text deskripsi
         int harga
-        decimal rating "2,1"
         string gambar "nullable"
         boolean is_tersedia
     }
@@ -125,7 +124,7 @@ erDiagram
 | Tabel | Primary Key | Foreign Key & Aksi Delete | Constraint & Index Utama |
 | --- | --- | --- | --- |
 | `users` | `id` | — | `UNIQUE(email)`, `role` enum (`pembeli`, `admin`) default `pembeli` |
-| `menus` | `id` | — | `kategori` enum (`Makanan`, `Minuman`, `Snack`), `rating DECIMAL(2,1)` default `4.8`, `INDEX(kategori, is_tersedia)` |
+| `menus` | `id` | — | `kategori` enum (`Makanan`, `Minuman`, `Snack`), `INDEX(kategori, is_tersedia)` |
 | `orders` | `id` | `user_id` -> `users.id` (`CASCADE`) | `UNIQUE(kode_antrean, tanggal_pesan)`, `INDEX(tanggal_pesan, status)` |
 | `order_items` | `id` | `order_id` -> `orders.id` (`CASCADE`), `menu_id` -> `menus.id` (`RESTRICT`) | Menyimpan snapshot `harga_satuan` & `subtotal` saat checkout |
 | `daily_queue_counters` | `tanggal` (`DATE`) | — *(tanpa FK fisik)* | Counter atomik harian `last_number` untuk generator kode `#A001`, `#A002`, dst. |

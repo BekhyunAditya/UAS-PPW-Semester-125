@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Services\OrderService;
 use App\Traits\ApiResponse;
 use DomainException;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -77,7 +78,9 @@ class OrderApiController extends Controller
             $query->where('status', $status);
         }
 
-        $orders = $query->get()->map(fn (Order $order) => $this->formatOrder($order));
+        /** @var Collection<int, Order> $orderModels */
+        $orderModels = $query->get();
+        $orders = $orderModels->map(fn (Order $order) => $this->formatOrder($order));
 
         return $this->successResponse([
             'total' => $orders->count(),

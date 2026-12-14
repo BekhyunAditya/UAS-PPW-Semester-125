@@ -426,9 +426,6 @@
                             <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${visual.badge}">
                                 ${escapeHtml(menu.kategori)}
                             </span>
-                            <span class="absolute top-3 right-3 px-2 py-1 rounded-full text-[11px] font-bold bg-white/95 text-slate-700 shadow-xs">
-                                &#9733; ${Number(menu.rating || 4.8).toFixed(1)}
-                            </span>
                             ${!available ? '<span class="absolute bottom-2.5 right-3 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-900/80 text-white">Habis</span>' : ''}
                         </div>
 

@@ -68,7 +68,6 @@
                         <th class="px-5 py-3.5">Menu</th>
                         <th class="px-5 py-3.5">Kategori</th>
                         <th class="px-5 py-3.5">Harga</th>
-                        <th class="px-5 py-3.5">Rating</th>
                         <th class="px-5 py-3.5">Status</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
@@ -87,9 +86,6 @@
                             </td>
                             <td class="px-5 py-4 font-extrabold text-slate-900 whitespace-nowrap">
                                 Rp {{ number_format($menu->harga, 0, ',', '.') }}
-                            </td>
-                            <td class="px-5 py-4 text-xs font-semibold text-slate-700 whitespace-nowrap">
-                                &#9733; {{ number_format((float) $menu->rating, 1) }}
                             </td>
                             <td class="px-5 py-4 whitespace-nowrap">
                                 <form method="POST" action="{{ route('admin.menus.toggle', $menu) }}" class="inline">
@@ -123,7 +119,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-5 py-10 text-center text-sm text-slate-500">
+                            <td colspan="5" class="px-5 py-10 text-center text-sm text-slate-500">
                                 Belum ada menu yang sesuai filter.
                             </td>
                         </tr>
@@ -161,7 +157,7 @@
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="f-kategori" class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
                     <select id="f-kategori" name="kategori" required
@@ -175,11 +171,6 @@
                     <label for="f-harga" class="block text-xs font-bold text-slate-700 mb-1">Harga (Rp)</label>
                     <input id="f-harga" name="harga" type="number" required min="500" step="500"
                            placeholder="15000"
-                           class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
-                </div>
-                <div>
-                    <label for="f-rating" class="block text-xs font-bold text-slate-700 mb-1">Rating (0–5)</label>
-                    <input id="f-rating" name="rating" type="number" min="0" max="5" step="0.1" value="4.8"
                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
                 </div>
             </div>
@@ -238,7 +229,6 @@
         document.getElementById('f-nama-menu').value = '';
         document.getElementById('f-kategori').value = 'Makanan';
         document.getElementById('f-harga').value = '';
-        document.getElementById('f-rating').value = '4.8';
         document.getElementById('f-deskripsi').value = '';
         document.getElementById('f-gambar').value = '';
         document.getElementById('f-tersedia').checked = true;
@@ -256,7 +246,6 @@
         document.getElementById('f-nama-menu').value = menu.nama_menu || '';
         document.getElementById('f-kategori').value = menu.kategori || 'Makanan';
         document.getElementById('f-harga').value = menu.harga || '';
-        document.getElementById('f-rating').value = menu.rating || '4.8';
         document.getElementById('f-deskripsi').value = menu.deskripsi || '';
         document.getElementById('f-gambar').value = menu.gambar || '';
         document.getElementById('f-tersedia').checked = Boolean(menu.is_tersedia);

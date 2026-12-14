@@ -64,7 +64,6 @@ class MenuApiController extends Controller
             'kategori' => $validated['kategori'],
             'deskripsi' => $validated['deskripsi'],
             'harga' => (int) $validated['harga'],
-            'rating' => $validated['rating'] ?? 4.8,
             'gambar' => $validated['gambar'] ?? null,
             'is_tersedia' => array_key_exists('is_tersedia', $validated)
                 ? (bool) $validated['is_tersedia']

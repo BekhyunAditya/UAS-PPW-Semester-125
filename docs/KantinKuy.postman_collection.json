@@ -472,7 +472,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nama_menu\": \"Soto Ayam Lamongan\",\n  \"kategori\": \"Makanan\",\n  \"deskripsi\": \"Soto ayam kuah bening gurih dengan taburan koya, bihun, dan telur rebus.\",\n  \"harga\": 16000,\n  \"rating\": 4.9,\n  \"is_tersedia\": true\n}"
+              "raw": "{\n  \"nama_menu\": \"Soto Ayam Lamongan\",\n  \"kategori\": \"Makanan\",\n  \"deskripsi\": \"Soto ayam kuah bening gurih dengan taburan koya, bihun, dan telur rebus.\",\n  \"harga\": 16000,\n  \"is_tersedia\": true\n}"
             },
             "url": {
               "raw": "{{base_url}}/api/menus",

@@ -138,7 +138,6 @@ class WebFlowTest extends TestCase
                 'kategori' => 'Makanan',
                 'deskripsi' => 'Bakso malang lengkap dengan pangsit goreng.',
                 'harga' => 17000,
-                'rating' => 4.9,
                 'is_tersedia' => '1',
             ])
             ->assertRedirect(route('admin.menus.index'));

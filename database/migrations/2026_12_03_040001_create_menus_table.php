@@ -17,7 +17,6 @@ return new class extends Migration
             $table->enum('kategori', ['Makanan', 'Minuman', 'Snack']);
             $table->text('deskripsi');
             $table->unsignedInteger('harga'); // Disimpan dalam satuan Rupiah (integer)
-            $table->decimal('rating', 2, 1)->default(4.8);
             $table->string('gambar')->nullable();
             $table->boolean('is_tersedia')->default(true);
             $table->timestamps();

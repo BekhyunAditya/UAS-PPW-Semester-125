@@ -134,7 +134,6 @@ class RestApiTest extends TestCase
                 'kategori' => 'Makanan',
                 'deskripsi' => 'Soto ayam kuah kuning dengan koya gurih.',
                 'harga' => 16000,
-                'rating' => 4.9,
             ]);
 
         $created->assertStatus(201)

@@ -2,15 +2,30 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Model Order (Layer Model dalam arsitektur MVC).
  * Menyimpan transaksi preorder, status antrean harian, dan aturan transisi status.
+ *
+ * @property int $id
+ * @property int $user_id
+ * @property string $kode_antrean
+ * @property string $pickup_time
+ * @property string|null $catatan
+ * @property int $total_harga
+ * @property string $status
+ * @property Carbon|null $tanggal_pesan
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User|null $user
+ * @property-read Collection<int, OrderItem> $items
  */
 class Order extends Model
 {

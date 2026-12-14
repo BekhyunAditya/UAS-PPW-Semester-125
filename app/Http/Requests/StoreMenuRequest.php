@@ -36,7 +36,6 @@ class StoreMenuRequest extends FormRequest
             'kategori' => [...$requiredRule, 'string', Rule::in(Menu::KATEGORI_LIST)],
             'deskripsi' => [...$requiredRule, 'string', 'max:1000'],
             'harga' => [...$requiredRule, 'integer', 'min:500', 'max:1000000'],
-            'rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
             'gambar' => ['nullable', 'string', 'max:255'],
             'is_tersedia' => ['sometimes', 'boolean'],
         ];
@@ -58,9 +57,6 @@ class StoreMenuRequest extends FormRequest
             'harga.required' => 'Harga menu wajib diisi.',
             'harga.integer' => 'Harga harus berupa bilangan bulat (Rupiah).',
             'harga.min' => 'Harga minimal Rp 500.',
-            'rating.numeric' => 'Rating harus berupa angka.',
-            'rating.min' => 'Rating minimal 0.',
-            'rating.max' => 'Rating maksimal 5.0.',
             'is_tersedia.boolean' => 'Status ketersediaan harus bernilai true atau false.',
         ];
     }
