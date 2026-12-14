@@ -1,9 +1,13 @@
 <?php
+// Ambil base URL sama folder aset biar path gambar & CSS aman
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
+
+// Cek user yg lagi login; kalo belom ada ya fallback ke 'Panitia'
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
+// Siapin list pendaftaran dari variabel controller atau langsung ambil dari Model kalo ada
 $regList = array();
 if (isset($participants) && is_array($participants)) {
     $regList = $participants;
@@ -16,6 +20,7 @@ if (isset($participants) && is_array($participants)) {
     }
 }
 
+// Kumpulin pilihan seminar buat dropdown filter (cek dari $seminars dulu, abis itu cek dari $regList)
 $seminarOptions = array();
 if (isset($seminars) && is_array($seminars) && !empty($seminars)) {
     foreach ($seminars as $sem) {
@@ -34,11 +39,13 @@ foreach ($regList as $row) {
     }
 }
 
+// Tangkap nilai filter & keyword dari URL
 $selectedSeminar = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
 $selectedStatus = isset($_GET['status']) ? trim($_GET['status']) : '';
 $keyword = isset($_GET['q']) ? trim($_GET['q']) : '';
 $selectedId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
+// Filter list peserta sesuai seminar, status, sama kata kunci pencarian
 $filteredList = array();
 foreach ($regList as $idx => $row) {
     $rowId = isset($row['id_pendaftaran']) ? (int) $row['id_pendaftaran'] : (isset($row['id']) ? (int) $row['id'] : ($idx + 1));
@@ -50,6 +57,7 @@ foreach ($regList as $idx => $row) {
     $rowSeminar = !empty($row['nama_seminar']) ? $row['nama_seminar'] : (isset($seminarOptions[$rowSemId]) ? $seminarOptions[$rowSemId] : '-');
     $rowTanggal = !empty($row['tanggal_daftar']) ? $row['tanggal_daftar'] : (!empty($row['created_at']) ? $row['created_at'] : '-');
 
+    // Samain macem-macem istilah status biar warna badge & filternya nyambung
     $rawStatus = !empty($row['status_pendaftaran']) ? $row['status_pendaftaran'] : (!empty($row['status']) ? $row['status'] : 'Menunggu Verifikasi');
     $lowerStatus = strtolower(trim($rawStatus));
 
@@ -67,14 +75,17 @@ foreach ($regList as $idx => $row) {
         $filterKey = 'menunggu';
     }
 
+    // Kalo lagi difilter per seminar & gak cocok, skip aja
     if ($selectedSeminar > 0 && $rowSemId !== $selectedSeminar) {
         continue;
     }
 
+    // Kalo lagi difilter per status & gak cocok, skip aja
     if ($selectedStatus !== '' && strtolower($selectedStatus) !== 'semua' && $filterKey !== strtolower($selectedStatus)) {
         continue;
     }
 
+    // Cek keyword di beberapa field sekaligus biar nyarinya gampang
     if ($keyword !== '') {
         $haystack = strtolower($rowNama . ' ' . $rowNim . ' ' . $rowEmail . ' ' . $rowHp . ' ' . $badgeLabel);
         if (strpos($haystack, strtolower($keyword)) === false) {
@@ -95,6 +106,7 @@ foreach ($regList as $idx => $row) {
     );
 }
 
+// Kalo di URL ada ?id=, siapin data detail peserta biar panel detail langsung kebuka
 $activeDetail = null;
 if ($selectedId > 0) {
     foreach ($filteredList as $item) {
@@ -103,6 +115,7 @@ if ($selectedId > 0) {
             break;
         }
     }
+    // Kalo di $filteredList gak ketemu (misal kehalang filter), cari di $regList awal biar tetep bisa dibuka
     if ($activeDetail === null) {
         foreach ($regList as $idx => $row) {
             $rowId = isset($row['id_pendaftaran']) ? (int) $row['id_pendaftaran'] : (isset($row['id']) ? (int) $row['id'] : ($idx + 1));
@@ -146,7 +159,7 @@ if ($selectedId > 0) {
 </head>
 <body class="collapsed">
 
-  <!-- ================= SIDEBAR ================= -->
+  <!-- Sidebar navigasi kiri -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
@@ -182,10 +195,10 @@ if ($selectedId > 0) {
     </a>
   </aside>
 
-  <!-- ================= KONTEN UTAMA ================= -->
+  <!-- Konten utama bagian kanan -->
   <div class="main" id="main">
 
-    <!-- TOPBAR -->
+    <!-- Topbar burger menu + dropdown profil -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
@@ -194,7 +207,7 @@ if ($selectedId > 0) {
         <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
-      <!-- PROFIL + DROPDOWN -->
+      <!-- Profil + dropdown -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
           <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon">
@@ -210,12 +223,12 @@ if ($selectedId > 0) {
       </div>
     </header>
 
-    <!-- ISI HALAMAN -->
+    <!-- Isi utama halaman data peserta -->
     <main class="content">
       <h1>Data Peserta</h1>
       <p class="subtitle">Lihat dan kelola peserta yang telah mendaftar pada seminar Anda</p>
 
-      <!-- FILTER & PENCARIAN -->
+      <!-- Form filter seminar, status, sama input cari -->
       <form action="<?= $baseUrl ?>" method="GET" class="filter-bar">
         <input type="hidden" name="page" value="data_peserta">
 
@@ -244,10 +257,10 @@ if ($selectedId > 0) {
         </div>
       </form>
 
-      <!-- LAYOUT KIRI (DETAIL PESERTA SAAT DIKLIK) + KANAN (TABEL DATA PESERTA) -->
+      <!-- Layout dua kolom: detail peserta di kiri (muncul pas diklik) + tabel di kanan -->
       <div class="data-layout <?= $activeDetail ? 'has-detail' : 'table-only' ?>">
 
-        <!-- PANEL DETAIL (MUNCUL SAAT SALAH SATU PESERTA DIKLIK) -->
+        <!-- Panel detail peserta -->
         <aside class="detail-panel" id="detailPanel" <?= $activeDetail ? '' : 'hidden' ?>>
           <div class="detail-header">
             <h2>Detail Peserta</h2>
@@ -298,7 +311,7 @@ if ($selectedId > 0) {
           </div>
         </aside>
 
-        <!-- PANEL KANAN: TABEL DATA PESERTA -->
+        <!-- Tabel data peserta -->
         <section class="table-card">
           <div class="table-responsive">
             <table class="peserta-table">
@@ -356,6 +369,7 @@ if ($selectedId > 0) {
   </div>
 
   <script>
+    // Buka-tutup sidebar pas tombol burger atau tombol silang diklik
     const body = document.body;
     const btnBurger = document.getElementById('btnBurger');
     const btnClose = document.getElementById('btnClose');
@@ -363,6 +377,7 @@ if ($selectedId > 0) {
     btnBurger.addEventListener('click', () => body.classList.remove('collapsed'));
     btnClose.addEventListener('click', () => body.classList.add('collapsed'));
 
+    // Buka-tutup dropdown profil, terus nutup sendiri kalo klik di luar
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
@@ -379,6 +394,7 @@ if ($selectedId > 0) {
       }
     });
 
+    // Isi & munculin panel detail di kiri pas baris tabel diklik atau ditekan Enter/Spasi
     const dataLayout = document.querySelector('.data-layout');
     const detailPanel = document.getElementById('detailPanel');
     const btnCloseDetail = document.getElementById('btnCloseDetail');
@@ -392,16 +408,20 @@ if ($selectedId > 0) {
       document.getElementById('detailSeminar').textContent = row.dataset.seminar || '-';
       document.getElementById('detailTanggal').textContent = row.dataset.tanggal || '-';
 
+      // Sesuaiin warna badge status di panel detail
       const badge = document.getElementById('detailStatusBadge');
       badge.textContent = row.dataset.status || 'Menunggu';
       badge.className = 'status-badge ' + (row.dataset.badgeClass || 'badge-wait');
 
+      // Arahin tombol kelola ke ID pendaftaran yg lagi diklik
       const link = document.getElementById('detailKelolaLink');
       link.href = '<?= $baseUrl ?>?page=kelola_pendaftaran&id=' + encodeURIComponent(row.dataset.id || '');
 
+      // Tandain baris yg lagi aktif biar gampang diliat
       rows.forEach(r => r.classList.remove('selected'));
       row.classList.add('selected');
 
+      // Munculin panel detail & ubah layout jadi 2 kolom
       detailPanel.hidden = false;
       dataLayout.classList.remove('table-only');
       dataLayout.classList.add('has-detail');
@@ -417,6 +437,7 @@ if ($selectedId > 0) {
       });
     });
 
+    // Tutup panel detail & balikin layout jadi full tabel pas tombol X diklik
     if (btnCloseDetail) {
       btnCloseDetail.addEventListener('click', (e) => {
         e.preventDefault();

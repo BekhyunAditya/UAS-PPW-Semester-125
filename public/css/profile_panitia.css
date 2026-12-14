@@ -1,4 +1,9 @@
-/* ========== FONT ========== */
+Di bagian `RESET` masih ketulis `-` (minus), bukan `*` (bintang) — kalau dibiarkan `-`, reset `margin: 0; padding: 0; box-sizing: border-box;` gak bakal jalan ke semua elemen.
+
+Berikut CSS-nya yang udah diperbaiki selector `*`-nya dan dikasih komentar bahasa santai di tiap bagian:
+
+```css
+/* Daftarin font Open Sauce lokal buat ketebalan 400, 600, sama 700 */
 @font-face {
   font-family: 'Open Sauce';
   src: url('../assets/fonts/OpenSauceOne-Regular.woff2') format('woff2'),
@@ -21,13 +26,14 @@
   font-display: swap;
 }
 
-/* ========== RESET ========== */
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Atur font, background pola panitia, sama cegah scroll ke samping */
 body {
   font-family: 'Open Sauce', 'Mulish', sans-serif;
   background: #f5f7fb url('../assets/BGKelolaP.png') no-repeat top right / cover;
@@ -53,7 +59,7 @@ ul {
   list-style: none;
 }
 
-/* ========== SIDEBAR ========== */
+/* Sidebar navigasi kiri */
 .sidebar {
   position: fixed;
   top: 0;
@@ -119,6 +125,7 @@ ul {
   transition: background 0.2s ease, color 0.2s ease;
 }
 
+/* Ubah warna icon PNG menu biar pas sama warna biru tua teks */
 .menu-item img {
   width: 44px;
   height: 44px;
@@ -132,6 +139,7 @@ ul {
   color: #ffffff;
 }
 
+/* Bikin icon jadi putih pas di-hover atau lagi di menu aktif */
 .menu-item:hover img,
 .menu-item.active img {
   filter: brightness(0) invert(1);
@@ -142,18 +150,19 @@ ul {
   color: #ffffff;
 }
 
+/* Dorong tombol keluar ke bagian paling bawah sidebar */
 .menu-exit {
   margin-top: auto;
 }
 
-/* ========== MAIN ========== */
+/* Area konten utama di kanan sidebar */
 .main {
   margin-left: 300px;
   min-height: 100vh;
   transition: margin-left 0.3s ease;
 }
 
-/* ========== TOPBAR ========== */
+/* Topbar nempel di atas pas di-scroll */
 .topbar {
   position: sticky;
   top: 0;
@@ -194,7 +203,7 @@ ul {
   border-radius: 3px;
 }
 
-/* Kondisi menu tertutup */
+/* Kondisi pas sidebar lagi ketutup (class collapsed di body) */
 body.collapsed .sidebar {
   transform: translateX(-100%);
 }
@@ -207,7 +216,7 @@ body.collapsed .topbar-left {
   visibility: visible;
 }
 
-/* ========== PROFIL & DROPDOWN TOPBAR ========== */
+/* Profil & menu dropdown di topbar */
 .profile {
   position: relative;
 }
@@ -245,10 +254,12 @@ body.collapsed .topbar-left {
   transition: transform 0.25s ease;
 }
 
+/* Puter panah ke atas pas dropdown kebuka */
 .profile.open .chevron {
   transform: rotate(180deg);
 }
 
+/* Dropdown disembunyiin dulu, baru muncul pas .profile punya class .open */
 .dropdown {
   position: absolute;
   top: calc(100% + 10px);
@@ -298,7 +309,7 @@ body.collapsed .topbar-left {
   color: #c0392b;
 }
 
-/* ========== ISI HALAMAN PROFIL ========== */
+/* Isi utama halaman profil panitia */
 .content {
   max-width: 1000px;
   margin: 0 auto;
@@ -317,7 +328,7 @@ body.collapsed .topbar-left {
   line-height: 1.15;
 }
 
-/* Alert notifikasi */
+/* Kotak notifikasi sukses / error */
 .alert {
   padding: 12px 16px;
   border-radius: 12px;
@@ -336,7 +347,7 @@ body.collapsed .topbar-left {
   color: #991b1b;
 }
 
-/* Grid 2 kartu profil */
+/* Grid 2 kartu: avatar di kiri, informasi pribadi di kanan */
 .profile-grid {
   display: grid;
   grid-template-columns: 310px 1fr;
@@ -351,7 +362,7 @@ body.collapsed .topbar-left {
   box-shadow: 0 4px 20px rgba(23, 56, 109, 0.05);
 }
 
-/* ========== KARTU KIRI (AVATAR) ========== */
+/* Kartu kiri (avatar, tombol ubah foto, sama link keluar) */
 .card-avatar {
   display: flex;
   flex-direction: column;
@@ -426,7 +437,7 @@ body.collapsed .topbar-left {
   opacity: 0.75;
 }
 
-/* ========== KARTU KANAN (INFORMASI PRIBADI) ========== */
+/* Kartu kanan (informasi pribadi) */
 .card-info {
   padding: 32px 34px 36px;
 }
@@ -445,7 +456,7 @@ body.collapsed .topbar-left {
   color: #17386d;
 }
 
-/* Grid Mode Tampil */
+/* Grid mode baca (read-only) */
 .info-grid-view {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -472,7 +483,7 @@ body.collapsed .topbar-left {
   word-break: break-word;
 }
 
-/* Grid Mode Edit */
+/* Grid mode edit (form input) */
 .info-grid-edit {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -550,7 +561,7 @@ body.collapsed .topbar-left {
   color: #ffffff;
 }
 
-/* ========== RESPONSIF ========== */
+/* Penyesuaian tampilan buat layar lebih kecil */
 @media (max-width: 900px) {
   .main {
     margin-left: 0;

@@ -1,19 +1,16 @@
 <?php
-/**
- * REST API SIPENA.
- * Dipanggil dari index.php (root) kalau URL diawali /api/.
- * Memakai $userModel, $seminarModel, $registrationModel yang sudah dibuat di index.php,
- * jadi Model-nya sama persis dengan yang dipakai halaman web.
- * Kompatibel PHP 7.4 (jangan pakai match / str_starts_with / union type di sini).
- */
+// REST API SIPENA
+// Dipanggil dari index.php (root) kalo URL awalnya /api/
+// Pake $userModel, $seminarModel, $registrationModel yg udah dibikin di index.php biar nyambung sama halaman web
+// Kompatibel PHP 7.4 (jgn pake match, str_starts_with, atau union type di sini)
 
-// Kalau file ini dijalankan langsung (php -S atau Apache rewrite), bukan di-include dari index.php,
-// siapkan session, koneksi, dan Model sendiri.
+// Kalo file ini dibuka langsung (misal lewat php -S atau Apache rewrite) tanpa lewat index.php,
+// siapin session, koneksi DB, sama Model sendiri
 if (!isset($userModel)) {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
-    require_once __DIR__ . '/../config/database.php';   // membuat $pdo
+    require_once __DIR__ . '/../config/database.php';   // bikin $pdo
     require_once __DIR__ . '/../app/Models/UserModel.php';
     require_once __DIR__ . '/../app/Models/SeminarModel.php';
     require_once __DIR__ . '/../app/Models/RegistrationModel.php';
@@ -27,6 +24,7 @@ header('Content-Type: application/json; charset=utf-8');
 const STATUS_PENDAFTARAN = ['Menunggu', 'Terverifikasi', 'Ditolak'];
 const STATUS_SEMINAR     = ['Aktif', 'Selesai'];
 
+// Lempar output JSON abis itu langsung stop biar ga lanjut ke bawah
 function json_response(array $data, int $status = 200): void
 {
     http_response_code($status);
@@ -34,11 +32,13 @@ function json_response(array $data, int $status = 200): void
     exit;
 }
 
+// Helper kalo error / gagal, otomatis bungkus jadi JSON error
 function fail(string $message, int $status, array $extra = []): void
 {
     json_response(array_merge(['status' => 'error', 'message' => $message], $extra), $status);
 }
 
+// Helper kalo berhasil, otomatis bungkus jadi JSON success
 function ok($data = null, string $message = '', int $status = 200): void
 {
     $out = ['status' => 'success'];
@@ -47,14 +47,14 @@ function ok($data = null, string $message = '', int $status = 200): void
     json_response($out, $status);
 }
 
-// Body bisa JSON (Postman: raw/JSON) atau form biasa
+// Nangkep data yg dikirim user, bisa bentuk JSON (Postman raw/JSON) atau form biasa
 function request_input(): array
 {
     $json = json_decode(file_get_contents('php://input'), true);
     return is_array($json) ? $json : $_POST;
 }
 
-// Wajib login dengan role tertentu, balikin data user dari session
+// Cek udah login belom & rolenya sesuai ga. Kalo ga lolos bakalan langsung ditolak (401/403)
 function require_role(string $role): array
 {
     $user = isset($_SESSION['user']) ? $_SESSION['user'] : null;
@@ -67,9 +67,10 @@ function require_role(string $role): array
     return $user;
 }
 
-// Validasi + rapikan input seminar. $base = data lama (untuk update parsial)
+// Rapihin & cek input seminar. $base dipake kalo lagi edit biar field yg ga dikirim tetep pake data lama
 function seminar_payload(array $in, array $base = []): array
 {
+    // Ambil dari input baru dulu; kalo ga dikirim, ambil dari data lama ($base)
     $pick = function ($key, $default = '') use ($in, $base) {
         if (array_key_exists($key, $in)) { return $in[$key]; }
         return array_key_exists($key, $base) ? $base[$key] : $default;
@@ -89,6 +90,7 @@ function seminar_payload(array $in, array $base = []): array
     if ($d['nama_seminar'] === '') {
         $errors['nama_seminar'] = 'Nama seminar wajib diisi';
     }
+    // Cek tgl beneran ada di kalender (biar tgl asal kayak 2026-02-30 bakalan mental)
     $dt = DateTime::createFromFormat('Y-m-d', $d['tanggal']);
     if (!$dt || $dt->format('Y-m-d') !== $d['tanggal']) {
         $errors['tanggal'] = 'Format tanggal harus YYYY-MM-DD';
@@ -108,16 +110,16 @@ function seminar_payload(array $in, array $base = []): array
     return [$d, $errors];
 }
 
-// '/SIPENA/api/seminars/1' -> '/seminars/1'
+// Potong URL biar cuma sisa bagian abis /api/, misal '/SIPENA/api/seminars/1' jadi '/seminars/1'
 $uri    = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $path   = '/' . trim(substr($uri, strpos($uri, '/api/') + 4), '/');
 $method = $_SERVER['REQUEST_METHOD'];
 $m      = [];
 
 try {
-    // =====================  AUTENTIKASI  =====================
+    // Autentikasi
 
-    // POST /api/register
+    // POST /api/register (bikin akun baru)
     if ($method === 'POST' && $path === '/register') {
         $in        = request_input();
         $nama      = trim((string) ($in['nama'] ?? ''));
@@ -125,6 +127,7 @@ try {
         $noTelepon = trim((string) ($in['no_telepon'] ?? ''));
         $password  = (string) ($in['password'] ?? '');
         $confirm   = $in['confirm_password'] ?? null;
+        // Kalo role ga diisi atau ngasal, otomatis jadi 'peserta'
         $role      = in_array($in['role'] ?? '', ['peserta', 'penyelenggara'], true) ? $in['role'] : 'peserta';
 
         $errors = [];
@@ -142,6 +145,7 @@ try {
         if (strlen($password) < 8) {
             $errors['password'] = 'Password minimal 8 karakter';
         } elseif ($confirm !== null && $confirm !== $password) {
+            // Confirm password dicek cuma kalo field-nya ikut dikirim
             $errors['confirm_password'] = 'Konfirmasi password tidak cocok';
         }
         if ($errors) {
@@ -163,7 +167,7 @@ try {
         json_response(['status' => 'success', 'message' => 'Akun berhasil dibuat', 'id_user' => $id], 201);
     }
 
-    // POST /api/login
+    // POST /api/login (masuk akun & simpen ke session)
     if ($method === 'POST' && $path === '/login') {
         $in       = request_input();
         $email    = trim((string) ($in['email'] ?? ''));
@@ -176,11 +180,12 @@ try {
         if (!$user) {
             fail('Email atau password salah', 401);
         }
-        // "role" opsional di API; kalau dikirim harus cocok (sama seperti login di halaman web)
+        // Role opsional; kalo ikut dikirim tapi beda sama yg di DB, bakalan ditolak
         if (!empty($in['role']) && $in['role'] !== $user['role']) {
             fail('Akun ini tidak terdaftar sebagai ' . $in['role'], 403);
         }
 
+        // Ganti ID session baru abis login biar ga gampang dibajak
         session_regenerate_id(true);
         $_SESSION['user'] = [
             'id_user'  => (int) $user['id_user'],
@@ -193,21 +198,21 @@ try {
         ok($_SESSION['user'], 'Login berhasil');
     }
 
-    // POST /api/logout
+    // POST /api/logout (keluar & apus session)
     if ($method === 'POST' && $path === '/logout') {
         $_SESSION = [];
         session_destroy();
         ok(null, 'Logout berhasil');
     }
 
-    // =====================  SEMINAR  =====================
+    // Seminar
 
-    // GET /api/seminars?q=...&status=Aktif
+    // GET /api/seminars?q=...&status=Aktif (liat semua seminar, bisa cari atau filter status)
     if ($method === 'GET' && $path === '/seminars') {
         ok($seminarModel->getAll(trim((string) ($_GET['q'] ?? '')), trim((string) ($_GET['status'] ?? ''))));
     }
 
-    // GET /api/seminars/{id}
+    // GET /api/seminars/{id} (detail 1 seminar + itung berapa yg udah daftar)
     if ($method === 'GET' && preg_match('#^/seminars/(\d+)$#', $path, $m)) {
         $seminar = $seminarModel->findById((int) $m[1]);
         if (!$seminar) {
@@ -217,7 +222,7 @@ try {
         ok($seminar);
     }
 
-    // POST /api/seminars  (penyelenggara)
+    // POST /api/seminars (bikin seminar baru - khusus penyelenggara)
     if ($method === 'POST' && $path === '/seminars') {
         $user = require_role('penyelenggara');
         list($data, $errors) = seminar_payload(request_input());
@@ -231,13 +236,14 @@ try {
         ok(null, 'Seminar berhasil ditambahkan', 201);
     }
 
-    // PUT /api/seminars/{id}  (penyelenggara pemilik seminar)
+    // PUT /api/seminars/{id} (edit seminar - cuma penyelenggara yg bikin)
     if ($method === 'PUT' && preg_match('#^/seminars/(\d+)$#', $path, $m)) {
         $user    = require_role('penyelenggara');
         $seminar = $seminarModel->findById((int) $m[1]);
         if (!$seminar) {
             fail('Seminar tidak ditemukan', 404);
         }
+        // Cek dulu beneran punya dia ga, kalo bukan bakalan ditolak
         if ((int) $seminar['id_penyelenggara'] !== (int) $user['id_user']) {
             fail('Bukan seminar Anda', 403);
         }
@@ -249,13 +255,14 @@ try {
         ok(null, 'Seminar berhasil diperbarui');
     }
 
-    // DELETE /api/seminars/{id}  (penyelenggara pemilik seminar)
+    // DELETE /api/seminars/{id} (hapus seminar - cuma penyelenggara yg bikin)
     if ($method === 'DELETE' && preg_match('#^/seminars/(\d+)$#', $path, $m)) {
         $user    = require_role('penyelenggara');
         $seminar = $seminarModel->findById((int) $m[1]);
         if (!$seminar) {
             fail('Seminar tidak ditemukan', 404);
         }
+        // Cek dulu beneran punya dia ga, kalo bukan bakalan ditolak
         if ((int) $seminar['id_penyelenggara'] !== (int) $user['id_user']) {
             fail('Bukan seminar Anda', 403);
         }
@@ -263,7 +270,7 @@ try {
         ok(null, 'Seminar berhasil dihapus');
     }
 
-    // GET /api/seminars/{id}/participants?status=Menunggu  (penyelenggara pemilik seminar)
+    // GET /api/seminars/{id}/participants?status=Menunggu (liat list peserta di seminar ini)
     if ($method === 'GET' && preg_match('#^/seminars/(\d+)/participants$#', $path, $m)) {
         $user    = require_role('penyelenggara');
         $seminar = $seminarModel->findById((int) $m[1]);
@@ -280,9 +287,9 @@ try {
         ok($registrationModel->getBySeminar((int) $m[1], $status));
     }
 
-    // =====================  PENDAFTARAN  =====================
+    // Pendaftaran
 
-    // POST /api/registrations   body: {"id_seminar": 1}  (peserta)
+    // POST /api/registrations   body: {"id_seminar": 1}  (peserta daftar seminar)
     if ($method === 'POST' && $path === '/registrations') {
         $user      = require_role('peserta');
         $in        = request_input();
@@ -298,12 +305,15 @@ try {
         if (($seminar['status'] ?? '') !== 'Aktif') {
             fail('Seminar tidak tersedia atau sudah ditutup', 409);
         }
+        // Kalo udah pernah daftar di seminar yg sama, langsung ditolak biar ga dobel
         if ($registrationModel->isAlreadyRegistered((int) $user['id_user'], $idSeminar)) {
             fail('Anda sudah terdaftar di seminar ini', 409);
         }
+        // Kalo kuota > 0, cek udah penuh belom; kalo penuh bakalan mental
         if ((int) $seminar['kuota'] > 0 && $registrationModel->countBySeminar($idSeminar) >= (int) $seminar['kuota']) {
             fail('Kuota seminar sudah penuh', 409);
         }
+        // Pas baru daftar statusnya otomatis 'Menunggu'
         $regId = $registrationModel->create((int) $user['id_user'], $idSeminar, 'Menunggu');
         if (!$regId) {
             fail('Gagal menyimpan pendaftaran', 500);
@@ -311,16 +321,17 @@ try {
         json_response(['status' => 'success', 'message' => 'Pendaftaran berhasil', 'id_pendaftaran' => $regId], 201);
     }
 
-    // GET /api/registrations/my  (peserta)
+    // GET /api/registrations/my  (cek seminar apa aja yg udah didaftar)
     if ($method === 'GET' && $path === '/registrations/my') {
         $user = require_role('peserta');
         ok($registrationModel->getByPeserta((int) $user['id_user']));
     }
 
-    // PUT /api/registrations/{id}/status   body: {"status_pendaftaran": "Terverifikasi"}  (penyelenggara pemilik seminar)
+    // PUT /api/registrations/{id}/status   body: {"status_pendaftaran": "Terverifikasi"}  (acc / tolak peserta)
     if ($method === 'PUT' && preg_match('#^/registrations/(\d+)/status$#', $path, $m)) {
         $user   = require_role('penyelenggara');
         $in     = request_input();
+        // Bisa kirim pake key 'status_pendaftaran' atau 'status' aja
         $status = trim((string) ($in['status_pendaftaran'] ?? $in['status'] ?? ''));
 
         if (!in_array($status, STATUS_PENDAFTARAN, true)) {
@@ -330,6 +341,7 @@ try {
         if (!$reg) {
             fail('Pendaftaran tidak ditemukan', 404);
         }
+        // Cek penyelenggaranya beneran yg punya seminar ini ga, kalo bukan bakalan ditolak
         $seminar = $seminarModel->findById((int) $reg['id_seminar']);
         if (!$seminar || (int) $seminar['id_penyelenggara'] !== (int) $user['id_user']) {
             fail('Bukan seminar Anda', 403);

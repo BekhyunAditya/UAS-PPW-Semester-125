@@ -5,6 +5,7 @@ class RegistrationController
     private RegistrationModel $registrationModel;
     private SeminarModel $seminarModel;
 
+    // Simpen Model pendaftaran & seminar, terus pastiin session udah jalan
     public function __construct(RegistrationModel $registrationModel, SeminarModel $seminarModel)
     {
         $this->registrationModel = $registrationModel;
@@ -14,14 +15,17 @@ class RegistrationController
         }
     }
 
+    // Ngurusin peserta pas submit daftar seminar
     public function store(): void
     {
+        // Harus lewat POST, kalo bukan ya ditolak
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             http_response_code(405);
             echo "Method tidak diizinkan.";
             return;
         }
 
+        // Harus udah login & rolenya peserta; kalo belom bakalan dilempar ke halaman login
         if (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'peserta') {
             header('Location: index.php?page=login');
             exit;
@@ -35,23 +39,27 @@ class RegistrationController
             return;
         }
 
+        // Cek seminarnya ada ga & masih dibuka ('Aktif')
         $seminar = $this->seminarModel->findById($idSeminar);
         if (!$seminar || ($seminar['status'] ?? '') !== 'Aktif') {
             echo "Seminar tidak tersedia atau sudah ditutup.";
             return;
         }
 
+        // Kalo udah pernah daftar di seminar yg sama, langsung arahin ke halaman status aja
         if ($this->registrationModel->isAlreadyRegistered($idPeserta, $idSeminar)) {
             header('Location: index.php?page=status_saya&already=1');
             exit;
         }
 
+        // Kalo kuota > 0, cek udah penuh belom; kalo penuh bakalan mental
         $terdaftar = $this->registrationModel->countBySeminar($idSeminar);
         if ((int) $seminar['kuota'] > 0 && $terdaftar >= (int) $seminar['kuota']) {
             echo "Kuota seminar sudah penuh.";
             return;
         }
 
+        // Simpen pendaftaran baru dengan status awal 'Menunggu'
         $regId = $this->registrationModel->create($idPeserta, $idSeminar, 'Menunggu');
         if (!$regId) {
             echo "Gagal menyimpan pendaftaran.";
@@ -62,6 +70,7 @@ class RegistrationController
         exit;
     }
 
+    // Nampilin daftar seminar yg udah didaftar sama peserta yg lagi login
     public function myRegistrations(): void
     {
         if (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'peserta') {
@@ -73,6 +82,7 @@ class RegistrationController
         $registrations = $this->registrationModel->getByPeserta($idPeserta);
         $selectedRegistration = null;
 
+        // Kalo ada ?id= di URL, cari pendaftaran yg dimaksud; kalo ga ada, ambil yg paling atas aja
         if (!empty($_GET['id'])) {
             $idDipilih = (int) $_GET['id'];
             foreach ($registrations as $reg) {
@@ -85,6 +95,7 @@ class RegistrationController
             $selectedRegistration = $registrations[0];
         }
 
+        // Taruh pendaftaran yg kepilih di urutan paling depan biar gampang disorot di view
         if ($selectedRegistration !== null && count($registrations) > 1) {
             $ordered = [$selectedRegistration];
             foreach ($registrations as $reg) {
@@ -95,6 +106,7 @@ class RegistrationController
             $registrations = $ordered;
         }
 
+        // Cek beberapa kemungkinan lokasi file view biar aman kalo nama folder/filenya beda
         $candidates = [
             __DIR__ . '/../Views/registration/status_formulir.php',
             __DIR__ . '/../Views/registration/status_saya.php',
@@ -115,6 +127,7 @@ class RegistrationController
         echo "File view status pendaftaran tidak ditemukan.";
     }
 
+    // Nampilin list peserta buat penyelenggara (bisa pilih seminar & filter status)
     public function seminarParticipants(): void
     {
         if (empty($_SESSION['user']) || ($_SESSION['user']['role'] ?? '') !== 'penyelenggara') {
@@ -124,6 +137,7 @@ class RegistrationController
 
         $idUser = (int) $_SESSION['user']['id_user'];
 
+        // Filter cuma ambil seminar yg dibikin sama penyelenggara yg lagi login
         $seminars = [];
         foreach ($this->seminarModel->getAll() as $seminar) {
             if ((int) $seminar['id_penyelenggara'] === $idUser) {
@@ -137,6 +151,7 @@ class RegistrationController
 
         $idSeminar = 0;
         if ($requestedSeminarId > 0) {
+            // Pastiin id_seminar yg diminta beneran milik penyelenggara ini
             foreach ($seminars as $seminar) {
                 if ((int) $seminar['id_seminar'] === $requestedSeminarId) {
                     $idSeminar = $requestedSeminarId;
@@ -144,15 +159,18 @@ class RegistrationController
                 }
             }
 
+            // Kalo nyoba ngintip seminar orang lain, langsung blokir (403)
             if ($idSeminar === 0) {
                 http_response_code(403);
                 echo "Anda tidak memiliki akses ke data seminar ini.";
                 return;
             }
         } elseif (!empty($seminars)) {
+            // Default pake seminar pertama punya dia kalo ga milih spesifik
             $idSeminar = (int) $seminars[0]['id_seminar'];
         }
 
+        // Validasi filter status kalo diisi
         $statusFilter = trim($_GET['status'] ?? '');
         $allowedStatus = ['Menunggu', 'Terverifikasi', 'Ditolak'];
 
@@ -182,6 +200,7 @@ class RegistrationController
         echo "File view kelola pendaftaran tidak ditemukan.";
     }
 
+    // Ngubah status pendaftaran peserta (ACC / tolak / tunggu) sama penyelenggara
     public function updateStatus(): void
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -198,6 +217,7 @@ class RegistrationController
         $idPendaftaran = isset($_POST['id_pendaftaran']) ? (int) $_POST['id_pendaftaran'] : 0;
         $statusRaw = trim($_POST['status_pendaftaran'] ?? '');
 
+        // Samain label 'Menunggu Verifikasi' jadi 'Menunggu' biar sesuai nilai di DB
         if ($statusRaw === 'Menunggu Verifikasi') {
             $status = 'Menunggu';
         } else {
@@ -211,6 +231,7 @@ class RegistrationController
             return;
         }
 
+        // Cek data pendaftarannya ada ga
         $registration = $this->registrationModel->findById($idPendaftaran);
         if (!$registration) {
             http_response_code(404);
@@ -218,6 +239,7 @@ class RegistrationController
             return;
         }
 
+        // Pastiin penyelenggara yg ngubah emang yg punya seminar ini
         $seminar = $this->seminarModel->findById((int) $registration['id_seminar']);
         if (!$seminar || (int) $seminar['id_penyelenggara'] !== (int) $_SESSION['user']['id_user']) {
             http_response_code(403);
@@ -225,6 +247,7 @@ class RegistrationController
             return;
         }
 
+        // Update status ke DB terus balikin ke halaman data peserta
         $this->registrationModel->updateStatus($idPendaftaran, $status);
         header('Location: index.php?page=data_peserta&id_seminar=' . (int) $registration['id_seminar'] . '&updated=1');
         exit;

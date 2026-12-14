@@ -1,10 +1,11 @@
-/* ========== RESET & UMUM ========== */
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Font utama, gradasi background horizontal halus, sama layout kolom biar konten gampang ditengahin */
 body {
   font-family: 'Open Sauce Sans', sans-serif;
   background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
@@ -21,6 +22,7 @@ body {
   padding: 0 24px;
 }
 
+/* Navbar atas dengan menu navigasi diposisiin pas di tengah */
 .navbar {
   position: relative;
   height: 80px;
@@ -49,6 +51,7 @@ body {
   display: block;
 }
 
+/* Posisiin link menu di tengah navbar pake translateX(-50%) */
 .nav-menu {
   position: absolute;
   left: 50%;
@@ -70,6 +73,7 @@ body {
   white-space: nowrap;
 }
 
+/* Garis bawah kuning awal (lebarnya 0 sebelum di-hover atau aktif) */
 .nav-menu a::after {
   content: "";
   position: absolute;
@@ -86,12 +90,13 @@ body {
   height: 3px;
 }
 
+/* Bikin garis menu aktif tetep keliatan & lebih tebel */
 .nav-menu a.active::after {
   width: 100%;
   height: 6px;
 }
 
-/* Tombol Masuk & Daftar (saat belum login) */
+/* Tombol masuk & daftar (muncul pas belum login) */
 .auth-buttons {
   display: flex;
   align-items: center;
@@ -137,7 +142,7 @@ body {
   color: #193f75;
 }
 
-/* Dropdown Akun (saat sudah login) */
+/* Menu akun & dropdown (muncul pas udah login) */
 .account-menu {
   position: relative;
   flex-shrink: 0;
@@ -176,10 +181,12 @@ body {
   transition: transform 0.2s ease;
 }
 
+/* Puter panah ke bawah pas checkbox dropdown kepilih */
 .account-checkbox:checked + .account-trigger .account-chevron {
   transform: rotate(180deg);
 }
 
+/* Dropdown disembunyiin dulu, baru nongol pas checkbox dicentang */
 .account-dropdown {
   display: none;
   position: absolute;
@@ -217,7 +224,7 @@ body {
   margin-top: 4px;
 }
 
-/* Responsif Mobile */
+/* Penyesuaian navbar buat layar HP */
 @media (max-width: 768px) {
   .navbar {
     height: auto;
@@ -230,6 +237,7 @@ body {
     width: 140px;
   }
 
+  /* Balikin .nav-menu ke alur normal biar turun ke baris bawah di HP */
   .nav-menu {
     position: static;
     transform: none;
@@ -250,7 +258,7 @@ body {
   }
 }
 
-/* ========== MAIN CONTENT (TERPUSAT SEPERTI LOGIN PESERTA) ========== */
+/* Area konten utama (ditengahin vertikal & horizontal di layar desktop) */
 .main-wrapper {
   height: 90.5vh;
   display: flex;
@@ -258,6 +266,7 @@ body {
   justify-content: center;
 }
 
+/* Layout 2 kolom: info & ilustrasi di kiri, kartu form masuk di kanan */
 .content-grid {
   display: grid;
   grid-template-columns: 1fr 420px;
@@ -265,7 +274,7 @@ body {
   align-items: start;
 }
 
-/* Left */
+/* Bagian info di sisi kiri */
 .informasi h1 {
   font-family: 'Bevan', serif;
   font-size: 38px;
@@ -306,7 +315,7 @@ body {
   display: block;
 }
 
-/* Right Card */
+/* Kartu form masuk di sisi kanan */
 .login {
   width: 100%;
   background-color: #ffffff;
@@ -334,6 +343,7 @@ body {
   margin-bottom: 20px;
 }
 
+/* Pesan notifikasi sukses / error */
 .alert-success {
   color: #166534;
   background: #dcfce7;
@@ -354,7 +364,7 @@ body {
   font-weight: 600;
 }
 
-/* Input Box */
+/* Kotak input (icon di kiri + field teks) */
 .input-box {
   width: 100%;
   height: 44px;
@@ -368,6 +378,7 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* Nyalain border & ring tipis pas input di dalam kotak lagi fokus diketik */
 .input-box:focus-within {
   border-color: #173b6c;
   box-shadow: 0 0 0 3px rgba(23, 59, 108, 0.1);
@@ -452,7 +463,7 @@ body {
   object-fit: contain;
 }
 
-/* ========== RESPONSIVE ========== */
+/* Penyesuaian tampilan buat layar tablet & HP */
 @media (max-width: 900px) {
   .nav-menu {
     gap: 28px;

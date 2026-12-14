@@ -1,12 +1,15 @@
 <?php
+// Ambil URL dasar sama folder aset biar path gambar & CSS aman
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Gabungin data session sama data profil dari DB kalo ada; kalo ga ada ya fallback ke kosong
 $sessionUser = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : array();
 $profilData = (isset($userProfile) && is_array($userProfile) && !empty($userProfile))
     ? array_merge($sessionUser, $userProfile)
     : $sessionUser;
 
+// Rapihin field profil & kasih nilai default kalo belom keisi
 $namaLengkap = !empty($profilData['nama']) ? $profilData['nama'] : 'Panitia SIPENA';
 $roleUser = !empty($profilData['role']) ? ucfirst($profilData['role']) : 'Penyelenggara';
 $nimNip = !empty($profilData['nim_nip'])
@@ -21,7 +24,7 @@ $fotoProfil = !empty($sessionUser['foto'])
     ? $sessionUser['foto']
     : (!empty($profilData['foto']) ? $profilData['foto'] : '');
 
-// Buat inisial 2 huruf dari nama lengkap untuk avatar lingkaran
+// Bikin inisial 2 huruf dari nama lengkap buat avatar bulet kalo belom ada foto
 $words = preg_split('/\s+/', trim($namaLengkap));
 $inisial = '';
 foreach ($words as $w) {
@@ -36,6 +39,7 @@ if ($inisial === '') {
     $inisial = 'PS';
 }
 
+// Ambil pesan sukses (sekali tampil abis itu di-unset biar ga muncul terus)
 $pesanSukses = '';
 if (!empty($_SESSION['success'])) {
     $pesanSukses = $_SESSION['success'];
@@ -44,6 +48,7 @@ if (!empty($_SESSION['success'])) {
     $pesanSukses = 'Profil berhasil diperbarui.';
 }
 
+// Ambil pesan error kalo ada gagal pas update
 $pesanError = '';
 if (!empty($_SESSION['error'])) {
     $pesanError = $_SESSION['error'];
@@ -68,7 +73,7 @@ if (!empty($_SESSION['error'])) {
 </head>
 <body class="collapsed">
 
-  <!-- ================= SIDEBAR ================= -->
+  <!-- Sidebar navigasi kiri -->
   <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="sidebar-header">
       <a href="<?= $baseUrl ?>?page=dashboard" aria-label="Dashboard SIPENA">
@@ -110,10 +115,10 @@ if (!empty($_SESSION['error'])) {
     </a>
   </aside>
 
-  <!-- ================= KONTEN UTAMA ================= -->
+  <!-- Konten utama bagian kanan -->
   <div class="main" id="main">
 
-    <!-- TOPBAR -->
+    <!-- Topbar burger menu + dropdown profil -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu" aria-expanded="false">
@@ -124,7 +129,7 @@ if (!empty($_SESSION['error'])) {
         </a>
       </div>
 
-      <!-- PROFIL + DROPDOWN -->
+      <!-- Profil + dropdown -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
           <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon" />
@@ -143,12 +148,13 @@ if (!empty($_SESSION['error'])) {
       </div>
     </header>
 
-    <!-- ISI HALAMAN -->
+    <!-- Isi utama halaman profil -->
     <main class="content">
       <section class="page-header">
         <h1>Profil Saya</h1>
       </section>
 
+      <!-- Notif sukses atau error abis submit form -->
       <?php if ($pesanSukses !== ''): ?>
         <div class="alert alert-success"><?= htmlspecialchars($pesanSukses) ?></div>
       <?php endif; ?>
@@ -157,6 +163,7 @@ if (!empty($_SESSION['error'])) {
         <div class="alert alert-error"><?= htmlspecialchars($pesanError) ?></div>
       <?php endif; ?>
 
+      <!-- Form gabungan buat ubah foto sama data pribadi -->
       <form
         action="<?= $baseUrl ?>"
         method="POST"
@@ -166,7 +173,7 @@ if (!empty($_SESSION['error'])) {
       >
         <input type="hidden" name="action" value="update_profile" />
 
-        <!-- KARTU KIRI: AVATAR & AKSI AKUN -->
+        <!-- Kartu kiri: avatar, info singkat, tombol ubah foto, sama link keluar -->
         <aside class="card card-avatar">
           <div class="avatar-circle" id="avatarPreviewWrap">
             <?php if ($fotoProfil !== ''): ?>
@@ -188,6 +195,7 @@ if (!empty($_SESSION['error'])) {
             <?php endif; ?>
           </p>
 
+          <!-- Input file disembunyiin, dipicu lewat tombol "Ubah Foto" -->
           <input
             type="file"
             name="foto"
@@ -204,7 +212,7 @@ if (!empty($_SESSION['error'])) {
           </a>
         </aside>
 
-        <!-- KARTU KANAN: INFORMASI PRIBADI -->
+        <!-- Kartu kanan: informasi pribadi (bisa mode baca doang atau mode edit) -->
         <section class="card card-info">
           <div class="card-info-head">
             <h2>Informasi Pribadi</h2>
@@ -213,7 +221,7 @@ if (!empty($_SESSION['error'])) {
             </button>
           </div>
 
-          <!-- MODE TAMPIL (READ-ONLY) -->
+          <!-- Mode tampil (read-only) -->
           <div class="info-view" id="infoView">
             <div class="info-grid-view">
               <div class="info-item">
@@ -243,7 +251,7 @@ if (!empty($_SESSION['error'])) {
             </div>
           </div>
 
-          <!-- MODE EDIT (FORM INPUT) -->
+          <!-- Mode edit (form input, muncul pas klik Edit Profil) -->
           <div class="info-edit" id="infoEdit" hidden>
             <div class="info-grid-edit">
               <div class="form-group">
@@ -314,7 +322,7 @@ if (!empty($_SESSION['error'])) {
   </div>
 
   <script>
-    // Sidebar toggle
+    // Buka-tutup sidebar pas tombol burger/close diklik atau pas pencet Esc
     const body = document.body;
     const btnBurger = document.getElementById('btnBurger');
     const btnClose = document.getElementById('btnClose');
@@ -337,7 +345,7 @@ if (!empty($_SESSION['error'])) {
       }
     });
 
-    // Dropdown profil topbar
+    // Buka-tutup dropdown profil, terus nutup sendiri kalo klik di luar
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
@@ -354,7 +362,7 @@ if (!empty($_SESSION['error'])) {
       }
     });
 
-    // Toggle mode tampil <-> mode edit profil
+    // Tuker-tukeran antara mode baca doang sama mode edit form
     const infoView = document.getElementById('infoView');
     const infoEdit = document.getElementById('infoEdit');
     const btnToggleEdit = document.getElementById('btnToggleEdit');
@@ -373,7 +381,7 @@ if (!empty($_SESSION['error'])) {
       setEditMode(false);
     });
 
-    // Ubah foto & preview langsung
+    // Buka picker file pas klik Ubah Foto, terus tampilin preview & buka mode edit biar gampang disimpen
     const btnUbahFoto = document.getElementById('btnUbahFoto');
     const fotoInput = document.getElementById('fotoInput');
     const avatarPreviewWrap = document.getElementById('avatarPreviewWrap');

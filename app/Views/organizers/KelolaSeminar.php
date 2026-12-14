@@ -1,10 +1,13 @@
 <?php
+// Ambil base URL sama folder aset biar path gambar & CSS aman
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Cek panitia yg lagi login; kalo belom ada ya pake 'Panitia' aja
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
+// Siapin list seminar dari variabel controller; kalo gak ada ya kosongin dulu
 $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
 ?>
 <!DOCTYPE html>
@@ -22,7 +25,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
 </head>
 <body class="collapsed">
 
-  <!-- ================= SIDEBAR ================= -->
+  <!-- Sidebar navigasi kiri -->
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-sidebar">
@@ -58,10 +61,10 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
     </a>
   </aside>
 
-  <!-- ================= KONTEN UTAMA ================= -->
+  <!-- Konten utama bagian kanan -->
   <div class="main" id="main">
 
-    <!-- TOPBAR -->
+    <!-- Topbar burger menu + dropdown profil -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu">
@@ -70,7 +73,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
         <img src="<?= $assetUrl ?>/assets/logo.png" alt="SIPENA" class="logo logo-topbar">
       </div>
 
-      <!-- PROFIL + DROPDOWN -->
+      <!-- Profil + dropdown -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
           <img src="<?= $assetUrl ?>/assets/profile.png" alt="" class="profile-icon">
@@ -86,7 +89,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
       </div>
     </header>
 
-    <!-- ISI HALAMAN -->
+    <!-- Isi utama halaman kelola seminar -->
     <main class="content">
 
       <div class="page-head">
@@ -97,7 +100,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
         <a href="<?= $baseUrl ?>?page=tambah_seminar" class="btn-add"><span class="plus">+</span> Tambah Seminar</a>
       </div>
 
-      <!-- PENCARIAN + FILTER STATUS -->
+      <!-- Kotak cari judul + filter status seminar -->
       <div class="toolbar">
         <label class="search">
           <input type="text" id="searchInput" placeholder="Cari seminar....">
@@ -114,7 +117,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
         </select>
       </div>
 
-      <!-- TABEL SEMINAR -->
+      <!-- Tabel daftar seminar -->
       <div class="table-wrap">
         <table class="seminar-table">
           <thead>
@@ -131,6 +134,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
             <?php if (!empty($seminarRows)): ?>
               <?php foreach ($seminarRows as $idx => $sem): ?>
                 <?php
+                // Rapihin data per baris seminar & tentuin warna badge sesuai statusnya
                 $idSem = isset($sem['id_seminar']) ? (int) $sem['id_seminar'] : 0;
                 $judulSem = !empty($sem['nama_seminar']) ? $sem['nama_seminar'] : 'Seminar';
                 $tglSem = !empty($sem['tanggal']) ? $sem['tanggal'] : '-';
@@ -150,6 +154,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
                       <a href="<?= $baseUrl ?>?page=edit_seminar&id=<?= $idSem ?>" class="icon-btn btn-edit" aria-label="Edit seminar">
                         <img src="<?= $assetUrl ?>/assets/edit.png" alt="">
                       </a>
+                      <!-- Kirim form POST buat hapus seminar + minta konfirmasi dulu biar gak kepencet -->
                       <form action="<?= $baseUrl ?>" method="POST" style="display:inline;" onsubmit="return confirm('Hapus seminar <?= htmlspecialchars(addslashes($judulSem)) ?>?');">
                         <input type="hidden" name="action" value="delete_seminar">
                         <input type="hidden" name="id_seminar" value="<?= $idSem ?>">
@@ -167,7 +172,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
               </tr>
             <?php endif; ?>
 
-            <!-- baris ini tampil kalau hasil filter pencarian kosong -->
+            <!-- Muncul otomatis kalo hasil search/filter gak nemu baris apa pun -->
             <tr class="empty-row" id="emptyRow" hidden>
               <td colspan="6">Seminar tidak ditemukan.</td>
             </tr>
@@ -178,10 +183,12 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
   </div>
 
   <script>
+    // Buka-tutup sidebar pas tombol burger atau tombol silang diklik
     const body = document.body;
     document.getElementById('btnBurger').addEventListener('click', () => body.classList.remove('collapsed'));
     document.getElementById('btnClose').addEventListener('click', () => body.classList.add('collapsed'));
 
+    // Buka-tutup dropdown profil, terus tutup sendiri kalo klik di luar
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
@@ -197,6 +204,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
       }
     });
 
+    // Filter baris tabel secara langsung pas ngetik di kolom cari atau ganti dropdown status
     const tableBody    = document.getElementById('tableBody');
     const statusFilter = document.getElementById('statusFilter');
     const searchInput  = document.getElementById('searchInput');
@@ -221,14 +229,17 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
         const cocokCari = title.includes(keyword);
         const tampil = cocokStatus && cocokCari;
 
+        // Sembunyiin baris yg gak cocok & reset class ujung tabel sebelum dihitung ulang
         row.hidden = !tampil;
         row.classList.remove('is-first', 'is-last');
         if (tampil) {
+          // Urutin ulang nomor baris yg keliatan biar gak bolong
           row.querySelector('.col-no').textContent = ++no;
           visible.push(row);
         }
       });
 
+      // Tandain baris pertama & terakhir yg muncul buat styling sudut tabel
       if (visible.length) {
         visible[0].classList.add('is-first');
         visible[visible.length - 1].classList.add('is-last');
@@ -241,6 +252,7 @@ $seminarRows = (isset($seminars) && is_array($seminars)) ? $seminars : array();
     statusFilter.addEventListener('change', applyFilter);
     searchInput.addEventListener('input', applyFilter);
 
+    // Jalanin sekali pas halaman baru dibuka biar nomor & class ujungnya langsung rapi
     applyFilter();
   </script>
 </body>

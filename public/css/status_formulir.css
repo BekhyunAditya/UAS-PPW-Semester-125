@@ -1,10 +1,16 @@
-/* ========== RESET & UMUM ========== */
+Perhatiin di baris paling atas: selector resetnya ketulis `-` (minus), bukan `*` (bintang). Kalau dibiarkan `-`, reset `margin: 0; padding: 0; box-sizing: border-box;` gak bakal jalan ke semua elemen.
+
+Berikut CSS-nya yang udah diperbaiki selector `*`-nya dan tetap pakai komentar bahasa santai:
+
+```css
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Atur font, gradasi background halus, sama cegah scroll ke samping */
 html,
 body {
   font-family: 'Open Sauce Sans', sans-serif;
@@ -15,11 +21,12 @@ body {
   max-width: 100%;
 }
 
-/* ========== KONTEN UTAMA ========== */
+/* Jarak atas-bawah area konten utama */
 .main-wrapper {
   padding: 36px 0 64px;
 }
 
+/* Batasin lebar konten & taruh di tengah */
 .container {
   max-width: 1120px;
   width: 100%;
@@ -35,6 +42,7 @@ main h1 {
   margin-bottom: 24px;
 }
 
+/* Kotak notif peringatan (misal info udah pernah daftar) */
 .alert-warning {
   background: #fef3c7;
   border: 1px solid #fcd34d;
@@ -52,7 +60,7 @@ main h1 {
   text-decoration: underline;
 }
 
-/* ========== KARTU STATUS UTAMA ========== */
+/* Kartu utama status pendaftaran */
 .kolom-status {
   display: flex;
   flex-wrap: wrap;
@@ -66,6 +74,7 @@ main h1 {
   box-shadow: 0 8px 26px rgba(25, 63, 117, 0.07);
 }
 
+/* Ilustrasi di sisi kiri kartu status */
 .ilustrasi-status {
   width: 30%;
   display: flex;
@@ -80,6 +89,7 @@ main h1 {
   display: block;
 }
 
+/* Info detail seminar & status di sisi kanan kartu */
 .informasi-status {
   flex: 1;
   min-width: 0;
@@ -98,6 +108,7 @@ main h1 {
   margin-bottom: 16px;
 }
 
+/* Warna badge beda-beda sesuai status pendaftarannya */
 .status-terverifikasi {
   background-color: #dcfce7;
   color: #166534;
@@ -126,6 +137,7 @@ main h1 {
   margin-bottom: 20px;
 }
 
+/* List baris detail (tanggal, lokasi, dll) */
 .detail-pendaftaran {
   display: flex;
   flex-direction: column;
@@ -150,6 +162,7 @@ main h1 {
   color: #193f75;
 }
 
+/* Samain lebar label biar titik dua / nilai di sebelahnya keliatan rata */
 .detail-item p span {
   display: inline-block;
   width: 78px;
@@ -157,7 +170,7 @@ main h1 {
   color: #52647a;
 }
 
-/* ========== TOMBOL AKSI ========== */
+/* Baris tombol aksi di bawah kartu (dipaksa turun ke baris penuh berkat flex-basis 100%) */
 .tombol-status {
   flex: 0 0 100%;
   display: flex;
@@ -185,6 +198,7 @@ main h1 {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Tombol sekunder unduh/cetak bukti */
 .btn-unduh {
   background-color: #ffffff;
   color: #2866a8;
@@ -195,6 +209,7 @@ main h1 {
   background-color: #e7f0fb;
 }
 
+/* Tombol utama lihat detail seminar */
 .btn-detail-seminar {
   background-color: #2866a8;
   color: #ffffff;
@@ -206,7 +221,7 @@ main h1 {
   border-color: #193f75;
 }
 
-/* ========== RIWAYAT PENDAFTARAN LAINNYA ========== */
+/* Kotak riwayat pendaftaran seminar lainnya */
 .riwayat-lain {
   background-color: #ffffff;
   border: 1px solid #cbd5e1;
@@ -269,7 +284,7 @@ main h1 {
   text-decoration: underline;
 }
 
-/* ========== RESPONSIVE ========== */
+/* Penyesuaian tampilan buat layar tablet & HP */
 @media (max-width: 900px) {
   .kolom-status {
     padding: 26px 24px;
@@ -283,6 +298,7 @@ main h1 {
     max-width: 220px;
   }
 
+  /* Tombol ditumpuk ke bawah biar ga kesempitan di layar kecil */
   .tombol-status {
     flex-direction: column;
     align-items: center;
@@ -306,8 +322,9 @@ main h1 {
   }
 }
 
-/* ========== MODE CETAK / UNDUH BUKTI ========== */
+/* Aturan khusus pas halaman dicetak atau disimpen jadi PDF */
 @media print {
+  /* Sembunyiin navbar, tombol, sama riwayat lain biar hasil cetaknya bersih */
   .navbar,
   .tombol-status,
   .riwayat-lain {

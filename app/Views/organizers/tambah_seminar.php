@@ -1,28 +1,66 @@
 <?php
-$user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
-$namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
-
+// Ambil URL dasar sama folder aset biar path gambar & CSS aman
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
-$isEdit = isset($seminar) && is_array($seminar) && !empty($seminar);
-$idSem = $isEdit && isset($seminar['id_seminar']) ? (int) $seminar['id_seminar'] : 0;
+// Gabungin data session sama data profil dari DB kalo ada; kalo ga ada ya fallback ke kosong
+$sessionUser = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : array();
+$profilData = (isset($userProfile) && is_array($userProfile) && !empty($userProfile))
+    ? array_merge($sessionUser, $userProfile)
+    : $sessionUser;
 
-$error = isset($error) ? $error : '';
-$oldNama = isset($_POST['nama_seminar']) ? $_POST['nama_seminar'] : ($isEdit && !empty($seminar['nama_seminar']) ? $seminar['nama_seminar'] : '');
-$oldPenyelenggara = isset($_POST['penyelenggara']) ? $_POST['penyelenggara'] : ($isEdit && !empty($seminar['penyelenggara']) ? $seminar['penyelenggara'] : '');
-$oldKuota = isset($_POST['kuota']) ? $_POST['kuota'] : ($isEdit && isset($seminar['kuota']) ? $seminar['kuota'] : '');
-$oldTanggal = isset($_POST['tanggal']) ? $_POST['tanggal'] : ($isEdit && !empty($seminar['tanggal']) ? $seminar['tanggal'] : '');
-$oldWaktu = isset($_POST['waktu']) ? $_POST['waktu'] : ($isEdit && !empty($seminar['waktu']) ? $seminar['waktu'] : '');
-$oldLokasi = isset($_POST['lokasi']) ? $_POST['lokasi'] : ($isEdit && !empty($seminar['lokasi']) ? $seminar['lokasi'] : '');
-$oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !empty($seminar['deskripsi']) ? $seminar['deskripsi'] : '');
+// Rapihin field profil & kasih nilai default kalo belom keisi
+$namaLengkap = !empty($profilData['nama']) ? $profilData['nama'] : 'Panitia SIPENA';
+$roleUser = !empty($profilData['role']) ? ucfirst($profilData['role']) : 'Penyelenggara';
+$nimNip = !empty($profilData['nim_nip'])
+    ? $profilData['nim_nip']
+    : (!empty($profilData['nim']) ? $profilData['nim'] : '-');
+$emailUser = !empty($profilData['email']) ? $profilData['email'] : '-';
+$noHp = !empty($profilData['no_telepon'])
+    ? $profilData['no_telepon']
+    : (!empty($profilData['no_hp']) ? $profilData['no_hp'] : '-');
+$instansi = !empty($profilData['instansi']) ? $profilData['instansi'] : '-';
+$fotoProfil = !empty($sessionUser['foto'])
+    ? $sessionUser['foto']
+    : (!empty($profilData['foto']) ? $profilData['foto'] : '');
+
+// Bikin inisial 2 huruf dari nama lengkap buat avatar bulet kalo belom ada foto
+$words = preg_split('/\s+/', trim($namaLengkap));
+$inisial = '';
+foreach ($words as $w) {
+    if ($w !== '') {
+        $inisial .= strtoupper(mb_substr($w, 0, 1));
+        if (strlen($inisial) >= 2) {
+            break;
+        }
+    }
+}
+if ($inisial === '') {
+    $inisial = 'PS';
+}
+
+// Ambil pesan sukses (sekali tampil abis itu di-unset biar ga muncul terus)
+$pesanSukses = '';
+if (!empty($_SESSION['success'])) {
+    $pesanSukses = $_SESSION['success'];
+    unset($_SESSION['success']);
+} elseif (isset($_GET['updated']) && $_GET['updated'] === '1') {
+    $pesanSukses = 'Profil berhasil diperbarui.';
+}
+
+// Ambil pesan error kalo ada gagal pas update
+$pesanError = '';
+if (!empty($_SESSION['error'])) {
+    $pesanError = $_SESSION['error'];
+    unset($_SESSION['error']);
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIPENA - <?= $isEdit ? 'Edit Seminar' : 'Tambah Seminar' ?></title>
+  <title>SIPENA - Profil Saya</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,15 +69,14 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="<?= $assetUrl ?>/css/dashboard_panitia.css" />
-  <link rel="stylesheet" href="<?= $assetUrl ?>/css/tambah_seminar.css" />
+  <link rel="stylesheet" href="<?= $assetUrl ?>/css/profile_panitia.css" />
 </head>
 <body class="collapsed">
 
-  <!-- ================= SIDEBAR ================= -->
+  <!-- Sidebar navigasi kiri -->
   <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="sidebar-header">
-      <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+      <a href="<?= $baseUrl ?>?page=dashboard" aria-label="Dashboard SIPENA">
         <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-sidebar" />
       </a>
       <button type="button" class="btn-close" id="btnClose" aria-label="Tutup menu">&times;</button>
@@ -51,7 +88,7 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
         <span>Dashboard</span>
       </a>
 
-      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item active">
+      <a href="<?= $baseUrl ?>?page=kelola_seminar" class="menu-item">
         <img src="<?= $assetUrl ?>/assets/kelolaSeminar.png" alt="" aria-hidden="true" />
         <span>Kelola Seminar</span>
       </a>
@@ -66,7 +103,7 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
         <span>Pendaftaran</span>
       </a>
 
-      <a href="<?= $baseUrl ?>?page=profile" class="menu-item">
+      <a href="<?= $baseUrl ?>?page=profile" class="menu-item active">
         <img src="<?= $assetUrl ?>/assets/user-white.png" alt="" aria-hidden="true" />
         <span>Profil Saya</span>
       </a>
@@ -78,99 +115,214 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
     </a>
   </aside>
 
-  <!-- ================= KONTEN UTAMA ================= -->
+  <!-- Konten utama bagian kanan -->
   <div class="main" id="main">
 
-    <!-- TOPBAR -->
+    <!-- Topbar burger menu + dropdown profil -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu" aria-expanded="false">
           <span></span><span></span><span></span>
         </button>
-        <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
+        <a href="<?= $baseUrl ?>?page=dashboard" aria-label="Dashboard SIPENA">
           <img src="<?= $assetUrl ?>/assets/logo.png" alt="Logo SIPENA" class="logo logo-topbar" />
         </a>
       </div>
 
-      <!-- PROFIL + DROPDOWN -->
+      <!-- Profil + dropdown -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
           <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon" />
-          <span class="profile-name"><?= htmlspecialchars($namaPanitia) ?></span>
+          <span class="profile-name"><?= htmlspecialchars($namaLengkap) ?></span>
           <img src="<?= $assetUrl ?>/assets/dropDown.png" alt="" class="chevron" />
         </button>
 
         <ul class="dropdown" id="dropdown">
-          <li><a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaPanitia) ?>)</a></li>
-          <li class="divider"></li>
-          <li><a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a></li>
+          <li class="dropdown-item-first">
+            <a href="<?= $baseUrl ?>?page=profile">Profil Panitia (<?= htmlspecialchars($namaLengkap) ?>)</a>
+          </li>
+          <li>
+            <a href="<?= $baseUrl ?>?page=logout" class="danger">Keluar</a>
+          </li>
         </ul>
       </div>
     </header>
 
-    <!-- ISI HALAMAN -->
+    <!-- Isi utama halaman profil -->
     <main class="content">
       <section class="page-header">
-        <h1><?= $isEdit ? 'Edit Seminar' : 'Tambah Seminar' ?></h1>
-        <p class="subtitle">Isi detail kegiatan yang akan ditampilkan kepada peserta.</p>
+        <h1>Profil Saya</h1>
       </section>
 
-        <?php if ($error !== ''): ?>
-          <div style="color: #b91c1c; background: #fee2e2; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px;">
-            <?= htmlspecialchars($error) ?>
-          </div>
-        <?php endif; ?>
+      <!-- Notif sukses atau error abis submit form -->
+      <?php if ($pesanSukses !== ''): ?>
+        <div class="alert alert-success"><?= htmlspecialchars($pesanSukses) ?></div>
+      <?php endif; ?>
 
-        <form class="seminar-form" action="<?= $baseUrl ?>" method="POST">
-          <input type="hidden" name="action" value="<?= $isEdit ? 'update_seminar' : 'store_seminar' ?>">
-          <?php if ($isEdit): ?>
-            <input type="hidden" name="id_seminar" value="<?= $idSem ?>">
-          <?php endif; ?>
+      <?php if ($pesanError !== ''): ?>
+        <div class="alert alert-error"><?= htmlspecialchars($pesanError) ?></div>
+      <?php endif; ?>
 
-          <div class="field full">
-            <label for="nama">Nama Kegiatan</label>
-            <input id="nama" name="nama_seminar" type="text" placeholder="Masukkan judul seminar" value="<?= htmlspecialchars($oldNama) ?>" required>
-          </div>
+      <!-- Form gabungan buat ubah foto sama data pribadi -->
+      <form
+        action="<?= $baseUrl ?>"
+        method="POST"
+        enctype="multipart/form-data"
+        class="profile-grid"
+        id="profileForm"
+      >
+        <input type="hidden" name="action" value="update_profile" />
 
-          <div class="field">
-            <label for="penyelenggara">Penyelenggara</label>
-            <input id="penyelenggara" name="penyelenggara" type="text" placeholder="Nama fakultas / organisasi" value="<?= htmlspecialchars($oldPenyelenggara) ?>" required>
-          </div>
-          <div class="field">
-            <label for="kuota">Kuota Peserta</label>
-            <input id="kuota" name="kuota" type="number" min="1" placeholder="Contoh: 100" value="<?= htmlspecialchars((string) $oldKuota) ?>" required>
-          </div>
-
-          <div class="field">
-            <label for="tanggal">Tanggal</label>
-            <input id="tanggal" name="tanggal" type="text" placeholder="Pilih tanggal pelaksanaan"
-                   value="<?= htmlspecialchars($oldTanggal) ?>"
-                   onfocus="this.type='date'" onblur="if(!this.value)this.type='text'" required>
-          </div>
-          <div class="field">
-            <label for="waktu">Waktu</label>
-            <input id="waktu" name="waktu" type="text" placeholder="Contoh: 09.00 - 12.00 WIB" value="<?= htmlspecialchars($oldWaktu) ?>" required>
+        <!-- Kartu kiri: avatar, info singkat, tombol ubah foto, sama link keluar -->
+        <aside class="card card-avatar">
+          <div class="avatar-circle" id="avatarPreviewWrap">
+            <?php if ($fotoProfil !== ''): ?>
+              <img
+                src="<?= $assetUrl ?>/uploads/<?= htmlspecialchars($fotoProfil) ?>"
+                alt="Foto Profil"
+                id="avatarPreviewImg"
+              />
+            <?php else: ?>
+              <span id="avatarInitials"><?= htmlspecialchars($inisial) ?></span>
+            <?php endif; ?>
           </div>
 
-          <div class="field full">
-            <label for="lokasi">Lokasi</label>
-            <input id="lokasi" name="lokasi" type="text" placeholder="Masukkan lokasi seminar" value="<?= htmlspecialchars($oldLokasi) ?>" required>
+          <h2 class="avatar-name"><?= htmlspecialchars($namaLengkap) ?></h2>
+          <p class="avatar-sub">
+            <?= htmlspecialchars($roleUser) ?>
+            <?php if ($nimNip !== '-'): ?>
+              &bull; <?= htmlspecialchars($nimNip) ?>
+            <?php endif; ?>
+          </p>
+
+          <!-- Input file disembunyiin, dipicu lewat tombol "Ubah Foto" -->
+          <input
+            type="file"
+            name="foto"
+            id="fotoInput"
+            accept="image/png, image/jpeg, image/jpg"
+            hidden
+          />
+          <button type="button" class="btn-outline btn-photo" id="btnUbahFoto">
+            Ubah Foto
+          </button>
+
+          <a href="<?= $baseUrl ?>?page=logout" class="logout-text">
+            Keluar dari Akun &rarr;
+          </a>
+        </aside>
+
+        <!-- Kartu kanan: informasi pribadi (bisa mode baca doang atau mode edit) -->
+        <section class="card card-info">
+          <div class="card-info-head">
+            <h2>Informasi Pribadi</h2>
+            <button type="button" class="btn-outline" id="btnToggleEdit">
+              Edit Profil
+            </button>
           </div>
 
-          <div class="field full">
-            <label for="deskripsi">Deskripsi Seminar</label>
-            <textarea id="deskripsi" name="deskripsi" rows="3" placeholder="Tuliskan deskripsi singkat seminar" required><?= htmlspecialchars($oldDeskripsi) ?></textarea>
+          <!-- Mode tampil (read-only) -->
+          <div class="info-view" id="infoView">
+            <div class="info-grid-view">
+              <div class="info-item">
+                <span class="info-label">Nama Lengkap</span>
+                <span class="info-value"><?= htmlspecialchars($namaLengkap) ?></span>
+              </div>
+
+              <div class="info-item">
+                <span class="info-label">NIM / NIP</span>
+                <span class="info-value"><?= htmlspecialchars($nimNip) ?></span>
+              </div>
+
+              <div class="info-item">
+                <span class="info-label">Email</span>
+                <span class="info-value"><?= htmlspecialchars($emailUser) ?></span>
+              </div>
+
+              <div class="info-item">
+                <span class="info-label">No. HP</span>
+                <span class="info-value"><?= htmlspecialchars($noHp) ?></span>
+              </div>
+
+              <div class="info-item">
+                <span class="info-label">Instansi</span>
+                <span class="info-value"><?= htmlspecialchars($instansi) ?></span>
+              </div>
+            </div>
           </div>
 
-          <div class="form-actions full">
-            <a class="button button-cancel" href="<?= $baseUrl ?>?page=kelola_seminar" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Batal</a>
-            <button class="button button-primary" type="submit"><?= $isEdit ? 'Simpan Perubahan' : 'Simpan Seminar' ?></button>
+          <!-- Mode edit (form input, muncul pas klik Edit Profil) -->
+          <div class="info-edit" id="infoEdit" hidden>
+            <div class="info-grid-edit">
+              <div class="form-group">
+                <label for="inputNama">Nama Lengkap</label>
+                <input
+                  type="text"
+                  id="inputNama"
+                  name="nama"
+                  value="<?= htmlspecialchars($namaLengkap) ?>"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inputNim">NIM / NIP (opsional)</label>
+                <input
+                  type="text"
+                  id="inputNim"
+                  name="nim_nip"
+                  value="<?= $nimNip !== '-' ? htmlspecialchars($nimNip) : '' ?>"
+                  placeholder="Masukkan NIM atau NIP"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inputHp">No. HP</label>
+                <input
+                  type="text"
+                  id="inputHp"
+                  name="no_telepon"
+                  value="<?= $noHp !== '-' ? htmlspecialchars($noHp) : '' ?>"
+                  placeholder="Contoh: 081234567890"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="inputEmail">Email</label>
+                <input
+                  type="email"
+                  id="inputEmail"
+                  name="email"
+                  value="<?= $emailUser !== '-' ? htmlspecialchars($emailUser) : '' ?>"
+                  required
+                />
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="inputInstansi">Instansi</label>
+                <input
+                  type="text"
+                  id="inputInstansi"
+                  name="instansi"
+                  value="<?= $instansi !== '-' ? htmlspecialchars($instansi) : '' ?>"
+                  placeholder="Contoh: FMIPA UNJ"
+                />
+              </div>
+            </div>
+
+            <div class="edit-actions">
+              <button type="button" class="btn-cancel" id="btnBatalEdit">Batal</button>
+              <button type="submit" class="btn-save">Simpan</button>
+            </div>
           </div>
-        </form>
+        </section>
+      </form>
     </main>
   </div>
 
   <script>
+    // Buka-tutup sidebar pas tombol burger/close diklik atau pas pencet Esc
     const body = document.body;
     const btnBurger = document.getElementById('btnBurger');
     const btnClose = document.getElementById('btnClose');
@@ -193,6 +345,7 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
       }
     });
 
+    // Buka-tutup dropdown profil, terus nutup sendiri kalo klik di luar
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
@@ -207,6 +360,46 @@ $oldDeskripsi = isset($_POST['deskripsi']) ? $_POST['deskripsi'] : ($isEdit && !
         profile.classList.remove('open');
         profileBtn.setAttribute('aria-expanded', 'false');
       }
+    });
+
+    // Tuker-tukeran antara mode baca doang sama mode edit form
+    const infoView = document.getElementById('infoView');
+    const infoEdit = document.getElementById('infoEdit');
+    const btnToggleEdit = document.getElementById('btnToggleEdit');
+    const btnBatalEdit = document.getElementById('btnBatalEdit');
+
+    function setEditMode(isEdit) {
+      infoView.hidden = isEdit;
+      infoEdit.hidden = !isEdit;
+    }
+
+    btnToggleEdit.addEventListener('click', () => {
+      setEditMode(infoEdit.hidden);
+    });
+
+    btnBatalEdit.addEventListener('click', () => {
+      setEditMode(false);
+    });
+
+    // Buka picker file pas klik Ubah Foto, terus tampilin preview & buka mode edit biar gampang disimpen
+    const btnUbahFoto = document.getElementById('btnUbahFoto');
+    const fotoInput = document.getElementById('fotoInput');
+    const avatarPreviewWrap = document.getElementById('avatarPreviewWrap');
+
+    btnUbahFoto.addEventListener('click', () => {
+      fotoInput.click();
+    });
+
+    fotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        avatarPreviewWrap.innerHTML = `<img src="${ev.target.result}" alt="Preview Foto Profil" />`;
+        setEditMode(true);
+      };
+      reader.readAsDataURL(file);
     });
   </script>
 </body>

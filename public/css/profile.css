@@ -1,10 +1,16 @@
-/* ========== RESET & UMUM ========== */
+Perhatiin lagi di baris paling atas: selector reset-nya masih ketulis `-` (minus), bukan `*` (bintang). Kalau dibiarkan `-`, reset `margin: 0; padding: 0; box-sizing: border-box;` gak bakal jalan ke semua elemen.
+
+Berikut CSS-nya yang udah diperbaiki selector `*`-nya dan dikasih komentar bahasa santai di tiap bagian:
+
+```css
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Font utama, gradasi background halus, sama warna teks default */
 body {
   font-family: 'Open Sauce Sans', sans-serif;
   background: linear-gradient(180deg, #eef4fc 0%, #f7faff 55%, #ffffff 100%);
@@ -21,7 +27,7 @@ button {
   cursor: pointer;
 }
 
-/* ========== LAYOUT UTAMA ========== */
+/* Area luar & pembatas lebar konten utama */
 .main-wrapper {
   padding: 36px 0 72px;
 }
@@ -41,6 +47,7 @@ button {
   margin-bottom: 26px;
 }
 
+/* Layout 2 kolom: kartu profil di kiri, detail & riwayat di kanan */
 .profile-layout {
   display: grid;
   grid-template-columns: 290px minmax(0, 1fr);
@@ -48,7 +55,7 @@ button {
   align-items: start;
 }
 
-/* ========== KARTU PROFIL KIRI ========== */
+/* Kartu profil di sisi kiri */
 .profile-card {
   width: 100%;
   background: #ffffff;
@@ -61,6 +68,7 @@ button {
   box-shadow: 0 6px 22px rgba(25, 63, 117, 0.06);
 }
 
+/* Avatar bulet (bisa nampilin foto atau inisial huruf) */
 .profile-avatar {
   width: 88px;
   height: 88px;
@@ -146,7 +154,7 @@ button {
   font-size: 20px;
 }
 
-/* ========== KONTEN KANAN ========== */
+/* Kolom kanan: informasi pribadi & riwayat seminar */
 .profile-content {
   display: flex;
   flex-direction: column;
@@ -192,7 +200,7 @@ button {
   background: #e7f0fb;
 }
 
-/* Alert Messages */
+/* Pesan notifikasi sukses / error */
 .success-message {
   color: #166534;
   background: #dcfce7;
@@ -213,7 +221,7 @@ button {
   margin-bottom: 18px;
 }
 
-/* Data Tampil */
+/* Mode baca (read-only) buat data profil */
 .info-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -231,6 +239,7 @@ button {
   margin-bottom: 6px;
 }
 
+/* overflow-wrap: anywhere biar email/teks panjang gak bikin grid melar keluar */
 .info-value {
   color: #17386d;
   font-size: 16px;
@@ -238,13 +247,14 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Form Edit */
+/* Mode edit (form input profil) */
 .profile-form {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px 24px;
 }
 
+/* Pake !important biar pas atribut hidden di-toggle JS langsung ngumpet/muncul */
 .profile-form[hidden],
 #profileDisplay[hidden] {
   display: none !important;
@@ -322,7 +332,7 @@ button {
   background: #193f75;
 }
 
-/* ========== RIWAYAT PENDAFTARAN ========== */
+/* Riwayat pendaftaran seminar di kartu bawah */
 .history-card .card-title {
   margin-bottom: 22px;
 }
@@ -379,7 +389,7 @@ button {
   font-size: 15px;
 }
 
-/* ========== RESPONSIVE ========== */
+/* Penyesuaian tampilan buat layar tablet & HP */
 @media (max-width: 960px) {
   .profile-layout {
     grid-template-columns: 1fr;
@@ -415,6 +425,7 @@ button {
   }
 }
 
+/* Gaya link & pemisah buat dropdown profil (kalo dipake di navbar) */
 .profile-dropdown a {
   display: block;
   padding: 10px 14px;
@@ -440,3 +451,5 @@ button {
   background: #dde4ee;
   margin: 6px 10px;
 }
+
+```

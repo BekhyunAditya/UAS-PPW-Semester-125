@@ -1,10 +1,13 @@
 <?php
+// Ambil base URL sama folder aset biar path gambar & CSS aman
 $baseUrl = APP_URL;
 $assetUrl = ASSET_URL;
 
+// Ambil data user dari session; kalo kosong ya pake 'Panitia' aja
 $user = isset($_SESSION['user']) && is_array($_SESSION['user']) ? $_SESSION['user'] : null;
 $namaPanitia = ($user && !empty($user['nama'])) ? $user['nama'] : 'Panitia';
 
+// Siapin semua data seminar dari variabel controller atau langsung narik dari Model
 $allSeminars = array();
 if (isset($seminars) && is_array($seminars)) {
     $allSeminars = $seminars;
@@ -15,6 +18,7 @@ if (isset($seminars) && is_array($seminars)) {
     }
 }
 
+// Siapin semua data pendaftaran dari variabel controller atau langsung narik dari Model
 $allRegistrations = array();
 if (isset($registrations) && is_array($registrations)) {
     $allRegistrations = $registrations;
@@ -25,7 +29,7 @@ if (isset($registrations) && is_array($registrations)) {
     }
 }
 
-// Hitung jumlah pendaftar per seminar jika belum ada di array seminar
+// Itung jumlah pendaftar per seminar buat cadangan kalo di data seminar belom ada hitungannya
 $regCountBySeminar = array();
 foreach ($allRegistrations as $reg) {
     $sId = isset($reg['id_seminar']) ? (int) $reg['id_seminar'] : (isset($reg['seminar_id']) ? (int) $reg['seminar_id'] : 0);
@@ -37,12 +41,14 @@ foreach ($allRegistrations as $reg) {
     }
 }
 
+// Angka ringkasan di kartu atas: pake yg udah dikirim controller kalo ada, kalo ga ya itung sendiri
 $totalSeminar = isset($totalSeminar) ? (int) $totalSeminar : count($allSeminars);
 $totalPendaftaran = isset($totalPendaftaran) ? (int) $totalPendaftaran : count($allRegistrations);
 
 if (isset($pendaftarAktif)) {
     $pendaftarAktif = (int) $pendaftarAktif;
 } else {
+    // Itung pendaftar yg statusnya udah dianggap aktif/diterima
     $aktifCount = 0;
     foreach ($allRegistrations as $reg) {
         $st = strtolower(trim(isset($reg['status_pendaftaran']) ? $reg['status_pendaftaran'] : (isset($reg['status']) ? $reg['status'] : '')));
@@ -53,6 +59,7 @@ if (isset($pendaftarAktif)) {
     $pendaftarAktif = $aktifCount;
 }
 
+// Ambil maksimal 3 seminar terbaru buat ditampilin di panel samping
 $latestSeminars = array();
 if (isset($recentSeminars) && is_array($recentSeminars)) {
     $latestSeminars = array_slice($recentSeminars, 0, 3);
@@ -60,10 +67,12 @@ if (isset($recentSeminars) && is_array($recentSeminars)) {
     $latestSeminars = array_slice($allSeminars, 0, 3);
 }
 
+// Label bulan buat grafik (default Agu - Des)
 $chartLabels = isset($chartLabels) && is_array($chartLabels)
     ? $chartLabels
     : array('Agu', 'Sep', 'Okt', 'Nov', 'Des');
 
+// Data grafik per bulan: pake $chartData kalo udah ada, kalo ga ya rekap otomatis dari tanggal daftar
 if (isset($chartData) && is_array($chartData)) {
     $finalChartData = array_map('intval', array_values($chartData));
 } else {
@@ -82,6 +91,7 @@ if (isset($chartData) && is_array($chartData)) {
             $ts = strtotime($tglRaw);
             if ($ts !== false) {
                 $bulanAngka = date('n', $ts);
+                // Kalo bulannya masuk Agu-Des, tambahin hitungan ke index bulannya
                 if (isset($monthMap[(string) $bulanAngka])) {
                     $idxBulan = $monthMap[(string) $bulanAngka];
                     $finalChartData[$idxBulan]++;
@@ -110,7 +120,7 @@ if (isset($chartData) && is_array($chartData)) {
 </head>
 <body class="collapsed">
 
-  <!-- ================= SIDEBAR ================= -->
+  <!-- Sidebar navigasi kiri -->
   <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
     <div class="sidebar-header">
       <a href="<?= $baseUrl ?>?page=beranda" aria-label="Beranda SIPENA">
@@ -152,10 +162,10 @@ if (isset($chartData) && is_array($chartData)) {
     </a>
   </aside>
 
-  <!-- ================= KONTEN UTAMA ================= -->
+  <!-- Pembungkus utama konten kanan -->
   <div class="main" id="main">
 
-    <!-- TOPBAR -->
+    <!-- Topbar burger menu + menu profil -->
     <header class="topbar">
       <div class="topbar-left">
         <button type="button" class="btn-burger" id="btnBurger" aria-label="Buka menu" aria-expanded="false">
@@ -166,7 +176,7 @@ if (isset($chartData) && is_array($chartData)) {
         </a>
       </div>
 
-      <!-- PROFIL + DROPDOWN -->
+      <!-- Profil + dropdown -->
       <div class="profile" id="profile">
         <button type="button" class="profile-btn" id="profileBtn" aria-haspopup="true" aria-expanded="false">
           <img src="<?= $assetUrl ?>/assets/profile-icon.jpeg" alt="" class="profile-icon" />
@@ -182,14 +192,14 @@ if (isset($chartData) && is_array($chartData)) {
       </div>
     </header>
 
-    <!-- ISI HALAMAN -->
+    <!-- Isi utama dashboard -->
     <main class="content">
       <section class="page-header">
         <h1>Dashboard</h1>
         <p class="subtitle">Ringkasan aktivitas SIPENA.</p>
       </section>
 
-      <!-- 3 Kartu Ringkasan -->
+      <!-- Tiga kartu ringkasan angka -->
       <section class="summary-grid" aria-label="Ringkasan statistik">
         <article class="stat-card card-seminar">
           <img src="<?= $assetUrl ?>/assets/icon-presentation.png" alt="" class="stat-logo" aria-hidden="true" />
@@ -216,7 +226,7 @@ if (isset($chartData) && is_array($chartData)) {
         </article>
       </section>
 
-      <!-- Bagian Bawah: Grafik + Seminar Terbaru -->
+      <!-- Bagian bawah: grafik batang + daftar seminar terbaru -->
       <section class="content-grid">
         <article class="panel chart-panel">
           <h2 class="panel-title">Statistik Pendaftaran</h2>
@@ -231,12 +241,14 @@ if (isset($chartData) && is_array($chartData)) {
             <?php if (!empty($latestSeminars)): ?>
               <?php foreach ($latestSeminars as $semItem): ?>
                 <?php
+                // Ambil ID, judul, sama status seminar; fallback kalo nama key di array beda
                 $semIdItem = isset($semItem['id_seminar']) ? (int) $semItem['id_seminar'] : (isset($semItem['id']) ? (int) $semItem['id'] : 0);
                 $judulItem = !empty($semItem['nama_seminar'])
                     ? $semItem['nama_seminar']
                     : (!empty($semItem['judul']) ? $semItem['judul'] : 'Seminar');
                 $statusItem = !empty($semItem['status']) ? $semItem['status'] : 'Aktif';
 
+                // Tentukan jumlah pendaftar buat seminar ini dari data yg tersedia
                 if (isset($semItem['jumlah_pendaftar'])) {
                     $jumlahItem = (int) $semItem['jumlah_pendaftar'];
                 } elseif (isset($semItem['total_pendaftar'])) {
@@ -265,9 +277,11 @@ if (isset($chartData) && is_array($chartData)) {
   </div>
 
   <script>
+    // Oper label bulan sama angka pendaftar dari PHP ke JS buat digambar Chart.js
     const labelsBulan = <?= json_encode(array_values($chartLabels)) ?>;
     const dataPendaftar = <?= json_encode(array_values($finalChartData)) ?>;
 
+    // Bikin grafik batang statistik pendaftaran
     const ctx = document.getElementById('registrationChart').getContext('2d');
     new Chart(ctx, {
       type: 'bar',
@@ -319,6 +333,7 @@ if (isset($chartData) && is_array($chartData)) {
       }
     });
 
+    // Atur buka-tutup sidebar pas tombol burger/close diklik atau pas pencet Esc
     const body = document.body;
     const btnBurger = document.getElementById('btnBurger');
     const btnClose = document.getElementById('btnClose');
@@ -341,6 +356,7 @@ if (isset($chartData) && is_array($chartData)) {
       }
     });
 
+    // Buka-tutup dropdown profil, terus nutup otomatis kalo klik di luar
     const profile = document.getElementById('profile');
     const profileBtn = document.getElementById('profileBtn');
 
