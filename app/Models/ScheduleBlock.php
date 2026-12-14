@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ScheduleBlock extends Model
 {
     protected $fillable = [
+        'user_id',
+        'task_id',
         'start_time',
         'end_time',
         'block_status',
@@ -37,5 +39,3 @@ class ScheduleBlock extends Model
         return $this->hasMany(FocusSession::class);
     }
 }
-
-
