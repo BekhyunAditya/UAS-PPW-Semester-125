@@ -13,6 +13,8 @@ use App\Http\Controllers\AddressController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\CustomOptionsController;
 use App\Http\Controllers\OrdersController;
+use App\Http\Controllers\AdminStatisticsController;
+use App\Http\Controllers\AdminDashboardController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -83,9 +85,8 @@ Route::post('/midtrans/notification', [PaymentController::class, 'notification']
     ->name('midtrans.notification');
 
 Route::middleware('admin')->group(function () {
-    Route::get('/admin-dashboard', function () {
-        return view('admin-dashboard');
-    })->name('admin-dashboard');
+    Route::get('/admin-dashboard', [AdminDashboardController::class, 'index'])
+    ->name('admin-dashboard');
 
     Route::get('/admin-catalog', [ProductsController::class, 'index'])->name('admin-catalog');
     Route::post('/admin-catalog', [ProductsController::class, 'store'])->name('products.store');
@@ -116,7 +117,6 @@ Route::middleware('admin')->group(function () {
     Route::patch('/admin-orders/{id}/status', [OrdersController::class, 'updateStatus'])
         ->name('admin-orders.update-status');
 
-    Route::get('/admin-statistics', function () {
-        return view('admin-statistics');
-    })->name('admin-statistics');
+    Route::get('/admin-statistics', [AdminStatisticsController::class, 'index'])
+        ->name('admin-statistics');
 });

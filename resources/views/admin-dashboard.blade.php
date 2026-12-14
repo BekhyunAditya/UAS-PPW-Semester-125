@@ -22,79 +22,6 @@
 <body class="admin-body">
     @include('admin-sidebar')
 
-    @php
-
-        $salesOverviewData = [
-        '7d' => [
-            'labels' => ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
-            'values' => [1200000, 2100000, 1750000, 3200000, 2650000, 4100000, 4800000],
-        ],
-        '30d' => [
-            'labels' => ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
-            'values' => [11500000, 14200000, 12800000, 18900000],
-        ],
-        '90d' => [
-            'labels' => ['Oktober', 'November', 'Desember'],
-            'values' => [34000000, 42500000, 50000000],
-        ],
-    ];
-        $statsCards = [
-            [
-                'icon' => 'assignment',
-                'label' => 'Total pesanan',
-                'value' => '13',
-                'trend' => null,
-                'trend_type' => null,
-            ],
-            [
-                'icon' => 'account_balance_wallet',
-                'label' => 'Total pendapatan',
-                'value' => 'Rp50.000.000',
-                'trend' => '↑ 12%',
-                'trend_type' => 'up',
-            ],
-            [
-                'icon' => 'inventory_2',
-                'label' => 'Stok menipis',
-                'value' => '3',
-                'trend' => '↓ 5%',
-                'trend_type' => 'down',
-            ],
-            [
-                'icon' => 'receipt_long',
-                'label' => 'Pesanan baru',
-                'value' => '30',
-                'trend' => '↑ 67%',
-                'trend_type' => 'up',
-            ],
-        ];
-
-        $salesDays = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-
-        $recentOrders = [
-            ['id' => '#ORD-145', 'customer' => 'Nazwa I.', 'items' => '1× Buket Mawar Pink', 'total' => 'Rp350.000', 'date' => '14 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
-            ['id' => '#ORD-144', 'customer' => 'Nazwa I.', 'items' => '1× Buket Lili Putih', 'total' => 'Rp275.000', 'date' => '13 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
-            ['id' => '#ORD-143', 'customer' => 'Nazwa I.', 'items' => '1× Keceriaan Bunga Matahari', 'total' => 'Rp220.000', 'date' => '12 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
-            ['id' => '#ORD-142', 'customer' => 'Nazwa I.', 'items' => '1× Rangkaian Tulip', 'total' => 'Rp310.000', 'date' => '11 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
-            ['id' => '#ORD-141', 'customer' => 'Nazwa I.', 'items' => "1× Vas Bunga Baby's Breath", 'total' => 'Rp190.000', 'date' => '10 Des', 'status' => 'Sedang disiapkan', 'status_class' => 'preparing'],
-            ['id' => '#ORD-140', 'customer' => 'Nazwa I.', 'items' => '1× Buket 12 Mawar Merah', 'total' => 'Rp450.000', 'date' => '9 Des', 'status' => 'Selesai!', 'status_class' => 'completed'],
-            ['id' => '#ORD-139', 'customer' => 'Nazwa I.', 'items' => '1× Ikat Bunga Lavender', 'total' => 'Rp180.000', 'date' => '8 Des', 'status' => 'Dirangkai', 'status_class' => 'arranging'],
-            ['id' => '#ORD-138', 'customer' => 'Nazwa I.', 'items' => '1× Kotak Bunga Peony', 'total' => 'Rp520.000', 'date' => '7 Des', 'status' => 'Diterima', 'status_class' => 'accepted'],
-        ];
-
-        $topSelling = [
-            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Scarlet Romance.png'],
-            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Meadow Fresh.png'],
-            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Golden Sunshine.png'],
-            ['name' => 'Buket Mawar Pink', 'sold' => 42, 'percent' => 82, 'img' => 'Rustic Memories.png'],
-        ];
-
-        $inventoryAlerts = [
-            ['name' => 'Mawar Pink', 'left' => '5 items left'],
-            ['name' => 'Mawar Pink', 'left' => '5 items left'],
-            ['name' => 'Mawar Pink', 'left' => '5 items left'],
-        ];
-    @endphp
 
     <main class="admin-main">
         {{-- Header Sapaan & Profil Florist --}}
@@ -204,22 +131,28 @@
                                     <th>Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @foreach ($recentOrders as $order)
-                                    <tr>
-                                        <td class="order-id">{{ $order['id'] }}</td>
-                                        <td>{{ $order['customer'] }}</td>
-                                        <td>{{ $order['items'] }}</td>
-                                        <td class="order-total">{{ $order['total'] }}</td>
-                                        <td>{{ $order['date'] }}</td>
-                                        <td>
-                                            <span class="status-badge {{ $order['status_class'] }}">
-                                                {{ $order['status'] }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
+                          <tbody>
+                            @forelse ($recentOrders as $order)
+                                <tr>
+                                    <td class="order-id">{{ $order['id'] }}</td>
+                                    <td>{{ $order['customer'] }}</td>
+                                    <td>{{ $order['items'] }}</td>
+                                    <td class="order-total">{{ $order['total'] }}</td>
+                                    <td>{{ $order['date'] }}</td>
+                                    <td>
+                                        <span class="status-badge {{ $order['status_class'] }}">
+                                            {{ $order['status'] }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="6" style="text-align: center;">
+                                        Belum ada pesanan.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
                         </table>
                     </div>
                 </section>
@@ -238,11 +171,10 @@
                     </div>
 
                     <div class="top-selling-list">
-                        @foreach ($topSelling as $item)
+                        @forelse ($topSelling as $item)
                             <div class="top-selling-item">
-                                <div class="item-thumb">
-                                    {{-- Nanti bisa diganti <img src="{{ asset('images/' . $item['img']) }}" alt="{{ $item['name'] }}"> --}}
-                                </div>
+                                <div class="item-thumb"></div>
+
                                 <div class="top-selling-info">
                                     <h3>{{ $item['name'] }}</h3>
                                     <p>{{ $item['sold'] }} terjual</p>
@@ -251,7 +183,9 @@
                                     </div>
                                 </div>
                             </div>
-                        @endforeach
+                        @empty
+                            <p>Belum ada data produk terlaris.</p>
+                        @endforelse
                     </div>
                 </section>
 
@@ -264,8 +198,8 @@
                         </div>
                     </div>
 
-                    <div class="inventory-alert-list">
-                        @foreach ($inventoryAlerts as $alert)
+                   <div class="inventory-alert-list">
+                        @forelse ($inventoryAlerts as $alert)
                             <div class="inventory-alert-item">
                                 <div class="alert-left">
                                     <div class="item-thumb small"></div>
@@ -274,9 +208,13 @@
                                         <p>{{ $alert['left'] }}</p>
                                     </div>
                                 </div>
-                                <a href="{{ url('/admin-inventory') }}" class="btn-restock">Isi ulang stok</a>
+                                <a href="{{ url('/admin-inventory') }}" class="btn-restock">
+                                    Isi ulang stok
+                                </a>
                             </div>
-                        @endforeach
+                        @empty
+                            <p>Tidak ada stok yang menipis.</p>
+                        @endforelse
                     </div>
                 </section>
             </div>

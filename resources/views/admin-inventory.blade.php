@@ -16,9 +16,8 @@
         'resources/css/admin.css',
         'resources/css/admin-inventory.css',
         'resources/js/global.js',
-        'resources/js/admin-inventory.js',
-        'resources/js/admin-select.js'
-    ])
+        'resources/js/admin-inventory.js'    
+        ])
 </head>
 
 <body class="admin-body">
