@@ -63,9 +63,9 @@ CREATE TABLE order_details (
 INSERT INTO menus (menu_id, menu_name, category, description, price, image_path, status_menu) VALUES
 ('M001', 'Nasi Goreng', 'Makanan', 'Nasi goreng berbumbu gurih dengan telur mata sapi, kerupuk renyah, jeruk limau, serta irisan tomat dan timun segar.', 20000, 'Nasgor.jpeg', 1),
 ('M002', 'Ayam Geprek', 'Makanan', 'Ayam goreng krispi yang digeprek dengan sambal bawang pedas, disajikan bersama nasi hangat bertabur bawang goreng, daun selada, serta irisan timun dan tomat segar.', 18000, 'Ayam geprek.jpeg', 1),
-('M003', 'Mie kenyal berkuah gurih dengan topping ayam kecap manis-gurih, pangsit goreng renyah, sawi hijau, serta taburan daun bawang segar.', 'Makanan', 'Mie ayam original', 15000, 'Mie Ayam.jpeg', 1),
-('M004', 'Seduhan daun teh pilihan dengan rasa manis yang pas, disajikan dingin bersama es batu melimpah untuk kesegaran maksimal.', 'Minuman', 'Teh manis dingin', 5000, 'Es Teh Manis.jpeg', 1),
-('M005', 'Perasan jeruk alami dengan perpaduan rasa manis dan asam yang menyegarkan, disajikan dingin dengan es batu serta hiasan irisan jeruk segar', 'Minuman', 'Jeruk peras dingin', 7000, 'Es Jeruk.jpeg', 1);
+('M003', 'Mie Ayam', 'Makanan', 'Mie kenyal berkuah gurih dengan topping ayam kecap manis-gurih, pangsit goreng renyah, sawi hijau, serta taburan daun bawang segar.', 15000, 'Mie Ayam.jpeg', 1),
+('M004', 'Es Teh', 'Minuman', 'Seduhan daun teh pilihan dengan rasa manis yang pas, disajikan dingin bersama es batu melimpah untuk kesegaran maksimal.', 5000, 'Es Teh Manis.jpeg', 1),
+('M005', 'Es Jeruk', 'Minuman', 'Perasan jeruk alami dengan perpaduan rasa manis dan asam yang menyegarkan, disajikan dingin dengan es batu serta hiasan irisan jeruk segar', 7000, 'Es Jeruk.jpeg', 1);
 
 INSERT INTO ingredients (ingredient_id, ingredient_name, unit, cost_per_unit) VALUES
 ('1001', 'Beras', 'gram', 15),
