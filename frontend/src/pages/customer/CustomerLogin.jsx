@@ -215,7 +215,7 @@ export default function CustomerLogin() {
                 strokeLinejoin="round"
               />
             </svg>
-            <span>Back to shop</span>
+            <span>Back to landing guest</span>
           </Link>
         </div>
 

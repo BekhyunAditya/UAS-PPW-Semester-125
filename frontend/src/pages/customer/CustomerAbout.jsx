@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import CustomerNavbar from '../../components/CustomerNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
 import '../../styles/customer-landing.css';
@@ -40,6 +41,15 @@ const VALUES = [
 ];
 
 export default function CustomerAbout() {
+  const { hash } = useLocation();
+
+  // Tautan seperti /about#story menggulir ke section yang dituju.
+  useEffect(() => {
+    if (!hash) return;
+    const el = document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [hash]);
+
   return (
     <div className="cust-page">
       <CustomerNavbar />
@@ -72,12 +82,20 @@ export default function CustomerAbout() {
         </section>
 
         {/* Brand Story */}
-        <section className="about-story-section">
+        <section className="about-story-section" id="story">
           <div className="cust-container about-story">
             <div className="about-story-visual" aria-hidden="true">
               <svg width="150" height="150" viewBox="0 0 64 64" fill="none" stroke="#c5cedd" strokeWidth="1.2" strokeLinejoin="round">
                 <path d="M21.5 11C23.6 14.1 27.4 16 32 16C36.6 16 40.4 14.1 42.5 11L54.5 16.8C55.6 17.3 56.1 18.6 55.6 19.7L51.3 29.2C50.8 30.3 49.5 30.8 48.4 30.3L43 28V50.5C43 52.4 41.4 54 39.5 54H24.5C22.6 54 21 52.4 21 50.5V28L15.6 30.3C14.5 30.8 13.2 30.3 12.7 29.2L8.4 19.7C7.9 18.6 8.4 17.3 9.5 16.8L21.5 11Z" />
               </svg>
+              <img
+                src="/about/brand-story.jpg"
+                alt="Koleksi kaos Re-Run"
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
+              />
             </div>
 
             <div className="about-story-text">
@@ -108,7 +126,7 @@ export default function CustomerAbout() {
         </section>
 
         {/* Values */}
-        <section className="about-values-section">
+        <section className="about-values-section" id="values">
           <div className="cust-container">
             <h2 className="about-values-heading">What we stand for</h2>
             <div className="about-values-grid">

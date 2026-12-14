@@ -108,6 +108,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  overflow: hidden;
 }
 
 .about-story-text {
@@ -286,3 +288,6 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Foto di panel Brand Story (public/about/brand-story.jpg); siluet tetap jadi cadangan bila foto tidak ada */
+.about-story-section, .about-values-section { scroll-margin-top: 90px; }

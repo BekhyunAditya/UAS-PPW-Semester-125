@@ -39,6 +39,24 @@ import Inventory from './pages/admin/Inventory';
 const RERUN_FAVICON_DATA_URI =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Ccircle cx='64' cy='64' r='62' fill='%23FFFFFF'/%3E%3Ccircle cx='64' cy='64' r='53' fill='none' stroke='%230E2447' stroke-width='5'/%3E%3Cline x1='34' y1='68' x2='77' y2='44' stroke='%23124694' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M93 30C80 38 66 43 50 47L77 44C73 54 66 62 59 68C73 59 85 46 93 30Z' fill='%23124694'/%3E%3Ctext x='64' y='91' text-anchor='middle' font-family='Arial,Helvetica,sans-serif' font-weight='900' font-size='22' letter-spacing='1.5' fill='%23124694'%3ERERUN%3C/text%3E%3C/svg%3E";
 
+// Pindah halaman selalu mulai dari atas; bila URL memuat #bagian dan elemennya ada, gulir ke sana.
+function ScrollToTop() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) {
+        el.scrollIntoView();
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+
+  return null;
+}
+
 function DocumentTitleManager() {
   const { pathname } = useLocation();
 
@@ -62,6 +80,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <DocumentTitleManager />
+      <ScrollToTop />
       <Routes>
         {/* Halaman Customer (Guest & Auth) */}
         <Route path="/" element={<LandingGuest />} />

@@ -112,7 +112,7 @@ export default function CustomerFooter({ isGuest = false }) {
             <h4 className="footer-col-title">Company</h4>
             <ul className="footer-links-list">
               <li>{isGuest ? <a href="#about">About Re-Run</a> : <Link to="/about">About Re-Run</Link>}</li>
-              <li>{isGuest ? <a href="#about">Our Story</a> : <Link to="/about">Our Story</Link>}</li>
+              <li>{isGuest ? <a href="#about">Our Story</a> : <Link to="/about#story">Our Story</Link>}</li>
               <li><a href="#features">Sustainability</a></li>
               <li><a href="#how-it-works">Careers</a></li>
             </ul>
