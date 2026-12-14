@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Models;
 
@@ -37,5 +37,10 @@ class Kas extends Model
     public function pencatat(): BelongsTo
     {
         return $this->belongsTo(User::class, 'dicatat_oleh', 'id');
+    }
+
+    public function pesanan(): BelongsTo
+    {
+        return $this->belongsTo(PesananDanus::class, 'id_pesanan', 'id_pesanan');
     }
 }
