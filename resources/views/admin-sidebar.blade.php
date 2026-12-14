@@ -5,7 +5,7 @@
         </div>
         <div class="store-info">
             <h2 class="store-name">Florea</h2>
-            <p class="store-perf">Performa: <strong>100/100</strong></p>
+            <p class="store-perf">Admin Toko</p>
         </div>
     </div>
 
