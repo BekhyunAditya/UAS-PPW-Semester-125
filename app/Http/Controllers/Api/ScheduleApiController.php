@@ -14,9 +14,9 @@ class ScheduleApiController extends Controller
 {
     public function index(Request $request)
     {
-        $userId = $request->query('user_id', 1);
+        $userId = $request->user()->id;
 
-        $schedule = ScheduleBlock::with('task')
+        $schedule = ScheduleBlock::with(['task' => fn ($query) => $query->where('user_id', $userId)])
             ->where('user_id', $userId)
             ->orderBy('start_time')
             ->get();
@@ -30,7 +30,7 @@ class ScheduleApiController extends Controller
 
     public function rebuild(Request $request)
     {
-        $userId = $request->input('user_id', 1);
+        $userId = $request->user()->id;
 
         $tasks = Task::where('user_id', $userId)
             ->whereNotIn('status', ['Selesai'])

@@ -9,9 +9,11 @@ use Illuminate\Http\Request;
 class TaskApiController extends Controller
 {
     // Mengambil semua data tugas
-    public function index()
+    public function index(Request $request)
     {
-        $tasks = Task::all();
+        $userId = $request->user()->id;
+
+        $tasks = Task::where('user_id', $userId)->get();
 
         return response()->json([
             'success' => true,
@@ -23,8 +25,8 @@ class TaskApiController extends Controller
     // Menambahkan tugas baru
     public function store(Request $request)
     {
+        $userId = $request->user()->id;
         $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
             'title' => 'required|string|max:255',
             'course_name' => 'required|string|max:100',
             'deadline' => 'required|date',
@@ -38,7 +40,7 @@ class TaskApiController extends Controller
         $validated['remaining_minutes'] = $validated['estimated_minutes'];
         $validated['status'] = 'Belum Terjadwal';
         $task = new Task($validated);
-        $task->user_id = $validated['user_id'];
+        $task->user_id = $userId;
         $task->save();
 
         return response()->json([
@@ -52,7 +54,8 @@ class TaskApiController extends Controller
     // Mengubah data tugas
     public function update(Request $request, $id)
     {
-        $task = Task::find($id);
+        $userId = $request->user()->id;
+        $task = Task::where('user_id', $userId)->find($id);
 
         if (!$task) {
             return response()->json([
@@ -84,9 +87,10 @@ class TaskApiController extends Controller
     }
 
     // Menghapus data tugas
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        $task = Task::find($id);
+        $userId = $request->user()->id;
+        $task = Task::where('user_id', $userId)->find($id);
 
         if (!$task) {
             return response()->json([

@@ -13,9 +13,12 @@ class FocusSessionApiController extends Controller
     // Mengambil daftar Focus Sessions
     public function index(Request $request)
     {
-        $userId = $request->query('user_id', 1);
+        $userId = $request->user()->id;
 
-        $sessions = FocusSession::with(['task', 'scheduleBlock'])
+        $sessions = FocusSession::with([
+            'task' => fn ($query) => $query->where('user_id', $userId),
+            'scheduleBlock' => fn ($query) => $query->where('user_id', $userId),
+        ])
             ->where('user_id', $userId)
             ->orderByDesc('started_at')
             ->get();
@@ -30,30 +33,28 @@ class FocusSessionApiController extends Controller
     // Memulai Focus Session
     public function store(Request $request)
     {
+        $userId = $request->user()->id;
         $validated = $request->validate([
-            'user_id' => 'required|exists:users,id',
-            'task_id' => 'required|exists:tasks,id',
-            'schedule_block_id' => 'required|exists:schedule_blocks,id',
+            'task_id' => 'required|integer',
+            'schedule_block_id' => 'required|integer',
             'method' => 'required|in:Micro,Klasik,Akademik,JamEfektif,DeskTime,DeepWork',
         ]);
 
-        $task = Task::findOrFail($validated['task_id']);
+        $task = Task::where('user_id', $userId)->find($validated['task_id']);
 
-        if ($task->user_id != $validated['user_id']) {
+        if (!$task) {
             return response()->json([
                 'success' => false,
                 'message' => 'Task bukan milik pengguna tersebut'
             ], 422);
         }
 
-        $block = ScheduleBlock::findOrFail(
-            $validated['schedule_block_id']
-        );
+        $validBlock = ScheduleBlock::where('user_id', $userId)
+            ->where('task_id', $task->id)
+            ->whereKey($validated['schedule_block_id'])
+            ->exists();
 
-        if (
-            $block->user_id != $validated['user_id'] ||
-            $block->task_id != $validated['task_id']
-        ) {
+        if (!$validBlock) {
             return response()->json([
                 'success' => false,
                 'message' => 'Schedule Block tidak sesuai'
@@ -61,7 +62,7 @@ class FocusSessionApiController extends Controller
         }
 
         $session = FocusSession::create([
-            'user_id' => $validated['user_id'],
+            'user_id' => $userId,
             'task_id' => $validated['task_id'],
             'schedule_block_id' => $validated['schedule_block_id'],
             'started_at' => now(),
@@ -80,7 +81,7 @@ class FocusSessionApiController extends Controller
     // Mengakhiri Focus Session
     public function finish(Request $request, $id)
     {
-        $userId = $request->input('user_id', 1);
+        $userId = $request->user()->id;
 
         $session = FocusSession::where('user_id', $userId)
             ->findOrFail($id);
