@@ -1,6 +1,8 @@
 <aside class="florist-sidebar">
     <div class="sidebar-store-header">
-        <div class="store-avatar"></div>
+        <div class="store-avatar">
+            <img src="{{ asset('images/Florea-Logo') }}" alt="Profil Admin">
+        </div>
         <div class="store-info">
             <h2 class="store-name">Florea</h2>
             <p class="store-perf">Performa: <strong>100/100</strong></p>
