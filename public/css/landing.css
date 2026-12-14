@@ -1,9 +1,11 @@
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
 }
 
+/* Font utama, warna teks, sama layout kolom biar hero & fitur ngisi tinggi layar */
 body {
     font-family: 'Open Sauce Sans', sans-serif;
     color: #193f75;
@@ -13,6 +15,7 @@ body {
     flex-direction: column;
 }
 
+/* Tombol masuk & daftar */
 .btn-masuk,
 .btn-daftar {
     display: inline-flex;
@@ -50,7 +53,7 @@ body {
     color: #193f75;
 }
 
-/* Hero (Gradasi Biru Lembut) */
+/* Banner hero atas dengan gradasi biru lembut */
 .hero {
     min-height: 438px;
     display: flex;
@@ -61,6 +64,7 @@ body {
     background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
 }
 
+/* Kolom teks hero di kiri */
 .hero-content {
     width: 45%;
     z-index: 1;
@@ -113,6 +117,7 @@ body {
     font-size: 21px;
 }
 
+/* Kolom ilustrasi hero di kanan */
 .hero-image {
     width: 55%;
     display: flex;
@@ -128,7 +133,7 @@ body {
     display: block;
 }
 
-/* Features */
+/* Bagian fitur unggulan di bawah hero */
 .features {
     flex: 1;
     display: flex;
@@ -149,6 +154,7 @@ body {
     padding: 0 20px 28px;
 }
 
+/* Kasih garis pemisah vertikal di antara item fitur, kecuali yg paling kanan */
 .feature-item:not(:last-child) {
     border-right: 1.5px solid #c5cbd3;
 }
@@ -167,7 +173,7 @@ body {
     color: #193f75;
 }
 
-/* Responsive */
+/* Penyesuaian tampilan buat layar tablet & HP */
 @media (max-width: 992px) {
     .nav-menu {
         gap: 28px;
@@ -191,6 +197,7 @@ body {
         width: 140px;
     }
 
+    /* Balikin .nav-menu ke alur normal biar turun ke baris bawah di HP */
     .nav-menu {
         order: 3;
         width: 100%;
@@ -209,6 +216,7 @@ body {
         padding: 8px 14px;
     }
 
+    /* Susun hero secara vertikal & ratain ke tengah di layar kecil */
     .hero {
         flex-direction: column;
         padding: 35px 20px;
@@ -240,6 +248,7 @@ body {
         max-width: 380px;
     }
 
+    /* Ubah fitur jadi tumpukan ke bawah & pindah garis pemisah dari kanan ke bawah */
     .features {
         flex-direction: column;
         align-items: center;
@@ -258,3 +267,7 @@ body {
         padding-bottom: 18px;
     }
 }
+
+```
+
+*(Selector reset di paling atas kuubah dari `-` jadi `*` biar aturan reset-nya jalan ke semua elemen).*
