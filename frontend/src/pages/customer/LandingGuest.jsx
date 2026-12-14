@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import GuestNavbar from '../../components/GuestNavbar';
 import CustomerFooter from '../../components/CustomerFooter';
 import '../../styles/customer-landing.css';
+import { apiRequest, resolveImageUrl } from '../../services/api';
 
 const FEATURES = [
   {
@@ -94,6 +95,28 @@ const HOW_IT_WORKS = [
   },
 ];
 
+const BADGE_MAP = {
+  new: { badge: 'NEW', badgeClass: 'new' },
+  pre_loved: { badge: 'PRE-LOVED', badgeClass: 'preloved' },
+  limited: { badge: 'LIMITED', badgeClass: 'limited' },
+};
+
+// Bentuk produk dari GET /home (publik) -> bentuk kartu guest
+function toPopularCard(p, idx) {
+  const inStock = (p.variants || []).filter((v) => v.stock > 0).map((v) => v.size);
+  const badgeInfo = BADGE_MAP[p.badge] || { badge: null, badgeClass: '' };
+  return {
+    id: p.id,
+    name: p.name,
+    price: p.base_price,
+    sizes: inStock.length ? `Sizes: ${inStock.join(' · ')}` : 'Out of stock',
+    image: resolveImageUrl(p.primary_image?.image_path),
+    mediaVariant: idx % 2 === 1 ? 'variant-neutral' : '',
+    ...badgeInfo,
+  };
+}
+
+// Cadangan bila API belum tersedia
 const POPULAR_TEES = [
   {
     id: 1,
@@ -190,6 +213,20 @@ function RerunDartMark() {
 export default function LandingGuest() {
   const navigate = useNavigate();
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [popularTees, setPopularTees] = useState(POPULAR_TEES);
+
+  // Foto dan data kartu "Popular right now" diambil dari API publik GET /home.
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest('/home').then((r) => {
+      if (cancelled || !r.ok) return;
+      const list = (r.data?.featured_products || []).slice(0, 4).map(toPopularCard);
+      if (list.length) setPopularTees(list);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <div className="cust-page" id="home">
@@ -360,7 +397,7 @@ export default function LandingGuest() {
           </div>
 
           <div className="popular-grid">
-            {POPULAR_TEES.map((tee) => (
+            {popularTees.map((tee) => (
               <div
                 key={tee.id}
                 className="guest-prod-card"
@@ -388,6 +425,16 @@ export default function LandingGuest() {
                   </button>
 
                   <TshirtSilhouette size={86} />
+                  {tee.image && (
+                    <img
+                      src={tee.image}
+                      alt={tee.name}
+                      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none';
+                      }}
+                    />
+                  )}
                 </div>
 
                 <div className="guest-prod-name">{tee.name}</div>
