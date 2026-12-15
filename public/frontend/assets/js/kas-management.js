@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     const page = document.body;
     const isKasPage = page.classList.contains('bendahara-page');
     const isKategoriPage = page.classList.contains('kategori-page');

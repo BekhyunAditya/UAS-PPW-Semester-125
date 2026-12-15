@@ -562,11 +562,9 @@ class DanusController extends Controller
         $metodePembayaran = strtoupper($validated['metode_pembayaran']);
         $buktiFile = $request->file('bukti_pembayaran') ?? $request->file('bukti_bayar');
 
-        if ($metodePembayaran === 'QRIS') {
-            if (! $buktiFile) {
-                return $this->errorResponse('Bukti pembayaran wajib diunggah untuk metode QRIS.', 422, [
-                    'bukti_pembayaran' => ['File bukti pembayaran wajib diunggah untuk QRIS.'],
-                ]);
+        if ($metodePembayaran === 'QRIS' && $buktiFile !== null) {
+            if (! $buktiFile instanceof UploadedFile) {
+                return $this->errorResponse('Bukti pembayaran harus berupa satu file.', 422);
             }
 
             $imgError = $this->validateImageUpload($buktiFile, 'bukti_pembayaran');
@@ -589,6 +587,9 @@ class DanusController extends Controller
         $storedBuktiPath = null;
         if ($metodePembayaran === 'QRIS' && $buktiFile) {
             $storedBuktiPath = Storage::disk('local')->putFile('bukti-danus', $buktiFile);
+            if (! $storedBuktiPath) {
+                return $this->errorResponse('Bukti pembayaran gagal disimpan.', 500);
+            }
         }
 
         try {
@@ -691,6 +692,56 @@ class DanusController extends Controller
             'Pesanan danus berhasil dibuat.',
             201
         );
+    }
+
+    public function uploadBuktiPesanan(Request $request, string $kode): JsonResponse
+    {
+        $file = $request->file('bukti_pembayaran');
+        if (! $file instanceof UploadedFile) {
+            return $this->errorResponse('Unggah satu file bukti pembayaran.', 422, [
+                'bukti_pembayaran' => ['File bukti pembayaran wajib diunggah.'],
+            ]);
+        }
+
+        $error = $this->validateImageUpload($file, 'bukti_pembayaran');
+        if ($error) {
+            return $error;
+        }
+
+        $disk = Storage::disk('local');
+        $path = null;
+        $previous = null;
+        try {
+            $result = DB::transaction(function () use ($kode, $file, $disk, &$path, &$previous) {
+                $pesanan = PesananDanus::where('kode_pesanan', strtoupper(trim($kode)))->lockForUpdate()->first();
+                if (! $pesanan) {
+                    return $this->errorResponse('Kode pesanan tidak ditemukan.', 404);
+                }
+                if ($pesanan->metode_pembayaran !== 'QRIS' || $pesanan->status_pembayaran !== 'MENUNGGU') {
+                    return $this->errorResponse('Hanya pesanan QRIS yang menunggu pembayaran dapat menerima bukti.', 409);
+                }
+
+                $previous = $pesanan->bukti_pembayaran;
+                $path = $disk->putFile('bukti-danus', $file);
+                if (! $path) {
+                    return $this->errorResponse('Bukti pembayaran gagal disimpan.', 500);
+                }
+                $pesanan->update(['bukti_pembayaran' => $path]);
+
+                return $this->successResponse($this->formatPesanan($pesanan, false), 'Bukti pembayaran berhasil diunggah.');
+            });
+        } catch (\Throwable $e) {
+            if ($path) {
+                $disk->delete($path);
+            }
+            throw $e;
+        }
+
+        if ($path && $previous && $previous !== $path) {
+            $disk->delete($previous);
+        }
+
+        return $result;
     }
 
     public function buktiPesanan(Request $request, int $id): StreamedResponse|JsonResponse

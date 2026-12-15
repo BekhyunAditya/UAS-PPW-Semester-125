@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     const body = document.body;
     const isProdukPage = body.classList.contains('produk-page');
     const isOrdersPage = body.classList.contains('orders-page');

@@ -8,6 +8,7 @@ use App\Models\KategoriKas;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class KasController extends Controller
 {
@@ -250,6 +251,66 @@ class KasController extends Controller
             KategoriKas::orderBy('id_kategori')->get(),
             'Daftar kategori kas berhasil diambil.'
         );
-        
+    }
+
+    public function storeKategori(Request $request): JsonResponse
+    {
+        $auth = $this->authorizeRole($request, ['BENDAHARA', 'ADMIN']);
+        if ($auth instanceof JsonResponse) {
+            return $auth;
+        }
+
+        $validated = $request->validate([
+            'nama_kategori' => ['required', 'string', 'max:80', 'unique:kategori_kas,nama_kategori'],
+            'jenis' => ['nullable', 'in:MASUK,KELUAR'],
+        ]);
+
+        return $this->successResponse(KategoriKas::create($validated), 'Kategori kas berhasil ditambahkan.', 201);
+    }
+
+    public function updateKategori(Request $request, int $id): JsonResponse
+    {
+        $auth = $this->authorizeRole($request, ['BENDAHARA', 'ADMIN']);
+        if ($auth instanceof JsonResponse) {
+            return $auth;
+        }
+
+        $kategori = KategoriKas::find($id);
+        if (! $kategori) {
+            return $this->errorResponse('Kategori kas tidak ditemukan.', 404);
+        }
+
+        $validated = $request->validate([
+            'nama_kategori' => ['sometimes', 'required', 'string', 'max:80', Rule::unique('kategori_kas')->ignore($kategori)],
+            'jenis' => ['sometimes', 'nullable', 'in:MASUK,KELUAR'],
+        ]);
+
+        if (isset($validated['jenis']) && $kategori->kas()->where('jenis', '!=', $validated['jenis'])->exists()) {
+            return $this->errorResponse('Jenis kategori tidak sesuai dengan transaksi yang sudah tercatat.', 409);
+        }
+
+        $kategori->update($validated);
+
+        return $this->successResponse($kategori, 'Kategori kas berhasil diperbarui.');
+    }
+
+    public function destroyKategori(Request $request, int $id): JsonResponse
+    {
+        $auth = $this->authorizeRole($request, ['BENDAHARA', 'ADMIN']);
+        if ($auth instanceof JsonResponse) {
+            return $auth;
+        }
+
+        $kategori = KategoriKas::find($id);
+        if (! $kategori) {
+            return $this->errorResponse('Kategori kas tidak ditemukan.', 404);
+        }
+        if ($kategori->kas()->exists()) {
+            return $this->errorResponse('Kategori masih digunakan oleh transaksi kas.', 409);
+        }
+
+        $kategori->delete();
+
+        return $this->successResponse(null, 'Kategori kas berhasil dihapus.');
     }
 }
