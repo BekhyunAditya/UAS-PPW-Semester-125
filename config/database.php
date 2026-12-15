@@ -1,11 +1,10 @@
 <?php
-
 class Database
 {
-    private const HOST = 'localhost';
-    private const NAME = 'santapin';
-    private const USER = 'root';
-    private const PASS = '';
+    private const HOST = 'sql105.infinityfree.com';
+    private const NAME = 'if0_43692644_santapin';
+    private const USER = 'if0_43692644';
+    private const PASS = 'vjzRzYy2CevU';
 
     private static ?PDO $pdo = null;
 

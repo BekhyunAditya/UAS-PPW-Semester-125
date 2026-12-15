@@ -1,5 +1,3 @@
-CREATE DATABASE santapin;
-USE santapin;
 
 CREATE TABLE users (
     user_id VARCHAR(10) PRIMARY KEY,
