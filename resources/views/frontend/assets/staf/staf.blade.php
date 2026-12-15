@@ -54,12 +54,12 @@ class="staf-page"
                     <div class="staf-panel staf-calendar-panel">
                         <h3>Kalender Rapat</h3>
                         <div class="staf-calendar-head">
-                            <button class="staf-calendar-nav" type="button" aria-label="Bulan sebelumnya">‹</button>
-                            <strong>Juli 2026</strong>
-                            <button class="staf-calendar-nav" type="button" aria-label="Bulan berikutnya">›</button>
+                            <button class="staf-calendar-nav" type="button" id="staf-calendar-prev" aria-label="Bulan sebelumnya">‹</button>
+                            <strong id="staf-calendar-title">Memuat...</strong>
+                            <button class="staf-calendar-nav" type="button" id="staf-calendar-next" aria-label="Bulan berikutnya">›</button>
                         </div>
 
-                        <div class="staf-calendar">
+                        <div class="staf-calendar" id="staf-calendar">
                             <span class="day-name">Sen</span>
                             <span class="day-name">Sel</span>
                             <span class="day-name">Rab</span>
@@ -80,35 +80,21 @@ class="staf-page"
                     <div class="staf-panel">
                         <h3>Berikut Kegiatan Hari Ini</h3>
 
-                        <div class="staf-event">
-                            <div class="staf-event-icon"></div>
-                            <div>
-                                <strong>Rapat Evaluasi Program Kerja</strong>
-                                <small>15 Jul 2026 · 14.00</small>
-                            </div>
-                        </div>
-
-                        <div class="staf-event">
-                            <div class="staf-event-icon"></div>
-                            <div>
-                                <strong>Kegiatan Bakti Sosial</strong>
-                                <small>5 Jul 2026</small>
+                        <div id="staf-today-events">
+                            <div class="staf-event">
+                                <div class="staf-event-icon"></div>
+                                <div>
+                                    <strong>Memuat kegiatan...</strong>
+                                </div>
                             </div>
                         </div>
 
                         <h4 class="staf-announcement-title">3 Pengumuman Terbaru</h4>
 
-                        <div class="staf-announcement">
-                            <span>Pembukaan Open Recruitment Kabinet BEMP 2026</span>
-                            <span>15 Jun 2026</span>
-                        </div>
-                        <div class="staf-announcement">
-                            <span>Jadwal Rapat Pengurus Periode 2026</span>
-                            <span>10 Jun 2026</span>
-                        </div>
-                        <div class="staf-announcement">
-                            <span>Pengumuman Kegiatan Bakti Sosial BEMP</span>
-                            <span>5 Jun 2026</span>
+                        <div id="staf-announcement-widget">
+                            <div class="staf-announcement">
+                                <span>Memuat pengumuman...</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -118,7 +104,7 @@ class="staf-page"
 
                     <div class="staf-summary-card">
                         <p>Rapat Mendatang</p>
-                        <h2>2</h2>
+                        <h2 id="staf-card-meetings">–</h2>
                         <a href="/dashboard/staf/jadwal">Lihat Detail →</a>
                     </div>
 
@@ -130,7 +116,7 @@ class="staf-page"
 
                     <div class="staf-summary-card">
                         <p>Total Anggota</p>
-                        <h2>36</h2>
+                        <h2 id="staf-card-members">–</h2>
                         <a href="/dashboard/staf/anggota">Lihat Detail →</a>
                     </div>
 
@@ -148,4 +134,9 @@ class="staf-page"
     </div>
 
     <!-- FOOTER -->
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/pengumuman-management.js" defer></script>
+<script src="/frontend/assets/js/staf-dashboard.js" defer></script>
 @endsection

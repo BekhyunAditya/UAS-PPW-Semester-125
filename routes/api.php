@@ -29,6 +29,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])
         ->middleware(EnsureUserIsActive::class);
 
+    Route::patch('/me', [AuthController::class, 'updateProfile'])
+        ->middleware(EnsureUserIsActive::class);
+
     Route::patch('/ganti-password', [AuthController::class, 'changePassword'])
         ->middleware(EnsureUserIsActive::class);
 
@@ -97,6 +100,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureUserIsActive::class)
         ->post('/absensi', [AbsensiController::class, 'storeSelf'])
         ->middleware('throttle:10,1');
+
     Route::middleware(EnsureUserIsActive::class)
         ->prefix('pengumuman')
         ->group(function () {

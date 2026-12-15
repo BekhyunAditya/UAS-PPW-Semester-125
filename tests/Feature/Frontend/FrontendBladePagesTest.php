@@ -171,3 +171,51 @@ it('does not render dashboard sidebar groups for a guest', function () {
         ->assertOk()
         ->assertDontSee('class="staf-sidebar-title"', false);
 });
+
+it('renders the dedicated period and account form pages', function () {
+    $this->get('/dashboard/admin/open-recruitment/form')
+        ->assertOk()
+        ->assertSee('id="periode-form"', false);
+
+    $this->get('/dashboard/admin/open-recruitment/form?id=1')
+        ->assertOk()
+        ->assertSee('id="periode-form"', false);
+
+    $this->get('/dashboard/admin/akun/form')
+        ->assertOk()
+        ->assertSee('id="akun-form"', false);
+
+    $this->get('/dashboard/admin/akun/form?id=1')
+        ->assertOk()
+        ->assertSee('id="akun-form"', false);
+});
+
+it('renders the public announcement detail page and rejects non-numeric ids', function () {
+    $this->get('/pengumuman/1')
+        ->assertOk()
+        ->assertSee('id="announcement-detail-body"', false);
+
+    $this->get('/pengumuman/abc')->assertNotFound();
+});
+
+it('renders the profile management, staff profile, staff members, and secretary member form pages', function () {
+    $this->get('/dashboard/admin/profil-bemp')
+        ->assertOk()
+        ->assertSee('id="profil-bemp-form"', false);
+
+    $this->get('/dashboard/staf/profil')
+        ->assertOk()
+        ->assertSee('id="profil-form"', false);
+
+    $this->get('/dashboard/staf/anggota')
+        ->assertOk()
+        ->assertSee('id="member-list"', false);
+
+    $this->get('/dashboard/sekretaris/anggota/form')
+        ->assertOk()
+        ->assertSee('id="anggota-form"', false);
+
+    $this->get('/tentang')
+        ->assertOk()
+        ->assertSee('id="tentang-deskripsi"', false);
+});

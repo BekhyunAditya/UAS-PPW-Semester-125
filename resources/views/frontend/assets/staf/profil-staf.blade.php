@@ -27,20 +27,43 @@ class="staf-page"
 <section class="staf-page-heading"><h1>Profil Saya</h1><p>Beranda › Dashboard › Profil Saya</p></section>
 <section class="staf-page-content">
 
-<div class="staf-profile-toolbar"><a class="staf-primary-btn" href="#">Edit Profil</a></div>
+<p id="profil-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-profile-grid">
     <div class="staf-profile-card">
         <div class="staf-profile-avatar"></div>
-        <strong>Naufal Hakim</strong>
-        <span>Staf BEMP</span>
+        <strong id="profil-card-name">Memuat...</strong>
+        <span id="profil-card-jabatan">-</span>
     </div>
     <div class="staf-profile-form">
-        <form>
-            <div class="staf-form-group"><label for="nama">Nama</label><input class="staf-form-control" id="nama" type="text" value="Naufal Hakim"></div>
-            <div class="staf-form-group"><label for="nim">NIM</label><input class="staf-form-control" id="nim" type="text" value="1313624045" readonly></div>
-            <div class="staf-form-group"><label for="email">Email / WhatsApp</label><input class="staf-form-control" id="email" type="text" value="naufal@mhs.unj.ac.id"></div>
-            <div class="staf-profile-actions"><a class="staf-outline-btn" href="#">Ubah Password</a></div>
-            <p class="staf-note">Informasi profil dapat diperbarui melalui fitur Edit Profil setelah dihubungkan dengan sistem.</p>
+        <form id="profil-form">
+            <div class="staf-form-group">
+                <label for="profil-nama">Nama</label>
+                <input class="staf-form-control" id="profil-nama" name="name" type="text" maxlength="255" placeholder="Masukkan nama lengkap" required>
+                <p class="staf-note profil-field-error" data-error-for="name" hidden></p>
+            </div>
+            <div class="staf-form-group"><label for="profil-nim">NIM</label><input class="staf-form-control" id="profil-nim" type="text" readonly></div>
+            <div class="staf-form-group">
+                <label for="profil-email">Email</label>
+                <input class="staf-form-control" id="profil-email" name="email" type="email" maxlength="255" placeholder="Masukkan email" required>
+                <p class="staf-note profil-field-error" data-error-for="email" hidden></p>
+            </div>
+            <div class="staf-form-group">
+                <label for="profil-wa">No. WhatsApp</label>
+                <input class="staf-form-control" id="profil-wa" name="no_whatsapp" type="text" maxlength="20" placeholder="Masukkan nomor WhatsApp">
+                <p class="staf-note profil-field-error" data-error-for="no_whatsapp" hidden></p>
+            </div>
+            <div class="staf-form-group">
+                <label for="profil-angkatan">Angkatan</label>
+                <input class="staf-form-control" id="profil-angkatan" name="angkatan" type="number" min="1990" max="2100" placeholder="Contoh: 2024">
+                <p class="staf-note profil-field-error" data-error-for="angkatan" hidden></p>
+            </div>
+            <div class="staf-form-group"><label for="profil-jabatan">Jabatan</label><input class="staf-form-control" id="profil-jabatan" type="text" readonly></div>
+            <div class="staf-form-group"><label for="profil-divisi">Divisi</label><input class="staf-form-control" id="profil-divisi" type="text" readonly></div>
+            <div class="staf-profile-actions">
+                <a class="staf-outline-btn" href="{{ route('password.change') }}">Ubah Password</a>
+                <button class="staf-primary-btn" type="submit" id="profil-submit">Simpan Profil</button>
+            </div>
+            <p class="staf-note">NIM, jabatan, dan divisi diatur oleh admin/sekretaris. Hubungi pengurus bila perlu perubahan.</p>
         </form>
     </div>
 </div>
@@ -48,4 +71,8 @@ class="staf-page"
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/profil-staf.js" defer></script>
 @endsection

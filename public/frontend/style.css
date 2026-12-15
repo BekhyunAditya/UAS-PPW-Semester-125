@@ -1275,6 +1275,11 @@ button {
 }
 
 
+/* DETAIL PENGUMUMAN */
+
+
+/* GAMBAR DETAIL */
+
 .announcement-detail-image {
     display: block;
     width: 100%;
@@ -1284,6 +1289,9 @@ button {
     margin-bottom: 18px;
 }
 
+
+/* ISI DETAIL */
+
 .announcement-detail-body {
     white-space: pre-wrap;
     font-size: 13px;
@@ -1291,6 +1299,7 @@ button {
     color: var(--text);
     margin-bottom: 20px;
 }
+
 
 /* RESPONSIVE TABLET */
 
