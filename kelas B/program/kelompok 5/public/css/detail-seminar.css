@@ -1,0 +1,217 @@
+/* ========== RESET & UMUM ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Open Sauce Sans', sans-serif;
+  color: #193f75;
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+/* ========== MAIN WRAPPER ========== */
+.main-wrapper {
+  position: relative;
+  padding: 28px 0 64px;
+  min-height: calc(100vh - 80px);
+}
+
+.bg-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== BREADCRUMB ========== */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: #3b5982;
+}
+
+.breadcrumb a {
+  text-decoration: none;
+  color: #3b5982;
+  font-weight: 500;
+}
+
+.breadcrumb a:hover {
+  color: #193f75;
+  text-decoration: underline;
+}
+
+.breadcrumb a.current {
+  color: #193f75;
+  font-weight: 700;
+}
+
+.breadcrumb span {
+  color: #64748b;
+}
+
+/* ========== CONTENT GRID ========== */
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.85fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Banner */
+.banner-box {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: #dcebfa;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(25, 63, 117, 0.08);
+}
+
+.banner-img {
+  width: 100%;
+  height: 310px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Seminar Info */
+.seminar-heading h1 {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #193f75;
+  margin-bottom: 8px;
+}
+
+.organizer {
+  font-size: 15px;
+  font-weight: 600;
+  color: #3b5982;
+  margin-bottom: 24px;
+}
+
+.about-section {
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  padding: 22px 24px;
+}
+
+.about-section h2 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #193f75;
+  margin-bottom: 10px;
+}
+
+.about-section p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #193f75;
+}
+
+/* Right Column */
+.info-card {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 22px;
+  padding: 28px 26px;
+  box-shadow: 0 10px 30px rgba(25, 63, 117, 0.1);
+}
+
+.info-card h2 {
+  font-size: 21px;
+  font-weight: 700;
+  color: #193f75;
+  margin-bottom: 18px;
+}
+
+.info-list {
+  margin-bottom: 24px;
+}
+
+.info-item {
+  padding: 12px 0;
+  border-bottom: 1px solid #cbd5e1;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #3b5982;
+  margin-bottom: 4px;
+}
+
+.info-value {
+  display: block;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #193f75;
+}
+
+.btn-daftar-sekarang {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+  background-color: #ffc333;
+  color: #193f75;
+  text-decoration: none;
+  font-size: 15.5px;
+  font-weight: 700;
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.btn-daftar-sekarang:hover {
+  background-color: #dcae37;
+}
+
+.btn-daftar-sekarang.disabled {
+  background-color: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 960px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .banner-img {
+    height: 240px;
+  }
+}
+
+@media (max-width: 680px) {
+  .info-card {
+    padding: 24px 20px;
+  }
+}

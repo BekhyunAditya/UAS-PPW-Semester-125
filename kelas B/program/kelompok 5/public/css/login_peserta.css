@@ -1,0 +1,454 @@
+```css
+/* Reset dasar biar margin & padding bawaan browser gak bikin layout geser */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Font utama, gradasi background horizontal halus, sama layout kolom buat ngepasin konten */
+body {
+  font-family: 'Open Sauce Sans', sans-serif;
+  background: linear-gradient(90deg, #e7f0fb 0%, #f4f8fd 55%, #edf3fa 100%);
+  color: #193f75;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Tombol masuk & daftar */
+.auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.btn-masuk,
+.btn-daftar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 24px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  transition: 0.3s ease;
+  white-space: nowrap;
+}
+
+.btn-masuk {
+  color: #193f75;
+  border: 2px solid #193f75;
+  background-color: transparent;
+}
+
+.btn-masuk:hover {
+  background-color: #193f75;
+  color: #ffffff;
+}
+
+.btn-daftar {
+  background-color: #ffc333;
+  color: #193f75;
+  border: 2px solid #ffc333;
+}
+
+.btn-daftar:hover {
+  background-color: #dcae37;
+  border-color: #dcae37;
+  color: #193f75;
+}
+
+/* Area konten utama diposisiin di tengah layar */
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 0 48px;
+}
+
+/* Layout 2 kolom: info & ilustrasi di kiri, kartu login di kanan */
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 48px;
+  align-items: center;
+}
+
+/* Bagian info di sisi kiri */
+.informasi h1 {
+  font-family: 'Bevan', serif;
+  font-size: 38px;
+  font-weight: 400;
+  color: #173b6c;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.informasi h2 {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #173b6c;
+  margin-bottom: 12px;
+}
+
+.garis {
+  width: 140px;
+  height: 4px;
+  background-color: #ffc83d;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.informasi p {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #173b6c;
+  margin-bottom: 22px;
+}
+
+.illustration-box img {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  display: block;
+}
+
+/* Kartu form login di sisi kanan */
+.login {
+  width: 100%;
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 28px 30px;
+  box-shadow: 0 8px 30px rgba(23, 59, 108, 0.1);
+}
+
+.login h1 {
+  text-align: center;
+  color: #173b6c;
+  font-size: 27px;
+  font-weight: 400;
+  font-family: 'Bevan', serif;
+  margin-bottom: 4px;
+}
+
+.subjudul-login {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #4a5d7a;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+/* Pesan notifikasi sukses / error */
+.alert-success {
+  color: #166534;
+  background: #dcfce7;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.alert-error {
+  color: #b91c1c;
+  background: #fee2e2;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Toggle pilihan jenis akun (peserta / panitia) */
+.pilihan-akun {
+  display: flex;
+  width: 100%;
+  height: 46px;
+  border: 1.5px solid #7d92b0;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.opsi-akun {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #173b6c;
+  font-size: 14px;
+  font-weight: 700;
+  background-color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.opsi-akun input {
+  display: none;
+}
+
+/* Warna kuning aktif pas salah satu opsi akun dipilih */
+.opsi-akun.aktif {
+  background-color: #ffc83d;
+}
+
+.opsi-akun:first-child {
+  border-right: 1.5px solid #7d92b0;
+}
+
+.opsi-akun:first-child img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.opsi-akun:last-child img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* Kotak input (icon di kiri + field teks) */
+.input-box {
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #7d92b0;
+  border-radius: 10px;
+  padding: 0 14px;
+  margin-bottom: 12px;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Nyalain border & ring tipis pas input di dalam kotak lagi fokus diketik */
+.input-box:focus-within {
+  border-color: #173b6c;
+  box-shadow: 0 0 0 3px rgba(23, 59, 108, 0.1);
+}
+
+.input-box img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.input-box input {
+  width: 100%;
+  font-family: 'Open Sauce Sans', sans-serif;
+  font-size: 14px;
+  color: #173b6c;
+  border: none;
+  outline: none;
+  background: transparent;
+}
+
+.input-box input::placeholder {
+  color: #6b7280;
+}
+
+.lupa-password {
+  color: #2563a6;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+  text-decoration: none;
+  display: block;
+  margin-top: 2px;
+}
+
+.lupa-password:hover {
+  text-decoration: underline;
+}
+
+.tombol-masuk {
+  width: 100%;
+  height: 45px;
+  color: #ffffff;
+  background-color: #173b6c;
+  border-radius: 8px;
+  border: none;
+  font-family: 'Open Sauce Sans', sans-serif;
+  font-size: 15px;
+  margin-top: 14px;
+  cursor: pointer;
+  font-weight: 700;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  transition: background-color 0.25s ease;
+}
+
+.tombol-masuk:hover {
+  background-color: #102849;
+}
+
+.tombol-masuk img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* Pemisah garis kiri-kanan buat tulisan "atau" */
+.atau {
+  color: #52647a;
+  width: 100%;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.atau span {
+  flex: 1;
+  background-color: #7d92b0;
+  height: 1px;
+}
+
+.daftar-akun {
+  width: 100%;
+  height: 44px;
+  background-color: #ffffff;
+  font-size: 14.5px;
+  border-radius: 8px;
+  border: 1.5px solid #52647a;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #173b6c;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.daftar-akun:hover {
+  background-color: #f4f8fd;
+}
+
+.daftar-akun img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.kembali {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.kembali a {
+  text-decoration: none;
+  font-size: 13.5px;
+  color: #173b6c;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kembali a:hover {
+  text-decoration: underline;
+}
+
+.kembali img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+/* Penyesuaian tampilan buat layar tablet & HP */
+@media (max-width: 900px) {
+  .nav-menu {
+    gap: 28px;
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .informasi {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .illustration-box img {
+    max-width: 240px;
+  }
+
+  .login {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    min-height: auto;
+    display: block;
+  }
+
+  .navbar {
+    height: auto;
+    padding: 15px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .logo img {
+    width: 140px;
+  }
+
+  .nav-menu {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 20px;
+    margin: 0;
+  }
+
+  .nav-menu a {
+    font-size: 15px;
+  }
+
+  .btn-masuk,
+  .btn-daftar {
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+
+  .login {
+    padding: 24px 20px;
+  }
+}
+
+```
+
+*(Selector reset di paling atas kuubah dari `-` jadi `*` biar aturan reset-nya jalan ke semua elemen).*

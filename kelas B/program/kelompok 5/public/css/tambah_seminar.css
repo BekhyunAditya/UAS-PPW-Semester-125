@@ -1,0 +1,182 @@
+/* Form tambah / edit seminar */
+/* Sidebar, topbar, sama profil udah diurus dashboard_panitia.css yg diload duluan */
+
+:root {
+  /* Variabel warna utama biar gampang diganti kalo mau tweak tema */
+  --navy: #193f70;
+  --blue: #2869a6;
+  --pale-blue: #deebfa;
+  --border: #dce1e6;
+  --muted: #a7b0bb;
+}
+
+/* Kotak utama form seminar (layout 2 kolom di layar lebar) */
+.seminar-form {
+  padding: 24px 40px 20px;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 4px 20px rgba(23, 56, 109, 0.05);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 30px;
+  row-gap: 14px;
+}
+
+/* Pembungkus tiap label + input */
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Bikin field melar penuh nyebrangin 2 kolom (misal deskripsi) */
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* Gaya dasar input teks & textarea */
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 62px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 15px;
+  outline: none;
+  color: var(--navy);
+  background: #fff;
+  font: inherit;
+  font-size: 18px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.field input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Kunci tinggi textarea & matiin resize biar layout form gak berantakan */
+.field textarea {
+  height: 90px;
+  min-height: 90px;
+  resize: none;
+}
+
+/* Efek hover pas kursor lewat input */
+.field input:hover,
+.field textarea:hover {
+  border-color: #aebfd1;
+}
+
+/* Efek glow biru tipis pas input lagi aktif diketik */
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(40, 105, 166, 0.12);
+}
+
+/* Baris tombol batal & simpan di bagian bawah form */
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 0;
+}
+
+/* Gaya dasar tombol */
+.button {
+  min-height: 43px;
+  padding: 9px 27px;
+  border: 0;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/* Sedikit ngangkat pas di-hover biar kerasa responsif */
+.button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(25, 63, 112, 0.15);
+}
+
+/* Balik ke posisi normal pas lagi ditekan */
+.button:active {
+  transform: translateY(0);
+}
+
+/* Outline jelas pas navigasi pake keyboard (Tab) */
+.button:focus-visible {
+  outline: 3px solid #8db9e5;
+  outline-offset: 3px;
+}
+
+/* Tombol batal (biru muda) */
+.button-cancel {
+  color: var(--blue);
+  background: #deebfa;
+}
+
+.button-cancel:hover {
+  background: #cbdff5;
+}
+
+/* Tombol utama / simpan (biru solid) */
+.button-primary {
+  color: #fff;
+  background: var(--blue);
+}
+
+.button-primary:hover {
+  background: #20588e;
+}
+
+/* Penyesuaian tampilan buat layar HP (lebar 760px ke bawah) */
+@media (max-width: 760px) {
+  .seminar-form {
+    grid-template-columns: 1fr;
+    padding: 22px 18px 18px;
+    border-radius: 22px;
+    row-gap: 14px;
+  }
+
+  .field label {
+    font-size: 15px;
+  }
+
+  .field input,
+  .field textarea {
+    min-height: 52px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  .field textarea {
+    height: 90px;
+    min-height: 90px;
+  }
+
+  .form-actions {
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .button {
+    padding: 9px 15px;
+    font-size: 13px;
+  }
+}

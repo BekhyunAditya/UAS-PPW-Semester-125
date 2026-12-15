@@ -1,0 +1,307 @@
+/* ========== RESET & UMUM ========== */
+/* Mengatur ulang margin, padding, dan ukuran elemen agar konsisten */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Mengatur tampilan dasar seluruh halaman */
+body {
+  font-family: 'Open Sauce Sans', sans-serif;
+  background: linear-gradient(180deg, #eef4fc 0%, #f7faff 55%, #ffffff 100%);
+  color: #193f75;
+  min-height: 100vh;
+}
+
+/* Memberi jarak pada area utama halaman */
+.main-wrapper {
+  padding: 36px 0 60px;
+}
+
+/* Mengatur lebar konten dan posisi agar berada di tengah halaman */
+.container {
+  max-width: 1120px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Mengatur jenis font, ukuran, warna, dan jarak judul halaman */
+h1 {
+  font-family: 'Bevan', serif;
+  font-size: 34px;
+  font-weight: 400;
+  color: #193f75;
+  margin-bottom: 20px;
+}
+
+/* Menyusun kolom pencarian dan filter kategori dalam satu baris */
+.pencarian {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+/* Mengatur tampilan kotak pencarian */
+.input-box {
+  flex: 1;
+  border: 1.5px solid #9cb0c9;
+  border-radius: 10px;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Memberi efek ketika kolom pencarian sedang digunakan */
+.input-box:focus-within {
+  border-color: #193f75;
+  box-shadow: 0 0 0 3px rgba(25, 63, 117, 0.1);
+}
+
+/* Mengatur tampilan teks yang diketik pada kolom pencarian */
+.input-box input {
+  width: 100%;
+  padding: 13px 16px;
+  font-family: 'Open Sauce Sans', sans-serif;
+  font-size: 15.5px;
+  color: #193f75;
+  outline: none;
+  border: none;
+  background: transparent;
+}
+
+/* Mengatur warna teks petunjuk sebelum pengguna mengetik */
+.input-box input::placeholder {
+  color: #6b7280;
+}
+
+/* Menentukan lebar bagian filter kategori */
+.filter-kategori {
+  width: 240px;
+  flex-shrink: 0;
+}
+
+/* Mengatur tampilan dropdown untuk memilih kategori seminar */
+.filter-kategori select {
+  width: 100%;
+  font-family: 'Open Sauce Sans', sans-serif;
+  font-size: 15.5px;
+  border-radius: 10px;
+  color: #193f75;
+  font-weight: 700;
+  padding: 13px 42px 13px 16px;
+  background-color: #ffffff;
+  border: 1.5px solid #9cb0c9;
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("../assets/panah-bawah.jpeg");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+/* Mengubah warna border saat dropdown dipilih */
+.filter-kategori select:focus {
+  border-color: #193f75;
+}
+
+/* Menyusun seluruh kartu seminar secara vertikal dengan jarak antar kartu */
+.daftar-seminar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Mengatur tampilan umum setiap kartu seminar */
+.seminar-card,
+.seminar-satu,
+.seminar-dua {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 16px 22px;
+  border-radius: 16px;
+  width: 100%;
+  box-shadow: 0 4px 16px rgba(25, 63, 117, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Memberi efek kartu sedikit terangkat saat kursor diarahkan ke kartu */
+.seminar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(25, 63, 117, 0.1);
+}
+
+/* Menentukan ukuran area gambar seminar */
+.gambar-seminar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+/* Mengatur ukuran gambar agar memenuhi area dan tidak berubah proporsinya */
+.gambar-seminar img {
+  display: block;
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Membuat bagian informasi seminar menggunakan sisa ruang kartu */
+.informasi-seminar {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Mengatur tampilan judul pada setiap seminar */
+.informasi-seminar h2 {
+  font-size: 21px;
+  color: #193f75;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 12px;
+}
+
+/* Jadwal seminar */
+/* Menyusun informasi tanggal, waktu, dan lokasi seminar */
+.jadwal-seminar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-bottom: 10px;
+}
+
+/* Mengatur posisi teks dan ikon tanggal, waktu, serta lokasi */
+.tanggal-seminar,
+.waktu-seminar,
+.lokasi-seminar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #193f75;
+}
+
+/* Menyamakan ukuran ikon pada informasi jadwal seminar */
+.tanggal-seminar img,
+.waktu-seminar img,
+.lokasi-seminar img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+/* Status dan tombol detail */
+/* Mengatur posisi status seminar dan tombol detail di sisi kanan kartu */
+.aksi-seminar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+  flex-shrink: 0;
+}
+
+/* Mengatur tampilan label status seminar */
+.status-seminar {
+  background-color: #ffc333;
+  border-radius: 999px;
+  padding: 6px 16px;
+  color: #193f75;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Mengatur tampilan tombol untuk membuka detail seminar */
+.tombol-detail {
+  background-color: #2866a8;
+  border-radius: 10px;
+  padding: 9px 18px;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.25s ease;
+}
+
+/* Mengubah warna tombol ketika kursor diarahkan ke tombol */
+.tombol-detail:hover {
+  background-color: #193f75;
+}
+
+/* Mengatur ukuran ikon di dalam tombol detail */
+.tombol-detail img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Mengatur tampilan pesan ketika tidak ada seminar yang ditampilkan */
+.empty-state {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 32px;
+  text-align: center;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #4a5d7a;
+}
+
+/* ========== RESPONSIVE ========== */
+/* Menyesuaikan tampilan kartu seminar untuk layar dengan lebar maksimal 900px */
+@media (max-width: 900px) {
+  .seminar-card,
+  .seminar-satu,
+  .seminar-dua {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  /* Membuat gambar memenuhi lebar kartu pada layar lebih kecil */
+  .gambar-seminar {
+    width: 100%;
+  }
+
+  .gambar-seminar img {
+    height: 200px;
+  }
+
+  /* Menempatkan status dan tombol detail secara berdampingan */
+  .aksi-seminar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+/* Menyesuaikan pencarian, filter, dan judul untuk layar HP */
+@media (max-width: 640px) {
+  .pencarian {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-kategori {
+    width: 100%;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+}
