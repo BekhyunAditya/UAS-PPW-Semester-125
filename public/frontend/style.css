@@ -4693,6 +4693,7 @@ body.danusan {
     width: 100%; overflow-x: auto; border: 1px solid #dce8e7;
     border-radius: 9px; background: #fff;
 }
+.staf-table-wrap.period-table-wrap { margin-bottom: 32px; }
 .staf-table { width: 100%; min-width: 620px; border-collapse: collapse; }
 .staf-table th {
     padding: 8px 10px; background: #e2f1f0; color: #28615e;

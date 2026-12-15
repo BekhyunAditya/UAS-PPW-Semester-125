@@ -30,6 +30,17 @@ class="staf-page"
     <h2>Open Recruitment</h2>
 </div>
 <p id="applicant-message" class="account-message" role="status" aria-live="polite" hidden></p>
+<div class="staf-section-heading">
+    <h2>Periode Open Recruitment</h2>
+    <a class="staf-primary-btn" href="{{ route('dashboard.admin.recruitment-form') }}">+ Buat Periode</a>
+</div>
+<div class="staf-table-wrap period-table-wrap">
+<table class="staf-table">
+<thead><tr><th>Periode</th><th>Tanggal Buka</th><th>Tanggal Tutup</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="period-list" data-form-url="{{ route('dashboard.admin.recruitment-form') }}"><tr><td colspan="5">Memuat periode...</td></tr></tbody></table></div>
+<div class="staf-section-heading">
+    <h2>Ringkasan Pendaftar</h2>
+</div>
 <div class="staf-summary-grid">
     <div class="staf-summary-card"><p>Total Pendaftar</p><h2 id="applicant-summary-total">0</h2></div>
     <div class="staf-summary-card"><p>Lolos Berkas</p><h2 id="applicant-summary-seleksi">0</h2></div>
@@ -45,6 +56,18 @@ class="staf-page"
             <option value="WAWANCARA">Wawancara</option>
             <option value="LOLOS">Lolos</option>
             <option value="DITOLAK">Ditolak</option>
+        </select>
+    </label>
+    <label class="account-filter">
+        <span>Filter periode</span>
+        <select id="applicant-period-filter">
+            <option value="">Semua periode</option>
+        </select>
+    </label>
+    <label class="account-filter">
+        <span>Filter divisi</span>
+        <select id="applicant-division-filter">
+            <option value="">Semua divisi</option>
         </select>
     </label>
     <input class="staf-search" id="applicant-search" type="search" placeholder="Cari nama atau NIM..." aria-label="Cari pendaftar">
@@ -70,6 +93,7 @@ class="staf-page"
             <dt>Alasan</dt><dd data-field="alasan"></dd>
             <dt>CV</dt><dd data-field="berkas_cv"></dd>
             <dt>KRS</dt><dd data-field="berkas_krs"></dd>
+            <dt>Akun Staf</dt><dd data-field="akun"></dd>
         </dl>
         <label>Status
             <select name="status" required>
@@ -88,6 +112,9 @@ class="staf-page"
         <label>Catatan seleksi
             <textarea name="catatan_seleksi" rows="3" maxlength="2000"></textarea>
         </label>
+        <div id="applicant-account-action" hidden>
+            <button class="staf-primary-btn" type="button" id="create-staff-account-button">Buat Akun Staf</button>
+        </div>
         <div class="account-form-actions">
             <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
             <button class="staf-primary-btn" type="submit">Simpan perubahan</button>

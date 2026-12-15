@@ -19,6 +19,7 @@ class PeriodeOprecResource extends JsonResource
             'nama_periode' => $this->nama_periode,
             'tanggal_buka' => $this->tanggal_buka->toIso8601String(),
             'tanggal_tutup' => $this->tanggal_tutup->toIso8601String(),
+            'status' => $this->status,
             'persyaratan' => $this->persyaratan,
         ];
     }

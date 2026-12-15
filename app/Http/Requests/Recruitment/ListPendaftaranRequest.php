@@ -31,6 +31,12 @@ class ListPendaftaranRequest extends FormRequest
                 'integer',
                 Rule::exists('periode_oprec', 'id_periode'),
             ],
+            'id_divisi' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                Rule::exists('divisi', 'id_divisi'),
+            ],
             'q' => [
                 'sometimes',
                 'nullable',

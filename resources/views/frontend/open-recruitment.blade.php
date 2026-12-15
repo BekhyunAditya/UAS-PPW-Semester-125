@@ -79,7 +79,7 @@
                 <div class="recruitment-info-card">
                     <h2>Persyaratan Umum</h2>
 
-                    <ul class="recruitment-requirements">
+                    <ul class="recruitment-requirements" id="recruitmentRequirements">
                         <li>
                             <span class="requirement-check">✓</span>
                             Mahasiswa aktif Program Studi Ilmu Komputer
@@ -139,7 +139,7 @@
                     </p>
                 </div>
 
-                <div class="recruitment-division-grid">
+                <div class="recruitment-division-grid" id="recruitmentDivisionGrid">
 
                     <div class="recruitment-division-card">
                         <h3>Humas</h3>

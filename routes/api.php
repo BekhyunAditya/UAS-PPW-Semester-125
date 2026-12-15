@@ -52,7 +52,21 @@ Route::middleware('auth:sanctum')->group(function () {
         ->prefix('pendaftar')
         ->group(function () {
             Route::get('/', [ApplicantController::class, 'index']);
+            Route::get('/{id}', [ApplicantController::class, 'show'])->whereNumber('id');
             Route::patch('/{id}', [ApplicantController::class, 'update'])->whereNumber('id');
+            Route::post('/{id}/akun', [ApplicantController::class, 'storeAccount'])->whereNumber('id');
+            Route::get('/{id}/berkas/{type}', [ApplicantController::class, 'downloadBerkas'])
+                ->whereNumber('id')
+                ->whereIn('type', ['cv', 'krs']);
+        });
+
+    Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
+        ->prefix('admin/periode-oprec')
+        ->group(function () {
+            Route::get('/', [PeriodeOprecController::class, 'adminIndex']);
+            Route::post('/', [PeriodeOprecController::class, 'store']);
+            Route::get('/{id}', [PeriodeOprecController::class, 'show'])->whereNumber('id');
+            Route::patch('/{id}', [PeriodeOprecController::class, 'update'])->whereNumber('id');
         });
 
     Route::middleware(EnsureUserIsActive::class)

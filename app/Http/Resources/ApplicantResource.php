@@ -17,6 +17,7 @@ class ApplicantResource extends JsonResource
         return [
             'id_pendaftaran' => $this->id_pendaftaran,
             'id_periode' => $this->id_periode,
+            'id_user' => $this->id_user,
             'nama' => $this->nama,
             'nim' => $this->nim,
             'email' => $this->email,

@@ -45,6 +45,7 @@ $dashboardPages = [
     'dashboard.admin.accounts' => ['/dashboard/admin/akun', 'frontend.assets.admin.kelola-akun'],
     'dashboard.admin.account-form' => ['/dashboard/admin/akun/form', 'frontend.assets.admin.form-akun'],
     'dashboard.admin.recruitment' => ['/dashboard/admin/open-recruitment', 'frontend.assets.admin.kelola-oprec'],
+    'dashboard.admin.recruitment-form' => ['/dashboard/admin/open-recruitment/form', 'frontend.assets.admin.form-periode-oprec'],
     'dashboard.admin.profile' => ['/dashboard/admin/profil-bemp', 'frontend.assets.admin.kelola-profil-bemp'],
     'dashboard.admin.programs' => ['/dashboard/admin/program-kerja', 'frontend.assets.admin.kelola-program-kerja'],
     'dashboard.admin.program-form' => ['/dashboard/admin/program-kerja/form', 'frontend.assets.admin.form-program-kerja'],

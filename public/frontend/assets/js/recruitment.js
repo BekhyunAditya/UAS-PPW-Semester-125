@@ -27,6 +27,60 @@
         element.replaceChildren(dot, document.createTextNode(text));
     }
 
+    function renderRequirements(period) {
+        const list = document.getElementById('recruitmentRequirements');
+
+        if (!list) {
+            return;
+        }
+
+        const lines = (period.persyaratan || '')
+            .split(/\r?\n/)
+            .map((line) => line.trim())
+            .filter(Boolean);
+
+        if (lines.length === 0) {
+            return;
+        }
+
+        list.replaceChildren(...lines.map((line) => {
+            const item = document.createElement('li');
+            const check = document.createElement('span');
+            check.className = 'requirement-check';
+            check.textContent = '✓';
+            item.append(check, document.createTextNode(` ${line}`));
+
+            return item;
+        }));
+    }
+
+    function renderDivisions(divisions) {
+        const grid = document.getElementById('recruitmentDivisionGrid');
+
+        if (!grid || !Array.isArray(divisions) || divisions.length === 0) {
+            return;
+        }
+
+        grid.replaceChildren(...divisions.map((division) => {
+            const card = document.createElement('div');
+            card.className = 'recruitment-division-card';
+
+            const title = document.createElement('h3');
+            title.textContent = division.nama_divisi;
+
+            const description = document.createElement('p');
+            description.textContent = division.deskripsi || '';
+
+            const link = document.createElement('a');
+            link.href = '/open-recruitment/formulir';
+            link.textContent = 'Lihat Detail →';
+
+            card.append(title, description, link);
+
+            return card;
+        }));
+    }
+
     async function initializeRecruitmentLanding() {
         const status = document.getElementById('recruitmentStatus');
         const periodLabel = document.getElementById('recruitmentPeriod');
@@ -43,8 +97,13 @@
         });
 
         try {
-            const result = await getJson('/api/periode-oprec');
+            const [result, divisionResult] = await Promise.all([
+                getJson('/api/periode-oprec'),
+                getJson('/api/divisi').catch(() => ({ data: [] })),
+            ]);
             const periods = result.data;
+
+            renderDivisions(divisionResult.data);
 
             if (!Array.isArray(periods) || periods.length === 0) {
                 setLandingStatus(status, 'Pendaftaran Ditutup');
@@ -63,6 +122,7 @@
             const [period] = periods;
             setLandingStatus(status, 'Pendaftaran Dibuka');
             periodLabel.textContent = `${formatDate(period.tanggal_buka)} – ${formatDate(period.tanggal_tutup)}`;
+            renderRequirements(period);
             applyButton.removeAttribute('aria-disabled');
             applyButton.removeAttribute('tabindex');
         } catch (error) {
