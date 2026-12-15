@@ -11,14 +11,10 @@
 </head>
 <body>
 <?php
-/**
- * View: Halaman Registrasi.
- * Tidak ada navigasi utama karena pengguna belum masuk.
- */
+
 ?>
 <div class="auth auth--register">
 
-    <!-- Panel ilustrasi (hanya tampil di desktop) -->
     <aside class="auth__panel">
         <a class="logo" href="<?= url('/') ?>">SantapIn</a>
         <div class="illus illus--foto illus--register">
@@ -30,13 +26,11 @@
     <main class="auth__main">
         <div class="auth__inner">
 
-            <!-- Baris atas (hanya handphone): tombol kembali + judul pil -->
             <div class="topbar">
                 <a class="topbar__back" href="<?= url('/') ?>" aria-label="Kembali">&#8592;</a>
                 <h1 class="topbar__title">Daftar akun</h1>
             </div>
 
-            <!-- Judul besar (hanya desktop) -->
             <h1 class="auth__title only-desktop">Daftar akun</h1>
 
             <p class="auth__lead">Buat akun mahasiswa untuk mulai memesan.</p>
@@ -63,7 +57,6 @@
                     <?php if (isset($errors['email'])): ?><p class="field__error"><?= e($errors['email']) ?></p><?php endif; ?>
                 </div>
 
-                <!-- Di desktop kedua kolom sandi berdampingan -->
                 <div class="field-row">
                     <div class="field">
                         <label for="password">Kata sandi</label>
