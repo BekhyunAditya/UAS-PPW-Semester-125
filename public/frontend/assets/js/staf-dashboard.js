@@ -15,6 +15,7 @@
     const todayEvents = document.getElementById('staf-today-events');
     const meetingsCard = document.getElementById('staf-card-meetings');
     const membersCard = document.getElementById('staf-card-members');
+    const saldoCard = document.getElementById('staf-card-saldo');
 
     function jakartaParts(value) {
         const date = value instanceof Date ? value : new Date(value);
@@ -234,4 +235,13 @@
             membersCard.textContent = String(active.length);
         })
         .catch(() => {});
+
+    if (saldoCard) {
+        window.WebBempAuth.apiRequest('/api/kas', { method: 'GET' })
+            .then((result) => {
+                const saldo = result.data?.ringkasan?.saldo ?? 0;
+                saldoCard.textContent = 'Rp ' + Number(saldo).toLocaleString('id-ID');
+            })
+            .catch(() => {});
+    }
 })();

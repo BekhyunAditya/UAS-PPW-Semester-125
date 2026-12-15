@@ -110,7 +110,7 @@ class="staf-page"
 
                     <div class="staf-summary-card">
                         <p>Saldo Kas</p>
-                        <h2>26.000.000</h2>
+                        <h2 id="staf-card-saldo">–</h2>
                         <a href="/dashboard/staf/laporan-keuangan">Lihat Detail →</a>
                     </div>
 
