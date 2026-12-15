@@ -47,7 +47,7 @@ class="staf-page"
         </div>
         <div class="staf-form-group">
             <label for="rapat-tanggal">Tanggal</label>
-            <input class="staf-form-control" type="date" id="rapat-tanggal" name="tanggal" required>
+            <input class="staf-form-control" type="date" id="rapat-tanggal" name="tanggal" min="{{ now()->toDateString() }}" required>
             <p class="staf-note rapat-field-error" data-error-for="mulai" hidden></p>
         </div>
         <div class="staf-form-group">

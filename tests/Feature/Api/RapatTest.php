@@ -165,6 +165,22 @@ it('validates required fields when creating a meeting', function () {
         ->assertJsonValidationErrors(['agenda', 'lokasi', 'mulai', 'selesai']);
 });
 
+it('rejects a meeting dated in the past when creating one', function () {
+    $user = User::factory()->create(['role' => 'SEKRETARIS', 'status' => 'AKTIF']);
+    $pastStart = now()->subDay()->setTime(9, 0);
+
+    $this->actingAs($user, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/rapat', validRapatPayload([
+            'mulai' => $pastStart->toDateTimeString(),
+            'selesai' => $pastStart->copy()->addHours(2)->toDateTimeString(),
+        ]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['mulai']);
+
+    $this->assertDatabaseMissing('rapat', ['agenda' => 'Rapat Pleno']);
+});
+
 it('rejects a meeting whose end time is not after the start time', function (string $selesai) {
     $user = User::factory()->create(['role' => 'SEKRETARIS', 'status' => 'AKTIF']);
 
