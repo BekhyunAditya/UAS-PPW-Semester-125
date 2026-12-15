@@ -198,6 +198,13 @@
         const periodFormUrl = periodList?.dataset.formUrl || '';
         const accountAction = document.getElementById('applicant-account-action');
         const createAccountButton = document.getElementById('create-staff-account-button');
+        const staffSuccessDialog = document.getElementById('staff-account-success-dialog');
+        const staffSuccessText = document.getElementById('staff-account-success-text');
+        const staffSuccessClose = document.getElementById('staff-account-success-close');
+
+        staffSuccessClose?.addEventListener('click', () => {
+            staffSuccessDialog?.close();
+        });
 
         function showListMessage(text, isError) {
             showMessage(message, text, isError);
@@ -506,7 +513,10 @@
                     });
 
                     detailDialog.close();
-                    showListMessage(`Akun staf ${currentApplicant.nim} berhasil dibuat. Password awal seragam wajib diganti saat login pertama.`, false);
+                    if (staffSuccessText) {
+                        staffSuccessText.textContent = `Akun staf ${currentApplicant.nim} berhasil dibuat. Password awal seragam wajib diganti saat login pertama.`;
+                    }
+                    staffSuccessDialog?.showModal();
                     await loadApplicants();
                 } catch (error) {
                     showListMessage(error.message, true);

@@ -120,6 +120,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
         ->patch('/profil-bemp', [ProfilBempController::class, 'update']);
+
     Route::middleware(['role:SEKRETARIS,ADMIN', EnsureUserIsActive::class])
         ->prefix('struktur')
         ->group(function () {

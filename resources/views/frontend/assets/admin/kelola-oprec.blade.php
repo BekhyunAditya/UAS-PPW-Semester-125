@@ -121,6 +121,16 @@ class="staf-page"
         </div>
     </form>
 </dialog>
+
+<dialog id="staff-account-success-dialog" class="account-dialog">
+    <div class="account-form">
+        <h2>Akun Staf Berhasil Dibuat</h2>
+        <p id="staff-account-success-text"></p>
+        <div class="account-form-actions">
+            <button class="staf-primary-btn" type="button" id="staff-account-success-close">Mengerti</button>
+        </div>
+    </div>
+</dialog>
 @endsection
 
 @section('scripts')
