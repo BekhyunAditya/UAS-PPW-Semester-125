@@ -1,14 +1,5 @@
 <?php
-/**
- * KeranjangModel: isi keranjang pengguna.
- *
- * SEMENTARA disimpan di SESSION PHP: keranjang dimulai KOSONG dan terisi
- * saat pengguna menekan "Tambah" di Detail Menu. Setelah Checkout, keranjang
- * dikosongkan lagi. Pada tahap database, isi method diganti dengan tabel
- * keranjang milik mahasiswa yang login; Controller dan View tidak perlu diubah.
- *
- * Bentuk data di session: $_SESSION['keranjang'] = [menu_id (mis. 'M001') => jumlah]
- */
+
 class KeranjangModel
 {
     private const MAKS_JUMLAH = 20;
@@ -23,7 +14,6 @@ class KeranjangModel
         }
     }
 
-    /** Menambah menu ke keranjang. Jumlah digabung bila menu sudah ada. */
     public static function tambah(string $idMenu, int $jumlah): bool
     {
         self::mulai();
@@ -37,28 +27,26 @@ class KeranjangModel
         return true;
     }
 
-    /** Menghapus satu menu dari keranjang. */
+  
     public static function hapus(string $idMenu): void
     {
         self::mulai();
         unset($_SESSION['keranjang'][$idMenu]);
     }
 
-    /** Mengosongkan keranjang (setelah Checkout). */
     public static function kosongkan(): void
     {
         self::mulai();
         $_SESSION['keranjang'] = [];
     }
 
-    /** Daftar id menu yang ada di keranjang. */
     public static function idMenu(): array
     {
         self::mulai();
         return array_map('strval', array_keys($_SESSION['keranjang']));
     }
 
-    /** Daftar item: tiap item berisi 'menu' (data menu) dan 'jumlah'. */
+    
     public static function isi(): array
     {
         self::mulai();
@@ -72,7 +60,7 @@ class KeranjangModel
         return $hasil;
     }
 
-    /** Total jumlah item (untuk lencana pada tombol Keranjang). */
+    
     public static function jumlahItem(): int
     {
         $total = 0;
@@ -82,7 +70,7 @@ class KeranjangModel
         return $total;
     }
 
-    /** Total harga seluruh item. */
+   
     public static function totalHarga(): int
     {
         $total = 0;
