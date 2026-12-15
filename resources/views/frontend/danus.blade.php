@@ -46,8 +46,8 @@ class="danusan"
                 <span class="danus-information-icon">📅</span>
                 <div>
                     <h4>Pengambilan</h4>
-                    <p>Jumat, 28 Nov 2026</p>
-                    <small>12.00 – 14.00 WIB</small>
+                    <p id="pickupDate">Memuat jadwal...</p>
+                    <small id="pickupHours"></small>
                 </div>
             </div>
 
@@ -55,7 +55,7 @@ class="danusan"
                 <span class="danus-information-icon">📍</span>
                 <div>
                     <h4>Lokasi</h4>
-                    <p>Lobi Gedung Dewi Sartika, UNJ</p>
+                    <p id="pickupLocation">Memuat lokasi...</p>
                 </div>
             </div>
 
@@ -351,114 +351,5 @@ class="danusan"
 @endsection
 
 @section('scripts')
-<!-- JAVASCRIPT -->
-    <script>
-        const formatRupiah = angka =>
-            "Rp" + angka.toLocaleString("id-ID");
-
-        let cart = JSON.parse(localStorage.getItem("bempDanusCart")) || [];
-        let selectedCategory = "all";
-
-        const productCards = document.querySelectorAll(".danus-card-new");
-        const filterButtons = document.querySelectorAll(".danus-filter-btn");
-        const searchInput = document.getElementById("searchProduct");
-        const cartCount = document.getElementById("cartCount");
-        const cartTotal = document.getElementById("cartTotal");
-        const checkoutButton = document.getElementById("checkoutButton");
-        const emptyMessage = document.getElementById("emptyMessage");
-
-        function filterProducts() {
-            const keyword = searchInput.value.toLowerCase();
-            let visibleCount = 0;
-
-            productCards.forEach(card => {
-                const matchCategory =
-                    selectedCategory === "all" ||
-                    card.dataset.category === selectedCategory;
-
-                const matchSearch =
-                    card.dataset.name.includes(keyword);
-
-                const visible = matchCategory && matchSearch;
-
-                card.hidden = !visible;
-
-                if (visible) visibleCount++;
-            });
-
-            emptyMessage.hidden = visibleCount !== 0;
-        }
-
-        filterButtons.forEach(button => {
-            button.addEventListener("click", () => {
-                filterButtons.forEach(btn => btn.classList.remove("active"));
-                button.classList.add("active");
-
-                selectedCategory = button.dataset.category;
-                filterProducts();
-            });
-        });
-
-        searchInput.addEventListener("input", filterProducts);
-
-        function saveCart() {
-            localStorage.setItem("bempDanusCart", JSON.stringify(cart));
-        }
-
-        function updateCart() {
-            const totalItems = cart.reduce(
-                (total, item) => total + item.quantity, 0
-            );
-
-            const totalPrice = cart.reduce(
-                (total, item) => total + item.price * item.quantity, 0
-            );
-
-            cartCount.textContent = totalItems + " produk di keranjang";
-            cartTotal.textContent = formatRupiah(totalPrice);
-
-            saveCart();
-        }
-
-        document.querySelectorAll(".btn-add-new:not(:disabled)")
-            .forEach(button => {
-                button.addEventListener("click", () => {
-                    const name = button.dataset.name;
-                    const price = Number(button.dataset.price);
-                    const stock = button.dataset.stock
-                        ? Number(button.dataset.stock)
-                        : Infinity;
-
-                    const existing = cart.find(item => item.name === name);
-
-                    if (existing) {
-                        if (existing.quantity >= stock) {
-                            alert("Jumlah pesanan sudah mencapai batas stok.");
-                            return;
-                        }
-
-                        existing.quantity++;
-                    } else {
-                        cart.push({
-                            name,
-                            price,
-                            quantity: 1
-                        });
-                    }
-
-                    updateCart();
-                });
-            });
-
-        checkoutButton.addEventListener("click", () => {
-            if (cart.length === 0) {
-                alert("Keranjang masih kosong. Silakan pilih produk terlebih dahulu.");
-                return;
-            }
-
-            window.location.href = "/danus/checkout";
-        });
-
-        updateCart();
-    </script>
+<script src="/frontend/assets/js/danus-public.js" defer></script>
 @endsection

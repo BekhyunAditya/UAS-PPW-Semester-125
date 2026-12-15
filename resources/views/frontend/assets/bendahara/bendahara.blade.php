@@ -86,72 +86,7 @@ class="bendahara-page staf-page"
                         </thead>
 
                         <tbody id="transactionBody">
-
-                            <tr data-type="Pemasukan">
-                                <td>15 Jun 2026</td>
-                                <td>Open Recruitment</td>
-                                <td>Pemasukan</td>
-                                <td>Rp 450.000</td>
-                                <td>
-                                    <button class="action-btn"
-                                        onclick="editTransaksi(this)">Edit</button>
-                                    <button class="action-btn delete"
-                                        onclick="hapusTransaksi(this)">Hapus</button>
-                                </td>
-                            </tr>
-
-                            <tr data-type="Pemasukan">
-                                <td>10 Jun 2026</td>
-                                <td>Rapat</td>
-                                <td>Pemasukan</td>
-                                <td>Rp 1.200.000</td>
-                                <td>
-                                    <button class="action-btn"
-                                        onclick="editTransaksi(this)">Edit</button>
-                                    <button class="action-btn delete"
-                                        onclick="hapusTransaksi(this)">Hapus</button>
-                                </td>
-                            </tr>
-
-                            <tr data-type="Pengeluaran">
-                                <td>5 Jun 2026</td>
-                                <td>Kegiatan</td>
-                                <td>Pengeluaran</td>
-                                <td>Rp 275.000</td>
-                                <td>
-                                    <button class="action-btn"
-                                        onclick="editTransaksi(this)">Edit</button>
-                                    <button class="action-btn delete"
-                                        onclick="hapusTransaksi(this)">Hapus</button>
-                                </td>
-                            </tr>
-
-                            <tr data-type="Pemasukan">
-                                <td>1 Jun 2026</td>
-                                <td>Akademik</td>
-                                <td>Pemasukan</td>
-                                <td>Rp 800.000</td>
-                                <td>
-                                    <button class="action-btn"
-                                        onclick="editTransaksi(this)">Edit</button>
-                                    <button class="action-btn delete"
-                                        onclick="hapusTransaksi(this)">Hapus</button>
-                                </td>
-                            </tr>
-
-                            <tr data-type="Pengeluaran">
-                                <td>28 Mei 2026</td>
-                                <td>Sosial</td>
-                                <td>Pengeluaran</td>
-                                <td>Rp 150.000</td>
-                                <td>
-                                    <button class="action-btn"
-                                        onclick="editTransaksi(this)">Edit</button>
-                                    <button class="action-btn delete"
-                                        onclick="hapusTransaksi(this)">Hapus</button>
-                                </td>
-                            </tr>
-
+                            <tr><td colspan="5">Memuat...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -161,118 +96,49 @@ class="bendahara-page staf-page"
 
     </div>
 
-    <!-- FOOTER -->
-    <!-- JAVASCRIPT -->
-    <script>
-        let filterAktif = "Semua";
+    <dialog id="transaksiModal" class="order-modal" aria-labelledby="transaksiModalTitle"
+        style="width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box;">
+        <div class="order-modal-content" style="max-width: 480px; max-height: 100%; overflow-y: auto;">
+            <button type="button" class="order-modal-close" aria-label="Tutup">&times;</button>
+            <h2 id="transaksiModalTitle">Tambah Transaksi</h2>
+            <p class="modal-subtitle">Lengkapi rincian pemasukan atau pengeluaran kas.</p>
 
-        function filterTransaksi(jenis, tombol) {
-            filterAktif = jenis;
+            <form id="transaksiForm" novalidate>
+                <div class="admin-form-grid">
+                    <div class="staf-form-group">
+                        <label for="transaksiTanggal">Tanggal</label>
+                        <input class="staf-form-control" id="transaksiTanggal" name="tanggal" type="date" required autofocus>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="transaksiJenis">Jenis</label>
+                        <select class="staf-form-control" id="transaksiJenis" name="jenis" required>
+                            <option value="MASUK">Pemasukan</option>
+                            <option value="KELUAR">Pengeluaran</option>
+                        </select>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="transaksiKategori">Kategori</label>
+                        <select class="staf-form-control" id="transaksiKategori" name="id_kategori" required>
+                            <option value="">Pilih kategori</option>
+                        </select>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="transaksiKeterangan">Keterangan</label>
+                        <input class="staf-form-control" id="transaksiKeterangan" name="keterangan" required maxlength="255">
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="transaksiJumlah">Jumlah (tanpa titik atau Rp)</label>
+                        <input class="staf-form-control" id="transaksiJumlah" name="jumlah" type="number" min="1" step="1" required>
+                    </div>
+                </div>
+                <p id="transaksiError" role="alert" style="color: #b42318;" hidden></p>
+                <div class="admin-form-actions">
+                    <button type="button" class="staf-outline-btn" id="transaksiBatal">Batal</button>
+                    <button type="submit" class="staf-primary-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                btn.classList.remove("active");
-            });
-
-            tombol.classList.add("active");
-            tampilkanTransaksi();
-        }
-
-        function tampilkanTransaksi() {
-            const rows = document.querySelectorAll("#transactionBody tr");
-            const keyword = document.getElementById("searchTransaction")
-                .value.toLowerCase();
-
-            rows.forEach(row => {
-                const cocokJenis = filterAktif === "Semua" ||
-                    row.dataset.type === filterAktif;
-
-                const cocokCari = row.innerText.toLowerCase()
-                    .includes(keyword);
-
-                row.style.display = cocokJenis && cocokCari ? "" : "none";
-            });
-        }
-
-        function cariTransaksi() {
-            tampilkanTransaksi();
-        }
-
-        function tambahTransaksi() {
-            const tanggal = prompt("Masukkan tanggal transaksi:");
-            if (!tanggal) return;
-
-            const kategori = prompt("Masukkan kategori:");
-            if (!kategori) return;
-
-            const jenis = prompt("Jenis transaksi (Pemasukan/Pengeluaran):");
-            if (!["Pemasukan", "Pengeluaran"].includes(jenis)) {
-                alert("Jenis transaksi tidak valid.");
-                return;
-            }
-
-            const nominal = prompt("Masukkan nominal angka:");
-            if (!nominal || isNaN(nominal) || Number(nominal) <= 0) {
-                alert("Nominal tidak valid.");
-                return;
-            }
-
-            const row = document.createElement("tr");
-            row.dataset.type = jenis;
-
-            row.innerHTML = `
-                <td>${tanggal}</td>
-                <td>${kategori}</td>
-                <td>${jenis}</td>
-                <td>Rp ${Number(nominal).toLocaleString("id-ID")}</td>
-                <td>
-                    <button class="action-btn" onclick="editTransaksi(this)">Edit</button>
-                    <button class="action-btn delete" onclick="hapusTransaksi(this)">Hapus</button>
-                </td>
-            `;
-
-            document.getElementById("transactionBody").appendChild(row);
-            tampilkanTransaksi();
-        }
-
-        function editTransaksi(button) {
-            const row = button.closest("tr");
-
-            const tanggal = prompt("Edit tanggal:", row.cells[0].innerText);
-            if (tanggal === null) return;
-
-            const kategori = prompt("Edit kategori:", row.cells[1].innerText);
-            if (kategori === null) return;
-
-            const jenis = prompt("Edit jenis:", row.cells[2].innerText);
-            if (!["Pemasukan", "Pengeluaran"].includes(jenis)) {
-                alert("Jenis tidak valid.");
-                return;
-            }
-
-            const nominalLama = row.cells[3].innerText.replace(/[^\d]/g, "");
-            const nominal = prompt("Edit nominal:", nominalLama);
-
-            if (nominal === null) return;
-            if (!nominal || isNaN(nominal) || Number(nominal) <= 0) {
-                alert("Nominal tidak valid.");
-                return;
-            }
-
-            row.cells[0].innerText = tanggal;
-            row.cells[1].innerText = kategori;
-            row.cells[2].innerText = jenis;
-            row.cells[3].innerText =
-                "Rp " + Number(nominal).toLocaleString("id-ID");
-
-            row.dataset.type = jenis;
-            tampilkanTransaksi();
-        }
-
-        function hapusTransaksi(button) {
-            if (confirm("Yakin ingin menghapus transaksi ini?")) {
-                button.closest("tr").remove();
-            }
-        }
-    </script>
-
+    <script src="/frontend/assets/js/kas-management.js" defer></script>
 @endsection

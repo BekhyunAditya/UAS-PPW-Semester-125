@@ -131,3 +131,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{id}', [StrukturController::class, 'destroy'])->whereNumber('id');
         });
 });
+
+require __DIR__.'/api/kas.php';
+require __DIR__.'/api/danus.php';

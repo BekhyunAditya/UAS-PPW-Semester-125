@@ -95,122 +95,7 @@ class="produk-page staf-page"
                         </thead>
 
                         <tbody id="produkTable">
-
-                            <tr data-kategori="Makanan">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/akademik.jpg"
-                                            alt="Pizza"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Pizza</td>
-                                <td data-harga="5000">Rp 5.000</td>
-                                <td data-stok="24">24</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Minuman">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/sosial.jpg"
-                                            alt="Program Sosial"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Program Sosial</td>
-                                <td data-harga="15000">Rp 15.000</td>
-                                <td data-stok="12">12</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Merchandise">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/kreatif.jpg"
-                                            alt="Program Kreatif"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Program Kreatif</td>
-                                <td data-harga="70000">Rp 70.000</td>
-                                <td data-stok="40">40</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Makanan">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/pelatihan.jpg"
-                                            alt="Pelatihan Teknologi"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Pelatihan Teknologi</td>
-                                <td data-harga="12000">Rp 12.000</td>
-                                <td data-stok="8">8</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Merchandise">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/kunjungan.jpg"
-                                            alt="Kunjungan Industri"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Kunjungan Industri</td>
-                                <td data-harga="10000">Rp 10.000</td>
-                                <td data-stok="60">60</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
+                            <tr><td colspan="5">Memuat produk...</td></tr>
                         </tbody>
 
                     </table>
@@ -221,181 +106,57 @@ class="produk-page staf-page"
         </main>
     </div>
 
-    <!-- FOOTER -->
-    <!-- JAVASCRIPT -->
-    <script>
+    <dialog id="produkModal" class="order-modal" aria-labelledby="produkModalTitle"
+        style="width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box;">
+        <div class="order-modal-content" style="max-width: 480px; max-height: 100%; overflow-y: auto;">
+            <button type="button" class="order-modal-close" aria-label="Tutup">&times;</button>
+            <h2 id="produkModalTitle">Tambah Produk</h2>
+            <p class="modal-subtitle">Lengkapi informasi produk untuk katalog Danus.</p>
 
-        let kategoriAktif = "Semua";
+            <form id="produkForm" novalidate>
+                <div class="admin-form-grid">
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkNama">Nama produk</label>
+                        <input class="staf-form-control" id="produkNama" name="nama_produk" required maxlength="120" autofocus>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkKategori">Kategori</label>
+                        <select class="staf-form-control" id="produkKategori" name="kategori" required>
+                            <option value="MAKANAN">Makanan</option>
+                            <option value="MINUMAN">Minuman</option>
+                            <option value="MERCHANDISE">Merchandise</option>
+                        </select>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkSatuan">Satuan</label>
+                        <input class="staf-form-control" id="produkSatuan" name="satuan" value="pcs" maxlength="20">
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkHarga">Harga (Rp)</label>
+                        <input class="staf-form-control" id="produkHarga" name="harga" type="number" min="1" required>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkStok">Stok</label>
+                        <input class="staf-form-control" id="produkStok" name="stok" type="number" min="0" required>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkDeskripsi">Deskripsi (opsional)</label>
+                        <textarea class="staf-form-control admin-textarea" id="produkDeskripsi" name="deskripsi" rows="3"></textarea>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkFoto">Foto (opsional, JPG/PNG, maks. 2 MB)</label>
+                        <input class="staf-form-control" id="produkFoto" name="foto" type="file" accept="image/jpeg,image/png">
+                        <small id="produkFotoHint" hidden>kosongkan jika foto tidak diganti</small>
+                    </div>
+                </div>
+                <p id="produkError" role="alert" style="color: #b42318;" hidden></p>
+                <div class="admin-form-actions">
+                    <button type="button" class="staf-outline-btn" id="produkBatal">Batal</button>
+                    <button type="submit" class="staf-primary-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 
-        function formatRupiah(angka) {
-            return "Rp " + Number(angka).toLocaleString("id-ID");
-        }
-
-        function filterProduk(kategori, tombol) {
-            kategoriAktif = kategori;
-
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                btn.classList.remove("active");
-            });
-
-            tombol.classList.add("active");
-            tampilkanProduk();
-        }
-
-        function cariProduk() {
-            tampilkanProduk();
-        }
-
-        function tampilkanProduk() {
-            let pencarian = document.getElementById("cariProduk")
-                .value.toLowerCase();
-
-            let baris = document.querySelectorAll("#produkTable tr");
-
-            baris.forEach(row => {
-                let nama = row.cells[1].textContent.toLowerCase();
-                let kategori = row.dataset.kategori;
-
-                let cocokKategori =
-                    kategoriAktif === "Semua" ||
-                    kategori === kategoriAktif;
-
-                let cocokPencarian = nama.includes(pencarian);
-
-                row.style.display =
-                    cocokKategori && cocokPencarian ? "" : "none";
-            });
-        }
-
-        function tambahProduk() {
-            let nama = prompt("Masukkan nama produk:");
-
-            if (!nama || !nama.trim()) return;
-
-            let harga = prompt("Masukkan harga produk:");
-
-            if (harga === null || harga.trim() === "") return;
-
-            let stok = prompt("Masukkan jumlah stok:");
-
-            if (stok === null || stok.trim() === "") return;
-
-            let kategori = prompt(
-                "Pilih kategori:\n1. Makanan\n2. Minuman\n3. Merchandise"
-            );
-
-            let daftarKategori = {
-                "1": "Makanan",
-                "2": "Minuman",
-                "3": "Merchandise"
-            };
-
-            kategori = daftarKategori[kategori];
-
-            harga = Number(harga);
-            stok = Number(stok);
-
-            if (!kategori || !Number.isFinite(harga) ||
-                harga <= 0 || !Number.isInteger(stok) || stok < 0) {
-                alert("Data produk tidak valid!");
-                return;
-            }
-
-            let tabel = document.getElementById("produkTable");
-            let baris = tabel.insertRow();
-
-            baris.dataset.kategori = kategori;
-
-            let fotoCell = baris.insertCell();
-            let foto = document.createElement("div");
-            foto.className = "produk-foto";
-            fotoCell.appendChild(foto);
-
-            let namaCell = baris.insertCell();
-            namaCell.textContent = nama.trim();
-
-            let hargaCell = baris.insertCell();
-            hargaCell.dataset.harga = harga;
-            hargaCell.textContent = formatRupiah(harga);
-
-            let stokCell = baris.insertCell();
-            stokCell.dataset.stok = stok;
-            stokCell.textContent = stok;
-
-            let aksiCell = baris.insertCell();
-
-            let editBtn = document.createElement("button");
-            editBtn.className = "produk-edit-btn";
-            editBtn.textContent = "Edit";
-            editBtn.onclick = function () {
-                editProduk(this);
-            };
-
-            let hapusBtn = document.createElement("button");
-            hapusBtn.className = "produk-delete-btn";
-            hapusBtn.textContent = "Hapus";
-            hapusBtn.onclick = function () {
-                hapusProduk(this);
-            };
-
-            aksiCell.append(editBtn, hapusBtn);
-
-            tampilkanProduk();
-            alert("Produk berhasil ditambahkan!");
-        }
-
-        function editProduk(button) {
-            let row = button.closest("tr");
-
-            let nama = prompt(
-                "Ubah nama produk:",
-                row.cells[1].textContent
-            );
-
-            if (nama === null || !nama.trim()) return;
-
-            let harga = prompt(
-                "Ubah harga produk:",
-                row.cells[2].dataset.harga
-            );
-
-            if (harga === null || harga.trim() === "") return;
-
-            let stok = prompt(
-                "Ubah jumlah stok:",
-                row.cells[3].dataset.stok
-            );
-
-            if (stok === null || stok.trim() === "") return;
-
-            let hargaAngka = Number(harga);
-            let stokAngka = Number(stok);
-
-            if (!Number.isFinite(hargaAngka) || hargaAngka <= 0 ||
-                !Number.isInteger(stokAngka) || stokAngka < 0) {
-                alert("Harga atau stok tidak valid!");
-                return;
-            }
-
-            row.cells[1].textContent = nama.trim();
-
-            row.cells[2].dataset.harga = hargaAngka;
-            row.cells[2].textContent = formatRupiah(hargaAngka);
-
-            row.cells[3].dataset.stok = stokAngka;
-            row.cells[3].textContent = stokAngka;
-
-            tampilkanProduk();
-            alert("Produk berhasil diperbarui!");
-        }
-
-        function hapusProduk(button) {
-            if (confirm("Yakin ingin menghapus produk ini?")) {
-                button.closest("tr").remove();
-                alert("Produk berhasil dihapus!");
-            }
-        }
-
-    </script>
-
+    <script src="/frontend/assets/js/danus-management.js" defer></script>
 @endsection

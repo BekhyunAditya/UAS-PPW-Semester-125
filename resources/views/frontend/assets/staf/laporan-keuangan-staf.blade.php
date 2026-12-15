@@ -47,4 +47,6 @@ class="staf-page"
 </section>
 </main>
 </div>
+
+<script src="/frontend/assets/js/kas-management.js" defer></script>
 @endsection
