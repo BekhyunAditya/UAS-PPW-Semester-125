@@ -1,8 +1,5 @@
 <?php
-/**
- * Koneksi database (PDO).
- * Default XAMPP: user "root", password kosong. Sesuaikan jika berbeda.
- */
+
 class Database
 {
     private const HOST = 'localhost';
