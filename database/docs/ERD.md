@@ -93,7 +93,7 @@ erDiagram
         bigint_unsigned dibuat_oleh FK
         varchar(180) judul
         text isi
-        varchar(60) kategori
+        enum kategori "ENUM('OPEN_RECRUITMENT','RAPAT','KEGIATAN','AKADEMIK','SOSIAL')"
         enum status "ENUM('DRAFT','AKTIF','ARSIP')"
         enum visibilitas "ENUM('PUBLIK','INTERNAL')"
         varchar(255) gambar "NULL"

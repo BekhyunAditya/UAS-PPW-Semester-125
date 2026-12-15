@@ -170,76 +170,8 @@
             </a>
         </div>
 
-        <div class="announcement-container">
-
-            <!-- Pengumuman 1 -->
-            <div class="announcement-card">
-
-                <div class="announcement-image">
-                    <img src="/frontend/assets/pengumuman-1.jpg"
-                         alt="Open Recruitment">
-                </div>
-
-                <div class="announcement-info">
-                    <span class="announcement-date">15 Jun 2026</span>
-
-                    <h3>
-                        Pembukaan Open Recruitment Kabinet BEMP 2026
-                    </h3>
-                </div>
-
-                <a href="/pengumuman" class="announcement-link">
-                    Baca Selengkapnya →
-                </a>
-
-            </div>
-
-
-            <!-- Pengumuman 2 -->
-            <div class="announcement-card">
-
-                <div class="announcement-image">
-                    <img src="/frontend/assets/pengumuman-2.jpg"
-                         alt="Jadwal Rapat">
-                </div>
-
-                <div class="announcement-info">
-                    <span class="announcement-date">10 Jun 2026</span>
-
-                    <h3>
-                        Jadwal Rapat Pengurus Periode 2026
-                    </h3>
-                </div>
-
-                <a href="/pengumuman" class="announcement-link">
-                    Baca Selengkapnya →
-                </a>
-
-            </div>
-
-
-            <!-- Pengumuman 3 -->
-            <div class="announcement-card">
-
-                <div class="announcement-image">
-                    <img src="/frontend/assets/pengumuman-3.jpg"
-                         alt="Kegiatan Bakti Sosial">
-                </div>
-
-                <div class="announcement-info">
-                    <span class="announcement-date">5 Jun 2026</span>
-
-                    <h3>
-                        Pengumuman Kegiatan Bakti Sosial BEMP
-                    </h3>
-                </div>
-
-                <a href="/pengumuman" class="announcement-link">
-                    Baca Selengkapnya →
-                </a>
-
-            </div>
-
+        <div class="announcement-container" id="home-announcement-container">
+            <p>Memuat pengumuman...</p>
         </div>
 
     </section>
@@ -269,4 +201,8 @@
 
 @section('footer')
 <x-frontend.public-footer />
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/pengumuman.js" defer></script>
 @endsection

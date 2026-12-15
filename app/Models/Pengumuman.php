@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\KategoriPengumuman;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,7 @@ class Pengumuman extends Model
     protected function casts(): array
     {
         return [
+            'kategori' => KategoriPengumuman::class,
             'tanggal_publikasi' => 'datetime',
         ];
     }

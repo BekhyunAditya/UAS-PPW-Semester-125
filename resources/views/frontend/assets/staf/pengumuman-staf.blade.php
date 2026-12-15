@@ -28,26 +28,36 @@ class="staf-page"
 <section class="staf-page-content">
 
 <div class="staf-section-heading"><h2>Pengumuman</h2></div>
+<p id="pengumuman-staf-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
-    <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Rapat</a>
-        <a class="staf-chip" href="#">Kegiatan</a>
-    </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari pengumuman">
+    <input class="staf-search" id="pengumuman-staf-search" type="search" placeholder="Cari judul atau kategori..." aria-label="Cari pengumuman">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
 <thead><tr><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Detail</th></tr></thead>
-<tbody>
-<tr><td>Pembukaan Open Recruitment Kabinet BEMP 2026</td><td>Open Recruitment</td><td>15 Jun 2026</td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Jadwal Rapat Pengurus Periode 2026</td><td>Rapat</td><td>10 Jun 2026</td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Pengumuman Kegiatan Bakti Sosial BEMP</td><td>Kegiatan</td><td>5 Jun 2026</td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Hasil Seleksi Berkas Open Recruitment Tahap 1</td><td>Akademik</td><td>1 Jun 2026</td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-<tr><td>Info Workshop Penulisan Ilmiah</td><td>Sosial</td><td>28 Mei 2026</td><td><a class="staf-outline-btn" href="#">Lihat</a></td></tr>
-</tbody></table></div>
+<tbody id="pengumuman-staf-list"><tr><td colspan="4">Memuat pengumuman...</td></tr></tbody></table></div>
 
 </section>
 </main>
 </div>
+
+<dialog id="pengumuman-detail-dialog" class="account-dialog">
+    <form id="pengumuman-detail-form" class="account-form" method="dialog">
+        <h2 id="pengumuman-detail-title">Detail Pengumuman</h2>
+        <img data-field="gambar" alt="Gambar pengumuman" hidden style="max-width:100%;border-radius:8px;">
+        <dl class="applicant-detail-list">
+            <dt>Kategori</dt><dd data-field="kategori"></dd>
+            <dt>Tanggal</dt><dd data-field="tanggal"></dd>
+            <dt>Penulis</dt><dd data-field="penulis"></dd>
+            <dt>Isi</dt><dd data-field="isi"></dd>
+        </dl>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Tutup</button>
+        </div>
+    </form>
+</dialog>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/pengumuman-management.js" defer></script>
 @endsection

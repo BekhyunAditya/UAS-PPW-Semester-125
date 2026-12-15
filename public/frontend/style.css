@@ -1275,6 +1275,23 @@ button {
 }
 
 
+.announcement-detail-image {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 18px;
+}
+
+.announcement-detail-body {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--text);
+    margin-bottom: 20px;
+}
+
 /* RESPONSIVE TABLET */
 
 @media screen and (max-width: 900px) {

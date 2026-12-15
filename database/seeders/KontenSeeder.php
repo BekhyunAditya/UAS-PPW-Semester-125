@@ -22,9 +22,9 @@ class KontenSeeder extends Seeder
     {
         // [judul, isi, kategori, status, visibilitas, tanggal publikasi]
         $data = [
-            ['Open Recruitment Gelombang 2 Dibuka', 'Pendaftaran anggota baru sudah dibuka. Siapkan CV dan KRS.', 'Rekrutmen', 'AKTIF', 'PUBLIK', now()->subDays(7)],
-            ['Jadwal Piket Sekretariat', 'Jadwal piket bulan ini sudah diperbarui, mohon dicek.', 'Internal', 'AKTIF', 'INTERNAL', now()->subDays(3)],
-            ['Rencana Malam Keakraban', 'Konsep acara masih disusun oleh panitia.', 'Kegiatan', 'DRAFT', 'INTERNAL', null],
+            ['Open Recruitment Gelombang 2 Dibuka', 'Pendaftaran anggota baru sudah dibuka. Siapkan CV dan KRS.', 'OPEN_RECRUITMENT', 'AKTIF', 'PUBLIK', now()->subDays(7)],
+            ['Jadwal Piket Sekretariat', 'Jadwal piket bulan ini sudah diperbarui, mohon dicek.', 'KEGIATAN', 'AKTIF', 'INTERNAL', now()->subDays(3)],
+            ['Rencana Malam Keakraban', 'Konsep acara masih disusun oleh panitia.', 'KEGIATAN', 'DRAFT', 'INTERNAL', null],
         ];
 
         foreach ($data as [$judul, $isi, $kategori, $status, $visibilitas, $publikasi]) {

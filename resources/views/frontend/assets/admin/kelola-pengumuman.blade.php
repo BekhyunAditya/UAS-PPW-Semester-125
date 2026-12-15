@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/style.css">
+    <link rel="stylesheet" href="/frontend/style.css?v=2">
 @endsection
 
 @section('body-attributes')
@@ -30,26 +30,25 @@ class="staf-page"
     <h2>Kelola Pengumuman</h2>
     <a class="staf-primary-btn" href="{{ route('dashboard.admin.announcement-form') }}">+ Buat Pengumuman</a>
 </div>
+<p id="pengumuman-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
     <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Open Recruitment</a>
-        <a class="staf-chip" href="#">Rapat</a>
-        <a class="staf-chip" href="#">Kegiatan</a>
+        <button class="staf-chip active" type="button" data-status-filter="">Semua</button>
+        <button class="staf-chip" type="button" data-status-filter="DRAFT">Draft</button>
+        <button class="staf-chip" type="button" data-status-filter="AKTIF">Aktif</button>
+        <button class="staf-chip" type="button" data-status-filter="ARSIP">Arsip</button>
     </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari">
+    <input class="staf-search" id="pengumuman-search" type="search" placeholder="Cari judul atau kategori..." aria-label="Cari pengumuman">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Judul</th><th>Kategori</th><th>Tanggal</th><th>Aksi (Edit/Hapus)</th></tr></thead>
-<tbody>
-<tr><td>Pembukaan Open Recruitment Kabinet BEMP 2026</td><td>Open Recruitment</td><td>15 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Jadwal Rapat Pengurus Periode 2026</td><td>Rapat</td><td>10 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Pengumuman Kegiatan Bakti Sosial BEMP</td><td>Kegiatan</td><td>5 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Hasil Seleksi Berkas Open Recruitment Tahap 1</td><td>Akademik</td><td>1 Jun 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Info Workshop Penulisan Ilmiah</td><td>Sosial</td><td>28 Mei 2026</td><td><div class="admin-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-</tbody></table></div>
+<thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Tanggal</th><th>Aksi</th></tr></thead>
+<tbody id="pengumuman-list" data-form-url="{{ route('dashboard.admin.announcement-form') }}"><tr><td colspan="5">Memuat pengumuman...</td></tr></tbody></table></div>
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/pengumuman-management.js" defer></script>
 @endsection

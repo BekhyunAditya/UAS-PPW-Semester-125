@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\ApplicantController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DivisiController;
 use App\Http\Controllers\Api\PendaftaranController;
+use App\Http\Controllers\Api\PengumumanController;
+use App\Http\Controllers\Api\ProfilBempController;
 use App\Http\Controllers\Api\PeriodeOprecController;
 use App\Http\Controllers\Api\RapatController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -14,6 +16,9 @@ use Illuminate\Support\Facades\Route;
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::get('/periode-oprec', [PeriodeOprecController::class, 'index']);
+Route::get('/pengumuman', [PengumumanController::class, 'publik']);
+Route::get('/pengumuman/{id}', [PengumumanController::class, 'publikShow'])->whereNumber('id');
+Route::get('/profil-bemp', [ProfilBempController::class, 'publik']);
 Route::get('/divisi', [DivisiController::class, 'index']);
 Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
     ->middleware('throttle:10,1');
@@ -92,4 +97,19 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(EnsureUserIsActive::class)
         ->post('/absensi', [AbsensiController::class, 'storeSelf'])
         ->middleware('throttle:10,1');
+    Route::middleware(EnsureUserIsActive::class)
+        ->prefix('pengumuman')
+        ->group(function () {
+            Route::get('/dashboard', [PengumumanController::class, 'index']);
+            Route::get('/dashboard/{id}', [PengumumanController::class, 'show'])->whereNumber('id');
+        });
+
+    Route::middleware(['role:ADMIN,SEKRETARIS', EnsureUserIsActive::class])
+        ->prefix('pengumuman')
+        ->group(function () {
+            Route::post('/', [PengumumanController::class, 'store']);
+            Route::patch('/{id}', [PengumumanController::class, 'update'])->whereNumber('id');
+            Route::delete('/{id}', [PengumumanController::class, 'destroy'])->whereNumber('id');
+        });
+
 });

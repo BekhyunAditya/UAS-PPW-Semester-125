@@ -24,6 +24,10 @@ foreach ($frontendPages as $name => [$uri, $view]) {
     Route::view($uri, $view)->name($name);
 }
 
+Route::view('/pengumuman/{id}', 'frontend.detail-pengumuman')
+    ->whereNumber('id')
+    ->name('frontend.announcement-detail');
+
 $dashboardPages = [
     'dashboard.staf.index' => ['/dashboard/staf', 'frontend.assets.staf.staf'],
     'dashboard.staf.announcements' => ['/dashboard/staf/pengumuman', 'frontend.assets.staf.pengumuman-staf'],
