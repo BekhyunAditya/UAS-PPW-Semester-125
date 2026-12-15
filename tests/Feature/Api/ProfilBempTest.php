@@ -79,6 +79,7 @@ it('shows the organization name and description from the profile in the footer',
         ->assertSee('Gedung Uji, Lantai 3')
         ->assertSee('https://instagram.com/bemp-uji', false);
 
+    $this->actingAs(profilBempUser('ADMIN'), 'web');
     $this->get('/dashboard/staf')
         ->assertOk()
         ->assertSee('BEM Dinamis Uji')

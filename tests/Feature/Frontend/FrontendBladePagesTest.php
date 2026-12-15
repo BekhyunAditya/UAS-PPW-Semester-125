@@ -44,6 +44,10 @@ it('renders the frontend pages from Blade routes while keeping the original HTML
     ];
 
     foreach ($paths as $path => $originalHtml) {
+        if (str_starts_with($path, '/dashboard/')) {
+            $this->actingAs(User::factory()->make(['role' => 'ADMIN', 'status' => 'AKTIF']), 'web');
+        }
+
         $response = $this->get($path)->assertOk();
 
         expect(File::exists(public_path($originalHtml)))->toBeTrue();
@@ -78,7 +82,7 @@ it('does not expose archived frontend HTML through its old URL', function () {
 });
 
 it('shows the signed-in user and sidebar links allowed for each role', function (string $role, array $visibleLinks, array $hiddenLinks, string $dashboardHref, string $roleLabel) {
-    $user = User::factory()->make(['role' => $role]);
+    $user = User::factory()->make(['role' => $role, 'status' => 'AKTIF', 'must_change_password' => false]);
 
     $response = $this->actingAs($user, 'web')
         ->get('/dashboard/staf')
@@ -165,13 +169,14 @@ it('shows the signed-in user and sidebar links allowed for each role', function 
     ],
 ]);
 
-it('does not render dashboard sidebar groups for a guest', function () {
+it('redirects guests from the dashboard to the login page', function () {
     $this->get('/dashboard/staf')
-        ->assertOk()
-        ->assertDontSee('class="staf-sidebar-title"', false);
+        ->assertRedirect(route('login'));
 });
 
 it('renders the dedicated period and account form pages', function () {
+    $this->actingAs(User::factory()->make(['role' => 'ADMIN', 'status' => 'AKTIF']), 'web');
+
     $this->get('/dashboard/admin/open-recruitment/form')
         ->assertOk()
         ->assertSee('id="periode-form"', false);
@@ -198,6 +203,8 @@ it('renders the public announcement detail page and rejects non-numeric ids', fu
 });
 
 it('renders the profile management, staff profile, staff members, and secretary member form pages', function () {
+    $this->actingAs(User::factory()->make(['role' => 'ADMIN', 'status' => 'AKTIF']), 'web');
+
     $this->get('/dashboard/admin/profil-bemp')
         ->assertOk()
         ->assertSee('id="profil-bemp-form"', false);

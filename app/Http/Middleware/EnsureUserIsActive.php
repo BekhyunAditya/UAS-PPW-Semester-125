@@ -11,7 +11,9 @@ class EnsureUserIsActive
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->user()?->status !== 'AKTIF') {
-            return response()->json(['message' => 'Akun tidak aktif.'], 403);
+            return ($request->is('api/*') || $request->expectsJson())
+                ? response()->json(['message' => 'Akun tidak aktif.'], 403)
+                : abort(403);
         }
 
         return $next($request);
