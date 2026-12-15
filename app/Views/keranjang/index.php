@@ -11,12 +11,7 @@
 </head>
 <body>
 <?php
-/**
- * View: Keranjang dan Checkout.
- * Variabel dari Controller: $items (tiap item: 'menu' + 'jumlah'), $jmlKeranjang.
- */
-/** @var array $items */
-/** @var int $jmlKeranjang */
+
 $subtotal = 0;
 $jmlItem  = 0;
 foreach ($items as $it) {
@@ -25,7 +20,7 @@ foreach ($items as $it) {
 }
 ?>
 
-<!-- Gambar yang dipakai berulang (SVG sprite) -->
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="burst" viewBox="0 0 240 240">
         <polygon points="129.0,8.4 140.7,42.7 176.0,23.0 176.6,63.4 221.2,71.9 197.3,99.3 232.0,120.0 197.3,140.7 212.2,183.6 176.6,176.6 176.0,217.0 140.7,197.3 111.0,231.6 99.3,197.3 64.0,217.0 63.4,176.6 18.8,168.1 42.7,140.7 8.0,120.0 42.7,99.3 27.8,56.4 63.4,63.4 64.0,23.0 99.3,42.7"
@@ -47,11 +42,9 @@ foreach ($items as $it) {
 
 <div class="home cartpage">
 
-    <!-- Header: logo | navigasi | keranjang -->
     <header class="home__header">
         <a class="logo" href="<?= url('/beranda') ?>">SantapIn</a>
 
-        <!-- Navigasi utama: pil hitam di bawah (HP) / di tengah header (desktop) -->
         <nav class="nav" aria-label="Navigasi utama">
             <a class="nav__item" href="<?= url('/beranda') ?>">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg>
@@ -79,13 +72,11 @@ foreach ($items as $it) {
 
     <main class="cpage">
 
-        <!-- Baris atas (hanya handphone) -->
         <div class="topbar">
             <a class="topbar__back" href="<?= url('/beranda') ?>" aria-label="Kembali ke menu">&#8592;</a>
             <h1 class="topbar__title">Keranjang</h1>
         </div>
 
-        <!-- Judul besar (hanya desktop) -->
         <h1 class="cart-title">Keranjang</h1>
 
         <?php if (empty($items)): ?>
@@ -97,7 +88,6 @@ foreach ($items as $it) {
 
         <form class="cart-layout" action="<?= url('/checkout') ?>" method="post">
 
-            <!-- Daftar item -->
             <ul class="clist">
                 <?php foreach ($items as $it): $m = $it['menu']; ?>
                     <li class="citem" data-harga="<?= (int) $m['harga'] ?>">
@@ -128,7 +118,6 @@ foreach ($items as $it) {
                 <?php endforeach; ?>
             </ul>
 
-            <!-- Ringkasan + Checkout -->
             <aside class="card summary" aria-label="Ringkasan pesanan">
                 <h2 class="summary__title">Ringkasan</h2>
 
