@@ -1,10 +1,8 @@
 <?php
-/**
- * PesananController: Status dan Riwayat Pesanan.
- */
+
 class PesananController extends Controller
 {
-    /** Halaman Pesanan. /pesanan (tab Aktif) atau /pesanan?tab=riwayat */
+   
     public function index(): void
     {
         wajibLogin();
@@ -19,7 +17,7 @@ class PesananController extends Controller
         ]);
     }
 
-    /** Tombol Batalkan: status Dipesan -> Dibatalkan, pesanan pindah ke Riwayat. */
+   
     public function batal(): void
     {
         wajibLogin();
@@ -28,7 +26,6 @@ class PesananController extends Controller
         exit;
     }
 
-    /** Tombol Tandai Selesai: status Dipesan -> Selesai, lalu ke halaman "Pesanan Selesai!". */
     public function selesai(): void
     {
         wajibLogin();
@@ -39,13 +36,13 @@ class PesananController extends Controller
         exit;
     }
 
-    /** Halaman konfirmasi "Pesanan Selesai!" (/pesanan/sukses?kode=SP-0120). */
+   
     public function sukses(): void
     {
         wajibLogin();
         $pesanan = PesananModel::cari((string) ($_GET['kode'] ?? ''));
 
-        // Hanya pesanan yang benar-benar berstatus Selesai yang boleh ditampilkan.
+       
         if ($pesanan === null || $pesanan['status'] !== PesananModel::SELESAI) {
             header('Location: ' . url('/pesanan'));
             exit;
