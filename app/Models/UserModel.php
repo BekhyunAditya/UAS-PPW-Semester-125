@@ -1,11 +1,8 @@
 <?php
-/**
- * UserModel: akses tabel users (skema dari santapin.sql).
- * Kolom: user_id (VARCHAR 10, diisi manual), nim, full_name, email, password, phone_number.
- */
+
 class UserModel
 {
-    /** Cari user berdasarkan NIM, atau null. */
+
     public static function cariByNim(string $nim): ?array
     {
         $st = Database::connect()->prepare('SELECT * FROM users WHERE nim = :nim LIMIT 1');
@@ -13,7 +10,6 @@ class UserModel
         return $st->fetch() ?: null;
     }
 
-    /** Cari user berdasarkan email, atau null. */
     public static function cariByEmail(string $email): ?array
     {
         $st = Database::connect()->prepare('SELECT * FROM users WHERE email = :email LIMIT 1');
@@ -21,7 +17,6 @@ class UserModel
         return $st->fetch() ?: null;
     }
 
-    /** Cari user berdasarkan NIM atau email (untuk Login), atau null. */
     public static function cariByIdentitas(string $identitas): ?array
     {
         $st = Database::connect()->prepare(
@@ -31,7 +26,6 @@ class UserModel
         return $st->fetch() ?: null;
     }
 
-    /** Buat user_id berikutnya: U001, U002, ... (maks 10 karakter). */
     private static function idBerikutnya(): string
     {
         $st = Database::connect()->query(
@@ -42,7 +36,6 @@ class UserModel
         return 'U' . str_pad((string) ($angka + 1), 3, '0', STR_PAD_LEFT);
     }
 
-    /** Simpan user baru. Password di-hash di sini. Mengembalikan user_id. */
     public static function buat(string $nama, string $nim, string $email, string $passwordAsli): string
     {
         $id = self::idBerikutnya();
