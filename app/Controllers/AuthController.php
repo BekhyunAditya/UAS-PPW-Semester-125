@@ -1,8 +1,5 @@
 <?php
-/**
- * AuthController: halaman Masuk dan Daftar Akun.
- * Daftar Akun sudah menyimpan ke database. Masuk dan Keluar memakai session.
- */
+
 class AuthController extends Controller
 {
     public function showLogin(): void
@@ -22,7 +19,6 @@ class AuthController extends Controller
         ]);
     }
 
-    /** Proses form Daftar Akun. */
     public function register(): void
     {
         $nama    = trim($_POST['nama'] ?? '');
@@ -49,7 +45,7 @@ class AuthController extends Controller
             $errors['password_confirm'] = 'Konfirmasi kata sandi tidak sama.';
         }
 
-        // Cek duplikat hanya jika format dasar sudah benar.
+      
         if (!isset($errors['nim']) && UserModel::cariByNim($nim)) {
             $errors['nim'] = 'NIM ini sudah terdaftar.';
         }
@@ -78,7 +74,6 @@ class AuthController extends Controller
         exit;
     }
 
-    /** Proses form Masuk: cek NIM/email dan kata sandi ke tabel users. */
     public function login(): void
     {
         $identitas = trim($_POST['identitas'] ?? '');
@@ -102,7 +97,6 @@ class AuthController extends Controller
         exit;
     }
 
-    /** Keluar: hapus data login dan keranjang dari session. */
     public function logout(): void
     {
         unset($_SESSION['pengguna'], $_SESSION['keranjang']);
@@ -110,7 +104,6 @@ class AuthController extends Controller
         exit;
     }
 
-    /** Ambil data sekali pakai (flash) dari session lalu hapus. */
     private static function ambilFlash(string $kunci)
     {
         $nilai = $_SESSION['flash'][$kunci] ?? null;
