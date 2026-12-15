@@ -11,16 +11,7 @@
 </head>
 <body>
 <?php
-/**
- * View: Status dan Riwayat Pesanan.
- * Variabel dari Controller: $tab ('aktif'|'riwayat'), $aktif, $riwayat, $jmlKeranjang.
- */
-/** @var string $tab */
-/** @var array $aktif */
-/** @var array $riwayat */
-/** @var int $jmlKeranjang */
 
-/** Satu baris pesanan di daftar Riwayat. */
 function barisRiwayat(array $p): void
 {
     $selesai = ($p['status'] === 'Selesai');
@@ -45,11 +36,9 @@ function barisRiwayat(array $p): void
 
 <div class="home pesanan">
 
-    <!-- Header: logo | navigasi | keranjang -->
     <header class="home__header">
         <a class="logo" href="<?= url('/beranda') ?>">SantapIn</a>
 
-        <!-- Navigasi utama: pil hitam di bawah (HP) / di tengah header (desktop) -->
         <nav class="nav" aria-label="Navigasi utama">
             <a class="nav__item" href="<?= url('/beranda') ?>">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg>
@@ -78,13 +67,11 @@ function barisRiwayat(array $p): void
     <main class="pmain">
 
         <div class="phead">
-            <!-- Baris atas (hanya handphone) -->
             <div class="topbar">
                 <a class="topbar__back" href="<?= url('/beranda') ?>" aria-label="Kembali ke menu">&#8592;</a>
                 <h1 class="topbar__title">Pesanan saya</h1>
             </div>
 
-            <!-- Judul besar (hanya desktop) -->
             <h1 class="ptitle">Pesanan saya</h1>
 
             <div class="ptabs" role="tablist">
@@ -96,7 +83,6 @@ function barisRiwayat(array $p): void
         <?php if ($tab === 'aktif'): ?>
         <div class="pgrid">
 
-            <!-- Pesanan aktif -->
             <section class="pcol" aria-label="Pesanan aktif">
                 <?php if (empty($aktif)): ?>
                     <div class="card pempty">
@@ -147,7 +133,6 @@ function barisRiwayat(array $p): void
                 <?php endforeach; ?>
             </section>
 
-            <!-- Riwayat terakhir -->
             <section class="pcol" aria-labelledby="judul-riwayat">
                 <h2 class="psub" id="judul-riwayat">Riwayat terakhir</h2>
                 <?php if (empty($riwayat)): ?>
@@ -161,7 +146,6 @@ function barisRiwayat(array $p): void
         </div>
 
         <?php else: ?>
-        <!-- Tab Riwayat: semua pesanan yang sudah selesai/dibatalkan -->
         <section class="pcol pfull" aria-labelledby="judul-riwayat">
             <h2 class="psub" id="judul-riwayat">Semua riwayat</h2>
             <?php if (empty($riwayat)): ?>
