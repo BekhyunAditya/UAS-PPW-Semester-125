@@ -11,10 +11,7 @@
 </head>
 <body>
 <?php
-/**
- * View: Halaman Login.
- * Tidak ada navigasi utama karena pengguna belum masuk.
- */
+
 ?>
 <div class="auth auth--login">
 
