@@ -1,11 +1,7 @@
 <?php
-/**
- * MenuController: Detail Menu.
- * Mengambil satu menu dari Model lalu menampilkannya di View.
- */
+
 class MenuController extends Controller
 {
-    /** Halaman Detail Menu, mis. /menu/detail?id=M001 */
     public function detail(): void
     {
         wajibLogin();
@@ -25,10 +21,6 @@ class MenuController extends Controller
         ]);
     }
 
-    /**
-     * Tombol "Tambah" di Detail Menu: menyimpan menu dan jumlahnya ke keranjang
-     * (session), lalu mengarahkan ke halaman Keranjang.
-     */
     public function tambahKeKeranjang(): void
     {
         wajibLogin();
