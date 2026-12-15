@@ -79,3 +79,17 @@ it('redirects users who must change their password to the change-password page',
 it('requires authentication for the change-password page', function () {
     $this->get('/ganti-password')->assertRedirect(route('login'));
 });
+
+it('shows login and recruitment buttons to guests but only dashboard to signed-in users', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('btn-recruitment', false)
+        ->assertDontSee('>Dashboard</a>', false);
+
+    $this->actingAs(webUser('STAFF'), 'web');
+
+    $this->get('/')
+        ->assertOk()
+        ->assertDontSee('btn-recruitment', false)
+        ->assertSee('>Dashboard</a>', false);
+});

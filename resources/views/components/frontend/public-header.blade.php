@@ -22,7 +22,11 @@
         </ul>
     </nav>
     <div class="header-buttons">
-        <a href="{{ $loginHref }}" class="btn-login">Login</a>
-        <a href="{{ route('frontend.recruitment') }}" @class(['btn-recruitment' => true, 'active' => $activePage === 'recruitment'])>Open Recruitment</a>
+        @auth
+            <a href="{{ route('dashboard.staf.index') }}" class="btn-login">Dashboard</a>
+        @else
+            <a href="{{ $loginHref }}" class="btn-login">Login</a>
+            <a href="{{ route('frontend.recruitment') }}" @class(['btn-recruitment' => true, 'active' => $activePage === 'recruitment'])>Open Recruitment</a>
+        @endauth
     </div>
 </header>
