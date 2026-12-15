@@ -15,7 +15,6 @@
 ?>
 <div class="auth auth--login">
 
-    <!-- Panel ilustrasi (atas di handphone, kiri di desktop) -->
     <aside class="auth__panel">
         <a class="logo" href="<?= url('/') ?>">SantapIn</a>
         <div class="illus illus--foto illus--register">
@@ -24,7 +23,6 @@
         <p class="auth__slogan">Lapar? Pesan dulu, antre nanti.</p>
     </aside>
 
-    <!-- Formulir -->
     <main class="auth__main">
         <div class="auth__inner">
             <h1 class="auth__title">Masuk</h1>
