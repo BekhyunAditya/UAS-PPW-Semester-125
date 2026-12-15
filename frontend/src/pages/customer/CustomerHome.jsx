@@ -22,7 +22,7 @@ function toCard(p) {
     name: p.name,
     price: p.base_price,
     sizes: inStock.length ? `Sizes: ${inStock.join(' · ')}` : 'Out of stock',
-    image: resolveImageUrl(p.primary_image?.image_path),
+    image: resolveImageUrl(p.primary_image?.image_url || p.primary_image?.image_path),
     isWishlisted: Boolean(p.is_wishlisted),
     mediaVariant: '',
     ...badgeInfo,

@@ -19,7 +19,7 @@ export function normalizeProduct(p) {
     ...p,
     price: p.base_price,
     category: p.category?.name ?? p.category ?? '',
-    image: resolveImageUrl(p.primary_image?.image_path),
+    image: resolveImageUrl(p.primary_image?.image_url || p.primary_image?.image_path),
   };
 }
 

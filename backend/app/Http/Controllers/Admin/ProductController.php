@@ -109,11 +109,12 @@ class ProductController extends Controller
             : $this->generateUniqueSlug($validated['name']);
 
         $storedPaths = [];
+        $disk = $this->mediaDisk();
 
         try {
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $imageFile) {
-                    $storedPaths[] = $imageFile->store('products', 'public');
+                    $storedPaths[] = $imageFile->store('products', $disk);
                 }
             }
 
@@ -159,7 +160,7 @@ class ProductController extends Controller
             });
         } catch (\Throwable $e) {
             foreach ($storedPaths as $path) {
-                Storage::disk('public')->delete($path);
+                Storage::disk($disk)->delete($path);
             }
 
             throw $e;
@@ -252,11 +253,12 @@ class ProductController extends Controller
         }
 
         $storedPaths = [];
+        $disk = $this->mediaDisk();
 
         try {
             if ($request->hasFile('images')) {
                 foreach ($request->file('images') as $imageFile) {
-                    $storedPaths[] = $imageFile->store('products', 'public');
+                    $storedPaths[] = $imageFile->store('products', $disk);
                 }
             }
 
@@ -359,7 +361,7 @@ class ProductController extends Controller
             });
         } catch (\Throwable $e) {
             foreach ($storedPaths as $path) {
-                Storage::disk('public')->delete($path);
+                Storage::disk($disk)->delete($path);
             }
 
             throw $e;
@@ -415,8 +417,10 @@ class ProductController extends Controller
             }
         });
 
-        if ($imagePath && Storage::disk('public')->exists($imagePath)) {
-            Storage::disk('public')->delete($imagePath);
+        $disk = $this->mediaDisk();
+
+        if ($imagePath && Storage::disk($disk)->exists($imagePath)) {
+            Storage::disk($disk)->delete($imagePath);
         }
 
         $remainingImages = ProductImage::query()
@@ -425,8 +429,8 @@ class ProductController extends Controller
             ->orderBy('id')
             ->get();
 
-        $remainingImages->each(function (ProductImage $item): void {
-            $item->setAttribute('image_url', Storage::disk('public')->url($item->image_path));
+        $remainingImages->each(function (ProductImage $item) use ($disk): void {
+            $item->setAttribute('image_url', Storage::disk($disk)->url($item->image_path));
         });
 
         return $this->apiResponse([
@@ -519,17 +523,27 @@ class ProductController extends Controller
             $variant->setAttribute('stock_status', $variant->stock_status);
         });
 
+        $disk = $this->mediaDisk();
+
         if ($product->relationLoaded('images')) {
-            $product->images->each(function ($image): void {
-                $image->setAttribute('image_url', Storage::disk('public')->url($image->image_path));
+            $product->images->each(function ($image) use ($disk): void {
+                $image->setAttribute('image_url', Storage::disk($disk)->url($image->image_path));
             });
         }
 
         if ($product->relationLoaded('primaryImage') && $product->primaryImage) {
             $product->primaryImage->setAttribute(
                 'image_url',
-                Storage::disk('public')->url($product->primaryImage->image_path)
+                Storage::disk($disk)->url($product->primaryImage->image_path)
             );
         }
+    }
+
+    /**
+     * Gunakan disk s3 (Supabase/R2) di production dan public di lokal/testing.
+     */
+    private function mediaDisk(): string
+    {
+        return config('filesystems.default') === 's3' ? 's3' : 'public';
     }
 }

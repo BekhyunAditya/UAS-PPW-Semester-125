@@ -26,7 +26,7 @@ function toRow(v) {
     size: v.size,
     stock: v.stock,
     threshold: v.low_stock_threshold ?? 5,
-    image: resolveImageUrl(v.product?.primary_image?.image_path || v.product?.primary_image?.image_url),
+    image: resolveImageUrl(v.product?.primary_image?.image_url || v.product?.primary_image?.image_path),
   };
 }
 

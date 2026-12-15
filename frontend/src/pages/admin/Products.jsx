@@ -28,7 +28,7 @@ function toRow(p) {
     price: p.base_price,
     stock: p.total_stock ?? 0,
     status: STATUS_LABEL[p.stock_status] || 'Out of Stock',
-    image: resolveImageUrl(p.primary_image?.image_path || p.primary_image?.image_url),
+    image: resolveImageUrl(p.primary_image?.image_url || p.primary_image?.image_path),
   };
 }
 

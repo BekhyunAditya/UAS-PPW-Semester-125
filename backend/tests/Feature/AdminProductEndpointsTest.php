@@ -334,4 +334,38 @@ class AdminProductEndpointsTest extends TestCase
             ->assertNotFound()
             ->assertJsonPath('status', false);
     }
+
+    public function test_product_images_use_s3_disk_and_expose_image_url_when_default_disk_is_s3(): void
+    {
+        config()->set('filesystems.default', 's3');
+        Storage::fake('s3');
+        Sanctum::actingAs($this->admin);
+
+        $category = Category::where('slug', 'essentials')->firstOrFail();
+
+        $created = $this->post('/api/admin/products', [
+            'category_id' => $category->id,
+            'name' => 'Cloud Storage Tee',
+            'base_price' => 235000,
+            'images' => [
+                UploadedFile::fake()->image('cloud-front.jpg'),
+            ],
+            'variants' => [
+                ['size' => 'M', 'stock' => 8],
+            ],
+        ], ['Accept' => 'application/json'])->assertCreated();
+
+        $image = $created->json('data.images.0');
+        Storage::disk('s3')->assertExists($image['image_path']);
+        $this->assertNotEmpty($image['image_url']);
+
+        // Endpoint publik juga wajib mengembalikan image_url dari ProductImage accessor
+        $this->getJson('/api/products/cloud-storage-tee')
+            ->assertOk()
+            ->assertJsonPath('data.product.primary_image.image_url', $image['image_url']);
+
+        // Hapus gambar menghapus objek dari disk s3
+        $this->deleteJson("/api/admin/products/images/{$image['id']}")->assertOk();
+        Storage::disk('s3')->assertMissing($image['image_path']);
+    }
 }
