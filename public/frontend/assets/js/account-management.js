@@ -198,8 +198,16 @@
         const statusFilter = document.getElementById('account-status-filter');
         const searchInput = document.getElementById('account-search');
         const message = document.getElementById('account-message');
+        const statusDialog = document.getElementById('account-status-dialog');
+        const statusForm = document.getElementById('account-status-form');
+        const statusDialogMessage = document.getElementById('account-status-message');
+        const statusDialogTitle = document.getElementById('account-status-title');
+        const statusDialogText = document.getElementById('account-status-text');
+        const statusSubmitButton = document.getElementById('account-status-submit');
         const formUrl = tableBody.dataset.formUrl;
         let accounts = [];
+        let pendingStatusAccount = null;
+        let pendingNextStatus = null;
 
         function createCell(text) {
             const cell = document.createElement('td');
@@ -236,7 +244,7 @@
                 toggleButton.type = 'button';
                 toggleButton.className = 'staf-outline-btn';
                 toggleButton.textContent = account.status === 'AKTIF' ? 'Nonaktifkan' : 'Aktifkan';
-                toggleButton.addEventListener('click', () => toggleStatus(account, toggleButton));
+                toggleButton.addEventListener('click', () => openStatusDialog(account));
                 actions.append(toggleButton);
 
                 actionCell.append(actions);
@@ -277,14 +285,40 @@
             const result = await window.WebBempAuth.apiRequest(`/api/akun${query}`, { method: 'GET' });
 
             accounts = result.data || [];
+            accounts.sort((a, b) => Number(a.status !== 'AKTIF') - Number(b.status !== 'AKTIF'));
             renderAccounts();
         }
 
-        async function toggleStatus(account, button) {
-            const nextStatus = account.status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
+        function openStatusDialog(account) {
+            pendingStatusAccount = account;
+            pendingNextStatus = account.status === 'AKTIF' ? 'NONAKTIF' : 'AKTIF';
 
-            button.disabled = true;
-            showMessage(message, '', false);
+            statusDialogTitle.textContent = pendingNextStatus === 'NONAKTIF' ? 'Nonaktifkan Akun' : 'Aktifkan Akun';
+            statusDialogText.textContent = pendingNextStatus === 'NONAKTIF'
+                ? `Nonaktifkan akun ${account.name} (${account.nim})? Akun ini tidak dapat login setelah dinonaktifkan.`
+                : `Aktifkan kembali akun ${account.name} (${account.nim})? Akun ini dapat login setelah diaktifkan.`;
+            statusSubmitButton.textContent = pendingNextStatus === 'NONAKTIF' ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan';
+
+            showMessage(statusDialogMessage, '', false);
+            statusDialog.showModal();
+        }
+
+        statusForm?.querySelector('[data-close-dialog]')?.addEventListener('click', () => {
+            statusDialog.close();
+        });
+
+        statusForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!pendingStatusAccount || !pendingNextStatus) {
+                return;
+            }
+
+            const account = pendingStatusAccount;
+            const nextStatus = pendingNextStatus;
+
+            statusSubmitButton.disabled = true;
+            showMessage(statusDialogMessage, '', false);
 
             try {
                 await window.WebBempAuth.apiRequest(`/api/akun/${account.id}`, {
@@ -293,7 +327,9 @@
                     body: JSON.stringify({ status: nextStatus }),
                 });
 
+                statusDialog.close();
                 showMessage(
+                    message,
                     nextStatus === 'NONAKTIF'
                         ? `Akun ${account.nim} telah dinonaktifkan.`
                         : `Akun ${account.nim} telah diaktifkan kembali.`,
@@ -301,10 +337,11 @@
                 );
                 await loadAccounts();
             } catch (error) {
-                showMessage(message, error.message, true);
-                button.disabled = false;
+                showMessage(statusDialogMessage, error.message, true);
+            } finally {
+                statusSubmitButton.disabled = false;
             }
-        }
+        });
 
         roleFilter?.addEventListener('change', () => {
             showMessage(message, '', false);

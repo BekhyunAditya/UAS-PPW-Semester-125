@@ -61,6 +61,18 @@ class="staf-page"
 </section>
 </main>
 </div>
+
+<dialog id="account-status-dialog" class="account-dialog">
+    <form id="account-status-form" class="account-form">
+        <h2 id="account-status-title">Konfirmasi Status Akun</h2>
+        <p id="account-status-text"></p>
+        <p id="account-status-message" class="account-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit" id="account-status-submit">Ya, Nonaktifkan</button>
+        </div>
+    </form>
+</dialog>
 @endsection
 
 @section('scripts')
