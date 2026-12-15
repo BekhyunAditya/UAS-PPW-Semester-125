@@ -22,6 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        RateLimiter::for('aduan', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
         RateLimiter::for('login', function (Request $request) {
             $nim = strtolower(trim((string) $request->input('nim', '')));
             $accountKey = hash('sha256', $nim).'|'.$request->ip();
