@@ -2500,7 +2500,7 @@ body.danusan {
 .login-image {
     position: relative;
     overflow: hidden;
-    background-color: var(--secondary);
+    background-color: var(--white);
 }
 
 .login-image img {
@@ -2514,7 +2514,7 @@ body.danusan {
 .login-image-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(135deg, rgba(0, 91, 89, 0.72), rgba(0, 145, 139, 0.58));
+    background: linear-gradient(135deg, rgba(0, 91, 89, 0.12), rgba(0, 145, 139, 0.08));
 }
 
 /* Kartu login */
@@ -2552,8 +2552,14 @@ body.danusan {
 
 .login-error {
     margin-bottom: 18px;
-    color: #ffdfdf;
-    font-size: 12px;
+    padding: 10px 12px;
+    border: 1px solid #ffb3b3;
+    border-radius: 8px;
+    background: rgba(122, 16, 32, 0.55);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
 }
 
 /* Field */

@@ -36,7 +36,7 @@
 
         <!-- FOTO KAMPUS -->
         <div class="login-image">
-            <img src="/frontend/assets/gedung-fmipa.jpg" alt="Gedung FMIPA Universitas Negeri Jakarta">
+            <img src="/frontend/assets/image.jpg" alt="Foto BEMP Ilmu Komputer">
             <div class="login-image-overlay"></div>
         </div>
 
