@@ -11,16 +11,10 @@
 </head>
 <body>
 <?php
-/**
- * View: Detail Menu.
- * Variabel dari Controller: $menu (satu menu), $jmlKeranjang.
- */
-/** @var array $menu */
-/** @var int $jmlKeranjang */
+
 $tersedia = $menu['tersedia'];
 ?>
 
-<!-- Gambar yang dipakai berulang (SVG sprite) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="burst" viewBox="0 0 240 240">
         <polygon points="129.0,8.4 140.7,42.7 176.0,23.0 176.6,63.4 221.2,71.9 197.3,99.3 232.0,120.0 197.3,140.7 212.2,183.6 176.6,176.6 176.0,217.0 140.7,197.3 111.0,231.6 99.3,197.3 64.0,217.0 63.4,176.6 18.8,168.1 42.7,140.7 8.0,120.0 42.7,99.3 27.8,56.4 63.4,63.4 64.0,23.0 99.3,42.7"
@@ -42,11 +36,9 @@ $tersedia = $menu['tersedia'];
 
 <div class="home detail">
 
-    <!-- Header: logo | navigasi | keranjang -->
     <header class="home__header">
         <a class="logo" href="<?= url('/beranda') ?>">SantapIn</a>
 
-        <!-- Navigasi utama: pil hitam di bawah (HP) / di tengah header (desktop) -->
         <nav class="nav" aria-label="Navigasi utama">
             <a class="nav__item is-active" href="<?= url('/beranda') ?>" aria-current="page">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4.5-3.5 8H17"/></svg>
@@ -74,14 +66,13 @@ $tersedia = $menu['tersedia'];
 
     <main class="dmain">
 
-        <!-- Baris atas (hanya handphone): tombol kembali + judul pil -->
         <div class="topbar">
             <a class="topbar__back" href="<?= url('/beranda') ?>" aria-label="Kembali ke menu">&#8592;</a>
             <h1 class="topbar__title">Detail menu</h1>
         </div>
 
         <div class="dgrid">
-            <!-- Foto menu + stiker harga -->
+
             <div class="dphoto">
                 <?php $foto = MenuModel::foto($menu); ?>
                 <?php if ($foto): ?>
@@ -94,7 +85,6 @@ $tersedia = $menu['tersedia'];
                 <span class="dsticker">Rp <?= number_format($menu['harga'], 0, ',', '.') ?></span>
             </div>
 
-            <!-- Keterangan + pilih jumlah -->
             <div class="dinfo">
                 <a class="dback" href="<?= url('/beranda') ?>">&larr; Kembali ke menu</a>
 
