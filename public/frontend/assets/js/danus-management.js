@@ -74,87 +74,97 @@
 
         window.cariProduk = () => renderProduk();
 
-        window.tambahProduk = async () => {
-            const nama = prompt('Masukkan nama produk:');
-            if (!nama || !nama.trim()) return;
+        const modal = document.getElementById('produkModal');
+        const form = document.getElementById('produkForm');
+        const fields = form.elements;
+        const errorBox = document.getElementById('produkError');
+        const submit = form.querySelector('[type="submit"]');
+        let editId = null;
 
-            const harga = prompt('Masukkan harga produk (angka):');
-            if (!harga || Number.isNaN(Number(harga)) || Number(harga) <= 0) {
-                alert('Harga produk tidak valid!');
-                return;
-            }
-
-            const stok = prompt('Masukkan jumlah stok:', '10');
-            if (stok === null || stok.trim() === '' || !Number.isInteger(Number(stok)) || Number(stok) < 0) {
-                alert('Stok produk tidak valid!');
-                return;
-            }
-
-            const katPilih = prompt('Pilih kategori:\n1. Makanan\n2. Minuman\n3. Merchandise', '1');
-            const mapKat = { '1': 'MAKANAN', '2': 'MINUMAN', '3': 'MERCHANDISE' };
-            const kategori = mapKat[(katPilih || '').trim()];
-            if (!kategori) {
-                alert('Pilihan kategori tidak valid!');
-                return;
-            }
-
-            const deskripsi = prompt('Deskripsi singkat produk (opsional):', '') || '';
-
-            try {
-                await api('/api/danus/menu', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nama_produk: nama.trim(),
-                        kategori,
-                        harga: Math.round(Number(harga)),
-                        stok: Number(stok),
-                        satuan: 'pcs',
-                        deskripsi: deskripsi.trim() || null,
-                    }),
-                });
-                await loadProduk();
-                alert('Produk berhasil ditambahkan!');
-            } catch (err) {
-                alert(err.message || 'Gagal menambahkan produk.');
-            }
+        const showError = (message, field) => {
+            errorBox.textContent = message;
+            errorBox.hidden = false;
+            field?.focus();
+            errorBox.scrollIntoView({ block: 'nearest' });
         };
 
-        window.editProduk = async (id) => {
+        const openProduk = (item = null) => {
+            editId = item?.id_menu ?? null;
+            form.reset();
+            errorBox.hidden = true;
+            document.getElementById('produkModalTitle').textContent = item ? 'Edit Produk' : 'Tambah Produk';
+            document.getElementById('produkFotoHint').hidden = !item;
+
+            if (item) {
+                for (const name of ['nama_produk', 'kategori', 'harga', 'stok', 'satuan', 'deskripsi']) {
+                    fields[name].value = item[name] ?? fields[name].value;
+                }
+            }
+
+            modal.classList.add('show');
+            modal.showModal();
+        };
+
+        window.tambahProduk = () => openProduk();
+        window.editProduk = (id) => {
             const item = daftarProduk.find((p) => Number(p.id_menu) === Number(id));
-            if (!item) return;
-
-            const nama = prompt('Ubah nama produk:', item.nama_produk);
-            if (!nama || !nama.trim()) return;
-
-            const harga = prompt('Ubah harga produk:', String(Math.round(Number(item.harga))));
-            if (!harga || Number.isNaN(Number(harga)) || Number(harga) <= 0) {
-                alert('Harga tidak valid!');
-                return;
-            }
-
-            const stok = prompt('Ubah jumlah stok:', String(item.stok));
-            if (stok === null || stok.trim() === '' || !Number.isInteger(Number(stok)) || Number(stok) < 0) {
-                alert('Stok tidak valid!');
-                return;
-            }
-
-            try {
-                await api(`/api/danus/menu/${id}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nama_produk: nama.trim(),
-                        harga: Math.round(Number(harga)),
-                        stok: Number(stok),
-                    }),
-                });
-                await loadProduk();
-                alert('Produk berhasil diperbarui!');
-            } catch (err) {
-                alert(err.message || 'Gagal memperbarui produk.');
-            }
+            if (item) openProduk(item);
         };
+
+        const closeProduk = () => {
+            modal.close();
+            modal.classList.remove('show');
+        };
+
+        modal.querySelector('.order-modal-close').addEventListener('click', closeProduk);
+        document.getElementById('produkBatal').addEventListener('click', closeProduk);
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) closeProduk();
+        });
+        modal.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeProduk();
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (submit.disabled) return;
+            errorBox.hidden = true;
+
+            fields.nama_produk.value = fields.nama_produk.value.trim();
+            const invalid = form.querySelector(':invalid');
+            if (invalid) {
+                const messages = {
+                    nama_produk: 'Nama produk wajib diisi, maksimal 120 karakter.',
+                    harga: 'Harga wajib diisi dengan bilangan bulat minimal 1.',
+                    stok: 'Stok wajib diisi dengan bilangan bulat minimal 0.',
+                };
+                return showError(messages[invalid.name] || invalid.validationMessage, invalid);
+            }
+
+            const file = fields.foto.files[0];
+            if (file && !['image/jpeg', 'image/png'].includes(file.type)) {
+                return showError('Foto harus berupa JPG atau PNG.', fields.foto);
+            }
+            if (file && file.size > 2 * 1024 * 1024) {
+                return showError('Ukuran foto maksimal 2 MB.', fields.foto);
+            }
+
+            const data = new FormData(form);
+            if (!file) data.delete('foto');
+            const url = editId === null ? '/api/danus/menu' : '/api/danus/menu/' + editId;
+            submit.disabled = true;
+            try {
+                await api(url, { method: 'POST', body: data });
+                closeProduk();
+                await loadProduk();
+            } catch (err) {
+                const firstError = Object.values(err.errors || {}).flat()[0];
+                showError(firstError || err.message || 'Gagal menyimpan produk.');
+            } finally {
+                submit.disabled = false;
+            }
+        });
 
         window.hapusProduk = async (id) => {
             if (!confirm('Yakin ingin menghapus/menonaktifkan produk ini?')) return;

@@ -95,122 +95,7 @@ class="produk-page staf-page"
                         </thead>
 
                         <tbody id="produkTable">
-
-                            <tr data-kategori="Makanan">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/akademik.jpg"
-                                            alt="Pizza"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Pizza</td>
-                                <td data-harga="5000">Rp 5.000</td>
-                                <td data-stok="24">24</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Minuman">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/sosial.jpg"
-                                            alt="Program Sosial"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Program Sosial</td>
-                                <td data-harga="15000">Rp 15.000</td>
-                                <td data-stok="12">12</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Merchandise">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/kreatif.jpg"
-                                            alt="Program Kreatif"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Program Kreatif</td>
-                                <td data-harga="70000">Rp 70.000</td>
-                                <td data-stok="40">40</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Makanan">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/pelatihan.jpg"
-                                            alt="Pelatihan Teknologi"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Pelatihan Teknologi</td>
-                                <td data-harga="12000">Rp 12.000</td>
-                                <td data-stok="8">8</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr data-kategori="Merchandise">
-                                <td>
-                                    <div class="produk-foto">
-                                        <img src="/frontend/assets/bendahara/assets/produk/kunjungan.jpg"
-                                            alt="Kunjungan Industri"
-                                            onerror="this.style.display='none'">
-                                    </div>
-                                </td>
-                                <td>Kunjungan Industri</td>
-                                <td data-harga="10000">Rp 10.000</td>
-                                <td data-stok="60">60</td>
-                                <td>
-                                    <button class="produk-edit-btn"
-                                        onclick="editProduk(this)">
-                                        Edit
-                                    </button>
-                                    <button class="produk-delete-btn"
-                                        onclick="hapusProduk(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
+                            <tr><td colspan="5">Memuat produk...</td></tr>
                         </tbody>
 
                     </table>
@@ -221,6 +106,57 @@ class="produk-page staf-page"
         </main>
     </div>
 
-    <!-- FOOTER -->
+    <dialog id="produkModal" class="order-modal" aria-labelledby="produkModalTitle"
+        style="width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box;">
+        <div class="order-modal-content" style="max-width: 480px; max-height: 100%; overflow-y: auto;">
+            <button type="button" class="order-modal-close" aria-label="Tutup">&times;</button>
+            <h2 id="produkModalTitle">Tambah Produk</h2>
+            <p class="modal-subtitle">Lengkapi informasi produk untuk katalog Danus.</p>
+
+            <form id="produkForm" novalidate>
+                <div class="admin-form-grid">
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkNama">Nama produk</label>
+                        <input class="staf-form-control" id="produkNama" name="nama_produk" required maxlength="120" autofocus>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkKategori">Kategori</label>
+                        <select class="staf-form-control" id="produkKategori" name="kategori" required>
+                            <option value="MAKANAN">Makanan</option>
+                            <option value="MINUMAN">Minuman</option>
+                            <option value="MERCHANDISE">Merchandise</option>
+                        </select>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkSatuan">Satuan</label>
+                        <input class="staf-form-control" id="produkSatuan" name="satuan" value="pcs" maxlength="20">
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkHarga">Harga (Rp)</label>
+                        <input class="staf-form-control" id="produkHarga" name="harga" type="number" min="1" required>
+                    </div>
+                    <div class="staf-form-group">
+                        <label for="produkStok">Stok</label>
+                        <input class="staf-form-control" id="produkStok" name="stok" type="number" min="0" required>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkDeskripsi">Deskripsi (opsional)</label>
+                        <textarea class="staf-form-control admin-textarea" id="produkDeskripsi" name="deskripsi" rows="3"></textarea>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="produkFoto">Foto (opsional, JPG/PNG, maks. 2 MB)</label>
+                        <input class="staf-form-control" id="produkFoto" name="foto" type="file" accept="image/jpeg,image/png">
+                        <small id="produkFotoHint" hidden>kosongkan jika foto tidak diganti</small>
+                    </div>
+                </div>
+                <p id="produkError" role="alert" style="color: #b42318;" hidden></p>
+                <div class="admin-form-actions">
+                    <button type="button" class="staf-outline-btn" id="produkBatal">Batal</button>
+                    <button type="submit" class="staf-primary-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
     <script src="/frontend/assets/js/danus-management.js" defer></script>
 @endsection
