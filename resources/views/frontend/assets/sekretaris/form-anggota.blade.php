@@ -65,6 +65,19 @@ class="staf-page"
             </select>
             <p class="staf-note anggota-field-error" data-error-for="id_divisi" hidden></p>
         </div>
+        <div class="staf-form-group">
+            <label for="anggota-jabatan">Jabatan</label>
+            <select class="staf-form-control" id="anggota-jabatan" name="jabatan">
+                <option value="" selected>Pilih jabatan (opsional)</option>
+                <option value="Ketua BEMP">Ketua BEMP</option>
+                <option value="Wakil Ketua">Wakil Ketua</option>
+                <option value="Sekretaris">Sekretaris</option>
+                <option value="Bendahara">Bendahara</option>
+                <option value="Ketua Divisi">Ketua Divisi</option>
+                <option value="Staf">Staf</option>
+            </select>
+            <p class="staf-note anggota-field-error" data-error-for="jabatan" hidden></p>
+        </div>
     </div>
     <p class="staf-note">Password awal bersifat seragam dan wajib diganti anggota saat login pertama — sama seperti akun staf dari open recruitment.</p>
     <div class="admin-form-actions">

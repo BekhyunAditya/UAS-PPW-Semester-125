@@ -68,6 +68,7 @@
                 no_whatsapp: form.elements.no_whatsapp.value.trim(),
                 angkatan: form.elements.angkatan.value ? Number(form.elements.angkatan.value) : null,
                 id_divisi: form.elements.id_divisi.value ? Number(form.elements.id_divisi.value) : null,
+                jabatan: form.elements.jabatan.value || null,
             };
             const previousText = submitButton.textContent;
 

@@ -29,6 +29,11 @@ class StoreAnggotaRequest extends FormRequest
                 'integer',
                 Rule::exists('divisi', 'id_divisi')->where('aktif', true),
             ],
+            'jabatan' => [
+                'nullable',
+                'string',
+                Rule::in(['Ketua BEMP', 'Wakil Ketua', 'Sekretaris', 'Bendahara', 'Ketua Divisi', 'Staf']),
+            ],
         ];
     }
 }

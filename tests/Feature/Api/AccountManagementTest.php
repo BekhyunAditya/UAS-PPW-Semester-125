@@ -334,10 +334,12 @@ it('creates a staff member account for a secretary following the recruitment flo
             'no_whatsapp' => '081200033344',
             'angkatan' => 2025,
             'id_divisi' => $division->id_divisi,
+            'jabatan' => 'Ketua Divisi',
             'role' => 'ADMIN',
         ])
         ->assertCreated()
         ->assertJsonPath('data.role', 'STAFF')
+        ->assertJsonPath('data.jabatan', 'Ketua Divisi')
         ->assertJsonPath('data.status', 'AKTIF')
         ->assertJsonPath('data.must_change_password', true)
         ->assertJsonPath(
@@ -348,6 +350,27 @@ it('creates a staff member account for a secretary following the recruitment flo
     $created = User::query()->where('nim', '1313625999')->firstOrFail();
 
     expect(Hash::check(config('bemp.staff_temp_password', 'bemp-staf-2026'), $created->password))->toBeTrue();
+});
+
+it('rejects a jabatan outside the allowed list when a secretary creates a member', function () {
+    $sekretaris = User::factory()->create(['role' => 'SEKRETARIS', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'Akademik', 'aktif' => true]);
+
+    $this->actingAs($sekretaris, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/anggota', [
+            'name' => 'Jabatan Ngawur',
+            'nim' => '1313625997',
+            'email' => 'jabatan.ngawur@example.test',
+            'no_whatsapp' => '081200077788',
+            'angkatan' => 2025,
+            'id_divisi' => $division->id_divisi,
+            'jabatan' => 'Presiden',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['jabatan']);
+
+    $this->assertDatabaseMissing('users', ['nim' => '1313625997']);
 });
 
 it('validates required recruitment-flow fields when a secretary creates a member', function () {
