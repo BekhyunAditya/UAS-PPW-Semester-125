@@ -264,6 +264,24 @@
 
     </main>
 
+    <dialog id="registration-success-dialog" class="account-dialog">
+        <div class="account-form">
+            <h2>Pendaftaran Berhasil</h2>
+            <p>Pendaftaran Anda telah kami terima. Berikut ringkasannya:</p>
+            <dl class="applicant-detail-list">
+                <dt>Nomor Pendaftaran</dt><dd data-field="nomor"></dd>
+                <dt>Nama</dt><dd data-field="nama"></dd>
+                <dt>NIM</dt><dd data-field="nim"></dd>
+                <dt>Periode</dt><dd data-field="periode"></dd>
+                <dt>Divisi Pilihan 1</dt><dd data-field="divisi1"></dd>
+                <dt>Divisi Pilihan 2</dt><dd data-field="divisi2"></dd>
+            </dl>
+            <div class="account-form-actions">
+                <button type="button" class="staf-primary-btn" id="registration-success-back">Kembali ke Open Recruitment</button>
+            </div>
+        </div>
+    </dialog>
+
 
     <!-- FOOTER -->
 @endsection

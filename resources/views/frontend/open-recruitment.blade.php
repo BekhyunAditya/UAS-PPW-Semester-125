@@ -63,7 +63,7 @@
 
                 <div class="recruitment-hero-image">
                     <img
-                        src="/frontend/assets/open-recruitment.jpg"
+                        src="/frontend/assets/gambar%20bem%202.jpeg"
                         alt="Ilustrasi Open Recruitment BEMP"
                     >
                 </div>
@@ -142,43 +142,38 @@
                 <div class="recruitment-division-grid" id="recruitmentDivisionGrid">
 
                     <div class="recruitment-division-card">
-                        <h3>Humas</h3>
-                        <p>
-                            Menjalin relasi dengan pihak internal dan eksternal.
-                        </p>
-                        <a href="/open-recruitment/formulir">
-                            Lihat Detail →
-                        </a>
-                    </div>
-
-                    <div class="recruitment-division-card">
                         <h3>Akademik</h3>
                         <p>
-                            Mengelola kegiatan peningkatan akademik mahasiswa.
+                            Mengelola kelompok belajar dan kegiatan keilmuan.
                         </p>
-                        <a href="/open-recruitment/formulir">
-                            Lihat Detail →
-                        </a>
                     </div>
 
                     <div class="recruitment-division-card">
-                        <h3>Kewirausahaan</h3>
+                        <h3>Sosial Masyarakat</h3>
                         <p>
-                            Mengelola Danus dan kegiatan usaha organisasi.
+                            Menjalankan kegiatan pengabdian dan kepedulian sosial.
                         </p>
-                        <a href="/open-recruitment/formulir">
-                            Lihat Detail →
-                        </a>
                     </div>
 
                     <div class="recruitment-division-card">
                         <h3>Media Kreatif</h3>
                         <p>
-                            Mengelola desain, dokumentasi, dan media sosial.
+                            Mengurus desain, dokumentasi, dan media sosial.
                         </p>
-                        <a href="/open-recruitment/formulir">
-                            Lihat Detail →
-                        </a>
+                    </div>
+
+                    <div class="recruitment-division-card">
+                        <h3>Kewirausahaan</h3>
+                        <p>
+                            Mengelola dana usaha dan penjualan produk.
+                        </p>
+                    </div>
+
+                    <div class="recruitment-division-card">
+                        <h3>Minat dan Bakat</h3>
+                        <p>
+                            Mewadahi kegiatan olahraga dan seni.
+                        </p>
                     </div>
 
                 </div>

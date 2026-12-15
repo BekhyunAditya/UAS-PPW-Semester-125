@@ -27,60 +27,6 @@
         element.replaceChildren(dot, document.createTextNode(text));
     }
 
-    function renderRequirements(period) {
-        const list = document.getElementById('recruitmentRequirements');
-
-        if (!list) {
-            return;
-        }
-
-        const lines = (period.persyaratan || '')
-            .split(/\r?\n/)
-            .map((line) => line.trim())
-            .filter(Boolean);
-
-        if (lines.length === 0) {
-            return;
-        }
-
-        list.replaceChildren(...lines.map((line) => {
-            const item = document.createElement('li');
-            const check = document.createElement('span');
-            check.className = 'requirement-check';
-            check.textContent = '✓';
-            item.append(check, document.createTextNode(` ${line}`));
-
-            return item;
-        }));
-    }
-
-    function renderDivisions(divisions) {
-        const grid = document.getElementById('recruitmentDivisionGrid');
-
-        if (!grid || !Array.isArray(divisions) || divisions.length === 0) {
-            return;
-        }
-
-        grid.replaceChildren(...divisions.map((division) => {
-            const card = document.createElement('div');
-            card.className = 'recruitment-division-card';
-
-            const title = document.createElement('h3');
-            title.textContent = division.nama_divisi;
-
-            const description = document.createElement('p');
-            description.textContent = division.deskripsi || '';
-
-            const link = document.createElement('a');
-            link.href = '/open-recruitment/formulir';
-            link.textContent = 'Lihat Detail →';
-
-            card.append(title, description, link);
-
-            return card;
-        }));
-    }
-
     async function initializeRecruitmentLanding() {
         const status = document.getElementById('recruitmentStatus');
         const periodLabel = document.getElementById('recruitmentPeriod');
@@ -97,13 +43,8 @@
         });
 
         try {
-            const [result, divisionResult] = await Promise.all([
-                getJson('/api/periode-oprec'),
-                getJson('/api/divisi').catch(() => ({ data: [] })),
-            ]);
+            const result = await getJson('/api/periode-oprec');
             const periods = result.data;
-
-            renderDivisions(divisionResult.data);
 
             if (!Array.isArray(periods) || periods.length === 0) {
                 setLandingStatus(status, 'Pendaftaran Ditutup');
@@ -122,7 +63,6 @@
             const [period] = periods;
             setLandingStatus(status, 'Pendaftaran Dibuka');
             periodLabel.textContent = `${formatDate(period.tanggal_buka)} – ${formatDate(period.tanggal_tutup)}`;
-            renderRequirements(period);
             applyButton.removeAttribute('aria-disabled');
             applyButton.removeAttribute('tabindex');
         } catch (error) {
@@ -159,7 +99,22 @@
         const firstDivision = document.getElementById('divisi1');
         const secondDivision = document.getElementById('divisi2');
         const submitButton = form.querySelector('[type="submit"]');
+        const successDialog = document.getElementById('registration-success-dialog');
+        const successBackButton = document.getElementById('registration-success-back');
         let submitted = false;
+
+        function fillSuccessField(field, value) {
+            const target = successDialog?.querySelector(`[data-field="${field}"]`);
+
+            if (target) {
+                target.textContent = value === null || value === undefined || value === '' ? '-' : value;
+            }
+        }
+
+        successBackButton?.addEventListener('click', () => {
+            successDialog?.close();
+            window.location.assign('/open-recruitment');
+        });
 
         const checkDivision = () => {
             if (firstDivision.value && firstDivision.value === secondDivision.value) {
@@ -280,6 +235,15 @@
                     'success',
                 );
                 submitted = true;
+
+                fillSuccessField('nomor', result.data.id_pendaftaran);
+                fillSuccessField('nama', formData.get('nama'));
+                fillSuccessField('nim', formData.get('nim'));
+                fillSuccessField('periode', periodInfo.textContent.replace(/^Periode:\s*/, ''));
+                fillSuccessField('divisi1', firstDivision.options[firstDivision.selectedIndex]?.text);
+                fillSuccessField('divisi2', secondDivision.value ? secondDivision.options[secondDivision.selectedIndex]?.text : null);
+
+                successDialog?.showModal();
             } catch (error) {
                 setFormMessage(
                     message,
