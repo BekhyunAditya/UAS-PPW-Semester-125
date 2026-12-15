@@ -1,10 +1,7 @@
 <?php
-/**
- * KeranjangController: halaman Keranjang dan proses Checkout.
- */
+
 class KeranjangController extends Controller
 {
-    /** Halaman Keranjang */
     public function index(): void
     {
         wajibLogin();
@@ -15,11 +12,6 @@ class KeranjangController extends Controller
         ]);
     }
 
-    /**
-     * Checkout: membuat pesanan baru (status "Dipesan") dari isi keranjang,
-     * mengosongkan keranjang, lalu mengarahkan ke halaman Status Pesanan.
-     * Hanya menu yang memang ada di keranjang yang dihitung.
-     */
     public function checkout(): void
     {
         wajibLogin();
@@ -40,7 +32,6 @@ class KeranjangController extends Controller
         exit;
     }
 
-    /** Menghapus satu menu dari keranjang. */
     public function hapus(): void
     {
         wajibLogin();
