@@ -58,7 +58,7 @@
 
             <div class="about-image">
 
-                <img src="/frontend/assets/gedung-kampus.jpg"
+                <img id="tentang-image" src="/frontend/assets/gedung-kampus.jpg"
                     alt="Foto Gedung dan Kampus Universitas Negeri Jakarta">
 
             </div>
@@ -70,7 +70,7 @@
 
                 <h2>Mengenal BEMP</h2>
 
-                <p>
+                <p id="tentang-deskripsi">
                     BEMP adalah Badan Eksekutif Mahasiswa Program Studi
                     Ilmu Komputer UNJ yang berperan sebagai pengurus
                     kemahasiswaan, penghubung antara mahasiswa dan pihak
@@ -104,7 +104,7 @@
 
                 </div>
 
-                <p>
+                <p id="tentang-visi">
                     Menjadi organisasi mahasiswa yang progresif dan
                     berdampak positif bagi kampus.
                 </p>
@@ -124,7 +124,7 @@
 
                 </div>
 
-                <p>
+                <p id="tentang-misi">
                     Mengembangkan potensi mahasiswa, membangun
                     kolaborasi, dan menyalurkan aspirasi untuk kampus.
                 </p>
@@ -235,4 +235,8 @@
 
 @section('footer')
 <x-frontend.public-footer />
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/tentang.js" defer></script>
 @endsection

@@ -67,15 +67,12 @@ class KontenSeeder extends Seeder
     {
         DB::table('profil_bemp')->insert([
             'id_profil' => 1,
-            'nama_organisasi' => 'BEM Program Studi Contoh',
-            'deskripsi' => 'Organisasi mahasiswa fiktif untuk keperluan demo aplikasi.',
+            'nama_organisasi' => 'BEMP Ilmu Komputer',
+            'deskripsi' => 'Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer, Universitas Negeri Jakarta. Bersama membangun, bergerak untuk berdampak.',
             'visi' => 'Menjadi wadah mahasiswa yang aktif, kolaboratif, dan bermanfaat.',
             'misi' => "Menampung aspirasi mahasiswa.\nMenyelenggarakan program kerja yang berdampak.\nMembangun kerja sama antar anggota.",
-            'email' => 'bemp@example.com',
-            'alamat' => 'Sekretariat Gedung Contoh, Lantai 1',
-            'instagram' => 'https://example.com/instagram/bemp-demo',
-            'tiktok' => 'https://example.com/tiktok/bemp-demo',
-            'youtube' => 'https://example.com/youtube/bemp-demo',
+            'email' => 'bemp.ilkom@unj.ac.id',
+            'alamat' => 'Gedung Dewi Sartika, UNJ, Rawamangun, Jakarta Timur',
         ]);
     }
 

@@ -112,4 +112,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{id}', [PengumumanController::class, 'destroy'])->whereNumber('id');
         });
 
+    Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
+        ->patch('/profil-bemp', [ProfilBempController::class, 'update']);
 });

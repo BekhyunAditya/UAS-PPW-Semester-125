@@ -1,10 +1,17 @@
+@php
+    $profilBemp = null;
+
+    try {
+        $profilBemp = \App\Models\ProfilBemp::query()->first();
+    } catch (\Throwable) {
+        $profilBemp = null;
+    }
+@endphp
 <footer class="staf-footer">
     <div class="footer-description">
-        <h2>BEMP Ilmu Komputer</h2>
+        <h2>{{ $profilBemp?->nama_organisasi ?: 'BEMP Ilmu Komputer' }}</h2>
         <p>
-            Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer,
-            Universitas Negeri Jakarta. Bersama membangun,
-            bergerak untuk berdampak.
+            {{ $profilBemp?->deskripsi ?: 'Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer, Universitas Negeri Jakarta. Bersama membangun, bergerak untuk berdampak.' }}
         </p>
     </div>
     <div>
@@ -17,14 +24,13 @@
     </div>
     <div>
         <h4>Ikuti Kami</h4>
-        <a href="#">Instagram</a>
-        <a href="#">TikTok</a>
-        <a href="#">YouTube</a>
+        <a href="{{ $profilBemp?->instagram ?: '#' }}">Instagram</a>
+        <a href="{{ $profilBemp?->tiktok ?: '#' }}">TikTok</a>
+        <a href="{{ $profilBemp?->youtube ?: '#' }}">YouTube</a>
     </div>
     <div>
         <h4>Kontak Kami</h4>
-        <p>bemp.ilkom@unj.ac.id</p>
-        <p>Gedung Dewi Sartika, UNJ</p>
-        <p>Rawamangun, Jakarta Timur</p>
+        <p>{{ $profilBemp?->email ?: 'bemp.ilkom@unj.ac.id' }}</p>
+        <p>{{ $profilBemp?->alamat ?: 'Gedung Dewi Sartika, UNJ, Rawamangun, Jakarta Timur' }}</p>
     </div>
 </footer>
