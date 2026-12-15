@@ -306,7 +306,7 @@
                     method: 'DELETE',
                 });
 
-                showMessage(`Pengumuman "${announcement.judul}" berhasil dihapus.`, false);
+                showMessage(message, `Pengumuman "${announcement.judul}" berhasil dihapus.`, false);
                 await loadAnnouncements();
             } catch (error) {
                 showMessage(message, error.message, true);
