@@ -139,6 +139,10 @@
             }
 
             setUserDetails(user);
+
+            if (user.must_change_password && window.location.pathname !== '/ganti-password') {
+                window.location.assign('/ganti-password');
+            }
         } catch (error) {
             if (window.location.pathname === '/login') {
                 return;

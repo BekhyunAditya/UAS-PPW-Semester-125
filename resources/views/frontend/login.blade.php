@@ -195,6 +195,12 @@
                     throw new Error('Role akun tidak dikenali. Hubungi admin.');
                 }
 
+                if (result.data?.must_change_password) {
+                    window.location.assign('/ganti-password');
+
+                    return;
+                }
+
                 window.location.assign(destination);
             } catch (error) {
                 errorMessage.textContent = error instanceof Error

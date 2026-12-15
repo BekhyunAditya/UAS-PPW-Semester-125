@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'frontend.index')->name('frontend.home');
 Route::view('/login', 'frontend.login')->name('login');
+Route::view('/ganti-password', 'frontend.ganti-password')->name('password.change');
 
 $frontendPages = [
     'frontend.about' => ['/tentang', 'frontend.tentang'],

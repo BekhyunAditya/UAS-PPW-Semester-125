@@ -24,6 +24,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me'])
         ->middleware(EnsureUserIsActive::class);
 
+    Route::patch('/ganti-password', [AuthController::class, 'changePassword'])
+        ->middleware(EnsureUserIsActive::class);
+
     Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
         ->prefix('akun')
         ->group(function () {
