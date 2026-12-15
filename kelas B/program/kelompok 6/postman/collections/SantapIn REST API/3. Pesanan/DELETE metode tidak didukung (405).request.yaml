@@ -1,0 +1,12 @@
+$kind: http-request
+description: "Skenario gagal: endpoint ini tidak menyediakan metode DELETE."
+url: "{{baseUrl}}/api/pesanan/{{kode}}"
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 405", function () { pm.response.to.have.status(405); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 13000

@@ -1,0 +1,752 @@
+{
+  "info": {
+    "name": "SantapIn REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Pengujian REST API SantapIn (UAS Pemrograman Web, Kelompok 6).\n\nCara pakai: pastikan Apache dan MySQL XAMPP menyala, ubah variabel baseUrl bila alamatnya berbeda, lalu jalankan folder berurutan (Runner) dari atas ke bawah. Jalankan folder Akun sebelum Pesanan."
+  },
+  "item": [
+    {
+      "name": "1. Menu",
+      "description": "",
+      "item": [
+        {
+          "name": "GET daftar menu (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Berisi daftar menu\", function () { var d = pm.response.json().data; pm.expect(d).to.be.an(\"array\"); pm.expect(d.length).to.be.above(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu",
+            "description": "Mengambil semua menu dari tabel menus."
+          }
+        },
+        {
+          "name": "GET daftar menu per kategori (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Semua menu berkategori Minuman\", function () { pm.response.json().data.forEach(function (m) { pm.expect(m.kategori).to.eql(\"Minuman\"); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu?kategori=Minuman",
+            "description": "Filter menu berdasarkan kategori."
+          }
+        },
+        {
+          "name": "GET detail menu M001 (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"id menu = M001\", function () { pm.expect(pm.response.json().data.id).to.eql(\"M001\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/M001",
+            "description": "Mengambil satu menu berdasarkan menu_id."
+          }
+        },
+        {
+          "name": "GET detail menu tidak ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/menu/M999",
+            "description": "Skenario gagal: menu_id tidak ada."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Akun",
+      "description": "",
+      "item": [
+        {
+          "name": "POST register data valid (201)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var t = Date.now().toString().slice(-8);",
+                  "pm.collectionVariables.set(\"nim\", \"13\" + t);",
+                  "pm.collectionVariables.set(\"email\", \"u\" + t + \"@mhs.unj.ac.id\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Mengembalikan user_id\", function () { pm.expect(pm.response.json().data.user_id).to.be.a(\"string\"); });",
+                  "pm.test(\"Password tidak ikut dikembalikan\", function () { pm.expect(pm.response.json().data).to.not.have.property(\"password\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/register",
+            "description": "Membuat akun baru. NIM dan email dibuat acak oleh skrip pre-request supaya bisa dijalankan berulang.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"nim\": \"{{nim}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST register NIM dan email sudah terdaftar (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/register",
+            "description": "Skenario gagal: mengirim ulang data yang sama dengan request sebelumnya.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Budi Santoso\",\n  \"nim\": \"{{nim}}\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST register data tidak valid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });",
+                  "pm.test(\"Ada rincian errors\", function () { pm.expect(pm.response.json().errors).to.have.property(\"nim\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/register",
+            "description": "Skenario gagal: semua kolom salah.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"\",\n  \"nim\": \"abc\",\n  \"email\": \"bukan-email\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST login password salah (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/login",
+            "description": "Skenario gagal: password tidak cocok.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identitas\": \"{{nim}}\",\n  \"password\": \"salahsalah\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST login data kosong (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/login",
+            "description": "Skenario gagal: kolom kosong.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identitas\": \"\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pesanan",
+      "description": "",
+      "item": [
+        {
+          "name": "POST logout (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/logout",
+            "description": "Mereset session supaya skenario 'belum login' dapat diuji."
+          }
+        },
+        {
+          "name": "GET pesanan tanpa login (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Skenario gagal: belum login."
+          }
+        },
+        {
+          "name": "POST login berhasil (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Mengembalikan data pengguna\", function () { pm.expect(pm.response.json().data.user_id).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/login",
+            "description": "Login memakai akun yang dibuat di langkah register. Postman menyimpan cookie session otomatis.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identitas\": \"{{nim}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST buat pesanan (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Status pesanan Dipesan\", function () { pm.expect(pm.response.json().data.status).to.eql(\"Dipesan\"); });",
+                  "pm.test(\"Total harga 37000\", function () { pm.expect(pm.response.json().data.total).to.eql(37000); });",
+                  "pm.collectionVariables.set(\"kode\", pm.response.json().data.kode);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Membuat pesanan baru. Total = 2 x Mie Ayam + 1 Es Jeruk.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"menu_id\": \"M003\",\n      \"jumlah\": 2\n    },\n    {\n      \"menu_id\": \"M005\",\n      \"jumlah\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST buat pesanan item kosong (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Skenario gagal: tidak ada menu yang dipesan.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST buat pesanan menu tidak ada (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Skenario gagal: menu_id tidak ada di database.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"menu_id\": \"M999\",\n      \"jumlah\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "POST buat pesanan jumlah salah (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Skenario gagal: jumlah harus 1-20.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"menu_id\": \"M001\",\n      \"jumlah\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET daftar pesanan (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Pesanan baru ada di daftar\", function () { var k = pm.collectionVariables.get(\"kode\"); var ada = pm.response.json().data.some(function (p) { return p.kode === k; }); pm.expect(ada).to.be.true; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pesanan",
+            "description": "Daftar pesanan milik pengguna yang login."
+          }
+        },
+        {
+          "name": "PATCH status tidak valid (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan/{{kode}}",
+            "description": "Skenario gagal: status hanya boleh selesai atau batal.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"terbang\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH pesanan tidak ada (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan/SP-9999",
+            "description": "Skenario gagal: kode pesanan tidak ada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"selesai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH ubah status selesai (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = success\", function () { pm.expect(pm.response.json().status).to.eql(\"success\"); });",
+                  "pm.test(\"Status menjadi Selesai\", function () { pm.expect(pm.response.json().data.status).to.eql(\"Selesai\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan/{{kode}}",
+            "description": "Mengubah pesanan dari Dipesan menjadi Selesai.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"selesai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "PATCH ubah status lagi (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pesanan/{{kode}}",
+            "description": "Skenario gagal: pesanan yang sudah selesai tidak boleh diubah lagi.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"batal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE metode tidak didukung (405)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code 405\", function () { pm.response.to.have.status(405); });",
+                  "pm.test(\"Balasan berbentuk JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Field status = error\", function () { pm.expect(pm.response.json().status).to.eql(\"error\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pesanan/{{kode}}",
+            "description": "Skenario gagal: endpoint ini tidak menyediakan metode DELETE."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/SantapIn/public/index.php"
+    },
+    {
+      "key": "password",
+      "value": "Rahasia2026x"
+    },
+    {
+      "key": "nim",
+      "value": ""
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "kode",
+      "value": ""
+    }
+  ]
+}

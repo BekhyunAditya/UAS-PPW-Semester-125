@@ -1,0 +1,20 @@
+$kind: http-request
+description: "Skenario gagal: status hanya boleh selesai atau batal."
+url: "{{baseUrl}}/api/pesanan/{{kode}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "terbang"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 400", function () { pm.response.to.have.status(400); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 9000

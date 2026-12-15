@@ -1,0 +1,13 @@
+$kind: http-request
+description: Daftar pesanan milik pengguna yang login.
+url: "{{baseUrl}}/api/pesanan"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 200", function () { pm.response.to.have.status(200); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = success", function () { pm.expect(pm.response.json().status).to.eql("success"); });
+      pm.test("Pesanan baru ada di daftar", function () { var k = pm.collectionVariables.get("kode"); var ada = pm.response.json().data.some(function (p) { return p.kode === k; }); pm.expect(ada).to.be.true; });
+    language: text/javascript
+order: 8000

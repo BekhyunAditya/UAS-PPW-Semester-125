@@ -1,0 +1,23 @@
+$kind: http-request
+description: "Skenario gagal: mengirim ulang data yang sama dengan request sebelumnya."
+url: "{{baseUrl}}/api/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nama": "Budi Santoso",
+      "nim": "{{nim}}",
+      "email": "{{email}}",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 409", function () { pm.response.to.have.status(409); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 2000

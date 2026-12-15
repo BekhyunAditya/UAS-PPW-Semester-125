@@ -1,0 +1,7 @@
+# Menyembunyikan konfigurasi & password database
+config/database.php
+
+# File bawaan sistem operasi & editor
+.DS_Store
+Thumbs.db
+.vscode/

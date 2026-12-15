@@ -1,0 +1,31 @@
+$kind: http-request
+description: Membuat akun baru. NIM dan email dibuat acak oleh skrip pre-request supaya bisa dijalankan berulang.
+url: "{{baseUrl}}/api/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nama": "Budi Santoso",
+      "nim": "{{nim}}",
+      "email": "{{email}}",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      var t = Date.now().toString().slice(-8);
+      pm.collectionVariables.set("nim", "13" + t);
+      pm.collectionVariables.set("email", "u" + t + "@mhs.unj.ac.id");
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 201", function () { pm.response.to.have.status(201); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = success", function () { pm.expect(pm.response.json().status).to.eql("success"); });
+      pm.test("Mengembalikan user_id", function () { pm.expect(pm.response.json().data.user_id).to.be.a("string"); });
+      pm.test("Password tidak ikut dikembalikan", function () { pm.expect(pm.response.json().data).to.not.have.property("password"); });
+    language: text/javascript
+order: 1000

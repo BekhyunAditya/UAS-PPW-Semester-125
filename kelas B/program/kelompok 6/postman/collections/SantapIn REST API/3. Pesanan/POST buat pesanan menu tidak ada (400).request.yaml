@@ -1,0 +1,25 @@
+$kind: http-request
+description: "Skenario gagal: menu_id tidak ada di database."
+url: "{{baseUrl}}/api/pesanan"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        {
+          "menu_id": "M999",
+          "jumlah": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 400", function () { pm.response.to.have.status(400); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 6000

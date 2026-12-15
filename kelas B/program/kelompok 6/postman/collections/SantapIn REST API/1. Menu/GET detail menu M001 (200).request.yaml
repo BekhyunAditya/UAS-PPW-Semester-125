@@ -1,0 +1,13 @@
+$kind: http-request
+description: Mengambil satu menu berdasarkan menu_id.
+url: "{{baseUrl}}/api/menu/M001"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 200", function () { pm.response.to.have.status(200); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = success", function () { pm.expect(pm.response.json().status).to.eql("success"); });
+      pm.test("id menu = M001", function () { pm.expect(pm.response.json().data.id).to.eql("M001"); });
+    language: text/javascript
+order: 3000

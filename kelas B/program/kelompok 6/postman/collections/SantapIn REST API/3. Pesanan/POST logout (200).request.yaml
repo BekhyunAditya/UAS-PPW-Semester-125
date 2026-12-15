@@ -1,0 +1,12 @@
+$kind: http-request
+description: Mereset session supaya skenario 'belum login' dapat diuji.
+url: "{{baseUrl}}/api/logout"
+method: POST
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 200", function () { pm.response.to.have.status(200); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = success", function () { pm.expect(pm.response.json().status).to.eql("success"); });
+    language: text/javascript
+order: 1000

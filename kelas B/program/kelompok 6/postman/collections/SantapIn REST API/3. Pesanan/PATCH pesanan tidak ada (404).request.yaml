@@ -1,0 +1,20 @@
+$kind: http-request
+description: "Skenario gagal: kode pesanan tidak ada."
+url: "{{baseUrl}}/api/pesanan/SP-9999"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "selesai"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 404", function () { pm.response.to.have.status(404); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 10000

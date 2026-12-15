@@ -1,0 +1,20 @@
+$kind: http-request
+description: "Skenario gagal: pesanan yang sudah selesai tidak boleh diubah lagi."
+url: "{{baseUrl}}/api/pesanan/{{kode}}"
+method: PATCH
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "batal"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 409", function () { pm.response.to.have.status(409); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = error", function () { pm.expect(pm.response.json().status).to.eql("error"); });
+    language: text/javascript
+order: 12000

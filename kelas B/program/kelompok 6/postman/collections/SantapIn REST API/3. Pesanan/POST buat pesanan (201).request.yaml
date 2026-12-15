@@ -1,0 +1,32 @@
+$kind: http-request
+description: Membuat pesanan baru. Total = 2 x Mie Ayam + 1 Es Jeruk.
+url: "{{baseUrl}}/api/pesanan"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        {
+          "menu_id": "M003",
+          "jumlah": 2
+        },
+        {
+          "menu_id": "M005",
+          "jumlah": 1
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code 201", function () { pm.response.to.have.status(201); });
+      pm.test("Balasan berbentuk JSON", function () { pm.response.to.be.json; });
+      pm.test("Field status = success", function () { pm.expect(pm.response.json().status).to.eql("success"); });
+      pm.test("Status pesanan Dipesan", function () { pm.expect(pm.response.json().data.status).to.eql("Dipesan"); });
+      pm.test("Total harga 37000", function () { pm.expect(pm.response.json().data.total).to.eql(37000); });
+      pm.collectionVariables.set("kode", pm.response.json().data.kode);
+    language: text/javascript
+order: 4000
