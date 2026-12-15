@@ -1,0 +1,2 @@
+# Wajib di server: menjalankan penjadwal Laravel (sinkronisasi AVAILABLE, IN_PROGRESS, COMPLETED).
+* * * * * cd /var/www/matra && php artisan schedule:run >> /dev/null 2>&1
