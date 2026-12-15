@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Pesanan Danus | BEMP Ilmu Komputer</title>
+
+    <link rel="stylesheet" href="/frontend/style.css">
+    <link rel="stylesheet" href="pesanan-danus.css">
+</head>
+
+<body class="orders-page">
+
+    <!-- HEADER -->
+    <header class="orders-header">
+        <div class="orders-brand">
+            <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="Logo BEMP Ilmu Komputer">
+            <div>
+                <span>Badan Eksekutif Mahasiswa Program Studi</span>
+                <h2>Ilmu Komputer</h2>
+            </div>
+        </div>
+
+        <div class="orders-user">
+            <span>Naufal Hakim · Bendahara</span>
+            <div class="orders-avatar"></div>
+            <a href="/frontend/login.html">Logout</a>
+        </div>
+    </header>
+
+    <!-- NAVBAR -->
+    <nav class="orders-navbar">
+        <a href="/frontend/index.html">Beranda</a>
+        <a href="/frontend/tentang.html">Tentang BEMP</a>
+        <a href="/frontend/program-kerja.html">Program Kerja</a>
+        <a href="/frontend/pengumuman.html">Pengumuman</a>
+        <a href="/frontend/kritik-saran.html">Kritik & Saran</a>
+        <a href="/frontend/danus.html">Danus</a>
+        <a href="/frontend/kalender.html">Kalender</a>
+    </nav>
+
+    <!-- LAYOUT -->
+    <div class="orders-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="orders-sidebar">
+
+            <div class="orders-sidebar-group">
+                <h4>UMUM</h4>
+                <a href="#">Dashboard</a>
+                <a href="#">Pengumuman</a>
+                <a href="#">Jadwal & Riwayat Rapat</a>
+                <a href="#">Laporan Keuangan</a>
+                <a href="#">Daftar Anggota</a>
+                <a href="#">Profil Saya</a>
+            </div>
+
+            <div class="orders-sidebar-group">
+                <h4>BENDAHARA</h4>
+                <a href="/frontend/assets/bendahara/bendahara.html">Kelola Catatan Kas</a>
+                <a href="/frontend/assets/bendahara/kategori-kas.html">Kelola Kategori Kas</a>
+                <a href="/frontend/assets/bendahara/produk-danus.html">Kelola Produk Danus</a>
+                <a href="/frontend/assets/bendahara/pesanan-danus.html" class="active">
+                    Kelola Pesanan Danus
+                </a>
+                <a href="/frontend/assets/bendahara/verifikasi-pembayaran.html">
+                    Verifikasi Pembayaran
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="orders-main">
+
+            <!-- TITLE -->
+            <section class="orders-title">
+                <h1>Kelola Pesanan Danus</h1>
+                <p>
+                    <a href="/frontend/index.html">Beranda</a>
+                    › Dashboard › Kelola Pesanan Danus
+                </p>
+            </section>
+
+            <!-- CONTENT -->
+            <section class="orders-content">
+
+                <div class="orders-card">
+
+                    <h2>Pesanan Danus</h2>
+
+                    <!-- FILTER DAN SEARCH -->
+                    <div class="orders-toolbar">
+
+                        <div class="orders-tabs">
+                            <button class="order-tab active"
+                                onclick="filterPesanan('Semua', this)">
+                                Semua
+                            </button>
+
+                            <button class="order-tab"
+                                onclick="filterPesanan('Baru', this)">
+                                Baru
+                            </button>
+
+                            <button class="order-tab"
+                                onclick="filterPesanan('Diproses', this)">
+                                Diproses
+                            </button>
+
+                            <button class="order-tab"
+                                onclick="filterPesanan('Selesai', this)">
+                                Selesai
+                            </button>
+                        </div>
+
+                        <div class="orders-search">
+                            <input
+                                type="text"
+                                id="searchOrder"
+                                placeholder="Cari..."
+                                oninput="cariPesanan()"
+                            >
+                            <span>⌕</span>
+                        </div>
+
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="orders-table-wrapper">
+
+                        <table class="orders-table">
+
+                            <thead>
+                                <tr>
+                                    <th>No. Pesanan</th>
+                                    <th>Pemesan</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Detail</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="ordersBody">
+
+                                <tr data-status="Diterima">
+                                    <td>#DN-0101</td>
+                                    <td>Aisyah R.</td>
+                                    <td>Rp 25.000</td>
+                                    <td>
+                                        <span class="order-status diterima">
+                                            Diterima
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="order-detail-btn"
+                                            onclick="lihatDetail(this)">
+                                            Lihat
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="Menunggu">
+                                    <td>#DN-0102</td>
+                                    <td>Budi S.</td>
+                                    <td>Rp 70.000</td>
+                                    <td>
+                                        <span class="order-status menunggu">
+                                            Menunggu
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="order-detail-btn"
+                                            onclick="lihatDetail(this)">
+                                            Lihat
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="Selesai">
+                                    <td>#DN-0103</td>
+                                    <td>Citra L.</td>
+                                    <td>Rp 15.000</td>
+                                    <td>
+                                        <span class="order-status selesai">
+                                            Selesai
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="order-detail-btn"
+                                            onclick="lihatDetail(this)">
+                                            Lihat
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="Ditolak">
+                                    <td>#DN-0104</td>
+                                    <td>Dewi A.</td>
+                                    <td>Rp 95.000</td>
+                                    <td>
+                                        <span class="order-status ditolak">
+                                            Ditolak
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="order-detail-btn"
+                                            onclick="lihatDetail(this)">
+                                            Lihat
+                                        </button>
+                                    </td>
+                                </tr>
+
+                                <tr data-status="Proses">
+                                    <td>#DN-0105</td>
+                                    <td>Eko P.</td>
+                                    <td>Rp 12.000</td>
+                                    <td>
+                                        <span class="order-status proses">
+                                            Proses
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <button class="order-detail-btn"
+                                            onclick="lihatDetail(this)">
+                                            Lihat
+                                        </button>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <div class="orders-empty" id="ordersEmpty">
+                            Pesanan tidak ditemukan.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- MODAL DETAIL -->
+    <div class="order-modal" id="orderModal">
+
+        <div class="order-modal-content">
+
+            <button class="order-modal-close"
+                onclick="tutupDetail()">&times;</button>
+
+            <h2>Detail Pesanan</h2>
+            <p class="modal-subtitle">
+                Informasi lengkap pesanan Danus
+            </p>
+
+            <div class="order-detail-info">
+
+                <div>
+                    <span>Nomor Pesanan</span>
+                    <strong id="detailNomor">-</strong>
+                </div>
+
+                <div>
+                    <span>Nama Pemesan</span>
+                    <strong id="detailPemesan">-</strong>
+                </div>
+
+                <div>
+                    <span>Total Pembayaran</span>
+                    <strong id="detailTotal">-</strong>
+                </div>
+
+                <div>
+                    <span>Status Pesanan</span>
+                    <strong id="detailStatus">-</strong>
+                </div>
+
+            </div>
+
+            <button class="modal-close-button"
+                onclick="tutupDetail()">
+                Tutup
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="orders-footer">
+
+        <div class="orders-footer-description">
+            <h3>BEMP Ilmu Komputer</h3>
+            <p>
+                Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer,
+                Universitas Negeri Jakarta. Bersama membangun,
+                bergerak untuk berdampak.
+            </p>
+        </div>
+
+        <div>
+            <h4>Navigasi Cepat</h4>
+            <a href="/frontend/index.html">Beranda</a>
+            <a href="/frontend/tentang.html">Tentang BEMP</a>
+            <a href="/frontend/program-kerja.html">Program Kerja</a>
+            <a href="/frontend/pengumuman.html">Pengumuman</a>
+            <a href="/frontend/danus.html">Danus</a>
+        </div>
+
+        <div>
+            <h4>Ikuti Kami</h4>
+            <a href="#">Instagram</a>
+            <a href="#">TikTok</a>
+            <a href="#">YouTube</a>
+        </div>
+
+        <div>
+            <h4>Kontak Kami</h4>
+            <p>bemp.ilkom@unj.ac.id</p>
+            <p>Gedung Dewi Sartika, UNJ</p>
+            <p>Rawamangun, Jakarta Timur</p>
+        </div>
+
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        let filterAktif = "Semua";
+
+        function filterPesanan(status, tombol) {
+
+            filterAktif = status;
+
+            document.querySelectorAll(".order-tab").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            tombol.classList.add("active");
+
+            tampilkanPesanan();
+        }
+
+        function tampilkanPesanan() {
+
+            const rows = document.querySelectorAll("#ordersBody tr");
+
+            const keyword = document.getElementById("searchOrder")
+                .value.toLowerCase();
+
+            let jumlahTampil = 0;
+
+            rows.forEach(row => {
+
+                const status = row.dataset.status;
+
+                let cocokStatus = filterAktif === "Semua";
+
+                if (filterAktif === "Baru") {
+                    cocokStatus = status === "Menunggu";
+                }
+
+                if (filterAktif === "Diproses") {
+                    cocokStatus = status === "Diterima" ||
+                                  status === "Proses";
+                }
+
+                if (filterAktif === "Selesai") {
+                    cocokStatus = status === "Selesai";
+                }
+
+                const cocokCari = row.innerText
+                    .toLowerCase()
+                    .includes(keyword);
+
+                const tampil = cocokStatus && cocokCari;
+
+                row.style.display = tampil ? "" : "none";
+
+                if (tampil) {
+                    jumlahTampil++;
+                }
+
+            });
+
+            document.getElementById("ordersEmpty").style.display =
+                jumlahTampil === 0 ? "block" : "none";
+        }
+
+        function cariPesanan() {
+            tampilkanPesanan();
+        }
+
+        function lihatDetail(button) {
+
+            const row = button.closest("tr");
+
+            document.getElementById("detailNomor").innerText =
+                row.cells[0].innerText;
+
+            document.getElementById("detailPemesan").innerText =
+                row.cells[1].innerText;
+
+            document.getElementById("detailTotal").innerText =
+                row.cells[2].innerText;
+
+            document.getElementById("detailStatus").innerText =
+                row.dataset.status;
+
+            document.getElementById("orderModal")
+                .classList.add("show");
+        }
+
+        function tutupDetail() {
+
+            document.getElementById("orderModal")
+                .classList.remove("show");
+        }
+
+        document.getElementById("orderModal")
+            .addEventListener("click", function(event) {
+
+                if (event.target === this) {
+                    tutupDetail();
+                }
+
+            });
+
+    </script>
+
+<script src="/frontend/assets/js/session-auth.js" defer></script>
+</body>
+</html>

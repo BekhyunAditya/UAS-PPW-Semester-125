@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Rapat | BEMP Ilmu Komputer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/frontend/style.css?v=2">
+</head>
+<body class="staf-page">
+<header class="staf-header">
+    <div class="staf-brand">
+        <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="Logo BEMP Ilmu Komputer">
+        <div><span>Badan Eksekutif Mahasiswa Program Studi</span><h2>Ilmu Komputer</h2></div>
+    </div>
+    <div class="staf-account">
+        <span>Naufal Hakim · Sekretaris</span><div class="staf-avatar"></div>
+        <a href="/frontend/login.html" class="staf-logout">Logout</a>
+    </div>
+</header>
+<nav class="staf-navbar">
+    <a href="/frontend/index.html">Beranda</a><a href="/frontend/tentang.html">Tentang BEMP</a>
+    <a href="/frontend/program-kerja.html">Program Kerja</a><a href="/frontend/pengumuman.html">Pengumuman</a>
+    <a href="/frontend/kritik-saran.html">Kritik &amp; Saran</a><a href="/frontend/danus.html">Danus</a><a href="/frontend/kalender.html">Kalender</a>
+</nav>
+<div class="staf-layout">
+<aside class="staf-sidebar">
+    <p class="staf-sidebar-title">UMUM</p>
+    <a href="/frontend/assets/staf/staf.html">Dashboard</a>
+    <a href="/frontend/assets/staf/pengumuman-staf.html">Pengumuman</a>
+    <a href="/frontend/assets/staf/jadwal-staf.html">Jadwal &amp; Riwayat Rapat</a>
+    <a href="/frontend/assets/staf/laporan-keuangan-staf.html">Laporan Keuangan</a>
+    <a href="/frontend/assets/staf/daftar-anggota-staf.html">Daftar Anggota</a>
+    <a href="/frontend/assets/staf/profil-staf.html">Profil Saya</a>
+
+    <p class="staf-sidebar-title sekretaris-sidebar-title">SEKRETARIS</p>
+    <a href="/frontend/assets/sekretaris/kelola-anggota.html">Kelola Anggota</a>
+    <a href="/frontend/assets/sekretaris/kelola-rapat.html" class="active">Kelola Rapat</a>
+    <a href="/frontend/assets/sekretaris/sesi-rekap-absensi.html">Sesi &amp; Rekap Absensi</a>
+    <a href="/frontend/assets/sekretaris/kelola-struktur.html">Kelola Struktur</a>
+</aside>
+<main class="staf-workspace">
+<section class="staf-page-heading"><h1>Kelola Rapat</h1><p>Beranda › Dashboard › Kelola Rapat</p></section>
+<section class="staf-page-content">
+
+<div class="staf-section-heading">
+    <h2>Kelola Rapat</h2>
+    <a class="staf-primary-btn" href="#">+ Buat Rapat</a>
+</div>
+<div class="staf-toolbar">
+    <div class="staf-filters">
+        <a class="staf-chip active" href="#">Mendatang</a>
+        <a class="staf-chip" href="#">Selesai</a>
+    </div>
+    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari rapat">
+</div>
+<div class="staf-table-wrap">
+<table class="staf-table">
+<thead><tr><th>Agenda</th><th>Tanggal &amp; Jam</th><th>Tempat</th><th>Aksi (Edit/Hapus)</th></tr></thead>
+<tbody>
+<tr><td>Rapat Evaluasi Proker</td><td>15 Jun · 14.00</td><td>Ruang 301</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
+<tr><td>Rapat Persiapan Bakti Sosial</td><td>10 Jun · 13.00</td><td>Gedung Dewi Sartika</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
+<tr><td>Rapat Pleno</td><td>5 Jun · 15.30</td><td>Online (Zoom)</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
+<tr><td>Rapat Divisi Humas</td><td>1 Jun · 10.00</td><td>Ruang 305</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
+<tr><td>Rapat Danus</td><td>28 Mei · 16.00</td><td>Ruang 301</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
+</tbody></table></div>
+
+</section>
+</main>
+</div>
+<footer class="staf-footer">
+    <div class="footer-description"><h2>BEMP Ilmu Komputer</h2>
+        <p>Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer, Universitas Negeri Jakarta. Bersama membangun, bergerak untuk berdampak.</p>
+    </div>
+    <div><h4>Navigasi Cepat</h4><a href="/frontend/index.html">Beranda</a><a href="/frontend/tentang.html">Tentang BEMP</a><a href="/frontend/program-kerja.html">Program Kerja</a><a href="/frontend/pengumuman.html">Pengumuman</a><a href="/frontend/danus.html">Danus</a></div>
+    <div><h4>Ikuti Kami</h4><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">YouTube</a></div>
+    <div><h4>Kontak Kami</h4><p>bemp.ilkom@unj.ac.id</p><p>Gedung Dewi Sartika, UNJ</p><p>Rawamangun, Jakarta Timur</p></div>
+</footer>
+<script src="/frontend/assets/js/session-auth.js" defer></script>
+</body>
+</html>

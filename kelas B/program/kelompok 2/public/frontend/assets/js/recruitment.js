@@ -1,0 +1,263 @@
+(function () {
+    async function getJson(url) {
+        const response = await fetch(url, {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Informasi pendaftaran gagal dimuat.');
+        }
+
+        return result;
+    }
+
+    function formatDate(value) {
+        return new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+            timeZone: 'Asia/Jakarta',
+        }).format(new Date(value));
+    }
+
+    function setLandingStatus(element, text) {
+        const dot = element.querySelector('.status-dot');
+        element.replaceChildren(dot, document.createTextNode(text));
+    }
+
+    async function initializeRecruitmentLanding() {
+        const status = document.getElementById('recruitmentStatus');
+        const periodLabel = document.getElementById('recruitmentPeriod');
+        const applyButton = document.getElementById('recruitmentApplyButton');
+
+        if (!status || !periodLabel || !applyButton) {
+            return;
+        }
+
+        applyButton.addEventListener('click', (event) => {
+            if (applyButton.getAttribute('aria-disabled') === 'true') {
+                event.preventDefault();
+            }
+        });
+
+        try {
+            const result = await getJson('/api/periode-oprec');
+            const periods = result.data;
+
+            if (!Array.isArray(periods) || periods.length === 0) {
+                setLandingStatus(status, 'Pendaftaran Ditutup');
+                periodLabel.textContent = 'Belum ada periode pendaftaran aktif';
+
+                return;
+            }
+
+            if (periods.length !== 1) {
+                setLandingStatus(status, 'Informasi periode belum tersedia');
+                periodLabel.textContent = 'Hubungi admin untuk informasi pendaftaran';
+
+                return;
+            }
+
+            const [period] = periods;
+            setLandingStatus(status, 'Pendaftaran Dibuka');
+            periodLabel.textContent = `${formatDate(period.tanggal_buka)} – ${formatDate(period.tanggal_tutup)}`;
+            applyButton.removeAttribute('aria-disabled');
+            applyButton.removeAttribute('tabindex');
+        } catch (error) {
+            setLandingStatus(status, 'Informasi pendaftaran gagal dimuat');
+            periodLabel.textContent = error instanceof Error
+                ? error.message
+                : 'Silakan muat ulang halaman.';
+        }
+    }
+
+    function readCookie(name) {
+        const cookie = document.cookie
+            .split('; ')
+            .find((value) => value.startsWith(`${name}=`));
+
+        return cookie ? decodeURIComponent(cookie.substring(name.length + 1)) : null;
+    }
+
+    function setFormMessage(element, message, type) {
+        element.textContent = message;
+        element.className = `registration-message ${type}`;
+    }
+
+    async function initializeRegistrationForm() {
+        const form = document.getElementById('registrationForm');
+
+        if (!form) {
+            return;
+        }
+
+        const message = document.getElementById('registrationMessage');
+        const periodInfo = document.getElementById('registrationPeriodInfo');
+        const periodInput = document.getElementById('idPeriode');
+        const firstDivision = document.getElementById('divisi1');
+        const secondDivision = document.getElementById('divisi2');
+        const submitButton = form.querySelector('[type="submit"]');
+        const successDialog = document.getElementById('registration-success-dialog');
+        const successBackButton = document.getElementById('registration-success-back');
+        let submitted = false;
+
+        function fillSuccessField(field, value) {
+            const target = successDialog?.querySelector(`[data-field="${field}"]`);
+
+            if (target) {
+                target.textContent = value === null || value === undefined || value === '' ? '-' : value;
+            }
+        }
+
+        successBackButton?.addEventListener('click', () => {
+            successDialog?.close();
+            window.location.assign('/open-recruitment');
+        });
+
+        const checkDivision = () => {
+            if (firstDivision.value && firstDivision.value === secondDivision.value) {
+                setFormMessage(
+                    message,
+                    'Divisi 2 tidak boleh sama dengan Divisi 1.',
+                    'error',
+                );
+
+                return false;
+            }
+
+            if (message.textContent === 'Divisi 2 tidak boleh sama dengan Divisi 1.') {
+                message.textContent = '';
+                message.className = 'registration-message';
+            }
+
+            return true;
+        };
+
+        firstDivision.addEventListener('change', checkDivision);
+        secondDivision.addEventListener('change', checkDivision);
+
+        try {
+            const [periodResult, divisionResult] = await Promise.all([
+                getJson('/api/periode-oprec'),
+                getJson('/api/divisi'),
+            ]);
+            const periods = periodResult.data;
+            const divisions = divisionResult.data;
+
+            if (!Array.isArray(periods) || periods.length !== 1) {
+                periodInfo.textContent = periods?.length > 1
+                    ? 'Ada lebih dari satu periode aktif. Hubungi admin.'
+                    : 'Pendaftaran belum dibuka.';
+
+                return;
+            }
+
+            if (!Array.isArray(divisions) || divisions.length === 0) {
+                periodInfo.textContent = 'Pilihan divisi belum tersedia. Hubungi admin.';
+
+                return;
+            }
+
+            const [period] = periods;
+            periodInput.value = period.id_periode;
+            periodInfo.textContent = `Periode: ${period.nama_periode} (${formatDate(period.tanggal_buka)} – ${formatDate(period.tanggal_tutup)})`;
+
+            divisions.forEach((division) => {
+                firstDivision.add(new Option(division.nama_divisi, division.id_divisi));
+                secondDivision.add(new Option(division.nama_divisi, division.id_divisi));
+            });
+
+            submitButton.disabled = false;
+        } catch (error) {
+            periodInfo.textContent = error instanceof Error
+                ? error.message
+                : 'Informasi pendaftaran gagal dimuat.';
+        }
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!checkDivision() || !form.reportValidity()) {
+                return;
+            }
+
+            submitButton.disabled = true;
+
+            try {
+                const csrfResponse = await fetch('/sanctum/csrf-cookie', {
+                    credentials: 'same-origin',
+                });
+
+                if (!csrfResponse.ok) {
+                    throw new Error('Tidak dapat menyiapkan perlindungan keamanan. Muat ulang halaman.');
+                }
+
+                const csrfToken = readCookie('XSRF-TOKEN');
+
+                if (!csrfToken) {
+                    throw new Error('Token keamanan tidak ditemukan. Muat ulang halaman.');
+                }
+
+                const formData = new FormData(form);
+
+                if (!formData.get('id_divisi_2')) {
+                    formData.delete('id_divisi_2');
+                }
+
+                const response = await fetch('/api/pendaftaran', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-XSRF-TOKEN': csrfToken,
+                    },
+                    body: formData,
+                });
+                const result = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    const validationMessages = Object.values(result.errors || {}).flat();
+
+                    setFormMessage(
+                        message,
+                        validationMessages.join(' ') || result.message || 'Pendaftaran gagal dikirim.',
+                        'error',
+                    );
+
+                    return;
+                }
+
+                setFormMessage(
+                    message,
+                    `Pendaftaran berhasil dikirim. Nomor pendaftaran: ${result.data.id_pendaftaran}.`,
+                    'success',
+                );
+                submitted = true;
+
+                fillSuccessField('nomor', result.data.id_pendaftaran);
+                fillSuccessField('nama', formData.get('nama'));
+                fillSuccessField('nim', formData.get('nim'));
+                fillSuccessField('periode', periodInfo.textContent.replace(/^Periode:\s*/, ''));
+                fillSuccessField('divisi1', firstDivision.options[firstDivision.selectedIndex]?.text);
+                fillSuccessField('divisi2', secondDivision.value ? secondDivision.options[secondDivision.selectedIndex]?.text : null);
+
+                successDialog?.showModal();
+            } catch (error) {
+                setFormMessage(
+                    message,
+                    error instanceof Error ? error.message : 'Pendaftaran gagal dikirim.',
+                    'error',
+                );
+            } finally {
+                submitButton.disabled = !periodInput.value || submitted;
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initializeRecruitmentLanding();
+        initializeRegistrationForm();
+    });
+})();

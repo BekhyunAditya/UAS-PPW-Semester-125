@@ -1,0 +1,495 @@
+
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pengumuman | BEMP Ilmu Komputer</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS Utama -->
+    <link rel="stylesheet" href="/frontend/style.css">
+
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+
+    <header class="header">
+
+        <div class="header-brand">
+
+            <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="Logo BEMP Ilmu Komputer">
+
+            <div class="brand-text">
+                <span>Badan Eksekutif Mahasiswa Program Studi</span>
+                <h2>Ilmu Komputer</h2>
+            </div>
+
+        </div>
+
+
+        <!-- NAVBAR -->
+
+        <nav class="navbar">
+
+            <ul>
+
+                <li>
+                    <a href="/frontend/index.html">Beranda</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/tentang.html">Tentang BEMP</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/program-kerja.html">Program Kerja</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/pengumuman.html" class="active">Pengumuman</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/kritik-saran.html">Kritik & Saran</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/danus.html">Danus</a>
+                </li>
+
+                <li>
+                    <a href="/frontend/kalender.html">Kalender</a>
+                </li>
+
+            </ul>
+
+        </nav>
+
+
+        <!-- TOMBOL HEADER -->
+
+        <div class="header-buttons">
+
+            <a href="/frontend/login.html" class="btn-login">
+                Login
+            </a>
+
+            <a href="/frontend/open-recruitment.html" class="btn-recruitment">
+                Open Recruitment
+            </a>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= BANNER PENGUMUMAN ================= -->
+
+    <section class="page-banner">
+
+        <h1>Pengumuman</h1>
+
+        <div class="breadcrumb">
+
+            <a href="/frontend/index.html">Beranda</a>
+            &nbsp; › &nbsp;
+            Pengumuman
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= DAFTAR PENGUMUMAN ================= -->
+
+    <section class="announcement-page">
+
+
+        <!-- FILTER KATEGORI -->
+
+        <div class="announcement-filter">
+
+            <button class="announcement-filter-btn active"
+                data-filter="all">
+                Semua
+            </button>
+
+            <button class="announcement-filter-btn"
+                data-filter="open-recruitment">
+                Open Recruitment
+            </button>
+
+            <button class="announcement-filter-btn"
+                data-filter="rapat">
+                Rapat
+            </button>
+
+            <button class="announcement-filter-btn"
+                data-filter="kegiatan">
+                Kegiatan
+            </button>
+
+        </div>
+
+
+        <!-- LIST PENGUMUMAN -->
+
+        <div class="announcement-list">
+
+
+            <!-- PENGUMUMAN 1 -->
+
+            <article class="announcement-item"
+                data-category="open-recruitment">
+
+                <div class="announcement-item-image">
+
+                    <img src="assets/pengumuman-open-recruitment.jpg"
+                        alt="Pembukaan Open Recruitment Kabinet BEMP 2026">
+
+                </div>
+
+                <div class="announcement-item-content">
+
+                    <div class="announcement-meta">
+
+                        <span class="announcement-category recruitment-tag">
+                            Open Recruitment
+                        </span>
+
+                        <span class="announcement-date">
+                            15 Jun 2026
+                        </span>
+
+                    </div>
+
+                    <h3>
+                        Pembukaan Open Recruitment Kabinet BEMP 2026
+                    </h3>
+
+                    <p>
+                        Ringkasan singkat pengumuman ditampilkan di sini
+                        agar pengunjung mendapat gambaran sebelum
+                        membuka detail.
+                    </p>
+
+                    <a href="detail-pengumuman.html"
+                        class="announcement-read-more">
+                        Baca Selengkapnya →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- PENGUMUMAN 2 -->
+
+            <article class="announcement-item"
+                data-category="rapat">
+
+                <div class="announcement-item-image">
+
+                    <img src="assets/pengumuman-rapat.jpg"
+                        alt="Jadwal Rapat Pengurus Periode 2026">
+
+                </div>
+
+                <div class="announcement-item-content">
+
+                    <div class="announcement-meta">
+
+                        <span class="announcement-category meeting-tag">
+                            Rapat
+                        </span>
+
+                        <span class="announcement-date">
+                            10 Jun 2026
+                        </span>
+
+                    </div>
+
+                    <h3>
+                        Jadwal Rapat Pengurus Periode 2026
+                    </h3>
+
+                    <p>
+                        Ringkasan singkat pengumuman ditampilkan di sini
+                        agar pengunjung mendapat gambaran sebelum
+                        membuka detail.
+                    </p>
+
+                    <a href="detail-pengumuman.html"
+                        class="announcement-read-more">
+                        Baca Selengkapnya →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- PENGUMUMAN 3 -->
+
+            <article class="announcement-item"
+                data-category="kegiatan">
+
+                <div class="announcement-item-image">
+
+                    <img src="assets/pengumuman-bakti-sosial.jpg"
+                        alt="Pengumuman Kegiatan Bakti Sosial BEMP">
+
+                </div>
+
+                <div class="announcement-item-content">
+
+                    <div class="announcement-meta">
+
+                        <span class="announcement-category activity-tag">
+                            Kegiatan
+                        </span>
+
+                        <span class="announcement-date">
+                            5 Jun 2026
+                        </span>
+
+                    </div>
+
+                    <h3>
+                        Pengumuman Kegiatan Bakti Sosial BEMP
+                    </h3>
+
+                    <p>
+                        Ringkasan singkat pengumuman ditampilkan di sini
+                        agar pengunjung mendapat gambaran sebelum
+                        membuka detail.
+                    </p>
+
+                    <a href="detail-pengumuman.html"
+                        class="announcement-read-more">
+                        Baca Selengkapnya →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- PENGUMUMAN 4 -->
+
+            <article class="announcement-item"
+                data-category="open-recruitment">
+
+                <div class="announcement-item-image">
+
+                    <img src="assets/pengumuman-hasil-seleksi.jpg"
+                        alt="Hasil Seleksi Berkas Open Recruitment Tahap 1">
+
+                </div>
+
+                <div class="announcement-item-content">
+
+                    <div class="announcement-meta">
+
+                        <span class="announcement-category recruitment-tag">
+                            Open Recruitment
+                        </span>
+
+                        <span class="announcement-date">
+                            1 Jun 2026
+                        </span>
+
+                    </div>
+
+                    <h3>
+                        Hasil Seleksi Berkas Open Recruitment Tahap 1
+                    </h3>
+
+                    <p>
+                        Ringkasan singkat pengumuman ditampilkan di sini
+                        agar pengunjung mendapat gambaran sebelum
+                        membuka detail.
+                    </p>
+
+                    <a href="detail-pengumuman.html"
+                        class="announcement-read-more">
+                        Baca Selengkapnya →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer class="footer">
+
+        <div class="footer-container">
+
+
+            <!-- IDENTITAS BEMP -->
+
+            <div class="footer-about">
+
+                <h2>BEMP Ilmu Komputer</h2>
+
+                <p>
+                    Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer,
+                    Universitas Negeri Jakarta. Bersama membangun,
+                    bergerak untuk berdampak.
+                </p>
+
+            </div>
+
+
+            <!-- NAVIGASI CEPAT -->
+
+            <div class="footer-column">
+
+                <h3>Navigasi Cepat</h3>
+
+                <ul>
+
+                    <li><a href="/frontend/index.html">Beranda</a></li>
+
+                    <li><a href="/frontend/tentang.html">Tentang BEMP</a></li>
+
+                    <li><a href="/frontend/program-kerja.html">Program Kerja</a></li>
+
+                    <li><a href="/frontend/pengumuman.html">Pengumuman</a></li>
+
+                    <li><a href="/frontend/danus.html">Danus</a></li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- MEDIA SOSIAL -->
+
+            <div class="footer-column">
+
+                <h3>Ikuti Kami</h3>
+
+                <ul>
+
+                    <li><a href="#">Instagram</a></li>
+
+                    <li><a href="#">TikTok</a></li>
+
+                    <li><a href="#">YouTube</a></li>
+
+                </ul>
+
+            </div>
+
+
+            <!-- KONTAK -->
+
+            <div class="footer-column">
+
+                <h3>Kontak Kami</h3>
+
+                <ul>
+
+                    <li>
+                        <a href="mailto:bemp.ilkom@unj.ac.id">
+                            bemp.ilkom@unj.ac.id
+                        </a>
+                    </li>
+
+                    <li>Gedung Dewi Sartika, UNJ</li>
+
+                    <li>Rawamangun, Jakarta Timur</li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+
+        <div class="footer-bottom">
+
+            &copy; 2026 BEMP Ilmu Komputer. All Rights Reserved.
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT FILTER ================= -->
+
+    <script>
+
+        const filterButtons = document.querySelectorAll(
+            ".announcement-filter-btn"
+        );
+
+        const announcementItems = document.querySelectorAll(
+            ".announcement-item"
+        );
+
+        filterButtons.forEach(button => {
+
+            button.addEventListener("click", function () {
+
+                // Hapus status aktif dari semua tombol
+                filterButtons.forEach(btn => {
+                    btn.classList.remove("active");
+                });
+
+                // Aktifkan tombol yang dipilih
+                this.classList.add("active");
+
+                // Ambil kategori yang dipilih
+                const selectedCategory =
+                    this.getAttribute("data-filter");
+
+                // Tampilkan pengumuman sesuai kategori
+                announcementItems.forEach(item => {
+
+                    const itemCategory =
+                        item.getAttribute("data-category");
+
+                    if (
+                        selectedCategory === "all" ||
+                        selectedCategory === itemCategory
+                    ) {
+
+                        item.style.display = "flex";
+
+                    } else {
+
+                        item.style.display = "none";
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi Pembayaran | BEMP Ilmu Komputer</title>
+    <link rel="stylesheet" href="/frontend/style.css">
+</head>
+
+<body class="verification-page">
+
+<!-- HEADER -->
+<header class="verification-header">
+    <div class="verification-brand">
+        <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="Logo BEMP Ilmu Komputer">
+        <div>
+            <span>Badan Eksekutif Mahasiswa Program Studi</span>
+            <h2>Ilmu Komputer</h2>
+        </div>
+    </div>
+
+    <div class="verification-user">
+        <span>Naufal Hakim · Bendahara</span>
+        <div class="verification-avatar"></div>
+        <a href="/frontend/login.html">Logout</a>
+    </div>
+</header>
+
+<!-- NAVBAR -->
+<nav class="verification-navbar">
+    <a href="/frontend/index.html">Beranda</a>
+    <a href="/frontend/tentang.html">Tentang BEMP</a>
+    <a href="/frontend/program-kerja.html">Program Kerja</a>
+    <a href="/frontend/pengumuman.html">Pengumuman</a>
+    <a href="/frontend/kritik-saran.html">Kritik & Saran</a>
+    <a href="/frontend/danus.html">Danus</a>
+    <a href="/frontend/kalender.html">Kalender</a>
+</nav>
+
+<!-- LAYOUT -->
+<div class="verification-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="verification-sidebar">
+
+        <div class="verification-sidebar-group">
+            <h4>UMUM</h4>
+            <a href="#">Dashboard</a>
+            <a href="#">Pengumuman</a>
+            <a href="#">Jadwal & Riwayat Rapat</a>
+            <a href="#">Laporan Keuangan</a>
+            <a href="#">Daftar Anggota</a>
+            <a href="#">Profil Saya</a>
+        </div>
+
+        <div class="verification-sidebar-group">
+            <h4>BENDAHARA</h4>
+            <a href="/frontend/assets/bendahara/bendahara.html">Kelola Catatan Kas</a>
+            <a href="/frontend/assets/bendahara/kategori-kas.html">Kelola Kategori Kas</a>
+            <a href="/frontend/assets/bendahara/produk-danus.html">Kelola Produk Danus</a>
+            <a href="/frontend/assets/bendahara/pesanan-danus.html">Kelola Pesanan Danus</a>
+            <a href="/frontend/assets/bendahara/verifikasi-pembayaran.html" class="active">
+                Verifikasi Pembayaran
+            </a>
+        </div>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="verification-main">
+
+        <!-- TITLE -->
+        <section class="verification-title">
+            <h1>Verifikasi Pembayaran</h1>
+            <p>Beranda › Dashboard › Verifikasi Pembayaran</p>
+        </section>
+
+        <!-- CONTENT -->
+        <section class="verification-content">
+
+            <div class="verification-card">
+
+                <h2>Verifikasi Pembayaran</h2>
+
+                <!-- TOOLBAR -->
+                <div class="verification-toolbar">
+
+                    <div class="verification-tabs">
+                        <button class="verification-tab active"
+                            onclick="filterPembayaran('Menunggu', this)">
+                            Menunggu
+                        </button>
+
+                        <button class="verification-tab"
+                            onclick="filterPembayaran('Terverifikasi', this)">
+                            Terverifikasi
+                        </button>
+
+                        <button class="verification-tab"
+                            onclick="filterPembayaran('Ditolak', this)">
+                            Ditolak
+                        </button>
+                    </div>
+
+                    <div class="verification-search">
+                        <input
+                            type="text"
+                            id="searchPayment"
+                            placeholder="Cari..."
+                            oninput="cariPembayaran()">
+                        <span>⌕</span>
+                    </div>
+
+                </div>
+
+                <!-- TABLE -->
+                <div class="verification-table-wrapper">
+
+                    <table class="verification-table">
+
+                        <thead>
+                            <tr>
+                                <th>No. Pesanan</th>
+                                <th>Bukti Bayar</th>
+                                <th>Total</th>
+                                <th>Aksi (Terima/Tolak)</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="paymentBody">
+
+                            <tr data-status="Menunggu">
+                                <td>#DN-0101</td>
+                                <td>
+                                    <div class="payment-proof"
+                                        onclick="lihatBukti(this)"
+                                        title="Lihat bukti pembayaran">
+                                    </div>
+                                </td>
+                                <td>Rp 25.000</td>
+                                <td class="verification-actions">
+                                    <button class="accept-btn"
+                                        onclick="terimaPembayaran(this)">
+                                        Terima
+                                    </button>
+                                    <button class="reject-btn"
+                                        onclick="tolakPembayaran(this)">
+                                        Tolak
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Menunggu">
+                                <td>#DN-0102</td>
+                                <td>
+                                    <div class="payment-proof"
+                                        onclick="lihatBukti(this)">
+                                    </div>
+                                </td>
+                                <td>Rp 70.000</td>
+                                <td class="verification-actions">
+                                    <button class="accept-btn"
+                                        onclick="terimaPembayaran(this)">
+                                        Terima
+                                    </button>
+                                    <button class="reject-btn"
+                                        onclick="tolakPembayaran(this)">
+                                        Tolak
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Menunggu">
+                                <td>#DN-0103</td>
+                                <td>
+                                    <div class="payment-proof"
+                                        onclick="lihatBukti(this)">
+                                    </div>
+                                </td>
+                                <td>Rp 15.000</td>
+                                <td class="verification-actions">
+                                    <button class="accept-btn"
+                                        onclick="terimaPembayaran(this)">
+                                        Terima
+                                    </button>
+                                    <button class="reject-btn"
+                                        onclick="tolakPembayaran(this)">
+                                        Tolak
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Menunggu">
+                                <td>#DN-0104</td>
+                                <td>
+                                    <div class="payment-proof"
+                                        onclick="lihatBukti(this)">
+                                    </div>
+                                </td>
+                                <td>Rp 95.000</td>
+                                <td class="verification-actions">
+                                    <button class="accept-btn"
+                                        onclick="terimaPembayaran(this)">
+                                        Terima
+                                    </button>
+                                    <button class="reject-btn"
+                                        onclick="tolakPembayaran(this)">
+                                        Tolak
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Menunggu">
+                                <td>#DN-0105</td>
+                                <td>
+                                    <div class="payment-proof"
+                                        onclick="lihatBukti(this)">
+                                    </div>
+                                </td>
+                                <td>Rp 12.000</td>
+                                <td class="verification-actions">
+                                    <button class="accept-btn"
+                                        onclick="terimaPembayaran(this)">
+                                        Terima
+                                    </button>
+                                    <button class="reject-btn"
+                                        onclick="tolakPembayaran(this)">
+                                        Tolak
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                    <div id="emptyPayment" class="verification-empty"
+                        style="display:none">
+                        Tidak ada pembayaran ditemukan.
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="verification-footer">
+
+    <div class="verification-footer-description">
+        <h3>BEMP Ilmu Komputer</h3>
+        <p>
+            Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer,
+            Universitas Negeri Jakarta. Bersama membangun,
+            bergerak untuk berdampak.
+        </p>
+    </div>
+
+    <div class="verification-footer-column">
+        <h4>Navigasi Cepat</h4>
+        <a href="/frontend/index.html">Beranda</a>
+        <a href="/frontend/tentang.html">Tentang BEMP</a>
+        <a href="/frontend/program-kerja.html">Program Kerja</a>
+        <a href="/frontend/pengumuman.html">Pengumuman</a>
+        <a href="/frontend/danus.html">Danus</a>
+    </div>
+
+    <div class="verification-footer-column">
+        <h4>Ikuti Kami</h4>
+        <a href="#">Instagram</a>
+        <a href="#">TikTok</a>
+        <a href="#">YouTube</a>
+    </div>
+
+    <div class="verification-footer-column">
+        <h4>Kontak Kami</h4>
+        <p>bemp.ilkom@unj.ac.id</p>
+        <p>Gedung Dewi Sartika, UNJ</p>
+        <p>Rawamangun, Jakarta Timur</p>
+    </div>
+
+</footer>
+
+<!-- JAVASCRIPT -->
+<script>
+    let filterAktif = "Menunggu";
+
+    function filterPembayaran(status, tombol) {
+        filterAktif = status;
+
+        document.querySelectorAll(".verification-tab").forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+        tombol.classList.add("active");
+        tampilkanPembayaran();
+    }
+
+    function tampilkanPembayaran() {
+        const rows = document.querySelectorAll("#paymentBody tr");
+        const keyword = document.getElementById("searchPayment")
+            .value.toLowerCase();
+
+        let jumlah = 0;
+
+        rows.forEach(row => {
+            const cocokStatus = row.dataset.status === filterAktif;
+            const cocokCari = row.innerText.toLowerCase()
+                .includes(keyword);
+
+            if (cocokStatus && cocokCari) {
+                row.style.display = "";
+                jumlah++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        document.getElementById("emptyPayment").style.display =
+            jumlah === 0 ? "block" : "none";
+    }
+
+    function cariPembayaran() {
+        tampilkanPembayaran();
+    }
+
+    function terimaPembayaran(button) {
+        const row = button.closest("tr");
+        const nomor = row.cells[0].innerText;
+
+        if (confirm("Terima pembayaran " + nomor + "?")) {
+            row.dataset.status = "Terverifikasi";
+            tampilkanPembayaran();
+            alert("Pembayaran berhasil diverifikasi!");
+        }
+    }
+
+    function tolakPembayaran(button) {
+        const row = button.closest("tr");
+        const nomor = row.cells[0].innerText;
+
+        if (confirm("Tolak pembayaran " + nomor + "?")) {
+            row.dataset.status = "Ditolak";
+            tampilkanPembayaran();
+            alert("Pembayaran berhasil ditolak!");
+        }
+    }
+
+    function lihatBukti(element) {
+        alert("Bukti pembayaran belum dihubungkan dengan file gambar.");
+    }
+
+    tampilkanPembayaran();
+</script>
+
+<script src="/frontend/assets/js/session-auth.js" defer></script>
+</body>
+</html>
