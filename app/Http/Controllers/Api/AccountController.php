@@ -16,13 +16,22 @@ class AccountController extends Controller
     public function index(ListAccountsRequest $request): AnonymousResourceCollection
     {
         $query = User::query();
-        $role = $request->validated()['role'] ?? null;
+        $validated = $request->validated();
 
-        if ($role !== null) {
-            $query->where('role', $role);
+        if (isset($validated['role'])) {
+            $query->where('role', $validated['role']);
+        }
+
+        if (isset($validated['status'])) {
+            $query->where('status', $validated['status']);
         }
 
         return UserResource::collection($query->orderBy('id')->get());
+    }
+
+    public function show(string $id): UserResource
+    {
+        return UserResource::make(User::query()->findOrFail($id));
     }
 
     public function store(StoreAccountRequest $request): JsonResponse
@@ -40,9 +49,8 @@ class AccountController extends Controller
         $isUpdatingOwnAccount = (string) $currentUser->getAuthIdentifier() === (string) $account->getAuthIdentifier();
 
         if ($isUpdatingOwnAccount
-            && (($attributes['role'] ?? 'ADMIN') !== 'ADMIN'
-                || ($attributes['status'] ?? 'AKTIF') !== 'AKTIF')) {
-            return response()->json([
+            && ((array_key_exists('role', $attributes) && $attributes['role'] !== 'ADMIN')
+                || (array_key_exists('status', $attributes) && $attributes['status'] !== 'AKTIF'))) {            return response()->json([
                 'message' => 'Admin tidak dapat menurunkan role atau menonaktifkan akunnya sendiri.',
             ], 403);
         }

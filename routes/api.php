@@ -32,6 +32,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::get('/', [AccountController::class, 'index']);
             Route::post('/', [AccountController::class, 'store']);
+            Route::get('/{id}', [AccountController::class, 'show'])->whereNumber('id');
             Route::patch('/{id}', [AccountController::class, 'update'])->whereNumber('id');
         });
 

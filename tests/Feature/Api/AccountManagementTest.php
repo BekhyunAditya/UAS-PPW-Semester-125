@@ -7,6 +7,15 @@ use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     Schema::dropIfExists('users');
+    Schema::dropIfExists('divisi');
+
+    Schema::create('divisi', function (Blueprint $table) {
+        $table->id('id_divisi');
+        $table->string('nama_divisi');
+        $table->string('deskripsi')->nullable();
+        $table->boolean('aktif')->default(true);
+        $table->timestamps();
+    });
 
     Schema::create('users', function (Blueprint $table) {
         $table->id();
@@ -22,6 +31,8 @@ beforeEach(function () {
         $table->integer('must_change_password')->default(1);
         $table->unsignedInteger('id_divisi')->nullable();
         $table->string('jabatan', 100)->nullable();
+        $table->string('no_whatsapp', 20)->nullable();
+        $table->unsignedSmallInteger('angkatan')->nullable();
     });
 });
 
@@ -42,6 +53,7 @@ it('lists accounts for admins and filters by role without returning passwords', 
 
 it('requires an authenticated admin for every account management action', function () {
     $this->getJson('/api/akun')->assertUnauthorized();
+    $this->getJson('/api/akun/1')->assertUnauthorized();
     $this->postJson('/api/akun', [])->assertUnauthorized();
     $this->patchJson('/api/akun/1', [])->assertUnauthorized();
 });
@@ -65,6 +77,7 @@ it('creates an account for an admin with a hashed password', function () {
             'nim' => '1313624999',
             'email' => 'anggota.baru@example.test',
             'password' => 'password-baru',
+            'password_confirmation' => 'password-baru',
             'role' => 'STAFF',
         ])
         ->assertCreated()
@@ -156,6 +169,7 @@ it('validates unique identifiers password length and allowed roles when creating
             'nim' => $existingAccount->nim,
             'email' => $existingAccount->email,
             'password' => 'short',
+            'password_confirmation' => 'short',
             'role' => 'CALON',
         ])
         ->assertUnprocessable()
@@ -171,3 +185,125 @@ it('validates account role filters against the roles in the users schema', funct
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['role']);
 });
+
+it('shows a single account to admins including editable profile fields', function () {
+    $admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'IT', 'aktif' => true]);
+    $staff = User::factory()->create([
+        'role' => 'STAFF',
+        'status' => 'AKTIF',
+        'id_divisi' => $division->id_divisi,
+        'jabatan' => 'Staf',
+        'no_whatsapp' => '081234567890',
+        'angkatan' => 2024,
+    ]);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->getJson("/api/akun/{$staff->id}")
+        ->assertOk()
+        ->assertJsonPath('data.email', $staff->email)
+        ->assertJsonPath('data.no_whatsapp', '081234567890')
+        ->assertJsonPath('data.angkatan', 2024)
+        ->assertJsonPath('data.id_divisi', $division->id_divisi)
+        ->assertJsonMissingPath('data.password');
+});
+
+it('filters accounts by status', function () {
+    $admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
+    User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+    User::factory()->create(['role' => 'STAFF', 'status' => 'NONAKTIF']);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->getJson('/api/akun?status=NONAKTIF')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.status', 'NONAKTIF');
+});
+
+it('updates profile fields of another account for an admin', function () {
+    $admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
+    $other = User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+    $staff = User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'Medinfo', 'aktif' => true]);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->patchJson("/api/akun/{$staff->id}", [
+            'name' => 'Nama Baru',
+            'email' => $staff->email,
+            'jabatan' => 'Bendahara Divisi',
+            'id_divisi' => $division->id_divisi,
+            'no_whatsapp' => '089876543210',
+            'angkatan' => 2023,
+        ])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Nama Baru')
+        ->assertJsonPath('data.jabatan', 'Bendahara Divisi')
+        ->assertJsonPath('data.id_divisi', $division->id_divisi)
+        ->assertJsonPath('data.no_whatsapp', '089876543210')
+        ->assertJsonPath('data.angkatan', 2023);
+
+    $this->assertDatabaseHas('users', [
+        'id' => $staff->id,
+        'name' => 'Nama Baru',
+        'email' => $staff->email,
+    ]);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->patchJson("/api/akun/{$staff->id}", ['email' => $other->email])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['email']);
+});
+
+it('creates an account with optional profile fields and rejects mismatched passwords', function () {
+    $admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'PSDM', 'aktif' => true]);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/akun', [
+            'name' => 'Anggota Lengkap',
+            'nim' => '1313625001',
+            'email' => 'lengkap@example.test',
+            'password' => 'password-baru',
+            'password_confirmation' => 'password-baru',
+            'role' => 'STAFF',
+            'jabatan' => 'Staf',
+            'id_divisi' => $division->id_divisi,
+            'no_whatsapp' => '081200011122',
+            'angkatan' => 2025,
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.jabatan', 'Staf')
+        ->assertJsonPath('data.id_divisi', $division->id_divisi)
+        ->assertJsonPath('data.angkatan', 2025);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/akun', [
+            'name' => 'Anggota Gagal',
+            'nim' => '1313625002',
+            'email' => 'gagal@example.test',
+            'password' => 'password-baru',
+            'password_confirmation' => 'password-lain',
+            'role' => 'STAFF',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['password']);
+});
+
+it('lets an admin edit their own profile fields without changing role or status', function () {
+    $admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
+
+    $this->actingAs($admin, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->patchJson("/api/akun/{$admin->id}", ['name' => 'Admin Baru', 'jabatan' => 'Administrator Sistem'])
+        ->assertOk()
+        ->assertJsonPath('data.name', 'Admin Baru')
+        ->assertJsonPath('data.role', 'ADMIN')
+        ->assertJsonPath('data.status', 'AKTIF');
+});
+

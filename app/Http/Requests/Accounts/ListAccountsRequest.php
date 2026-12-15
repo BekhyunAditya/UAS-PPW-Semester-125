@@ -25,6 +25,12 @@ class ListAccountsRequest extends FormRequest
                 'string',
                 Rule::in(['STAFF', 'SEKRETARIS', 'BENDAHARA', 'ADMIN']),
             ],
+            'status' => [
+                'sometimes',
+                'required',
+                'string',
+                Rule::in(['AKTIF', 'NONAKTIF']),
+            ],
         ];
     }
 }
