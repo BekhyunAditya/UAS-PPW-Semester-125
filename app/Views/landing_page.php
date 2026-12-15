@@ -55,7 +55,7 @@ $roleUser = ($user && !empty($user['role'])) ? $user['role'] : '';
       <h1>SIPENA</h1>
       <h2>Sistem Informasi<br>Pendaftaran Seminar</h2>
       <p>Temukan, daftar, dan ikuti berbagai<br>seminar menarik dengan mudah<br>dan cepat.</p>
-      <a href="<?= $baseUrl ?>?page=seminars" class="btn-seminar">
+      <a href="<?= $baseUrl ?>?page=login" class="btn-seminar">
         Lihat Seminar <span>&#8594;</span>
       </a>
     </div>
