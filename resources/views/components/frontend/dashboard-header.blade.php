@@ -17,7 +17,7 @@
 
 <header class="staf-header">
     <div class="staf-brand">
-        <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="{{ $logoAlt }}">
+        <img src="/frontend/assets/logo-bemp.png" alt="{{ $logoAlt }}">
         <div>
             <span>Badan Eksekutif Mahasiswa Program Studi</span>
             <h2>Ilmu Komputer</h2>

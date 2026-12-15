@@ -103,7 +103,7 @@ class="danusan"
                 data-name="es teh manis">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/es-teh-manis.jpg" alt="Es Teh Manis">
+                    <img src="/frontend/assets/tehmanis.jpg" alt="Es Teh Manis">
                 </div>
 
                 <div class="danus-info-new">
@@ -131,7 +131,7 @@ class="danusan"
                 data-name="dimsum ayam">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/dimsum-ayam.jpg" alt="Dimsum Ayam">
+                    <img src="/frontend/assets/DImsum.jpg" alt="Dimsum Ayam">
                 </div>
 
                 <div class="danus-info-new">
@@ -160,7 +160,7 @@ class="danusan"
                 data-name="tote bag bemp">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/tote-bag.jpg" alt="Tote Bag BEMP">
+                    <img src="/frontend/assets/03_tote_bag_katalog_900x600.png" alt="Tote Bag BEMP">
                 </div>
 
                 <div class="danus-info-new">
@@ -188,7 +188,7 @@ class="danusan"
                 data-name="kopi susu">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/kopi-susu.jpg" alt="Kopi Susu">
+                    <img src="/frontend/assets/05_kopi_susu_katalog_900x600.png" alt="Kopi Susu">
                 </div>
 
                 <div class="danus-info-new">
@@ -214,7 +214,7 @@ class="danusan"
                 data-name="brownies cup">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/brownies-cup.jpg" alt="Brownies Cup">
+                    <img src="/frontend/assets/brownies%20cup.jpg" alt="Brownies Cup">
                 </div>
 
                 <div class="danus-info-new">
@@ -242,7 +242,7 @@ class="danusan"
                 data-name="stiker pack">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/stiker-pack.jpg" alt="Stiker Pack">
+                    <img src="/frontend/assets/06_stiker_bemp_katalog_900x600.png" alt="Stiker Pack">
                 </div>
 
                 <div class="danus-info-new">
@@ -268,7 +268,7 @@ class="danusan"
                 data-name="kaos bemp">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/kaos-bemp.jpg" alt="Kaos BEMP">
+                    <img src="/frontend/assets/04_kaos_bemp_katalog_900x600.png" alt="Kaos BEMP">
                 </div>
 
                 <div class="danus-info-new">
@@ -297,7 +297,7 @@ class="danusan"
                 data-name="air mineral">
 
                 <div class="danus-image-new">
-                    <img src="/frontend/assets/air-mineral.jpg" alt="Air Mineral">
+                    <img src="/frontend/assets/02_air_mineral_katalog_900x600.png" alt="Air Mineral">
                 </div>
 
                 <div class="danus-info-new">

@@ -5,7 +5,7 @@
 
 <header class="header">
     <div class="header-brand">
-        <img src="https://drive.google.com/thumbnail?id=1KoHipPfAswuqT0o_IFSUOmv4BID8knlg&sz=w1000" alt="Logo BEMP Ilmu Komputer">
+        <img src="/frontend/assets/logo-bemp.png" alt="Logo BEMP Ilmu Komputer">
         <div class="brand-text">
             <span>Badan Eksekutif Mahasiswa Program Studi</span>
             <h2>Ilmu Komputer</h2>

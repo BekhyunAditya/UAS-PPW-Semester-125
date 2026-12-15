@@ -64,7 +64,7 @@
         </div>
 
         <div class="hero-image">
-            <img src="/frontend/assets/pengurus.jpg" alt="Foto Pengurus BEMP">
+            <img src="/frontend/assets/gambar%20bem%201.jpeg" alt="Foto Pengurus BEMP">
         </div>
 
     </section>
@@ -87,7 +87,7 @@
             <div class="program-card">
 
                 <div class="program-image">
-                    <img src="/frontend/assets/program-akademik.jpg"
+                    <img src="/frontend/assets/gambar%20bem%201.jpeg"
                          alt="Program Studi Akademik">
                 </div>
 
@@ -111,7 +111,7 @@
             <div class="program-card">
 
                 <div class="program-image">
-                    <img src="/frontend/assets/program-sosial.jpg"
+                    <img src="/frontend/assets/gambar%20bem%202.jpeg"
                          alt="Program Sosial">
                 </div>
 
@@ -135,7 +135,7 @@
             <div class="program-card">
 
                 <div class="program-image">
-                    <img src="/frontend/assets/program-kreatif.jpg"
+                    <img src="/frontend/assets/gambar%20bem%203.jpeg"
                          alt="Program Kreatif">
                 </div>
 
