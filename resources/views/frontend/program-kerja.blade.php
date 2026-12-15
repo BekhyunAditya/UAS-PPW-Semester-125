@@ -101,6 +101,5 @@
 @endsection
 
 @section('scripts')
-    <script src="/frontend/assets/js/session-auth.js" data-public defer></script>
     <script src="/frontend/assets/js/proker-publik.js" defer></script>
 @endsection

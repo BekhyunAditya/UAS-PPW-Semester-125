@@ -2,13 +2,46 @@
 
 use App\Models\ProgramKerja;
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-uses(RefreshDatabase::class);
-
 beforeEach(function () {
+    Schema::dropIfExists('program_kerja');
+    Schema::dropIfExists('users');
+
+    Schema::create('users', function (Blueprint $table) {
+        $table->id();
+        $table->string('name');
+        $table->string('email')->unique();
+        $table->timestamp('email_verified_at')->nullable();
+        $table->string('password');
+        $table->rememberToken();
+        $table->timestamps();
+        $table->string('nim', 20)->unique();
+        $table->string('role')->default('STAFF');
+        $table->string('status')->default('AKTIF');
+        $table->integer('must_change_password')->default(1);
+        $table->unsignedInteger('id_divisi')->nullable();
+        $table->string('jabatan', 100)->nullable();
+        $table->string('no_whatsapp', 20)->nullable();
+        $table->unsignedSmallInteger('angkatan')->nullable();
+    });
+
+    Schema::create('program_kerja', function (Blueprint $table) {
+        $table->increments('id_program_kerja');
+        $table->unsignedBigInteger('dibuat_oleh');
+        $table->string('judul', 180);
+        $table->string('ringkasan', 255)->nullable();
+        $table->text('deskripsi');
+        $table->string('gambar', 255)->nullable();
+        $table->enum('kategori', ['AKADEMIK', 'SOSIAL', 'KREATIF']);
+        $table->enum('status', ['DRAFT', 'AKTIF', 'ARSIP'])->default('DRAFT');
+        $table->date('tanggal_pelaksanaan')->nullable();
+        $table->timestamps();
+    });
+
     $this->admin = User::factory()->create(['role' => 'ADMIN', 'status' => 'AKTIF']);
 });
 
@@ -174,9 +207,12 @@ it('menolak gambar di luar JPG/PNG atau yang lebih besar dari 2 MB', function ()
 });
 
 it('menghubungkan Blade publik dan halaman pengelolaan admin ke aset proker', function () {
+    $this->get('/')->assertOk()
+        ->assertSee('id="home-program-container"', false);
+
     $this->get('/program-kerja')->assertOk()
         ->assertSee('id="proker-daftar"', false)
-        ->assertSee('session-auth.js" data-public', false)
+        ->assertDontSee('session-auth.js', false)
         ->assertSee('/frontend/assets/js/proker-publik.js', false);
 
     $this->actingAs($this->admin, 'web')

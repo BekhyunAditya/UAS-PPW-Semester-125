@@ -81,7 +81,7 @@
             </a>
         </div>
 
-        <div class="program-container">
+        <div class="program-container" id="home-program-container">
 
             <!-- Program Akademik -->
             <div class="program-card">
@@ -205,4 +205,5 @@
 
 @section('scripts')
 <script src="/frontend/assets/js/pengumuman.js" defer></script>
+<script src="/frontend/assets/js/proker-publik.js" defer></script>
 @endsection
