@@ -119,3 +119,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
         ->patch('/profil-bemp', [ProfilBempController::class, 'update']);
 });
+
+require __DIR__.'/api/kas.php';
+require __DIR__.'/api/danus.php';
