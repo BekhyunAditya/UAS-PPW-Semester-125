@@ -1,10 +1,5 @@
 <?php
-/**
- * HomeController: Halaman Awal (Cover) dan Beranda.
- *
- * Cover hanya berisi pengenalan.
- * Beranda mengambil data menu dari MenuModel (dari tabel menus).
- */
+
 class HomeController extends Controller
 {
     private const LANGKAH = [
@@ -13,7 +8,6 @@ class HomeController extends Controller
         3 => 'Ambil',
     ];
 
-    /** Halaman Awal (Cover) */
     public function index(): void
     {
         $this->render('home/cover', [
@@ -22,7 +16,6 @@ class HomeController extends Controller
         ]);
     }
 
-    /** Beranda dan Daftar Menu */
     public function beranda(): void
     {
         wajibLogin();
