@@ -1,0 +1,139 @@
+import BrandCollage from '../../components/BrandCollage';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import Logo from '../../components/Logo';
+import '../../styles/admin-login.css';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+
+export default function ForgotPassword() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setErrorMsg('Please enter a valid admin email address.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE_URL}/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email: trimmedEmail }),
+      });
+
+      if (res.ok) {
+        navigate('/admin/check-email', { state: { email: trimmedEmail } });
+        return;
+      }
+
+      if (res.status === 404 || res.status === 422) {
+        setErrorMsg('Admin email address was not found.');
+        return;
+      }
+
+      setErrorMsg('Unable to send the reset link because of a server error. Please try again later.');
+    } catch {
+      setErrorMsg('Cannot reach the server. Please check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="admin-login-page">
+      <div className="admin-login-left">
+        <div style={{ position: 'relative', zIndex: 2 }}>
+          <Logo variant="light" />
+        </div>
+
+        <div className="admin-login-illustration" aria-hidden="true">
+          <BrandCollage />
+        </div>
+
+        <div className="admin-login-brand-copy">
+          <h2>Secure access for your store.</h2>
+          <p>Reset your admin password in a few quick steps.</p>
+        </div>
+      </div>
+
+      <div className="admin-login-right">
+        <div className="admin-login-card">
+          <Logo variant="dark" />
+
+          <div>
+            <Link to="/admin/login" className="admin-back-link">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M10 12.5L5.5 8L10 3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>Back to admin login</span>
+            </Link>
+          </div>
+
+          <div className="admin-icon-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+              <circle cx="7.5" cy="15.5" r="4" />
+              <path d="M10.5 12.5L20 3" strokeLinecap="round" />
+              <path d="M16.5 6.5L19.5 9.5" strokeLinecap="round" />
+              <path d="M19 4L21.5 6.5" strokeLinecap="round" />
+            </svg>
+          </div>
+
+          <div className="admin-login-header compact-top">
+            <h1>Forgot password?</h1>
+            <p>Enter your admin email and we&apos;ll send you a link to reset your password.</p>
+          </div>
+
+          {errorMsg && (
+            <div className="admin-login-alert" role="alert">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" style={{ flexShrink: 0 }}>
+                <circle cx="10" cy="10" r="8.25" stroke="#B91C1C" strokeWidth="1.5" />
+                <path d="M10 6.2V10.5" stroke="#B91C1C" strokeWidth="1.6" strokeLinecap="round" />
+                <circle cx="10" cy="13.5" r="0.9" fill="#B91C1C" />
+              </svg>
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate>
+            <div className="admin-field" style={{ marginBottom: '22px' }}>
+              <label htmlFor="forgot-admin-email">Admin Email</label>
+              <div className="admin-input-wrap">
+                <input
+                  id="forgot-admin-email"
+                  type="email"
+                  className={`admin-input ${errorMsg ? 'has-error' : ''}`}
+                  placeholder="bramkyru@gmail.com"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorMsg) setErrorMsg('');
+                  }}
+                  required
+                />
+              </div>
+            </div>
+
+            <button type="submit" className="admin-submit-btn" disabled={loading}>
+              {loading ? 'Sending...' : 'Send Reset Link'}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}

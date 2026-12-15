@@ -1,0 +1,49 @@
+FROM php:8.3-apache
+
+# Install system dependencies, CA certificates (for Aiven SSL), and PHP extensions
+RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    git \
+    curl \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libonig-dev \
+    libxml2-dev \
+    libzip-dev \
+    zip \
+    unzip \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd zip \
+    && a2enmod rewrite headers \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# PHP upload limits for multi-image admin product uploads
+RUN printf "upload_max_filesize=25M\npost_max_size=25M\nmemory_limit=256M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# Configure Apache DocumentRoot to Laravel's /public directory
+COPY docker/render/apache.conf /etc/apache2/sites-available/000-default.conf
+
+# Install PHP production dependencies first for better Docker layer caching
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-autoloader
+
+# Copy application source
+COPY . .
+
+# Generate optimized autoloader
+RUN composer dump-autoload --optimize --no-dev --no-interaction
+
+# Prepare Laravel writable directories and entrypoint permissions
+RUN mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && chmod +x /var/www/html/docker/render/entrypoint.sh
+
+EXPOSE 8080
+
+ENTRYPOINT ["/var/www/html/docker/render/entrypoint.sh"]

@@ -1,0 +1,249 @@
+# Re-Run — Running T-Shirt E-Commerce Platform
+
+**Re-Run** adalah aplikasi web *e-commerce* khusus T-shirt lari (*new*, *pre-loved*, dan *limited edition*) yang dibangun dengan arsitektur terpisah antara **Backend REST API (Laravel 13 + Docker)** dan **Frontend SPA (React + Vite)**, dilengkapi integrasi pembayaran **Midtrans Core API**.
+
+---
+
+## Fitur Utama
+
+### Customer
+- **Autentikasi & Profil:** Registrasi, login (Laravel Sanctum Bearer Token), Google OAuth, lupa/reset password via email, dan manajemen profil.
+- **Katalog & Pencarian:** 4 kategori T-shirt (`Essentials`, `Performance`, `Race Day`, `Trail`), filter kategori/badge/ketersediaan stok (`in_stock`, `low_stock`, `out_of_stock`), pencarian, *sorting*, *pagination*, serta detail produk lengkap dengan panduan ukuran (`XS`–`XL`).
+- **Wishlist & Keranjang:** Simpan produk favorit, manajemen keranjang berbasis varian ukuran dengan validasi stok, serta penerapan kode promo (mendukung akun login maupun *guest*).
+- **Checkout & Pembayaran Midtrans:** Mendukung *logged-in* dan *guest checkout*, transaksi atomik dengan *row locking* stok, pembayaran via **QRIS, Virtual Account (BCA, BNI, BRI, Mandiri), GoPay, ShopeePay**, verifikasi webhook SHA-512, serta *auto-restock* otomatis saat pembayaran kedaluwarsa (keranjang tetap utuh untuk coba bayar ulang).
+
+### Admin
+- **Dashboard Analitik:** Ringkasan total produk, produk tersedia, total & pending pesanan, pendapatan, tren 7 hari terakhir, metrik pembanding, serta daftar stok menipis/habis.
+- **Manajemen Produk & Galeri:** CRUD produk, multi-upload gambar, *soft delete*, serta penghapusan gambar dengan promosi foto utama (`is_primary`) otomatis.
+- **Manajemen Pesanan & Inventori:** Filter & detail pesanan lengkap dengan *status timeline*, update status dengan *auto-restock* saat dibatalkan, serta penyesuaian stok per varian ukuran.
+
+---
+
+## Arsitektur Sistem & Tech Stack
+
+```mermaid
+flowchart LR
+    FE["Frontend SPA<br/>React 19 + Vite (:5173)"]
+    NGINX["Nginx<br/>(:8000)"]
+    API["Laravel 13 REST API<br/>PHP-FPM 8.3"]
+    DB[("MySQL 8.0<br/>(:3306)")]
+    MAIL["Mailpit SMTP / UI<br/>(:1025 / :8025)"]
+    MID["Midtrans Core API<br/>& Webhook SHA-512"]
+    OAUTH["Google OAuth 2.0"]
+
+    FE <-->|"REST JSON + Bearer Token"| NGINX
+    NGINX <--> API
+    API <--> DB
+    API --> MAIL
+    API <--> MID
+    API <--> OAUTH
+```
+
+| Komponen | Teknologi |
+| :--- | :--- |
+| **Backend** | Laravel 13, PHP 8.3, Laravel Sanctum, Laravel Socialite, Midtrans PHP SDK |
+| **Database** | MySQL 8.0 (Docker), SQLite `:memory:` (PHPUnit) |
+| **Frontend** | React 19, React Router 7, Vite 8 |
+| **Infrastruktur & Dev** | Docker Compose (`app`, `nginx`, `db`, `mailpit`), PHPUnit 12, Laravel Pint |
+
+Seluruh endpoint API menggunakan kontrak respons JSON seragam melalui trait `ApiResponse`:
+```json
+{
+  "status": true,
+  "message": "Pesan respons",
+  "data": {}
+}
+```
+
+---
+
+## Struktur Folder (MVC)
+
+```text
+Re-Run/
+├── backend/                              # REST API Laravel 13 & Docker Compose
+│   ├── app/
+│   │   ├── Console/Commands/
+│   │   │   └── ExpireUnpaidOrders.php    # Scheduler auto-expire pesanan unpaid & restock
+│   │   ├── Http/
+│   │   │   ├── Controllers/              # Lapisan Controller (Customer/Public & Admin)
+│   │   │   │   ├── AuthController.php
+│   │   │   │   ├── SocialAuthController.php
+│   │   │   │   ├── PasswordResetController.php
+│   │   │   │   ├── HomeController.php
+│   │   │   │   ├── CategoryController.php
+│   │   │   │   ├── ProductController.php
+│   │   │   │   ├── WishlistController.php
+│   │   │   │   ├── CartController.php
+│   │   │   │   ├── CheckoutController.php
+│   │   │   │   ├── PaymentController.php
+│   │   │   │   ├── OrderController.php
+│   │   │   │   ├── NewsletterController.php
+│   │   │   │   └── Admin/
+│   │   │   │       ├── DashboardController.php
+│   │   │   │       ├── ProductController.php
+│   │   │   │       ├── OrderController.php
+│   │   │   │       └── InventoryController.php
+│   │   │   └── Middleware/
+│   │   │       └── EnsureUserHasRole.php # Proteksi akses role:admin
+│   │   ├── Models/                       # Lapisan Model (13 Eloquent Models)
+│   │   │   ├── User.php, Category.php, Product.php, ProductImage.php,
+│   │   │   ├── ProductVariant.php, Promo.php, Wishlist.php, Cart.php,
+│   │   │   └── CartItem.php, Order.php, OrderItem.php, OrderHistory.php, Payment.php
+│   │   └── Traits/
+│   │       └── ApiResponse.php           # Lapisan View/Format JSON standar API
+│   ├── config/                           # Konfigurasi app, cors, sanctum, services, midtrans
+│   ├── database/
+│   │   ├── ERD.md                        # Diagram relasi database (Mermaid)
+│   │   ├── migrations/                   # Skema tabel & relasi
+│   │   └── seeders/                      # Data awal (User, Category, Product, Promo)
+│   ├── routes/
+│   │   ├── api.php                       # 38 route REST API (/api/* & /api/admin/*)
+│   │   └── console.php                   # Jadwal command scheduler
+│   ├── tests/Feature/                    # Automated feature tests (PHPUnit)
+│   ├── Dockerfile
+│   └── docker-compose.yaml
+├── frontend/                             # Aplikasi SPA React + Vite
+│   └── src/
+│       ├── components/                   # Navbar, Footer, Layout, Card, Modal, Toast
+│       ├── pages/
+│       │   ├── customer/                 # Home, Shop, Detail, Cart, Checkout, Payment, Orders, Profile
+│       │   └── admin/                    # Dashboard, Products, Inventory, Orders
+│       ├── services/                     # API client & helper state
+│       └── styles/                       # Stylesheet halaman
+└── docs/
+    └── postman/                          # Koleksi Postman (.json) untuk uji coba API
+```
+
+---
+
+## Ringkasan Endpoint API
+
+Base URL lokal: `http://localhost:8000/api`
+
+| Grup | Endpoint Utama | Akses |
+| :--- | :--- | :--- |
+| **Auth & Profil** | `POST /register`, `/login`, `/logout`, `/forgot-password`, `/reset-password`, `GET /auth/google`, `GET/PATCH /me` | Public / `auth:sanctum` |
+| **Katalog Publik** | `GET /home`, `/categories`, `/products`, `/products/{slug}` | Public / Opt Auth |
+| **Belanja & Transaksi** | `GET/POST /wishlist*`, `GET/POST/PATCH/DELETE /cart*`, `POST /cart/promo`, `POST /checkout`, `GET /payments/{order_number}/status`, `POST /payments/midtrans/notification`, `GET /orders*`, `POST /newsletter` | Public / `auth:sanctum` |
+| **Admin Panel** | `GET /admin/dashboard`, CRUD `/admin/products*`, `GET/PATCH /admin/orders*`, `GET/PATCH /admin/inventory*` | `auth:sanctum` + `role:admin` |
+
+<details>
+<summary>Lihat daftar lengkap 38 endpoint</summary>
+
+- **Auth & Profil:** `POST /api/register`, `POST /api/login`, `GET /api/auth/google`, `GET /api/auth/google/callback`, `POST /api/forgot-password`, `POST /api/reset-password`, `POST /api/logout`, `GET /api/me`, `PATCH /api/me`
+- **Katalog:** `GET /api/home`, `GET /api/categories`, `GET /api/products`, `GET /api/products/{slug}`
+- **Wishlist, Cart & Promo:** `GET /api/wishlist`, `POST /api/wishlist/toggle`, `GET /api/cart`, `POST /api/cart/items`, `PATCH /api/cart/items/{id}`, `DELETE /api/cart/items/{id}`, `POST /api/cart/promo`
+- **Checkout, Payment & Orders:** `POST /api/checkout`, `GET /api/payments/{order_number}/status`, `POST /api/payments/midtrans/notification`, `GET /api/orders`, `GET /api/orders/{order_number}`, `POST /api/newsletter`
+- **Admin:** `GET /api/admin/dashboard`, `GET /api/admin/products`, `POST /api/admin/products`, `GET /api/admin/products/{id}`, `POST|PUT /api/admin/products/{id}`, `DELETE /api/admin/products/{id}`, `DELETE /api/admin/products/images/{imageId}`, `GET /api/admin/orders`, `GET /api/admin/orders/{id}`, `PATCH /api/admin/orders/{id}/status`, `GET /api/admin/inventory`, `PATCH /api/admin/inventory/{variantId}`
+
+</details>
+
+---
+
+## Quickstart (Cara Menjalankan Lokal)
+
+### Prasyarat
+- **Git**
+- **Docker Desktop** (Docker Compose v2)
+- **Node.js `>= 20`** *(untuk menjalankan Frontend)*
+
+### 1. Clone Repository
+```bash
+git clone https://github.com/kelompok-4-ppw/Re-Run.git
+cd Re-Run
+```
+
+### 2. Jalankan Backend (Docker)
+```bash
+cd backend
+cp .env.example .env
+docker compose up -d --build
+
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan storage:link
+docker compose exec app php artisan migrate:fresh --seed
+```
+
+Cek cepat bahwa API sudah aktif:
+```bash
+curl http://localhost:8000/api/categories
+```
+
+### 3. Jalankan Frontend
+Buka terminal baru dari root repository:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 4. URL & Port Lokal
+| Layanan | Alamat |
+| :--- | :--- |
+| **Frontend App** | `http://localhost:5173` |
+| **Backend REST API** | `http://localhost:8000/api` |
+| **Mailpit (Cek Email Reset Password)** | `http://localhost:8025` |
+| **MySQL 8.0** | `127.0.0.1:3306` (`rerun_db` / `rerun_user` / `rerun_password`) |
+
+---
+
+## Akun & Data Demo (Seeder)
+
+Setelah menjalankan `php artisan migrate:fresh --seed`, data berikut langsung tersedia untuk dicoba:
+
+- **Akun Admin:** `admin@rerun.test` / `password123`
+- **Akun Customer:** `customer@rerun.test` / `password123`
+- **Kode Promo:**
+  - `WELCOME10` — Diskon 10% (min. belanja Rp100.000)
+  - `HEMAT25K` — Potongan Rp25.000 (min. belanja Rp200.000)
+  - `OLDPROMO` — Promo kedaluwarsa (untuk uji validasi)
+- **Katalog:** 4 kategori dan 11 produk T-shirt lengkap dengan variasi stok tersedia, menipis, dan habis.
+
+---
+
+## Konfigurasi Opsional (Midtrans & Google OAuth)
+
+Untuk mencoba fitur pembayaran **Midtrans Sandbox** atau **Login Google**, isi kredensial berikut di `backend/.env`:
+
+```env
+FRONTEND_URL=http://localhost:5173
+
+# Midtrans Core API Sandbox
+MIDTRANS_MERCHANT_ID=Gxxxxxxxxx
+MIDTRANS_CLIENT_KEY=SB-Mid-client-xxxxxxxxxx
+MIDTRANS_SERVER_KEY=SB-Mid-server-xxxxxxxxxx
+MIDTRANS_SIGNATURE_SECRET=
+MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_EXPIRY_DURATION=15
+
+# Google OAuth (Opsional)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI="${APP_URL}/api/auth/google/callback"
+```
+
+Muat ulang konfigurasi setelah mengubah `.env`:
+```bash
+docker compose exec app php artisan config:clear
+```
+
+- **Simulasi Pembayaran:** Gunakan nomor VA / QR dari respons `POST /api/checkout` di [Midtrans Sandbox Simulator](https://simulator.sandbox.midtrans.com).
+- **Scheduler Auto-Expire *(Opsional)*:** Jalankan `docker compose exec app php artisan orders:expire-unpaid` (atau `php artisan schedule:work`) untuk membatalkan pesanan `unpaid` yang melewati batas waktu secara otomatis.
+
+---
+
+## Menjalankan Test & Koleksi Postman
+
+```bash
+cd backend
+
+# Jalankan automated tests (PHPUnit)
+docker compose exec app php artisan test --compact
+
+# Format kode PHP (Laravel Pint)
+docker compose exec app ./vendor/bin/pint
+```
+
+Untuk uji coba manual via **Postman**, import file koleksi di folder `docs/postman/` lalu buat Environment dengan variabel `base_url = http://localhost:8000/api`.
