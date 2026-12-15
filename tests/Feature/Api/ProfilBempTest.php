@@ -85,6 +85,11 @@ it('shows the organization name and description from the profile in the footer',
         ->assertSee('Deskripsi dinamis untuk footer.')
         ->assertSee('dinamis@example.test')
         ->assertSee('Gedung Uji, Lantai 3');
+
+    $this->get('/tentang')
+        ->assertOk()
+        ->assertSee('Deskripsi dinamis untuk footer.')
+        ->assertSee('Gedung Uji, Lantai 3', false);
 });
 
 it('returns the organization profile publicly', function () {

@@ -28,6 +28,23 @@
 @endsection
 
 @section('content')
+@php
+    $profilBemp = null;
+
+    try {
+        $profilBemp = \App\Models\ProfilBemp::query()->first();
+    } catch (\Throwable) {
+        $profilBemp = null;
+    }
+
+    $tentangGambarUrl = '/frontend/assets/gedung-kampus.jpg';
+
+    if ($profilBemp?->gambar) {
+        $tentangGambarUrl = str_starts_with($profilBemp->gambar, 'http://') || str_starts_with($profilBemp->gambar, 'https://')
+            ? $profilBemp->gambar
+            : \Illuminate\Support\Facades\Storage::disk('public')->url($profilBemp->gambar);
+    }
+
 <!-- ================= HEADER ================= -->
 
 
@@ -58,7 +75,7 @@
 
             <div class="about-image">
 
-                <img id="tentang-image" src="/frontend/assets/gedung-kampus.jpg"
+                <img id="tentang-image" src="{{ $tentangGambarUrl }}"
                     alt="Foto Gedung dan Kampus Universitas Negeri Jakarta">
 
             </div>
@@ -70,13 +87,7 @@
 
                 <h2>Mengenal BEMP</h2>
 
-                <p id="tentang-deskripsi">
-                    BEMP adalah Badan Eksekutif Mahasiswa Program Studi
-                    Ilmu Komputer UNJ yang berperan sebagai pengurus
-                    kemahasiswaan, penghubung antara mahasiswa dan pihak
-                    kampus, serta wadah untuk menyalurkan aspirasi dan
-                    kontribusi nyata di lingkungan kampus.
-                </p>
+                <p id="tentang-deskripsi">{{ $profilBemp?->deskripsi ?: 'BEMP adalah Badan Eksekutif Mahasiswa Program Studi Ilmu Komputer UNJ yang berperan sebagai pengurus kemahasiswaan, penghubung antara mahasiswa dan pihak kampus, serta wadah untuk menyalurkan aspirasi dan kontribusi nyata di lingkungan kampus.' }}</p>
 
             </div>
 
@@ -104,10 +115,7 @@
 
                 </div>
 
-                <p id="tentang-visi">
-                    Menjadi organisasi mahasiswa yang progresif dan
-                    berdampak positif bagi kampus.
-                </p>
+                <p id="tentang-visi">{{ $profilBemp?->visi ?: 'Menjadi organisasi mahasiswa yang progresif dan berdampak positif bagi kampus.' }}</p>
 
             </div>
 
@@ -124,10 +132,7 @@
 
                 </div>
 
-                <p id="tentang-misi">
-                    Mengembangkan potensi mahasiswa, membangun
-                    kolaborasi, dan menyalurkan aspirasi untuk kampus.
-                </p>
+                <p id="tentang-misi" style="white-space: pre-wrap;">{{ $profilBemp?->misi ?: 'Mengembangkan potensi mahasiswa, membangun kolaborasi, dan menyalurkan aspirasi untuk kampus.' }}</p>
 
             </div>
 
@@ -235,8 +240,4 @@
 
 @section('footer')
 <x-frontend.public-footer />
-@endsection
-
-@section('scripts')
-<script src="/frontend/assets/js/tentang.js" defer></script>
 @endsection

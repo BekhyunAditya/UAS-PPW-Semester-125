@@ -36,6 +36,7 @@ class="staf-page"
         <div class="staf-form-group">
             <label for="profil-nama">Nama Organisasi</label>
             <input class="staf-form-control" type="text" id="profil-nama" name="nama_organisasi" maxlength="150" placeholder="Masukkan nama organisasi" required>
+            <p class="staf-note">Tampil di heading &amp; copyright footer situs dan dashboard.</p>
             <p class="staf-note profil-field-error" data-error-for="nama_organisasi" hidden></p>
         </div>
         <div class="staf-form-group">
