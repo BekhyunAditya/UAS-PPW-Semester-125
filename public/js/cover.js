@@ -1,7 +1,3 @@
-/**
- * Interaksi kecil Halaman Awal: stiker "Tanpa antre!" bergoyang
- * saat kartu ilustrasi disentuh/diklik.
- */
 (function () {
     'use strict';
 

@@ -11,14 +11,10 @@
 </head>
 <body>
 <?php
-/**
- * View: Halaman Awal (Cover).
- * Variabel dari Controller: $langkah (array nomor => nama langkah).
- */
+
 ?>
 <div class="cover">
 
-    <!-- Header: hanya tampil di desktop (logo kiri, tombol kanan) -->
     <header class="cover__header">
         <a class="logo" href="<?= url('/') ?>">SantapIn</a>
         <nav class="cover__auth" aria-label="Masuk atau daftar">
@@ -29,7 +25,6 @@
 
     <main class="cover__main">
 
-        <!-- Kolom ilustrasi (di handphone tampil di atas, di desktop di kanan) -->
         <section class="cover__visual" aria-hidden="false">
             <span class="chip cover__chip-mobile">Kantin kampus berbasis web</span>
             <div class="illus illus--foto">
@@ -38,7 +33,6 @@
             </div>
         </section>
 
-        <!-- Kolom teks -->
         <section class="cover__text">
             <span class="chip cover__chip-desktop">Sistem pemesanan makanan kantin kampus berbasis web</span>
 

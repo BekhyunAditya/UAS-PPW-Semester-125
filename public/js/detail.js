@@ -1,7 +1,3 @@
-/**
- * Detail Menu: tombol minus/plus mengubah jumlah,
- * dan total harga pada tombol "Tambah" ikut berubah.
- */
 (function () {
     'use strict';
 
