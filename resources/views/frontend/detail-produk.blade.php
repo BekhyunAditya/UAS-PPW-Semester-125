@@ -146,7 +146,7 @@ class="danusan"
             "es-teh-manis": {
                 name: "Es Teh Manis",
                 price: 5000,
-                image: "assets/es-teh-manis.jpg",
+                image: "/frontend/assets/tehmanis.jpg",
                 category: "Minuman",
                 stock: 24,
                 description: "Minuman teh manis yang menyegarkan untuk menemani aktivitasmu."
@@ -155,7 +155,7 @@ class="danusan"
             "dimsum-ayam": {
                 name: "Dimsum Ayam",
                 price: 15000,
-                image: "assets/dimsum-ayam.jpg",
+                image: "/frontend/assets/DImsum.jpg",
                 category: "Makanan",
                 stock: 3,
                 description: "Dimsum ayam dengan cita rasa gurih dan tekstur lembut. Cocok untuk camilan."
@@ -164,7 +164,7 @@ class="danusan"
             "tote-bag": {
                 name: "Tote Bag BEMP",
                 price: 70000,
-                image: "assets/tote-bag.jpg",
+                image: "/frontend/assets/03_tote_bag_katalog_900x600.png",
                 category: "Merchandise",
                 stock: 12,
                 description: "Tote bag merchandise BEMP yang praktis digunakan untuk membawa kebutuhan sehari-hari."
@@ -173,7 +173,7 @@ class="danusan"
             "kopi-susu": {
                 name: "Kopi Susu",
                 price: 12000,
-                image: "assets/kopi-susu.jpg",
+                image: "/frontend/assets/05_kopi_susu_katalog_900x600.png",
                 category: "Minuman",
                 stock: 0,
                 description: "Minuman kopi susu dengan rasa yang nikmat untuk menemani kegiatanmu."
@@ -182,7 +182,7 @@ class="danusan"
             "brownies-cup": {
                 name: "Brownies Cup",
                 price: 10000,
-                image: "assets/brownies-cup.jpg",
+                image: "/frontend/assets/brownies%20cup.jpg",
                 category: "Makanan",
                 stock: 18,
                 description: "Brownies dalam kemasan cup dengan rasa cokelat yang lezat."
@@ -191,7 +191,7 @@ class="danusan"
             "stiker-pack": {
                 name: "Stiker Pack",
                 price: 8000,
-                image: "assets/stiker-pack.jpg",
+                image: "/frontend/assets/06_stiker_bemp_katalog_900x600.png",
                 category: "Merchandise",
                 stock: 0,
                 description: "Paket stiker bertema merchandise BEMP untuk melengkapi koleksimu."
@@ -200,7 +200,7 @@ class="danusan"
             "kaos-bemp": {
                 name: "Kaos BEMP",
                 price: 95000,
-                image: "assets/kaos-bemp.jpg",
+                image: "/frontend/assets/04_kaos_bemp_katalog_900x600.png",
                 category: "Merchandise",
                 stock: 2,
                 description: "Kaos merchandise BEMP Ilmu Komputer dengan desain identitas organisasi."
@@ -209,7 +209,7 @@ class="danusan"
             "air-mineral": {
                 name: "Air Mineral",
                 price: 3000,
-                image: "assets/air-mineral.jpg",
+                image: "/frontend/assets/02_air_mineral_katalog_900x600.png",
                 category: "Minuman",
                 stock: 60,
                 description: "Air mineral untuk menemani aktivitas dan menjaga kebutuhan cairan tubuh."
