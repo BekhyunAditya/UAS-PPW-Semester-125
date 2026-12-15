@@ -1,16 +1,5 @@
 <?php
-/**
- * PesananModel: pesanan mahasiswa, disimpan di tabel orders dan order_details.
- *
- * Hanya pesanan milik mahasiswa yang sedang login yang bisa dilihat/diubah.
- *
- * Bentuk satu pesanan yang dikirim ke View:
- *   ['kode' => 'SP-0001', 'tanggal' => '5 Des 2026', 'status' => 'Dipesan',
- *    'items' => [['nama' => ..., 'jumlah' => ..., 'harga' => ...], ...], 'total' => 45000]
- *
- * Status di tabel (status_order) -> status di tampilan:
- *   menunggu / diproses -> Dipesan,  selesai -> Selesai,  batal -> Dibatalkan
- */
+
 class PesananModel
 {
     public const DIPESAN    = 'Dipesan';
@@ -44,7 +33,6 @@ class PesananModel
         return date('j', $t) . ' ' . $bulan[(int) date('n', $t) - 1] . ' ' . date('Y', $t);
     }
 
-    /** Mengubah baris orders + item-itemnya menjadi bentuk untuk View. */
     private static function rakit(array $o): array
     {
         $st = Database::connect()->prepare(
@@ -75,7 +63,6 @@ class PesananModel
         return array_map([self::class, 'rakit'], $st->fetchAll());
     }
 
-    /** Satu pesanan berdasarkan kode, atau null jika tidak ada / bukan milik pengguna. */
     public static function cari(string $kode): ?array
     {
         $st = Database::connect()->prepare('SELECT * FROM orders WHERE order_id = :id AND user_id = :u LIMIT 1');
@@ -84,23 +71,18 @@ class PesananModel
         return $o ? self::rakit($o) : null;
     }
 
-    /** Pesanan aktif (menunggu / diproses), terbaru di atas. */
     public static function aktif(): array
     {
         return self::daftar("status_order IN ('menunggu', 'diproses')");
     }
 
-    /** Pesanan selesai atau batal, terbaru di atas. */
+   
     public static function riwayat(): array
     {
         return self::daftar("status_order IN ('selesai', 'batal')");
     }
 
-    /**
-     * Membuat pesanan baru dari isi keranjang.
-     * @param array $jumlahPerMenu  [menu_id => jumlah]
-     * @return string|null kode pesanan, atau null jika keranjang kosong/tidak valid
-     */
+   
     public static function buat(array $jumlahPerMenu): ?string
     {
         $pdo   = Database::connect();
@@ -113,7 +95,7 @@ class PesananModel
             if ($menu === null || !$menu['tersedia']) {
                 continue;
             }
-            // Biaya bahan baku per porsi (jumlah bahan x harga per satuan).
+        
             $st = $pdo->prepare(
                 'SELECT COALESCE(SUM(mi.quantity_needed * i.cost_per_unit), 0)
                    FROM menu_ingredients mi JOIN ingredients i ON i.ingredient_id = mi.ingredient_id
@@ -134,7 +116,7 @@ class PesananModel
 
         $pdo->beginTransaction();
         try {
-            // Nomor pesanan berikutnya: SP-0001, SP-0002, ...
+           
             $terakhir = $pdo->query('SELECT order_id FROM orders ORDER BY LENGTH(order_id) DESC, order_id DESC LIMIT 1')->fetchColumn();
             $angka    = $terakhir ? (int) substr((string) $terakhir, 3) : 0;
             $kode     = 'SP-' . str_pad((string) ($angka + 1), 4, '0', STR_PAD_LEFT);
@@ -166,7 +148,7 @@ class PesananModel
         return $kode;
     }
 
-    /** Mengubah status pesanan. Hanya pesanan aktif milik pengguna yang boleh diubah. */
+   
     public static function ubahStatus(string $kode, string $statusBaru): bool
     {
         if (!isset(self::KE_DB[$statusBaru])) {
