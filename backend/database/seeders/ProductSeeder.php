@@ -29,18 +29,24 @@ class ProductSeeder extends Seeder
     private const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
     private const MATERIAL = '88% polyester · 12% elastane';
+
     private const FIT = 'Regular fit, true to size';
+
     private const CARE = 'Machine wash cold, hang dry';
+
     private const SHIPPING = 'Ships in 1–2 days from Jakarta';
+
     private const SIZE_GUIDE = 'XS: Chest 52 cm · Length 68 cm | S: Chest 55 cm · Length 71 cm | M: Chest 58 cm · Length 74 cm | L: Chest 61 cm · Length 77 cm | XL: Chest 64 cm · Length 80 cm';
+
     private const CONDITION_PRELOVED = 'Like new · 9/10, no stains, no flaws';
+
     private const CONDITION_NEW = 'Brand new';
 
     public function run(): void
     {
-    $this->salinGambar();
+        $this->salinGambar();
 
-    $habis = array_fill_keys(self::SIZES, 0);
+        $habis = array_fill_keys(self::SIZES, 0);
 
         // [kode SKU, slug kategori, nama, harga (Rp), badge, unggulan, deskripsi, [ukuran => stok]]
         // URUTAN PENTING: produk dibuat dari yang paling lama ke yang paling baru.
@@ -70,27 +76,27 @@ class ProductSeeder extends Seeder
             // forceFill dipakai agar created_at bisa diatur (urutan "terbaru" untuk New Arrivals).
             $product = Product::withTrashed()->firstOrNew(['slug' => $slug]);
             $product->forceFill([
-                'category_id'          => $category->id,
-                'name'                 => $name,
-                'description'          => $description,
-                'base_price'           => $price,
-                'badge'                => $badge,
-                'condition'            => $badge === 'pre_loved' ? self::CONDITION_PRELOVED : self::CONDITION_NEW,
-                'material'             => self::MATERIAL,
-                'fit'                  => self::FIT,
-                'size_guide'           => self::SIZE_GUIDE,
-                'care_instructions'    => self::CARE,
+                'category_id' => $category->id,
+                'name' => $name,
+                'description' => $description,
+                'base_price' => $price,
+                'badge' => $badge,
+                'condition' => $badge === 'pre_loved' ? self::CONDITION_PRELOVED : self::CONDITION_NEW,
+                'material' => self::MATERIAL,
+                'fit' => self::FIT,
+                'size_guide' => self::SIZE_GUIDE,
+                'care_instructions' => self::CARE,
                 'shipping_return_info' => self::SHIPPING,
-                'is_featured'          => $featured,
-                'created_at'           => $base->copy()->subMinutes($total - $i),
-                'deleted_at'           => null,
+                'is_featured' => $featured,
+                'created_at' => $base->copy()->subMinutes($total - $i),
+                'deleted_at' => null,
             ])->save();
 
             // Varian: satu baris per ukuran. SKU varian = <kode>-<ukuran>, mis. RR-SS-001-M.
             foreach ($sizes as $size => $stock) {
                 ProductVariant::updateOrCreate(
                     ['product_id' => $product->id, 'size' => $size],
-                    ['sku' => $kode . '-' . $size, 'stock' => $stock, 'low_stock_threshold' => 5]
+                    ['sku' => $kode.'-'.$size, 'stock' => $stock, 'low_stock_threshold' => 5]
                 );
             }
 
@@ -105,18 +111,26 @@ class ProductSeeder extends Seeder
         }
     }
 
-            
-    
     private function salinGambar(): void
     {
+        if (app()->runningUnitTests()) {
+            return;
+        }
+
         $sumber = database_path('seeders/images/products');
 
         if (! File::isDirectory($sumber)) {
             return;
         }
 
+        $disk = config('filesystems.default') === 's3' ? 's3' : 'public';
+
         foreach (File::files($sumber) as $file) {
-            Storage::disk('public')->put('products/' . $file->getFilename(), File::get($file->getPathname()));
+            $target = 'products/'.$file->getFilename();
+
+            if (! Storage::disk($disk)->exists($target)) {
+                Storage::disk($disk)->put($target, File::get($file->getPathname()));
+            }
         }
     }
 }

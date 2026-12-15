@@ -111,7 +111,7 @@ function toPopularCard(p, idx) {
     name: p.name,
     price: p.base_price,
     sizes: inStock.length ? `Sizes: ${inStock.join(' · ')}` : 'Out of stock',
-    image: resolveImageUrl(p.primary_image?.image_path),
+    image: resolveImageUrl(p.primary_image?.image_url || p.primary_image?.image_path),
     mediaVariant: idx % 2 === 1 ? 'variant-neutral' : '',
     ...badgeInfo,
   };
