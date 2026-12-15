@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Percayai header reverse proxy (X-Forwarded-Proto/Host) pada hosting seperti Render
+        $middleware->trustProxies(at: '*');
+
         // Daftarkan alias 'role' agar ->middleware('role:admin') di routes/api.php jalan
         $middleware->alias([
             'role' => EnsureUserHasRole::class,
