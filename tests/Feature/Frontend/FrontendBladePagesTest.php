@@ -13,7 +13,6 @@ it('renders the frontend pages from Blade routes while keeping the original HTML
         '/pengumuman' => 'frontend/pengumuman.html',
         '/kritik-saran' => 'frontend/kritik-saran.html',
         '/danus' => 'frontend/danus.html',
-        '/kalender' => 'frontend/kalender.html',
         '/open-recruitment' => 'frontend/open-recruitment.html',
         '/open-recruitment/formulir' => 'frontend/formulir-pendaftaran.html',
         '/danus/produk' => 'frontend/detail-produk.html',

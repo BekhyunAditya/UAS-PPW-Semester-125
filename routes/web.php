@@ -12,7 +12,6 @@ $frontendPages = [
     'frontend.announcements' => ['/pengumuman', 'frontend.pengumuman'],
     'frontend.feedback' => ['/kritik-saran', 'frontend.kritik-saran'],
     'frontend.fundraising' => ['/danus', 'frontend.danus'],
-    'frontend.calendar' => ['/kalender', 'frontend.kalender'],
     'frontend.recruitment' => ['/open-recruitment', 'frontend.open-recruitment'],
     'frontend.recruitment.form' => ['/open-recruitment/formulir', 'frontend.formulir-pendaftaran'],
     'frontend.fundraising.product' => ['/danus/produk', 'frontend.detail-produk'],

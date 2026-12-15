@@ -19,7 +19,6 @@
             <li><a href="{{ route('frontend.announcements') }}" @class(['active' => $activePage === 'announcements'])>Pengumuman</a></li>
             <li><a href="{{ route('frontend.feedback') }}" @class(['active' => $activePage === 'feedback'])>Kritik &amp; Saran</a></li>
             <li><a href="{{ route('frontend.fundraising') }}" @class(['active' => $activePage === 'danus'])>Danus</a></li>
-            <li><a href="{{ route('frontend.calendar') }}" @class(['active' => $activePage === 'calendar'])>Kalender</a></li>
         </ul>
     </nav>
     <div class="header-buttons">

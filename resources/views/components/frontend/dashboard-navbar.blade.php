@@ -5,5 +5,4 @@
     <a href="{{ route('frontend.announcements') }}">Pengumuman</a>
     <a href="{{ route('frontend.feedback') }}">Kritik &amp; Saran</a>
     <a href="{{ route('frontend.fundraising') }}">Danus</a>
-    <a href="{{ route('frontend.calendar') }}">Kalender</a>
 </nav>
