@@ -3,68 +3,45 @@ ini_set('display_errors', '1');
 ini_set('display_startup_errors', '1');
 error_reporting(E_ALL);
 
-// ==========================================
-// 0. KONFIGURASI URL ASET
-// ==========================================
-
+//Konfigurasi URL Asset
 require_once __DIR__ . '/config/app.php';
 
-// ==========================================
-// 1. SESSION
-// ==========================================
-
+//Start Session
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// ==========================================
-// 2. KONEKSI DATABASE
-// ==========================================
-
+//Koneksi Database
 require_once __DIR__ . '/config/database.php';
 
-// ==========================================
-// 3. LOAD MODEL
-// ==========================================
-
+//Load model
 require_once __DIR__ . '/app/Models/UserModel.php';
 require_once __DIR__ . '/app/Models/SeminarModel.php';
 require_once __DIR__ . '/app/Models/RegistrationModel.php';
 
-// ==========================================
-// 4. LOAD CONTROLLER
-// ==========================================
-
+//Load Controller
 require_once __DIR__ . '/app/Controllers/AuthController.php';
 require_once __DIR__ . '/app/Controllers/SeminarController.php';
 require_once __DIR__ . '/app/Controllers/RegistrationController.php';
 
-// ==========================================
-// 5. INISIALISASI MODEL
-// ==========================================
-
+//Inisialisasi Model
 $userModel = new UserModel($pdo);
 $seminarModel = new SeminarModel($pdo);
 $registrationModel = new RegistrationModel($pdo);
 
-// ==========================================
-// 6. INISIALISASI CONTROLLER
-// ==========================================
-
+//Inisiasi Controller
 $authController = new AuthController($userModel);
 $seminarController = new SeminarController($seminarModel);
 $registrationController = new RegistrationController($registrationModel, $seminarModel);
 
-// 4. Tangkap parameter route
+//Parameter Route
 $page = isset($_GET['page']) ? trim($_GET['page']) : 'landing_page';
 $action = isset($_POST['action']) ? trim($_POST['action']) : (isset($_GET['action']) ? trim($_GET['action']) : '');
 $role = isset($_SESSION['user']['role']) ? $_SESSION['user']['role'] : '';
 $isOrganizer = !empty($_SESSION['user']) && $role === 'penyelenggara';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
     switch ($action) {
-
         case 'login':
             $authController->login();
             exit;
@@ -140,45 +117,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// ==========================================
-// 9. ROUTING HALAMAN GET
-// ==========================================
-
+//Routing Halaman Get
 switch ($page) {
-
-    // --------------------------------------
-    // BERANDA / LANDING PAGE (DESAIN A)
-    // --------------------------------------
-
+    //Beranda/Landing Page
     case 'landing_page':
     case 'beranda':
         require __DIR__ . '/app/Views/seminars/beranda.php';
         break;
-
-    // --------------------------------------
-    // DAFTAR SEMINAR
-    // --------------------------------------
-
+    
+    //Daftar Seminar
     case 'seminars':
         $seminarController->index();
         break;
 
-    // --------------------------------------
-    // DETAIL SEMINAR
-    // --------------------------------------
-
+    //Detail Seminar
     case 'detail_seminar':
         $seminarController->detail();
         break;
 
-    // --------------------------------------
-    // FORM PENDAFTARAN
-    // --------------------------------------
-
+    //Form Pendaftaran
     case 'formulir_pendaftaran':
-
         $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-
         $seminar = $id > 0
             ? $seminarModel->findById($id)
             : [];
@@ -186,26 +145,17 @@ switch ($page) {
         require __DIR__ . '/app/Views/registration/formulir_pendaftaran.php';
         break;
 
-    // --------------------------------------
-    // LOGIN
-    // --------------------------------------
-
+    //Halaman Login
     case 'login':
         $authController->showLogin();
         break;
 
-    // --------------------------------------
-    // REGISTER
-    // --------------------------------------
-
+    //Halaman Daftar
     case 'register':
         $authController->showRegister();
         break;
 
-    // --------------------------------------
-    // LUPA PASSWORD / PEMULIHAN AKUN
-    // --------------------------------------
-
+    //Lupa Password/Pemulihan Akun
     case 'pemulihan_akun':
         $authController->showRecovery();
         break;
@@ -214,28 +164,18 @@ switch ($page) {
         $authController->showRecoverySent();
         break;
 
-    // --------------------------------------
-    // LOGOUT
-    // --------------------------------------
-
+    // Logout
     case 'logout':
         $authController->logout();
         break;
 
-    // --------------------------------------
-    // STATUS PENDAFTARAN
-    // --------------------------------------
-
+    //Status Pendaftaran
     case 'status_saya':
         $registrationController->myRegistrations();
         break;
 
-// --------------------------------------
-    // DASHBOARD PENYELENGGARA
-    // --------------------------------------
-
+    //Dashboard Data Penyelenggara
     case 'dashboard':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -272,12 +212,8 @@ switch ($page) {
         require __DIR__ . '/app/Views/organizers/dashboard_panitia.php';
         break;
 
-// --------------------------------------
-    // KELOLA SEMINAR
-    // --------------------------------------
-
+    //Kelola Seminar
     case 'kelola_seminar':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -292,12 +228,8 @@ switch ($page) {
         require __DIR__ . '/app/Views/organizers/KelolaSeminar.php';
         break;
 
-    // --------------------------------------
-    // DATA PESERTA
-    // --------------------------------------
-
+    //Data Peserta
     case 'data_peserta':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -330,12 +262,8 @@ switch ($page) {
         require __DIR__ . '/app/Views/organizers/data_peserta.php';
         break;
 
-    // --------------------------------------
-    // TAMBAH SEMINAR
-    // --------------------------------------
-
+    // Tambah Seminar
     case 'tambah_seminar':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -352,12 +280,8 @@ switch ($page) {
 
         break;
 
-    // --------------------------------------
-    // EDIT SEMINAR
-    // --------------------------------------
-
+    //Edit Seminar
     case 'edit_seminar':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -374,50 +298,10 @@ switch ($page) {
 
             require __DIR__ . '/app/Views/organizers/tambah_seminar.php';
         }
-
         break;
 
-    // --------------------------------------
-    // DATA PESERTA
-    // --------------------------------------
-
-    case 'data_peserta':
-
-        if (
-            empty($_SESSION['user']) ||
-            ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
-        ) {
-            header('Location: index.php?page=login');
-            exit;
-        }
-
-        $seminars = method_exists($seminarModel, 'getAll') ? $seminarModel->getAll() : [];
-
-        $seminarId = isset($_GET['seminar_id']) ? (int) $_GET['seminar_id'] : 0;
-        if ($seminarId > 0 && method_exists($registrationModel, 'getBySeminar')) {
-            $registrations = $registrationModel->getBySeminar($seminarId);
-        } elseif (method_exists($registrationModel, 'getAll')) {
-            $registrations = $registrationModel->getAll();
-        } else {
-            $registrations = [];
-        }
-
-        if (file_exists(__DIR__ . '/app/Views/admin/data_peserta.php')) {
-            require __DIR__ . '/app/Views/admin/data_peserta.php';
-        } elseif (file_exists(__DIR__ . '/app/Views/organizers/data_peserta.php')) {
-            require __DIR__ . '/app/Views/organizers/data_peserta.php';
-        } else {
-            $registrationController->seminarParticipants();
-        }
-
-        break;
-
-// --------------------------------------
-    // KELOLA PENDAFTARAN
-    // --------------------------------------
-
+    //Kelola Pendaftaran
     case 'kelola_pendaftaran':
-
         if (
             empty($_SESSION['user']) ||
             ($_SESSION['user']['role'] ?? '') !== 'penyelenggara'
@@ -439,16 +323,11 @@ switch ($page) {
             is_array($allRegs) ? $allRegs : [],
             static fn($reg) => in_array((int) ($reg['id_seminar'] ?? ($reg['seminar_id'] ?? 0)), $allowedSeminarIds, true)
         ));
-
         require __DIR__ . '/app/Views/organizers/KelolaPendaftaran.php';
         break;
 
-    // --------------------------------------
-    // PROFILE
-    // --------------------------------------
-
+    //Profile (Peserta & Penyelenggara)
     case 'profile':
-
         if (empty($_SESSION['user'])) {
             header('Location: index.php?page=login');
             exit;
@@ -465,10 +344,7 @@ switch ($page) {
         }
         break;
 
-    // --------------------------------------
-    // HALAMAN TIDAK DITEMUKAN
-    // --------------------------------------
-
+    //Default halaman tidak ditemukan
     default:
         http_response_code(404);
         echo 'Halaman tidak ditemukan.';
