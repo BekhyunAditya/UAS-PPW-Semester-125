@@ -6255,6 +6255,7 @@ body {
 .account-dialog {
     width: min(460px, calc(100% - 28px));
     max-height: 90vh;
+    margin: auto;
     padding: 0;
     border: 0;
     border-radius: 12px;
@@ -6527,6 +6528,9 @@ body {
 .absensi-inline-form .staf-form-group {
     flex: 1;
     min-width: 180px;
+    margin-bottom: 0;
+}
+
 .absensi-inline-form .staf-primary-btn {
     min-height: 30px;
 }
