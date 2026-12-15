@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/frontend/style.css">
+    <link rel="stylesheet" href="/frontend/style.css?v=2">
 @endsection
 
 @section('body-attributes')
@@ -29,25 +29,73 @@ class="staf-page"
 <div class="staf-section-heading">
     <h2>Kritik &amp; Saran</h2>
 </div>
+<div id="aduan-panel">
+<p id="aduan-admin-info" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-toolbar">
-    <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Kritik</a>
-        <a class="staf-chip" href="#">Saran</a>
+    <div class="staf-filters" id="aduan-kategori">
+        <button class="staf-chip active" type="button" data-kategori="" aria-pressed="true">Semua</button>
+        <button class="staf-chip" type="button" data-kategori="KRITIK" aria-pressed="false">Kritik</button>
+        <button class="staf-chip" type="button" data-kategori="SARAN" aria-pressed="false">Saran</button>
+        <button class="staf-chip" type="button" data-kategori="MASUKAN" aria-pressed="false">Masukan</button>
+        <button class="staf-chip" type="button" data-kategori="LAINNYA" aria-pressed="false">Lainnya</button>
     </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari">
+    <label class="account-filter">
+        <span>Status</span>
+        <select id="aduan-status-filter">
+            <option value="">Semua status</option>
+            <option value="masuk">Masuk</option>
+            <option value="diproses">Diproses</option>
+            <option value="selesai">Selesai</option>
+        </select>
+    </label>
+    <input class="staf-search" id="aduan-search" type="search" placeholder="Cari nama atau pesan..." aria-label="Cari aduan">
 </div>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Tanggal</th><th>Kategori</th><th>Nama</th><th>Pesan</th><th>Aksi</th></tr></thead>
-<tbody>
-<tr><td>15 Jun 2026</td><td>Open Recruitment</td><td>Rafli Pratama</td><td>Mohon jadwal rapat dipublikasikan lebih awal</td><td><a class="staf-outline-btn" href="#">Edit</a></td></tr>
-<tr><td>10 Jun 2026</td><td>Rapat</td><td>Salsabila Putri</td><td>Danus perlu menu baru</td><td><a class="staf-outline-btn" href="#">Edit</a></td></tr>
-<tr><td>5 Jun 2026</td><td>Kegiatan</td><td>Dimas Aditama</td><td>Kegiatan bagus, lanjutkan</td><td><a class="staf-outline-btn" href="#">Edit</a></td></tr>
-<tr><td>1 Jun 2026</td><td>Akademik</td><td>Nayla Febriani</td><td>Tambah workshop coding</td><td><a class="staf-outline-btn" href="#">Edit</a></td></tr>
-<tr><td>28 Mei 2026</td><td>Sosial</td><td>Naufal Hakim</td><td>Info kas dibuat transparan</td><td><a class="staf-outline-btn" href="#">Edit</a></td></tr>
-</tbody></table></div>
+<thead><tr><th>Tanggal</th><th>Kategori</th><th>Nama</th><th>Pesan</th><th>Status</th><th>Aksi</th></tr></thead>
+<tbody id="aduan-rows"><tr><td colspan="6">Memuat aduan...</td></tr></tbody></table></div>
+</div>
 </section>
 </main>
 </div>
+
+<dialog id="aduan-editor" class="account-dialog">
+    <form id="aduan-editor-form" class="account-form">
+        <h2>Tanggapi Aduan</h2>
+        <dl class="applicant-detail-list">
+            <dt>Pengirim</dt><dd data-field="nama"></dd>
+            <dt>Kategori</dt><dd data-field="kategori"></dd>
+            <dt>Pesan</dt><dd data-field="pesan"></dd>
+        </dl>
+        <label>Status
+            <select name="status" required>
+                <option value="masuk">Masuk</option>
+                <option value="diproses">Diproses</option>
+                <option value="selesai">Selesai</option>
+            </select>
+        </label>
+        <label>Tanggapan
+            <textarea name="tanggapan" rows="4" maxlength="65535" placeholder="Tulis tanggapan (opsional)"></textarea>
+        </label>
+        <p id="aduan-editor-info" class="account-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" id="aduan-editor-cancel">Batal</button>
+            <button class="staf-primary-btn" type="submit">Simpan</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="aduan-admin-result-dialog" class="account-dialog">
+    <div class="account-form">
+        <h2 id="aduan-admin-result-title">Aduan Berhasil Diperbarui</h2>
+        <p id="aduan-admin-result-text">Aduan berhasil diperbarui.</p>
+        <div class="account-form-actions">
+            <button class="staf-primary-btn" type="button" id="aduan-admin-result-close">Mengerti</button>
+        </div>
+    </div>
+</dialog>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/aduan-admin.js" defer></script>
 @endsection

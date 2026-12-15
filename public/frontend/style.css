@@ -2562,6 +2562,14 @@ body.danusan {
     line-height: 1.5;
 }
 
+.aduan-error-text {
+    display: block;
+    margin-top: 4px;
+    color: #b3261e;
+    font-size: 11px;
+    font-weight: 600;
+}
+
 /* Field */
 .login-form-group { margin-bottom: 20px; }
 

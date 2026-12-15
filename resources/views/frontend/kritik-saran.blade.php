@@ -76,7 +76,7 @@
 
             <div class="feedback-form-container">
 
-                <form id="feedbackForm">
+                <form id="feedbackForm" action="/api/aduan" method="post">
 
 
                     <!-- KATEGORI -->
@@ -110,6 +110,8 @@
                             </option>
 
                         </select>
+
+                        <p class="aduan-error-text" data-aduan-error="kategori" hidden></p>
 
                     </div>
 
@@ -148,11 +150,14 @@
                             required
                         ></textarea>
 
+                        <p class="aduan-error-text" data-aduan-error="pesan" hidden></p>
+
                     </div>
 
 
-                    <!-- TOMBOL KIRIM -->
+                    <p id="aduan-form-info" class="aduan-form-info" role="status" aria-live="polite"></p>
 
+                    <!-- TOMBOL KIRIM -->
                     <div class="feedback-submit">
 
                         <button type="submit" class="btn-feedback">
@@ -169,6 +174,15 @@
 
     </section>
 
+    <dialog id="aduan-result-dialog" class="account-dialog">
+        <div class="account-form">
+            <h2 id="aduan-result-title">Aduan Berhasil Terkirim</h2>
+            <p id="aduan-result-text"></p>
+            <div class="account-form-actions">
+                <button class="staf-primary-btn" type="button" id="aduan-result-close">Mengerti</button>
+            </div>
+        </div>
+    </dialog>
 
     <!-- ================= FOOTER ================= -->
 @endsection
@@ -178,38 +192,5 @@
 @endsection
 
 @section('scripts')
-<!-- ================= JAVASCRIPT FORM ================= -->
-
-    <script>
-
-        const feedbackForm = document.getElementById("feedbackForm");
-
-        feedbackForm.addEventListener("submit", function(event) {
-
-            event.preventDefault();
-
-            const kategori = document.getElementById("kategori").value;
-            const nama = document.getElementById("nama").value;
-            const pesan = document.getElementById("pesan").value;
-
-            if (kategori === "" || pesan.trim() === "") {
-
-                alert("Mohon lengkapi kategori dan pesan!");
-
-                return;
-
-            }
-
-            alert(
-                "Terima kasih atas kritik dan saran Anda!\n\n" +
-                "Kategori: " + kategori +
-                "\nNama: " + (nama || "Anonim") +
-                "\nPesan berhasil divalidasi."
-            );
-
-            feedbackForm.reset();
-
-        });
-
-    </script>
+<script src="/frontend/assets/js/aduan-form.js" defer></script>
 @endsection
