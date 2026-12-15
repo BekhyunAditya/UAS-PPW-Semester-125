@@ -56,13 +56,13 @@ unset($_SESSION['old_email'], $_SESSION['old_role']);
     <!-- Menu navigasi utama -->
     <nav class="nav-menu">
       <a href="<?= $baseUrl ?>?page=landing_page" class="active">Beranda</a>
-      <a href="<?= $baseUrl ?>?page=seminars">Seminar</a>
+      <a href="<?= $baseUrl ?>?page=login">Seminar</a>
 
       <!-- Menampilkan menu sesuai role user -->
       <?php if ($roleUser === 'penyelenggara'): ?>
         <a href="<?= $baseUrl ?>?page=dashboard">Dashboard</a>
       <?php else: ?>
-        <a href="<?= $baseUrl ?>?page=status_saya">Status Saya</a>
+        <a href="<?= $baseUrl ?>?page=login">Status Saya</a>
       <?php endif; ?>
     </nav>
 
