@@ -33,23 +33,22 @@ class="staf-page"
 </div>
 <div class="staf-toolbar">
     <div class="staf-filters">
-        <a class="staf-chip active" href="#">Semua</a>
-        <a class="staf-chip" href="#">Aktif</a>
-        <a class="staf-chip" href="#">Nonaktif</a>
+        <a class="staf-chip active" href="#" data-status="">Semua</a>
+        <a class="staf-chip" href="#" data-status="AKTIF">Aktif</a>
+        <a class="staf-chip" href="#" data-status="NONAKTIF">Nonaktif</a>
     </div>
-    <input class="staf-search" type="search" placeholder="Cari..." aria-label="Cari anggota">
+    <input class="staf-search" id="member-search" type="search" placeholder="Cari..." aria-label="Cari anggota">
 </div>
+<p id="member-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Nama</th><th>NIM</th><th>Jabatan</th><th>Aksi (Edit/Hapus)</th></tr></thead>
-<tbody>
-<tr><td>Rafli Pratama</td><td>1313624001</td><td>Ketua BEMP</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Salsabila Putri</td><td>1313624012</td><td>Wakil Ketua</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Dimas Aditama</td><td>1313624023</td><td>Sekretaris</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Nayla Febriani</td><td>1313624034</td><td>Bendahara</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td>Naufal Hakim</td><td>1313624045</td><td>Staf</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-</tbody></table></div>
+<thead><tr><th>Nama</th><th>NIM</th><th>Jabatan</th><th>Divisi</th><th>Status</th></tr></thead>
+<tbody id="member-list"><tr><td colspan="5">Memuat anggota...</td></tr></tbody></table></div>
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/anggota-management.js" defer></script>
 @endsection

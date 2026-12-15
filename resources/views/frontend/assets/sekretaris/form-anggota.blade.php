@@ -29,44 +29,55 @@ class="staf-page"
 <div class="staf-section-heading">
     <h2>Tambah Anggota</h2>
 </div>
+<p id="anggota-form-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-profile-form">
-<form id="anggota-form">
+<form id="anggota-form" data-list-url="{{ route('dashboard.secretary.members') }}">
     <div class="admin-form-grid">
         <div class="staf-form-group">
             <label for="anggota-nama">Nama Lengkap</label>
-            <input class="staf-form-control" type="text" id="anggota-nama" name="nama" maxlength="255" placeholder="Masukkan nama lengkap">
+            <input class="staf-form-control" type="text" id="anggota-nama" name="name" maxlength="255" placeholder="Masukkan nama lengkap" required>
+            <p class="staf-note anggota-field-error" data-error-for="name" hidden></p>
         </div>
         <div class="staf-form-group">
             <label for="anggota-nim">NIM</label>
-            <input class="staf-form-control" type="text" id="anggota-nim" name="nim" maxlength="20" placeholder="Masukkan NIM">
+            <input class="staf-form-control" type="text" id="anggota-nim" name="nim" maxlength="20" placeholder="Masukkan NIM" required>
+            <p class="staf-note anggota-field-error" data-error-for="nim" hidden></p>
         </div>
         <div class="staf-form-group">
-            <label for="anggota-jabatan">Jabatan</label>
-            <select class="staf-form-control" id="anggota-jabatan" name="jabatan">
-                <option value="" selected disabled>Pilih jabatan</option>
-                <option value="Ketua BEMP">Ketua BEMP</option>
-                <option value="Wakil Ketua">Wakil Ketua</option>
-                <option value="Sekretaris">Sekretaris</option>
-                <option value="Bendahara">Bendahara</option>
-                <option value="Staf">Staf</option>
-            </select>
+            <label for="anggota-email">Email</label>
+            <input class="staf-form-control" type="email" id="anggota-email" name="email" maxlength="255" placeholder="Masukkan email" required>
+            <p class="staf-note anggota-field-error" data-error-for="email" hidden></p>
         </div>
         <div class="staf-form-group">
-            <label for="anggota-status">Status</label>
-            <select class="staf-form-control" id="anggota-status" name="status">
-                <option value="" selected disabled>Pilih status</option>
-                <option value="AKTIF">Aktif</option>
-                <option value="NONAKTIF">Nonaktif</option>
+            <label for="anggota-wa">No. WhatsApp</label>
+            <input class="staf-form-control" type="text" id="anggota-wa" name="no_whatsapp" maxlength="20" placeholder="Masukkan nomor WhatsApp" required>
+            <p class="staf-note anggota-field-error" data-error-for="no_whatsapp" hidden></p>
+        </div>
+        <div class="staf-form-group">
+            <label for="anggota-angkatan">Angkatan</label>
+            <input class="staf-form-control" type="number" id="anggota-angkatan" name="angkatan" min="1990" max="2100" placeholder="Contoh: 2024" required>
+            <p class="staf-note anggota-field-error" data-error-for="angkatan" hidden></p>
+        </div>
+        <div class="staf-form-group">
+            <label for="anggota-divisi">Divisi</label>
+            <select class="staf-form-control" id="anggota-divisi" name="id_divisi" required>
+                <option value="" selected disabled>Pilih divisi</option>
             </select>
+            <p class="staf-note anggota-field-error" data-error-for="id_divisi" hidden></p>
         </div>
     </div>
+    <p class="staf-note">Password awal bersifat seragam dan wajib diganti anggota saat login pertama — sama seperti akun staf dari open recruitment.</p>
     <div class="admin-form-actions">
         <a class="staf-outline-btn" href="{{ route('dashboard.secretary.members') }}">Batal</a>
-        <button class="staf-primary-btn" type="button">Simpan</button>
+        <button class="staf-primary-btn" type="submit" id="anggota-submit">Simpan</button>
     </div>
 </form>
 </div>
 </section>
 </main>
 </div>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/anggota-management.js" defer></script>
 @endsection

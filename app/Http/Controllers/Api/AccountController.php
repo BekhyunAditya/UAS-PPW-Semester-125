@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Accounts\ListAccountsRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
+use App\Http\Requests\Accounts\StoreAnggotaRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
+use App\Http\Resources\AnggotaResource;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -39,6 +41,32 @@ class AccountController extends Controller
         $user = User::query()->create($request->validated())->refresh();
 
         return UserResource::make($user)->response()->setStatusCode(201);
+    }
+
+    public function anggota(): AnonymousResourceCollection
+    {
+        $users = User::query()
+            ->with('division')
+            ->orderBy('name')
+            ->get();
+
+        return AnggotaResource::collection($users);
+    }
+
+    public function storeAnggota(StoreAnggotaRequest $request): JsonResponse
+    {
+        $attributes = $request->validated();
+        $attributes['password'] = config('bemp.staff_temp_password', 'bemp-staf-2026');
+        $attributes['role'] = 'STAFF';
+        $attributes['status'] = 'AKTIF';
+        $attributes['must_change_password'] = true;
+
+        $user = User::query()->create($attributes)->refresh();
+
+        return UserResource::make($user)
+            ->additional(['message' => "Akun staf {$user->nim} berhasil dibuat. Password awal seragam wajib diganti saat login pertama."])
+            ->response()
+            ->setStatusCode(201);
     }
 
     public function update(UpdateAccountRequest $request, string $id): UserResource|JsonResponse

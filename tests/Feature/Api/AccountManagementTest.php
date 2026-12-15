@@ -56,6 +56,7 @@ it('requires an authenticated admin for every account management action', functi
     $this->getJson('/api/akun/1')->assertUnauthorized();
     $this->postJson('/api/akun', [])->assertUnauthorized();
     $this->patchJson('/api/akun/1', [])->assertUnauthorized();
+    $this->postJson('/api/anggota', [])->assertUnauthorized();
 });
 
 it('forbids a non-admin from managing accounts', function () {
@@ -307,3 +308,76 @@ it('lets an admin edit their own profile fields without changing role or status'
         ->assertJsonPath('data.status', 'AKTIF');
 });
 
+it('lists members for staff without exposing emails', function () {
+    $staff = User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+
+    $this->actingAs($staff, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->getJson('/api/anggota')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.nim', $staff->nim)
+        ->assertJsonMissingPath('data.0.email')
+        ->assertJsonMissingPath('data.0.no_whatsapp');
+});
+
+it('creates a staff member account for a secretary following the recruitment flow', function () {
+    $sekretaris = User::factory()->create(['role' => 'SEKRETARIS', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'Akademik', 'aktif' => true]);
+
+    $this->actingAs($sekretaris, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/anggota', [
+            'name' => 'Anggota Oprec',
+            'nim' => '1313625999',
+            'email' => 'anggota.oprec@example.test',
+            'no_whatsapp' => '081200033344',
+            'angkatan' => 2025,
+            'id_divisi' => $division->id_divisi,
+            'role' => 'ADMIN',
+        ])
+        ->assertCreated()
+        ->assertJsonPath('data.role', 'STAFF')
+        ->assertJsonPath('data.status', 'AKTIF')
+        ->assertJsonPath('data.must_change_password', true)
+        ->assertJsonPath(
+            'message',
+            'Akun staf 1313625999 berhasil dibuat. Password awal seragam wajib diganti saat login pertama.',
+        );
+
+    $created = User::query()->where('nim', '1313625999')->firstOrFail();
+
+    expect(Hash::check(config('bemp.staff_temp_password', 'bemp-staf-2026'), $created->password))->toBeTrue();
+});
+
+it('validates required recruitment-flow fields when a secretary creates a member', function () {
+    $sekretaris = User::factory()->create(['role' => 'SEKRETARIS', 'status' => 'AKTIF']);
+    $existing = User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+
+    $this->actingAs($sekretaris, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/anggota', [
+            'name' => 'Tidak Lengkap',
+            'nim' => $existing->nim,
+            'email' => $existing->email,
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['nim', 'email', 'no_whatsapp', 'angkatan', 'id_divisi']);
+});
+
+it('forbids staff from creating member accounts', function () {
+    $staff = User::factory()->create(['role' => 'STAFF', 'status' => 'AKTIF']);
+    $division = \App\Models\Divisi::query()->create(['nama_divisi' => 'Sosial', 'aktif' => true]);
+
+    $this->actingAs($staff, 'web')
+        ->withHeader('Origin', 'http://localhost')
+        ->postJson('/api/anggota', [
+            'name' => 'Tidak Boleh',
+            'nim' => '1313625998',
+            'email' => 'tidak.boleh@example.test',
+            'no_whatsapp' => '081200055566',
+            'angkatan' => 2025,
+            'id_divisi' => $division->id_divisi,
+        ])
+        ->assertForbidden();
+});

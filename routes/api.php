@@ -36,6 +36,18 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::patch('/{id}', [AccountController::class, 'update'])->whereNumber('id');
         });
 
+    Route::middleware(['role:SEKRETARIS,ADMIN,STAFF', EnsureUserIsActive::class])
+        ->prefix('anggota')
+        ->group(function () {
+            Route::get('/', [AccountController::class, 'anggota']);
+        });
+
+    Route::middleware(['role:SEKRETARIS,ADMIN', EnsureUserIsActive::class])
+        ->prefix('anggota')
+        ->group(function () {
+            Route::post('/', [AccountController::class, 'storeAnggota']);
+        });
+
     Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
         ->prefix('pendaftar')
         ->group(function () {
