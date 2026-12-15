@@ -60,6 +60,7 @@ class="staf-page"
         <h2 id="sesi-code-title">Kode Absensi</h2>
         <p>Bagikan kode ini kepada anggota. Kode tidak dapat dilihat kembali setelah modal ditutup.</p>
         <span class="absensi-code-value" id="sesi-code-value"></span>
+        <p id="sesi-code-message" class="account-message" role="status" aria-live="polite" hidden></p>
         <div class="admin-form-actions">
             <button class="staf-outline-btn" type="button" id="sesi-code-copy">Salin Kode</button>
             <button class="staf-primary-btn" type="button" id="sesi-code-close">Tutup</button>

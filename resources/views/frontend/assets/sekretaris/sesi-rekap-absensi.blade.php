@@ -27,19 +27,8 @@ class="staf-page"
 <section class="staf-page-heading"><h1>Sesi &amp; Rekap Absensi</h1><p>Beranda › Dashboard › Sesi &amp; Rekap Absensi</p></section>
 <section class="staf-page-content">
 
-<div class="staf-section-heading">
-    <h2>Sesi &amp; Rekap Absensi</h2>
-    <a class="staf-primary-btn" href="{{ route('dashboard.secretary.attendance-form') }}">+ Buka Sesi Absensi</a>
-</div>
 <p id="absensi-message" class="account-message" role="status" aria-live="polite" hidden></p>
-<div class="staf-toolbar">
-    <input class="staf-search" id="absensi-month" type="month" aria-label="Pilih bulan rapat">
-    <input class="staf-search" id="absensi-search" type="search" placeholder="Cari rapat..." aria-label="Cari rapat">
-</div>
-<div class="staf-table-wrap">
-<table class="staf-table">
-<thead><tr><th>Rapat</th><th>Hadir</th><th>Izin</th><th>Alpa</th><th>Belum</th><th>Aksi</th></tr></thead>
-<tbody id="absensi-recap-list"><tr><td colspan="6">Memuat sesi absensi...</td></tr></tbody></table></div>
+<p id="absensi-empty" class="staf-note">Pilih rapat dari halaman <a href="{{ route('dashboard.secretary.meetings') }}">Kelola Rapat</a> untuk melihat rekapnya.</p>
 
 <section class="absensi-detail-section" id="absensi-detail" hidden>
     <div class="staf-section-heading">
@@ -64,6 +53,22 @@ class="staf-page"
 </section>
 </main>
 </div>
+
+<dialog id="absensi-manual-dialog" class="account-dialog">
+    <form id="absensi-manual-form" class="account-form">
+        <h2>Konfirmasi Tandai Manual</h2>
+        <dl class="applicant-detail-list">
+            <dt>Anggota</dt><dd data-field="nama"></dd>
+            <dt>Status</dt><dd data-field="status"></dd>
+            <dt>Keterangan</dt><dd data-field="keterangan"></dd>
+        </dl>
+        <p id="absensi-manual-message" class="account-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit" id="absensi-manual-submit">Ya, Tandai</button>
+        </div>
+    </form>
+</dialog>
 @endsection
 
 @section('scripts')

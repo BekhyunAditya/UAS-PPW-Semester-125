@@ -55,6 +55,16 @@ class="staf-page"
 </section>
 </main>
 </div>
+
+<dialog id="absensi-result-dialog" class="account-dialog">
+    <div class="account-form">
+        <h2 id="absensi-result-title">Absensi Berhasil</h2>
+        <p id="absensi-result-text"></p>
+        <div class="account-form-actions">
+            <button class="staf-primary-btn" type="button" id="absensi-result-close">Mengerti</button>
+        </div>
+    </div>
+</dialog>
 @endsection
 
 @section('scripts')

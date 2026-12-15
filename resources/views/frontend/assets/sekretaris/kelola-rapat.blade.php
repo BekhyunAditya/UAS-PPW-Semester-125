@@ -51,6 +51,18 @@ class="staf-page"
 </section>
 </main>
 </div>
+
+<dialog id="close-session-dialog" class="account-dialog">
+    <form id="close-session-form" class="account-form">
+        <h2>Tutup Sesi Absensi</h2>
+        <p id="close-session-text"></p>
+        <p id="close-session-message" class="account-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit" id="close-session-submit">Ya, Tutup Sesi</button>
+        </div>
+    </form>
+</dialog>
 @endsection
 
 @section('scripts')

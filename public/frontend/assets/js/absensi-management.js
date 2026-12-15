@@ -74,6 +74,7 @@
         const submit = document.getElementById('sesi-submit');
         const modal = document.getElementById('sesi-code-modal');
         const codeValue = document.getElementById('sesi-code-value');
+        const codeMessage = document.getElementById('sesi-code-message');
         const copyButton = document.getElementById('sesi-code-copy');
         const closeButton = document.getElementById('sesi-code-close');
         const preselectedId = new URLSearchParams(window.location.search).get('rapat');
@@ -148,9 +149,9 @@
             if (!code) return;
             try {
                 await navigator.clipboard.writeText(code);
-                showMessage(message, 'Kode absensi berhasil disalin.', false);
+                showMessage(codeMessage, 'Kode absensi berhasil disalin.', false);
             } catch {
-                showMessage(message, 'Penyalinan otomatis gagal. Salin kode secara manual sebelum menutup modal.', true);
+                showMessage(codeMessage, 'Penyalinan otomatis gagal. Salin kode secara manual sebelum menutup modal.', true);
             }
         });
 
@@ -184,6 +185,7 @@
                 }
 
                 codeValue.textContent = code;
+                showMessage(codeMessage, '', false);
                 modal.classList.add('show');
                 modal.setAttribute('aria-hidden', 'false');
                 select.disabled = true;
@@ -209,8 +211,26 @@
         const form = document.getElementById('absensi-form');
         const codeInput = document.getElementById('absensi-kode');
         const submit = document.getElementById('absensi-submit');
+        const resultDialog = document.getElementById('absensi-result-dialog');
+        const resultTitle = document.getElementById('absensi-result-title');
+        const resultText = document.getElementById('absensi-result-text');
+        const resultClose = document.getElementById('absensi-result-close');
         let meetings = [];
         let filter = 'mendatang';
+
+        function openResultModal(title, text) {
+            if (!resultDialog) {
+                return;
+            }
+
+            resultTitle.textContent = title;
+            resultText.textContent = text;
+            resultDialog.showModal();
+        }
+
+        resultClose?.addEventListener('click', () => {
+            resultDialog?.close();
+        });
 
         monthInput.value = currentMonth();
 
@@ -318,9 +338,13 @@
                 showMessage(message, agenda
                     ? `Absensi tercatat untuk rapat "${agenda}".`
                     : 'Absensi berhasil tercatat.', false);
+                openResultModal('Absensi Berhasil', agenda
+                    ? `Absensi Anda untuk rapat "${agenda}" berhasil tercatat. Terima kasih.`
+                    : 'Absensi Anda berhasil tercatat. Terima kasih.');
                 codeInput.value = '';
                 await loadMeetings();
             } catch (error) {
+                openResultModal('Absensi Gagal', errorMessage(error));
                 showMessage(message, errorMessage(error), true);
             } finally {
                 submit.disabled = false;
@@ -332,104 +356,66 @@
     }
 
     function initRecap() {
-        const list = document.getElementById('absensi-recap-list');
-        if (!list) return;
+        const detailSection = document.getElementById('absensi-detail');
+        if (!detailSection) return;
 
         const message = document.getElementById('absensi-message');
-        const monthInput = document.getElementById('absensi-month');
-        const searchInput = document.getElementById('absensi-search');
-        const detailSection = document.getElementById('absensi-detail');
+        const emptyState = document.getElementById('absensi-empty');
         const detailTitle = document.getElementById('absensi-detail-title');
         const summary = document.getElementById('absensi-summary');
         const rowsBody = document.getElementById('absensi-rows');
         const belumBody = document.getElementById('absensi-belum-rows');
+        const dialog = document.getElementById('absensi-manual-dialog');
+        const dialogForm = document.getElementById('absensi-manual-form');
+        const dialogMessage = document.getElementById('absensi-manual-message');
+        const dialogSubmit = document.getElementById('absensi-manual-submit');
         const preselectedId = new URLSearchParams(window.location.search).get('rapat');
-        let sessions = [];
         let currentRapatId = null;
         let currentStatus = null;
+        let pendingManual = null;
 
-        monthInput.value = currentMonth();
+        function fillDialogField(field, value) {
+            const target = dialogForm?.querySelector(`[data-field="${field}"]`);
 
-        function renderSessions() {
-            const query = searchInput.value.trim().toLocaleLowerCase('id-ID');
-            const visible = sessions.filter((session) => {
-                return session.rapat.agenda.toLocaleLowerCase('id-ID').includes(query);
-            });
+            if (target) {
+                target.textContent = value === null || value === undefined || value === '' ? '-' : value;
+            }
+        }
 
-            list.replaceChildren();
+        dialogForm?.querySelector('[data-close-dialog]')?.addEventListener('click', () => {
+            dialog.close();
+        });
 
-            if (visible.length === 0) {
-                const row = document.createElement('tr');
-                const cell = createCell('Tidak ada sesi absensi pada bulan ini.');
-                cell.colSpan = 6;
-                row.append(cell);
-                list.append(row);
+        dialogForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!pendingManual) {
                 return;
             }
 
-            visible.forEach((session) => {
-                const row = document.createElement('tr');
-                row.dataset.id = session.rapat.id_rapat;
-
-                const actionCell = document.createElement('td');
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'staf-outline-btn';
-                button.textContent = 'Rekap';
-                button.addEventListener('click', () => openDetail(session.rapat.id_rapat));
-                actionCell.append(button);
-
-                row.append(
-                    createCell(`${session.rapat.agenda} (${formatDateTime(session.rapat.mulai)})`),
-                    createCell(String(session.ringkasan.hadir)),
-                    createCell(String(session.ringkasan.izin)),
-                    createCell(String(session.ringkasan.alpa)),
-                    createCell(String(session.ringkasan.belum)),
-                    actionCell,
-                );
-                list.append(row);
-            });
-        }
-
-        async function loadSessions() {
-            showMessage(message, '', false);
-            list.replaceChildren();
-            const row = document.createElement('tr');
-            const cell = createCell('Memuat sesi absensi...');
-            cell.colSpan = 6;
-            row.append(cell);
-            list.append(row);
+            showMessage(dialogMessage, '', false);
+            dialogSubmit.disabled = true;
 
             try {
-                const result = await window.WebBempAuth.apiRequest(
-                    `/api/rapat?bulan=${encodeURIComponent(monthInput.value || currentMonth())}`,
-                    { method: 'GET' },
+                await window.WebBempAuth.apiRequest(
+                    `/api/rapat/${encodeURIComponent(currentRapatId)}/absensi/manual`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(pendingManual),
+                    },
                 );
-
-                const meetings = (result.data || []).filter(
-                    (meeting) => meeting.status === 'BERLANGSUNG' || meeting.status === 'SELESAI',
-                );
-
-                sessions = await Promise.all(meetings.map(async (meeting) => {
-                    const recapResult = await window.WebBempAuth.apiRequest(
-                        `/api/rapat/${encodeURIComponent(meeting.id_rapat)}/absensi`,
-                        { method: 'GET' },
-                    );
-                    return recapResult.data;
-                }));
-
-                renderSessions();
-
-                if (preselectedId) {
-                    await openDetail(preselectedId);
-                }
+                dialog.close();
+                showMessage(message, 'Kehadiran manual berhasil disimpan.', false);
+                await openDetail(currentRapatId, true);
             } catch (error) {
-                list.replaceChildren();
-                showMessage(message, errorMessage(error), true);
+                showMessage(dialogMessage, errorMessage(error), true);
+            } finally {
+                dialogSubmit.disabled = false;
             }
-        }
+        });
 
-        function manualControls(userId, presetStatus, isClosed) {
+        function manualControls(userId, presetStatus, isClosed, memberName) {
             const wrap = document.createElement('div');
             wrap.className = 'absensi-manual-controls';
 
@@ -454,28 +440,18 @@
             button.className = 'staf-outline-btn';
             button.textContent = 'Tandai';
             button.disabled = !isClosed;
-            button.addEventListener('click', async () => {
-                button.disabled = true;
-                try {
-                    await window.WebBempAuth.apiRequest(
-                        `/api/rapat/${encodeURIComponent(currentRapatId)}/absensi/manual`,
-                        {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                id_user: Number(userId),
-                                status: select.value,
-                                keterangan: note.value.trim() || null,
-                            }),
-                        },
-                    );
-                    showMessage(message, 'Kehadiran manual berhasil disimpan.', false);
-                    await loadSessions();
-                    await openDetail(currentRapatId, true);
-                } catch (error) {
-                    showMessage(message, errorMessage(error), true);
-                    button.disabled = false;
-                }
+            button.addEventListener('click', () => {
+                pendingManual = {
+                    id_user: Number(userId),
+                    status: select.value,
+                    keterangan: note.value.trim() || null,
+                };
+
+                fillDialogField('nama', memberName || userId);
+                fillDialogField('status', select.value);
+                fillDialogField('keterangan', note.value.trim() || '-');
+                showMessage(dialogMessage, '', false);
+                dialog.showModal();
             });
 
             wrap.append(select, note, button);
@@ -512,7 +488,7 @@
                         const manualCell = document.createElement('td');
 
                         if (attendance.status === 'IZIN' || attendance.status === 'ALPA') {
-                            manualCell.append(manualControls(attendance.id_user, attendance.status, isClosed));
+                            manualCell.append(manualControls(attendance.id_user, attendance.status, isClosed, attendance.nama_user));
                         } else {
                             manualCell.textContent = '-';
                         }
@@ -539,10 +515,14 @@
                     data.belum_mengisi.forEach((member) => {
                         const row = document.createElement('tr');
                         const manualCell = document.createElement('td');
-                        manualCell.append(manualControls(member.id, 'ALPA', isClosed));
+                        manualCell.append(manualControls(member.id, 'ALPA', isClosed, member.name));
                         row.append(createCell(member.name || member.id), manualCell);
                         belumBody.append(row);
                     });
+                }
+
+                if (emptyState) {
+                    emptyState.hidden = true;
                 }
 
                 detailSection.hidden = false;
@@ -554,9 +534,9 @@
             }
         }
 
-        monthInput.addEventListener('change', loadSessions);
-        searchInput.addEventListener('input', renderSessions);
-        loadSessions();
+        if (preselectedId) {
+            openDetail(preselectedId);
+        }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -564,7 +544,7 @@
             initSessionForm();
         } else if (document.getElementById('jadwal-list')) {
             initSchedule();
-        } else if (document.getElementById('absensi-recap-list')) {
+        } else if (document.getElementById('absensi-detail')) {
             initRecap();
         }
     });

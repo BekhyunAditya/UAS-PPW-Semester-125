@@ -6527,6 +6527,8 @@ body {
 .absensi-inline-form .staf-form-group {
     flex: 1;
     min-width: 180px;
+.absensi-inline-form .staf-primary-btn {
+    min-height: 30px;
 }
 
 .absensi-manual-controls {

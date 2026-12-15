@@ -235,6 +235,12 @@
         const formUrl = tableBody.dataset.formUrl;
         const sessionUrl = tableBody.dataset.sessionUrl;
         const recapUrl = tableBody.dataset.recapUrl;
+        const closeSessionDialog = document.getElementById('close-session-dialog');
+        const closeSessionForm = document.getElementById('close-session-form');
+        const closeSessionText = document.getElementById('close-session-text');
+        const closeSessionMessage = document.getElementById('close-session-message');
+        const closeSessionSubmit = document.getElementById('close-session-submit');
+        let pendingCloseMeeting = null;
         let meetings = [];
         let selectedStatus = '';
 
@@ -431,13 +437,32 @@
             }
         }
 
-        async function closeSession(meeting, button) {
-            if (!window.confirm(`Tutup sesi absensi rapat "${meeting.agenda}"? Setelah ditutup, anggota tidak dapat lagi memasukkan kode.`)) {
+        function closeSession(meeting) {
+            pendingCloseMeeting = meeting;
+
+            if (closeSessionText) {
+                closeSessionText.textContent = `Tutup sesi absensi rapat "${meeting.agenda}"? Setelah ditutup, anggota tidak dapat lagi memasukkan kode.`;
+            }
+
+            showMessage(closeSessionMessage, '', false);
+            closeSessionDialog?.showModal();
+        }
+
+        closeSessionForm?.querySelector('[data-close-dialog]')?.addEventListener('click', () => {
+            closeSessionDialog.close();
+        });
+
+        closeSessionForm?.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!pendingCloseMeeting) {
                 return;
             }
 
-            showMessage(message, '', false);
-            button.disabled = true;
+            const meeting = pendingCloseMeeting;
+
+            showMessage(closeSessionMessage, '', false);
+            closeSessionSubmit.disabled = true;
 
             try {
                 await window.WebBempAuth.apiRequest(
@@ -445,13 +470,15 @@
                     { method: 'POST' },
                 );
 
+                closeSessionDialog.close();
                 await loadMeetings();
                 showMessage(message, 'Sesi absensi berhasil ditutup.', false);
             } catch (error) {
-                showMessage(message, errorMessage(error), true);
-                button.disabled = false;
+                showMessage(closeSessionMessage, errorMessage(error), true);
+            } finally {
+                closeSessionSubmit.disabled = false;
             }
-        }
+        });
 
         document.querySelectorAll('[data-status-filter]').forEach((chip) => {
             chip.addEventListener('click', () => {
