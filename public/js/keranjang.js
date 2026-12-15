@@ -1,7 +1,3 @@
-/**
- * Keranjang: tombol minus/plus mengubah jumlah tiap item,
- * lalu subtotal dan total harga ikut diperbarui langsung.
- */
 (function () {
     'use strict';
 
