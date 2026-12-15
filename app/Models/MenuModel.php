@@ -1,19 +1,9 @@
 <?php
-/**
- * MenuModel: data menu dari tabel menus (database santapin).
- *
- * Bentuk satu menu yang dikirim ke View (sama seperti sebelumnya):
- *   id (menu_id, mis. 'M001'), nama, kategori, harga, tersedia (true/false),
- *   foto (nama berkas dari kolom image_path), warna (warna petak cadangan),
- *   deskripsi.
- *
- * Foto dicari di folder public/images/menu/.
- */
+
 class MenuModel
 {
     private const WARNA = ['red', 'green', 'orange', 'purple', 'blue', 'mauve'];
 
-    /** Mengubah satu baris tabel menus menjadi bentuk yang dipakai View. */
     private static function ubah(array $r, int $urutan): array
     {
         return [
@@ -28,7 +18,6 @@ class MenuModel
         ];
     }
 
-    /** Semua menu (untuk Beranda). */
     public static function semua(): array
     {
         $baris = Database::connect()
@@ -41,7 +30,7 @@ class MenuModel
         return $hasil;
     }
 
-    /** Menu per kategori: ['Makanan' => [...], 'Minuman' => [...], ...]. */
+   
     public static function perKategori(): array
     {
         $hasil = ['Makanan' => [], 'Minuman' => []];
@@ -51,7 +40,6 @@ class MenuModel
         return array_filter($hasil, fn($daftar) => !empty($daftar));
     }
 
-    /** Satu menu berdasarkan menu_id (mis. 'M001'), atau null jika tidak ada. */
     public static function cari(string $id): ?array
     {
         $st = Database::connect()->prepare('SELECT * FROM menus WHERE menu_id = :id LIMIT 1');
@@ -60,12 +48,7 @@ class MenuModel
         return $r ? self::ubah($r, 0) : null;
     }
 
-    /**
-     * Path foto menu (relatif terhadap folder public) jika berkasnya ada,
-     * atau null jika belum ada sehingga View memakai petak warna cadangan.
-     * Urutan pencarian: nama berkas persis seperti di image_path, lalu
-     * image_path tanpa ekstensi dengan ekstensi lain, lalu nama menu.
-     */
+   
     public static function foto(array $menu): ?string
     {
         $exts   = ['jpg', 'jpeg', 'png', 'webp'];
