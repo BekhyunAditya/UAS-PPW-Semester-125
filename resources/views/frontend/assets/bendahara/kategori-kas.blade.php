@@ -60,107 +60,7 @@ class="kategori-page staf-page"
                         </thead>
 
                         <tbody id="kategoriTable">
-
-                            <tr>
-                                <td>Penjualan Danus</td>
-                                <td>
-                                    <span class="jenis-badge pemasukan">
-                                        Pemasukan
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="kategori-edit-btn"
-                                        onclick="editKategori(this)">
-                                        Edit
-                                    </button>
-
-                                    <button class="kategori-delete-btn"
-                                        onclick="hapusKategori(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>Iuran Anggota</td>
-                                <td>
-                                    <span class="jenis-badge pemasukan">
-                                        Pemasukan
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="kategori-edit-btn"
-                                        onclick="editKategori(this)">
-                                        Edit
-                                    </button>
-
-                                    <button class="kategori-delete-btn"
-                                        onclick="hapusKategori(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>Konsumsi</td>
-                                <td>
-                                    <span class="jenis-badge pengeluaran">
-                                        Pengeluaran
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="kategori-edit-btn"
-                                        onclick="editKategori(this)">
-                                        Edit
-                                    </button>
-
-                                    <button class="kategori-delete-btn"
-                                        onclick="hapusKategori(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>Sponsor</td>
-                                <td>
-                                    <span class="jenis-badge pemasukan">
-                                        Pemasukan
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="kategori-edit-btn"
-                                        onclick="editKategori(this)">
-                                        Edit
-                                    </button>
-
-                                    <button class="kategori-delete-btn"
-                                        onclick="hapusKategori(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
-                            <tr>
-                                <td>Operasional</td>
-                                <td>
-                                    <span class="jenis-badge pengeluaran">
-                                        Pengeluaran
-                                    </span>
-                                </td>
-                                <td>
-                                    <button class="kategori-edit-btn"
-                                        onclick="editKategori(this)">
-                                        Edit
-                                    </button>
-
-                                    <button class="kategori-delete-btn"
-                                        onclick="hapusKategori(this)">
-                                        Hapus
-                                    </button>
-                                </td>
-                            </tr>
-
+                            <tr><td colspan="3">Memuat...</td></tr>
                         </tbody>
                     </table>
 
@@ -171,6 +71,35 @@ class="kategori-page staf-page"
         </main>
     </div>
 
-    <!-- FOOTER -->
+    <dialog id="kategoriModal" class="order-modal" aria-labelledby="kategoriModalTitle"
+        style="width: 100%; height: 100%; max-width: none; max-height: none; border: 0; box-sizing: border-box;">
+        <div class="order-modal-content" style="max-width: 480px; max-height: 100%; overflow-y: auto;">
+            <button type="button" class="order-modal-close" aria-label="Tutup">&times;</button>
+            <h2 id="kategoriModalTitle">Tambah Kategori</h2>
+            <p class="modal-subtitle">Tentukan nama dan jenis kategori kas.</p>
+
+            <form id="kategoriForm" novalidate>
+                <div class="admin-form-grid">
+                    <div class="staf-form-group admin-form-full">
+                        <label for="kategoriNama">Nama kategori</label>
+                        <input class="staf-form-control" id="kategoriNama" name="nama_kategori" required maxlength="80" autofocus>
+                    </div>
+                    <div class="staf-form-group admin-form-full">
+                        <label for="kategoriJenis">Jenis</label>
+                        <select class="staf-form-control" id="kategoriJenis" name="jenis" required>
+                            <option value="MASUK">Pemasukan</option>
+                            <option value="KELUAR">Pengeluaran</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="kategoriError" role="alert" style="color: #b42318;" hidden></p>
+                <div class="admin-form-actions">
+                    <button type="button" class="staf-outline-btn" id="kategoriBatal">Batal</button>
+                    <button type="submit" class="staf-primary-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
     <script src="/frontend/assets/js/kas-management.js" defer></script>
 @endsection

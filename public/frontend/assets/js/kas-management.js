@@ -21,6 +21,97 @@
 
     const api = (url, options = {}) => window.WebBempAuth.apiRequest(url, options);
 
+    const setupModal = (label, endpoint, reload) => {
+        const prefix = label.toLowerCase();
+        const modal = document.getElementById(prefix + 'Modal');
+        const form = document.getElementById(prefix + 'Form');
+        const errorBox = document.getElementById(prefix + 'Error');
+        const submit = form.querySelector('[type="submit"]');
+        let editId = null;
+
+        const showError = (message, field) => {
+            errorBox.textContent = message;
+            errorBox.hidden = false;
+            field?.focus();
+            errorBox.scrollIntoView({ block: 'nearest' });
+        };
+
+        const close = () => {
+            modal.close();
+            modal.classList.remove('show');
+        };
+
+        modal.querySelector('.order-modal-close').addEventListener('click', close);
+        document.getElementById(prefix + 'Batal').addEventListener('click', close);
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) close();
+        });
+        modal.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            close();
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (submit.disabled) return;
+            errorBox.hidden = true;
+
+            const fields = form.elements;
+            const text = fields.keterangan || fields.nama_kategori;
+            text.value = text.value.trim();
+            const invalid = form.querySelector(':invalid');
+            if (invalid) {
+                const messages = {
+                    tanggal: 'Tanggal transaksi wajib diisi.',
+                    id_kategori: 'Pilih kategori yang sesuai dengan jenis transaksi.',
+                    keterangan: 'Keterangan wajib diisi, maksimal 255 karakter.',
+                    jumlah: 'Jumlah wajib diisi dengan bilangan bulat minimal 1, tanpa titik atau Rp.',
+                    nama_kategori: 'Nama kategori wajib diisi, maksimal 80 karakter.',
+                };
+                return showError(messages[invalid.name] || invalid.validationMessage, invalid);
+            }
+
+            const data = Object.fromEntries(new FormData(form));
+            if (fields.jumlah) {
+                if (!/^[0-9]+$/.test(data.jumlah)) {
+                    return showError('Masukkan jumlah dalam angka tanpa titik atau Rp.', fields.jumlah);
+                }
+                data.jumlah = Number(data.jumlah);
+                data.id_kategori = Number(data.id_kategori);
+            }
+
+            const editing = editId !== null;
+            submit.disabled = true;
+            try {
+                await api(editing ? endpoint + '/' + editId : endpoint, {
+                    method: editing ? 'PATCH' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data),
+                });
+                close();
+                await reload();
+            } catch (err) {
+                const firstError = Object.values(err.errors || {}).flat()[0];
+                showError(firstError || err.message || 'Gagal menyimpan data.');
+            } finally {
+                submit.disabled = false;
+            }
+        });
+
+        return (id = null, values = {}) => {
+            if (submit.disabled) return;
+            editId = id;
+            form.reset();
+            errorBox.hidden = true;
+            document.getElementById(prefix + 'ModalTitle').textContent = (id === null ? 'Tambah ' : 'Edit ') + label;
+            for (const [name, value] of Object.entries(values)) {
+                form.elements[name].value = value ?? '';
+            }
+            modal.classList.add('show');
+            modal.showModal();
+        };
+    };
+
     // 1. KELOLA CATATAN KAS (/dashboard/bendahara)
     if (isKasPage) {
         let filterAktif = 'Semua';
@@ -71,30 +162,25 @@
                 ]);
                 daftarTransaksi = kasRes.data?.transaksi || [];
                 daftarKategori = katRes.data || [];
+                updateKategori(fields.id_kategori.value);
                 renderTransaksi();
             } catch (err) {
                 alert(err.message || 'Gagal memuat data kas.');
             }
         };
 
-        const pilihKategoriPrompt = (defaultId = null) => {
-            if (daftarKategori.length === 0) {
-                alert('Belum ada kategori kas. Silakan tambahkan di menu Kelola Kategori Kas terlebih dahulu.');
-                return null;
+        const fields = document.getElementById('transaksiForm').elements;
+        const updateKategori = (selectedId = '') => {
+            const options = daftarKategori.filter((kat) => !kat.jenis || kat.jenis === fields.jenis.value);
+            const placeholder = options.length ? 'Pilih kategori' : 'Belum ada kategori untuk jenis ini';
+            fields.id_kategori.replaceChildren(new Option(placeholder, ''));
+            for (const kat of options) {
+                fields.id_kategori.add(new Option(kat.nama_kategori, kat.id_kategori));
             }
-            const listTeks = daftarKategori
-                .map((k, idx) => `${idx + 1}. ${k.nama_kategori} (${k.jenis === 'MASUK' ? 'Pemasukan' : k.jenis === 'KELUAR' ? 'Pengeluaran' : 'Umum'})`)
-                .join('\n');
-            const defaultIdx = defaultId ? (daftarKategori.findIndex((k) => Number(k.id_kategori) === Number(defaultId)) + 1) : 1;
-            const input = prompt(`Pilih nomor kategori:\n${listTeks}`, String(defaultIdx || 1));
-            if (input === null) return null;
-            const chosen = daftarKategori[Number(input.trim()) - 1];
-            if (!chosen) {
-                alert('Nomor kategori tidak valid.');
-                return null;
-            }
-            return chosen;
+            fields.id_kategori.value = selectedId;
         };
+
+        fields.jenis.addEventListener('change', () => updateKategori());
 
         window.filterTransaksi = (jenis, tombol) => {
             filterAktif = jenis;
@@ -105,96 +191,23 @@
 
         window.cariTransaksi = () => renderTransaksi();
 
-        window.tambahTransaksi = async () => {
-            const today = new Date().toISOString().slice(0, 10);
-            const tanggal = prompt('Masukkan tanggal transaksi (YYYY-MM-DD):', today);
-            if (!tanggal) return;
-
-            const kat = pilihKategoriPrompt();
-            if (!kat) return;
-
-            const defaultJenis = kat.jenis === 'KELUAR' ? 'Pengeluaran' : 'Pemasukan';
-            const jenisInput = prompt('Jenis transaksi (Pemasukan/Pengeluaran):', defaultJenis);
-            if (!jenisInput) return;
-            const jenisClean = jenisInput.trim().toLowerCase();
-            if (!['pemasukan', 'pengeluaran'].includes(jenisClean)) {
-                alert('Jenis transaksi harus Pemasukan atau Pengeluaran.');
-                return;
-            }
-
-            const keterangan = prompt('Masukkan keterangan transaksi:');
-            if (!keterangan || !keterangan.trim()) return;
-
-            const nominal = prompt('Masukkan nominal angka (tanpa titik/Rp):');
-            if (!nominal || Number.isNaN(Number(nominal)) || Number(nominal) <= 0) {
-                alert('Nominal tidak valid.');
-                return;
-            }
-
-            try {
-                await api('/api/kas', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        tanggal: tanggal.trim(),
-                        id_kategori: kat.id_kategori,
-                        jenis: jenisClean === 'pemasukan' ? 'MASUK' : 'KELUAR',
-                        keterangan: keterangan.trim(),
-                        jumlah: Math.round(Number(nominal)),
-                    }),
-                });
-                await loadData();
-                alert('Transaksi kas berhasil ditambahkan!');
-            } catch (err) {
-                alert(err.message || 'Gagal menambah transaksi kas.');
-            }
+        const openTransaksi = setupModal('Transaksi', '/api/kas', loadData);
+        window.tambahTransaksi = () => {
+            const tanggal = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Jakarta' });
+            openTransaksi(null, { tanggal });
+            updateKategori();
         };
 
-        window.editTransaksi = async (id) => {
+        window.editTransaksi = (id) => {
             const item = daftarTransaksi.find((t) => Number(t.id_kas) === Number(id));
             if (!item) return;
-
-            const tanggal = prompt('Edit tanggal (YYYY-MM-DD):', String(item.tanggal).slice(0, 10));
-            if (tanggal === null) return;
-
-            const kat = pilihKategoriPrompt(item.id_kategori);
-            if (!kat) return;
-
-            const jenisLama = item.jenis === 'MASUK' ? 'Pemasukan' : 'Pengeluaran';
-            const jenisInput = prompt('Edit jenis (Pemasukan/Pengeluaran):', jenisLama);
-            if (jenisInput === null) return;
-            const jenisClean = jenisInput.trim().toLowerCase();
-            if (!['pemasukan', 'pengeluaran'].includes(jenisClean)) {
-                alert('Jenis tidak valid.');
-                return;
-            }
-
-            const keterangan = prompt('Edit keterangan:', item.keterangan || '');
-            if (keterangan === null || !keterangan.trim()) return;
-
-            const nominal = prompt('Edit nominal angka:', String(Math.round(Number(item.jumlah))));
-            if (nominal === null || Number.isNaN(Number(nominal)) || Number(nominal) <= 0) {
-                alert('Nominal tidak valid.');
-                return;
-            }
-
-            try {
-                await api(`/api/kas/${id}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        tanggal: tanggal.trim(),
-                        id_kategori: kat.id_kategori,
-                        jenis: jenisClean === 'pemasukan' ? 'MASUK' : 'KELUAR',
-                        keterangan: keterangan.trim(),
-                        jumlah: Math.round(Number(nominal)),
-                    }),
-                });
-                await loadData();
-                alert('Transaksi kas berhasil diperbarui!');
-            } catch (err) {
-                alert(err.message || 'Gagal memperbarui transaksi kas.');
-            }
+            openTransaksi(id, {
+                tanggal: item.tanggal.slice(0, 10),
+                jenis: item.jenis,
+                keterangan: item.keterangan,
+                jumlah: item.jumlah,
+            });
+            updateKategori(item.id_kategori);
         };
 
         window.hapusTransaksi = async (id) => {
@@ -251,61 +264,12 @@
             }
         };
 
-        window.tambahKategori = async () => {
-            const nama = prompt('Masukkan nama kategori:');
-            if (!nama || !nama.trim()) return;
-
-            const jenis = prompt('Pilih jenis kategori:\n1. Pemasukan\n2. Pengeluaran');
-            if (jenis === null) return;
-            if (!['1', '2'].includes(jenis.trim())) {
-                alert('Pilihan jenis tidak valid!');
-                return;
-            }
-
-            try {
-                await api('/api/kategori-kas', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nama_kategori: nama.trim(),
-                        jenis: jenis.trim() === '1' ? 'MASUK' : 'KELUAR',
-                    }),
-                });
-                await loadKategori();
-                alert('Kategori berhasil ditambahkan!');
-            } catch (err) {
-                alert(err.message || 'Gagal menambah kategori.');
-            }
-        };
-
-        window.editKategori = async (id) => {
+        const openKategori = setupModal('Kategori', '/api/kategori-kas', loadKategori);
+        window.tambahKategori = () => openKategori();
+        window.editKategori = (id) => {
             const kat = daftarKategori.find((k) => Number(k.id_kategori) === Number(id));
             if (!kat) return;
-
-            const namaBaru = prompt('Ubah nama kategori:', kat.nama_kategori);
-            if (!namaBaru || !namaBaru.trim()) return;
-
-            const pilihan = prompt('Pilih jenis:\n1. Pemasukan\n2. Pengeluaran', kat.jenis === 'KELUAR' ? '2' : '1');
-            if (pilihan === null) return;
-            if (!['1', '2'].includes(pilihan.trim())) {
-                alert('Pilihan jenis tidak valid!');
-                return;
-            }
-
-            try {
-                await api(`/api/kategori-kas/${id}`, {
-                    method: 'PATCH',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nama_kategori: namaBaru.trim(),
-                        jenis: pilihan.trim() === '1' ? 'MASUK' : 'KELUAR',
-                    }),
-                });
-                await loadKategori();
-                alert('Kategori berhasil diperbarui!');
-            } catch (err) {
-                alert(err.message || 'Gagal memperbarui kategori.');
-            }
+            openKategori(id, { nama_kategori: kat.nama_kategori, jenis: kat.jenis });
         };
 
         window.hapusKategori = async (id) => {

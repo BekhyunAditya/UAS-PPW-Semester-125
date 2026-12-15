@@ -46,8 +46,8 @@ class="danusan"
                 <span class="danus-information-icon">📅</span>
                 <div>
                     <h4>Pengambilan</h4>
-                    <p>Jumat, 28 Nov 2026</p>
-                    <small>12.00 – 14.00 WIB</small>
+                    <p id="pickupDate">Memuat jadwal...</p>
+                    <small id="pickupHours"></small>
                 </div>
             </div>
 
@@ -55,7 +55,7 @@ class="danusan"
                 <span class="danus-information-icon">📍</span>
                 <div>
                     <h4>Lokasi</h4>
-                    <p>Lobi Gedung Dewi Sartika, UNJ</p>
+                    <p id="pickupLocation">Memuat lokasi...</p>
                 </div>
             </div>
 

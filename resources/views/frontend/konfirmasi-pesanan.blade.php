@@ -84,9 +84,7 @@ class="danusan"
 
                         <div class="confirmation-detail">
                             <span>Lokasi pengambilan</span>
-                            <strong id="pickupLocation">
-                                Lobi Gedung Dewi Sartika, UNJ (meja Danus BEMP)
-                            </strong>
+                            <strong id="pickupLocation">Memuat lokasi...</strong>
                         </div>
 
                         <div class="confirmation-detail">

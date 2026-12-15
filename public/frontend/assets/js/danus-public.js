@@ -43,6 +43,40 @@
         return data;
     };
 
+    const loadPickup = async () => {
+        const result = await fetchJson('/api/danus/pengaturan').catch(() => null);
+        const config = result?.data;
+        const start = Date.parse(config?.pengambilan_mulai);
+        const end = Date.parse(config?.pengambilan_selesai);
+        const pickup = {
+            location: config?.lokasi_pengambilan || 'Lokasi belum tersedia',
+            date: 'Jadwal belum tersedia',
+            hours: '',
+            slots: [],
+            qris: config?.gambar_qris_url,
+        };
+        if (!(end > start)) return pickup;
+
+        const timeZone = 'Asia/Jakarta';
+        const calendar = new Intl.DateTimeFormat('id-ID', {
+            timeZone, weekday: 'long', day: 'numeric', month: 'short', year: 'numeric',
+        });
+        const clock = new Intl.DateTimeFormat('id-ID', {
+            timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+        });
+        const first = calendar.format(start);
+        const last = calendar.format(end);
+        pickup.date = first === last ? first : `${first} – ${last}`;
+        pickup.hours = `${clock.format(start)} – ${clock.format(end)} WIB`;
+
+        // Pesanan menyimpan jam saja, jadi setiap pilihan cukup ditampilkan sekali.
+        const halfHour = 30 * 60 * 1000;
+        for (let time = start; time <= end && pickup.slots.length < 48; time += halfHour) {
+            pickup.slots.push(clock.format(time));
+        }
+        return pickup;
+    };
+
     const resolveImg = (menu) => menu.foto_url || '/frontend/assets/tehmanis.jpg';
 
     // 1. HALAMAN KATALOG DANUS (/danus)
@@ -139,14 +173,15 @@
                 window.location.href = '/danus/checkout';
             });
             updateCartBar();
+            loadPickup().then((pickup) => {
+                document.getElementById('pickupLocation').textContent = pickup.location;
+                document.getElementById('pickupDate').textContent = pickup.date;
+                document.getElementById('pickupHours').textContent = pickup.hours;
+            });
             try {
-                const [menuRes, cfgRes] = await Promise.all([fetchJson('/api/danus/menu'), fetchJson('/api/danus/pengaturan').catch(() => null)]);
+                const menuRes = await fetchJson('/api/danus/menu');
                 menus = menuRes.data?.menu || menuRes.data || [];
                 renderProducts();
-                if (cfgRes?.data?.lokasi_pengambilan) {
-                    const locEl = document.querySelectorAll('.danus-information-item p')[1];
-                    if (locEl) locEl.textContent = cfgRes.data.lokasi_pengambilan;
-                }
             } catch (err) { console.error(err); }
         });
     }
@@ -214,6 +249,8 @@
     // 3. HALAMAN CHECKOUT (/danus/checkout)
     if (isCheckoutPage) {
         let cart = getCart();
+        let pickup = null;
+        const pickupTime = document.getElementById('pickup-time');
         const getTotal = () => cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
 
         const renderCart = () => {
@@ -262,8 +299,9 @@
                 if (sumM) sumM.textContent = 'Diantar ke Lokasi Pemesan';
                 if (sumD) sumD.textContent = `Jam ${document.getElementById('delivery-time')?.value || '-'} • ${document.getElementById('delivery-address')?.value.trim() || 'Alamat pemesan'}`;
             } else {
-                if (sumM) sumM.textContent = 'Ambil di Tempat';
-                if (sumD) sumD.textContent = `Jam ${document.getElementById('pickup-time')?.value || '12.00 - 14.00'} • Lobi Gedung Dewi Sartika, UNJ`;
+                sumM.textContent = pickup ? `Ambil di Tempat • ${pickup.date}` : 'Ambil di Tempat';
+                const hours = pickupTime.value ? `${pickupTime.value} WIB` : pickup?.hours;
+                sumD.textContent = pickup ? [hours, pickup.location].filter(Boolean).join(' • ') : 'Memuat jadwal...';
             }
         };
 
@@ -276,6 +314,18 @@
                 document.getElementById(id)?.addEventListener('change', updateReceiveMethod);
             });
             renderCart(); updateReceiveMethod();
+            loadPickup().then((settings) => {
+                pickup = settings;
+                document.getElementById('pickupLocation').textContent = pickup.location;
+                document.getElementById('pickupDate').textContent = pickup.date;
+                const placeholder = pickup.hours ? `Pilih jam (${pickup.hours})` : pickup.date;
+                pickupTime.replaceChildren(new Option(placeholder, ''));
+                for (const slot of pickup.slots) {
+                    pickupTime.add(new Option(`${slot} WIB`, slot));
+                }
+                pickupTime.disabled = !pickup.slots.length;
+                updateReceiveMethod();
+            });
 
             const submitBtn = document.getElementById('create-order');
             submitBtn?.addEventListener('click', async () => {
@@ -286,7 +336,11 @@
                 if (!/^(08|62)[0-9]{8,13}$/.test(phone)) { alert('Masukkan nomor WhatsApp yang benar (diawali 08 atau 62).'); return; }
 
                 const receiveMethod = document.querySelector('input[name="receive-method"]:checked')?.value || 'pickup';
-                const jamRaw = receiveMethod === 'pickup' ? (document.getElementById('pickup-time')?.value || '') : (document.getElementById('delivery-time')?.value || '');
+                if (receiveMethod === 'pickup' && pickupTime.disabled) {
+                    alert('Jadwal pengambilan belum tersedia. Silakan coba lagi.');
+                    return;
+                }
+                const jamRaw = receiveMethod === 'pickup' ? pickupTime.value : (document.getElementById('delivery-time')?.value || '');
                 const alamat = receiveMethod === 'delivery' ? (document.getElementById('delivery-address')?.value.trim() || '') : null;
                 if (receiveMethod === 'delivery' && !alamat) { alert('Lokasi pengantaran wajib diisi.'); return; }
                 if (!jamRaw) { alert('Silakan pilih jam pengambilan/pengantaran.'); return; }
@@ -331,6 +385,7 @@
             try { localOrder = JSON.parse(localStorage.getItem(ORDER_KEY)); } catch { localOrder = null; }
             const params = new URLSearchParams(window.location.search);
             const kodeParam = params.get('kode') || localOrder?.kode_pesanan;
+            const settings = loadPickup();
 
             let order = localOrder;
             if (kodeParam) {
@@ -350,7 +405,7 @@
             document.getElementById('confirmationTotal').textContent = rupiah(total);
             document.getElementById('paymentAmount').textContent = rupiah(total);
             document.getElementById('customerName').textContent = `${order.nama_pembeli || '-'}${order.phone ? ' • ' + order.phone : ''}`;
-            document.getElementById('receiveSchedule').textContent = order.jam_penerimaan || order.scheduleDisplay || '-';
+            const selectedTime = order.jam_penerimaan || order.scheduleDisplay;
 
             document.getElementById('confirmationItems').innerHTML = items.length === 0
                 ? '<p class="empty-order">Detail produk tidak tersedia.</p>'
@@ -359,11 +414,18 @@
             if (String(order.metode_penerimaan || '').toUpperCase() === 'ANTAR') {
                 document.getElementById('receiveMethod').textContent = 'Diantar';
                 document.getElementById('pickupLocation').textContent = 'Pengantaran ke lokasi pemesan';
+                document.getElementById('receiveSchedule').textContent = selectedTime || '-';
                 document.getElementById('deliveryInformation').hidden = false;
                 document.getElementById('deliveryAddress').textContent = order.lokasi_pengantaran || '-';
-                document.getElementById('deliverySchedule').textContent = order.jam_penerimaan || order.scheduleDisplay || '-';
+                document.getElementById('deliverySchedule').textContent = selectedTime || '-';
             } else {
                 document.getElementById('receiveMethod').textContent = 'Ambil di Tempat';
+                settings.then((pickup) => {
+                    document.getElementById('pickupLocation').textContent = pickup.location;
+                    const chosen = selectedTime ? `Pilihan Anda: ${selectedTime.replace(':', '.')} WIB` : '';
+                    document.getElementById('receiveSchedule').textContent =
+                        [pickup.date, pickup.hours, chosen].filter(Boolean).join(' • ');
+                });
             }
 
             const statusEl = document.getElementById('orderStatus');
@@ -376,10 +438,10 @@
                 document.getElementById('cashPanel').hidden = true;
                 const mapSt = { MENUNGGU: 'Status: Menunggu Pembayaran / Verifikasi', LUNAS: 'Status: Pembayaran Lunas Terverifikasi', DITOLAK: 'Status: Pembayaran Ditolak' };
                 statusEl.textContent = mapSt[order.status_pembayaran] || 'Status: Menunggu Pembayaran';
-                fetchJson('/api/danus/pengaturan').then((cfg) => {
+                settings.then((pickup) => {
                     const qrisImg = document.querySelector('#qrisPanel img');
-                    if (qrisImg && cfg.data?.gambar_qris_url) qrisImg.src = cfg.data.gambar_qris_url;
-                }).catch(() => {});
+                    if (qrisImg && pickup.qris) qrisImg.src = pickup.qris;
+                });
 
                 let remaining = 30 * 60;
                 const timerEl = document.getElementById('paymentTimer');

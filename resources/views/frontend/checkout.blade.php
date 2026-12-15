@@ -114,29 +114,20 @@ class="checkout-page danusan"
                     <div class="checkout-form-grid">
                         <div class="checkout-form-group">
                             <label>Lokasi pengambilan</label>
-                            <div class="readonly-field">
-                                Lobi Gedung Dewi Sartika, UNJ (meja Danus BEMP)
-                            </div>
+                            <div class="readonly-field" id="pickupLocation">Memuat lokasi...</div>
                         </div>
 
                         <div class="checkout-form-group">
-                            <label>Jam pengambilan <span>*</span></label>
-                            <select id="pickup-time">
-                                <option value="">Pilih jam (12.00 – 14.00)</option>
-                                <option value="12.00">12.00 WIB</option>
-                                <option value="12.30">12.30 WIB</option>
-                                <option value="13.00">13.00 WIB</option>
-                                <option value="13.30">13.30 WIB</option>
-                                <option value="14.00">14.00 WIB</option>
+                            <label for="pickup-time">Jam pengambilan <span>*</span></label>
+                            <select id="pickup-time" disabled>
+                                <option value="">Memuat jadwal...</option>
                             </select>
                         </div>
                     </div>
 
                     <div class="checkout-form-group">
                         <label>Hari & tanggal</label>
-                        <div class="readonly-field">
-                            Jumat, 28 Nov 2026
-                        </div>
+                        <div class="readonly-field" id="pickupDate">Memuat jadwal...</div>
                     </div>
                 </div>
 
@@ -238,10 +229,8 @@ class="checkout-page danusan"
 
                 <div class="summary-receive">
                     <strong>Penerimaan</strong>
-                    <p id="summary-receive-method">Ambil di Tempat • Jumat, 28 Nov 2026</p>
-                    <small id="summary-receive-detail">
-                        Jam 12.00 – 14.00 • Lobi Gedung Dewi Sartika, UNJ
-                    </small>
+                    <p id="summary-receive-method">Ambil di Tempat</p>
+                    <small id="summary-receive-detail">Memuat jadwal...</small>
                 </div>
 
                 <div class="summary-info">
