@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             OprecSeeder::class,
             RapatSeeder::class,
             KontenSeeder::class,
+            StrukturSeeder::class,
             DanusSeeder::class,
             KasSeeder::class,
         ]);

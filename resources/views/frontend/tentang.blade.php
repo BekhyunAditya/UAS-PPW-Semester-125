@@ -45,6 +45,17 @@
             : \Illuminate\Support\Facades\Storage::disk('public')->url($profilBemp->gambar);
     }
 
+    $strukturItems = collect();
+
+    try {
+        $strukturItems = \App\Models\Struktur::query()->get()
+            ->filter(fn ($item) => in_array($item->jabatan, \App\Enums\JabatanStruktur::publik(), true))
+            ->sortBy(fn ($item) => [$item->jabatan->hierarki(), $item->urutan, $item->nama])
+            ->values();
+    } catch (\Throwable) {
+        $strukturItems = collect();
+    }
+@endphp
 <!-- ================= HEADER ================= -->
 
 
@@ -149,86 +160,31 @@
 
             <h2>Struktur Organisasi</h2>
 
-            <a href="#" class="see-all">
-                Lihat Selengkapnya →
-            </a>
-
         </div>
 
 
         <div class="organization-container">
 
+            @forelse ($strukturItems as $item)
+                <div class="organization-card">
 
-            <!-- KETUA BEMP -->
+                    <div class="organization-photo">
+                        @if ($item->foto)
+                            <img src="{{ str_starts_with($item->foto, 'http://') || str_starts_with($item->foto, 'https://') ? $item->foto : \Illuminate\Support\Facades\Storage::disk('public')->url($item->foto) }}"
+                                alt="{{ $item->nama }}">
+                        @else
+                            <span style="display:flex;height:100%;align-items:center;justify-content:center;font-size:42px;font-weight:700;color:#006b68;">{{ collect(explode(' ', trim($item->nama)))->take(2)->map(fn ($word) => strtoupper(substr($word, 0, 1)))->implode('') }}</span>
+                        @endif
+                    </div>
 
-            <div class="organization-card">
+                    <h3>{{ $item->nama }}</h3>
 
-                <div class="organization-photo">
-
-                    <img src="/frontend/assets/ketua-bemp.jpg"
-                        alt="Muhammad Fabio Usama">
-
-                </div>
-
-                <h3>Muhammad Fabio Usama</h3>
-
-                <p>Ketua BEMP</p>
-
-            </div>
-
-
-            <!-- WAKIL KETUA -->
-
-            <div class="organization-card">
-
-                <div class="organization-photo">
-
-                    <img src="/frontend/assets/wakil-ketua.jpg"
-                        alt="Fujiono Nur Ikhsan">
+                    <p>{{ $item->jabatan?->value ?? $item->jabatan }}</p>
 
                 </div>
-
-                <h3>Fujiono Nur Ikhsan</h3>
-
-                <p>Wakil Ketua</p>
-
-            </div>
-
-
-            <!-- SEKRETARIS -->
-
-            <div class="organization-card">
-
-                <div class="organization-photo">
-
-                    <img src="/frontend/assets/sekretaris.jpg"
-                        alt=" Faiz Rifat Praditama">
-
-                </div>
-
-                <h3> Faiz Rifat Praditama</h3>
-
-                <p>Sekretaris</p>
-
-            </div>
-
-
-            <!-- BENDAHARA -->
-
-            <div class="organization-card">
-
-                <div class="organization-photo">
-
-                    <img src="/frontend/assets/bendahara.jpg"
-                        alt="Kaila Anindya Premono">
-
-                </div>
-
-                <h3>Kaila Anindya Premono</h3>
-
-                <p>Bendahara</p>
-
-            </div>
+            @empty
+                <p>Struktur organisasi belum tersedia.</p>
+            @endforelse
 
         </div>
 

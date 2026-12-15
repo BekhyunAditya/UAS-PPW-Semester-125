@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\DivisiController;
 use App\Http\Controllers\Api\PendaftaranController;
 use App\Http\Controllers\Api\PengumumanController;
 use App\Http\Controllers\Api\ProfilBempController;
+use App\Http\Controllers\Api\StrukturController;
 use App\Http\Controllers\Api\PeriodeOprecController;
 use App\Http\Controllers\Api\RapatController;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -19,6 +20,7 @@ Route::get('/periode-oprec', [PeriodeOprecController::class, 'index']);
 Route::get('/pengumuman', [PengumumanController::class, 'publik']);
 Route::get('/pengumuman/{id}', [PengumumanController::class, 'publikShow'])->whereNumber('id');
 Route::get('/profil-bemp', [ProfilBempController::class, 'publik']);
+Route::get('/struktur', [StrukturController::class, 'publik']);
 Route::get('/divisi', [DivisiController::class, 'index']);
 Route::post('/pendaftaran', [PendaftaranController::class, 'store'])
     ->middleware('throttle:10,1');
@@ -118,4 +120,13 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::middleware(['role:ADMIN', EnsureUserIsActive::class])
         ->patch('/profil-bemp', [ProfilBempController::class, 'update']);
+    Route::middleware(['role:SEKRETARIS,ADMIN', EnsureUserIsActive::class])
+        ->prefix('struktur')
+        ->group(function () {
+            Route::get('/dashboard', [StrukturController::class, 'dashboard']);
+            Route::get('/dashboard/{id}', [StrukturController::class, 'show'])->whereNumber('id');
+            Route::post('/', [StrukturController::class, 'store']);
+            Route::patch('/{id}', [StrukturController::class, 'update'])->whereNumber('id');
+            Route::delete('/{id}', [StrukturController::class, 'destroy'])->whereNumber('id');
+        });
 });

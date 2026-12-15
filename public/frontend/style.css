@@ -4786,7 +4786,7 @@ body.danusan {
 }
 .staf-profile-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 5px; }
 .staf-note { margin: 9px 0 0; color: #829491; font-size: 8px; }
-.rapat-field-error, .periode-field-error, .akun-field-error, .pengumuman-field-error, .profil-field-error, .anggota-field-error { color: #8d3434; }
+.rapat-field-error, .periode-field-error, .akun-field-error, .pengumuman-field-error, .profil-field-error, .anggota-field-error, .struktur-field-error { color: #8d3434; }
 .staf-page .staf-sidebar a.active { color: #fff; background: #006b68; }
 
 /* Calendar refinements to match the July 2026 reference UI */

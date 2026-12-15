@@ -31,17 +31,28 @@ class="staf-page"
     <h2>Kelola Struktur Organisasi</h2>
     <a class="staf-primary-btn" href="{{ route('dashboard.secretary.structure-form') }}">+ Tambah Jabatan</a>
 </div>
+<p id="struktur-message" class="account-message" role="status" aria-live="polite" hidden></p>
 <div class="staf-table-wrap">
 <table class="staf-table">
-<thead><tr><th>Foto</th><th>Nama</th><th>Jabatan</th><th>Aksi (Edit/Hapus)</th></tr></thead>
-<tbody>
-<tr><td><span class="sekretaris-foto"></span></td><td>Rafli Pratama</td><td>Ketua BEMP</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="sekretaris-foto"></span></td><td>Salsabila Putri</td><td>Wakil Ketua</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="sekretaris-foto"></span></td><td>Dimas Aditama</td><td>Sekretaris</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="sekretaris-foto"></span></td><td>Nayla Febriani</td><td>Bendahara</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-<tr><td><span class="sekretaris-foto"></span></td><td>Naufal Hakim</td><td>Staf</td><td><div class="sekretaris-actions"><a class="staf-outline-btn" href="#">Edit</a><a class="staf-outline-btn" href="#">Hapus</a></div></td></tr>
-</tbody></table></div>
+<thead><tr><th>Foto</th><th>Nama</th><th>Jabatan</th><th>Urutan</th><th>Aksi</th></tr></thead>
+<tbody id="struktur-list" data-form-url="{{ route('dashboard.secretary.structure-form') }}"><tr><td colspan="5">Memuat struktur...</td></tr></tbody></table></div>
 </section>
 </main>
 </div>
+
+<dialog id="struktur-delete-dialog" class="account-dialog">
+    <form id="struktur-delete-form" class="account-form">
+        <h2>Hapus Jabatan</h2>
+        <p id="struktur-delete-text"></p>
+        <p id="struktur-delete-message" class="account-message" role="status" aria-live="polite" hidden></p>
+        <div class="account-form-actions">
+            <button class="staf-outline-btn" type="button" data-close-dialog>Batal</button>
+            <button class="staf-primary-btn" type="submit" id="struktur-delete-submit">Ya, Hapus</button>
+        </div>
+    </form>
+</dialog>
+@endsection
+
+@section('scripts')
+<script src="/frontend/assets/js/struktur-management.js" defer></script>
 @endsection
