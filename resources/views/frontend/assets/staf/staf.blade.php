@@ -125,7 +125,9 @@ class="staf-page"
                 <!-- AKSI CEPAT -->
                 <div class="staf-quick-actions">
                     <span>Aksi Cepat (Staf):</span>
-                    <a href="/dashboard/sekretaris/absensi">Lihat Absensi</a>
+                    @if (auth()->user() && in_array(auth()->user()->role, ['SEKRETARIS', 'ADMIN'], true))
+                        <a href="/dashboard/sekretaris/absensi">Lihat Absensi</a>
+                    @endif
                     <a href="/dashboard/staf/laporan-keuangan">Lihat Laporan</a>
                 </div>
 
