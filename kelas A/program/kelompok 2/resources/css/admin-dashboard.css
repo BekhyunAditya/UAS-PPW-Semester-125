@@ -1,0 +1,579 @@
+/* ================= TOPBAR GREETING & PROFILE ================= */
+.dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.greeting-box h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #D91B5B;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.greeting-box p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #B8134C;
+}
+
+/* Perkecil tombol dropdown user khusus di halaman admin */
+.admin-main .dropdown-btn {
+    height: 40px;
+    padding: 6px 12px 6px 6px;
+    font-size: 13px;
+    gap: 8px;
+}
+
+.admin-main .user-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+.admin-main .arrow-down {
+    font-size: 18px;
+}
+
+.admin-main .dropdown-menu {
+    width: auto;           
+    min-width: 140px;      
+    padding: 6px;          
+    border-radius: 12px;
+}
+
+.admin-main .dropdown-item {
+    padding: 8px 12px;     
+    font-size: 13px;       
+    gap: 8px;              
+    border-radius: 8px;
+}
+
+.admin-main .dropdown-icon {
+    font-size: 18px;      
+}
+
+/* ================= 4 STAT CARDS ATAS ================= */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid #FBD9E7;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(154, 15, 61, 0.08);
+}
+
+.stat-icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 100px;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.stat-icon-circle span {
+    font-size: 19px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.stat-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #1E1536;
+    margin-bottom: 2px;
+}
+
+.stat-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.stat-value {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    color: #D91B5B;
+    line-height: 1.2;
+}
+
+.stat-trend {
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stat-trend.up {
+    color: #16A34A;
+}
+
+.stat-trend.down {
+    color: #D97706;
+}
+
+/* ================= GRID KONTEN 2 KOLOM ================= */
+.dashboard-content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+
+.dashboard-left-col,
+.dashboard-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+/* Card Umum */
+.dash-card {
+    background-color: #ffffff;
+    border: 1px solid #FBD9E7;
+    border-radius: 14px;
+    padding: 18px 20px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.dash-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.dash-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #D91B5B;
+}
+
+.dash-card-title span {
+    font-size: 20px;
+}
+
+.dash-card-title h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+.dash-card .lihat-semua {
+    font-size: 12px;
+    font-weight: 600;
+    color: #D91B5B;
+    text-decoration: none;
+    padding: 2px 4px;
+}
+
+.dash-card .lihat-semua:hover {
+    border-bottom: 2px solid #FCD9E6;
+}
+
+/* ================= SALES OVERVIEW DROPDOWN & TOOLTIP ================= */
+.period-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.period-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 5px 30px 5px 14px;
+    border-radius: 100px;
+    border: 1px solid #D91B5B;
+    background-color: #FFFFFF;
+    color: #D91B5B;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.period-select:hover {
+    background-color: #FFF0F5;
+}
+
+.period-select:focus-visible {
+    outline: 2px solid #3C5BDA;
+}
+
+.period-arrow {
+    position: absolute;
+    right: 8px;
+    font-size: 16px;
+    color: #D91B5B;
+    pointer-events: none;
+}
+
+.sales-chart-wrapper {
+    padding-top: 8px;
+}
+
+.sales-svg-container {
+    position: relative;
+}
+
+.sales-svg {
+    width: 100%;
+    height: 130px;
+    display: block;
+    overflow: visible;
+}
+
+.sales-dot {
+    cursor: pointer;
+    transition: r 0.15s ease;
+}
+
+.sales-dot:hover {
+    r: 6.5;
+}
+
+.sales-tooltip {
+    position: absolute;
+    background-color: #1E1536;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -120%);
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.sales-tooltip.visible {
+    opacity: 1;
+}
+
+.sales-days-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: #5F5780;
+}
+
+.sales-chart-wrapper {
+    padding-top: 4px;
+}
+
+.sales-svg {
+    width: 100%;
+    height: 125px;
+    display: block;
+    overflow: visible;
+}
+
+.sales-days-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: #5F5780;
+}
+
+/* ================= RECENT ORDERS TABLE ================= */
+.orders-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: left;
+}
+
+.orders-table thead tr {
+    background-color: #EFE6FB;
+    color: #1E1536;
+}
+
+.orders-table th {
+    padding: 9px 10px;
+    font-weight: 700;
+}
+
+.orders-table th:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.orders-table th:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.orders-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid #E4D9F7;
+    color: #1E1536;
+    white-space: nowrap;
+}
+
+.orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.orders-table tbody tr:hover {
+    background-color: #FFFFFF;
+}
+
+.order-id {
+    font-weight: 600;
+}
+
+/* Status Pill Badges */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 74px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.status-badge.preparing {
+    background-color: #FFF1D6;
+    color: #854D0E;
+}
+
+.status-badge.completed {
+    background-color: #15803D;
+    color: #FFFFFF;
+}
+
+.status-badge.arranging {
+    background-color: #3C5BDA;
+    color: #FFFFFF;
+}
+
+.status-badge.accepted {
+    background-color: #FBD9E7;
+    color: #D91B5B;
+}
+
+/* ================= TOP SELLING ================= */
+.top-selling-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.top-selling-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.item-thumb {
+    width: 46px;
+    height: 46px;
+    border-radius: 8px;
+    background-color: #D9D9D9;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.item-thumb.small {
+    width: 42px;
+    height: 36px;
+    border-radius: 7px;
+}
+
+.item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.top-selling-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.top-selling-info h3 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #D91B5B;
+    margin-bottom: 1px;
+}
+
+.top-selling-info p {
+    font-size: 11px;
+    color: #5F5780;
+    margin-bottom: 6px;
+}
+
+.progress-track {
+    width: 100%;
+    height: 6px;
+    background-color: #FBD9E7;
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: #D91B5B;
+    border-radius: 100px;
+}
+
+/* ================= INVENTORY ALERT ================= */
+.inventory-alert-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.inventory-alert-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #E4D9F7;
+}
+
+.inventory-alert-item:first-child {
+    padding-top: 0;
+}
+
+.inventory-alert-item:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.alert-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.alert-info h3 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+.alert-info p {
+    font-size: 11px;
+    color: #5F5780;
+}
+
+.btn-restock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 12px;
+    border-radius: 100px;
+    background-color: #FBD9E7;
+    color: #D91B5B;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-restock:hover {
+    background-color: #D91B5B;
+    color: #FFFFFF;
+}
+
+/* ================= RESPONSIVE ================= */
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1280px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 1100px) {
+    .dashboard-content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    /* Munculkan kembali dropdown profil admin yang ter-override global.css */
+    .admin-main .user-dropdown {
+        display: inline-block;
+    }
+
+    .admin-main .dropdown-menu {
+        width: 220px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dashboard-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .greeting-box h1 {
+        font-size: 22px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .dash-card {
+        padding: 16px;
+    }
+
+    .sales-days-row {
+        padding: 8px 4px 0;
+        font-size: 10px;
+    }
+}

@@ -1,0 +1,392 @@
+.pembayaran-main {
+    background-color: #FDE8EF;
+    padding: 48px 80px 80px;
+    min-height: calc(100vh - 160px);
+    color: #1E1436;
+}
+
+.pembayaran-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.pembayaran-header {
+    margin-bottom: 32px;
+}
+
+.pembayaran-header h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: #D91B5B;
+    margin-bottom: 6px;
+}
+
+.pembayaran-header p {
+    color: #1E1436;
+    font-size: 14px;
+}
+
+/* LAYOUT KIRI DAN KANAN */
+.pembayaran-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.pembayaran-left,
+.pembayaran-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.pembayaran-left > .card-box {
+    min-height: 400px;
+}
+
+.card-box {
+    background-color: #FFFFFF;
+    border-radius: 20px;
+    padding: 24px 28px;
+    box-shadow: 0 4px 20px rgba(154, 15, 61, 0.04);
+}
+
+.card-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E1436;
+    letter-spacing: 0.3px;
+}
+
+.card-title.highlight-pink {
+    color: #D91B5B;
+}
+
+.card-divider {
+    height: 1px;
+    background-color: #F0E6EC;
+    margin: 16px 0;
+}
+
+/* DETAIL PESANAN */
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.detail-thumb {
+    width: 64px;
+    height: 64px;
+    background-color: #D9D9D9;
+    border-radius: 8px;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+}
+
+.detail-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-info h3 {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E1436;
+    margin-bottom: 4px;
+}
+
+.detail-price {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+/* RINGKASAN PESANAN */
+.summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #1E1436;
+}
+
+.summary-row strong {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.summary-row .text-muted {
+    color: #5F5780;
+    font-size: 13px;
+}
+
+.summary-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 4px;
+}
+
+.summary-total span {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.summary-total .total-amount {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: #D91B5B;
+}
+
+/* PROMO */
+.promo-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #D91B5B;
+    margin-bottom: 14px;
+}
+
+.promo-title .material-symbols-outlined {
+    font-size: 18px;
+}
+
+.promo-input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.promo-input-group input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid #D8CEE8;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 13px;
+    color: #1E1436;
+    outline: none;
+}
+
+.promo-input-group input::placeholder {
+    color: #8E84A8;
+}
+
+.promo-input-group input:focus {
+    border-color: #D91B5B;
+}
+
+.btn-gunakan {
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 100px;
+    border: 1px solid #F48FB1;
+    background-color: #FBD9E7;
+    color: #D91B5B;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease;
+}
+
+.btn-gunakan:hover {
+    background-color: #F8C2D7;
+}
+
+.btn-gunakan:focus-visible {
+    outline: 2px solid #3C5BDA;
+}
+
+/* TOMBOL AKSI */
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 14px;
+}
+
+.btn-kembali,
+.btn-bayar {
+    height: 46px;
+    border-radius: 100px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-kembali {
+    background-color: #FFFFFF;
+    color: #D91B5B;
+    border: 1.5px solid #F48FB1;
+}
+
+.btn-kembali:hover {
+    background-color: #FFF4F8;
+    border-color: #D91B5B;
+}
+
+.btn-bayar {
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    border: none;
+}
+
+.btn-bayar:hover {
+    background-color: #B8134C;
+}
+
+.btn-bayar:active {
+    background-color: #9A0F40;
+}
+
+.btn-kembali:focus-visible,
+.btn-bayar:focus-visible {
+    outline: 2px solid #3C5BDA;
+}
+
+/* MOBILE STICKY PAY */
+.mobile-sticky-pay {
+    display: none;
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .pembayaran-main {
+        padding: 32px 24px 110px;
+    }
+
+    .pembayaran-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .pembayaran-right {
+        position: static;
+        gap: 20px;
+    }
+
+    .action-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons .btn-bayar {
+        display: none;
+    }
+
+    .mobile-sticky-pay {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 950;
+        background-color: #FFFFFF;
+        border-top: 1px solid #FBD9E7;
+        box-shadow: 0 -4px 18px rgba(30, 21, 54, 0.08);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
+
+    .sticky-pay-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .sticky-pay-info span {
+        font-size: 12px;
+        font-weight: 500;
+        color: #5F5780;
+    }
+
+    .sticky-pay-amount {
+        font-family: 'Bricolage Grotesque', sans-serif;
+        font-size: 19px;
+        font-weight: 800;
+        color: #D91B5B;
+        line-height: 1.15;
+    }
+
+    .btn-bayar-sticky {
+        height: 44px;
+        padding: 0 32px;
+        border: none;
+        border-radius: 100px;
+        background-color: #D91B5B;
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-bayar-sticky:hover {
+        background-color: #B8134C;
+    }
+}
+
+@media (max-width: 576px) {
+    .pembayaran-main {
+        padding: 24px 16px 104px;
+    }
+
+    .pembayaran-header {
+        margin-bottom: 20px;
+    }
+
+    .pembayaran-header h1 {
+        font-size: 26px;
+    }
+
+    .card-box {
+        padding: 18px;
+        border-radius: 16px;
+    }
+
+    .mobile-sticky-pay {
+        padding: 10px 16px;
+    }
+
+    .sticky-pay-amount {
+        font-size: 17px;
+    }
+
+    .btn-bayar-sticky {
+        padding: 0 26px;
+        height: 42px;
+    }
+}

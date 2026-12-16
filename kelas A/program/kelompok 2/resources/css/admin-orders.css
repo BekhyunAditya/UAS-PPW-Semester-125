@@ -1,0 +1,544 @@
+/* ================= TOPBAR & GREETING ================= */
+.dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.greeting-box h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #D91B5B;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.greeting-box p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #B8134C;
+}
+
+.admin-main .dropdown-btn {
+    height: 40px;
+    padding: 6px 12px 6px 6px;
+    font-size: 13px;
+    gap: 8px;
+}
+
+.admin-main .user-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+.admin-main .arrow-down {
+    font-size: 18px;
+}
+
+/* ================= TOOLBAR SEARCH & FILTER ================= */
+.orders-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 225px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    font-size: 17px;
+    color: #8C829E;
+    pointer-events: none;
+}
+
+.search-box input {
+    width: 100%;
+    height: 36px;
+    padding: 0 14px 0 36px;
+    border-radius: 100px;
+    border: 1px solid #FBD9E7;
+    background-color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    color: #1E1536;
+}
+
+.search-box input::placeholder {
+    color: #8C829E;
+}
+
+.search-box input:focus {
+    outline: 2px solid #D91B5B;
+    border-color: transparent;
+}
+
+.filter-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filter-pill {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 100px;
+    border: 1px solid #D91B5B;
+    background-color: #FFFFFF;
+    color: #D91B5B;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-pill:hover {
+    background-color: #FFF0F5;
+}
+
+.filter-pill.active {
+    background-color: #D91B5B;
+    color: #FFFFFF;
+}
+
+/* ================= LAYOUT 2 KOLOM ORDERS ================= */
+.orders-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 265px;
+    gap: 20px;
+    align-items: start;
+}
+
+/* ================= TABEL PESANAN (KIRI) ================= */
+.orders-panel {
+    background-color: #F8F5FE;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+    padding: 20px;
+}
+
+.orders-table-wrap {
+    width: 100%;
+}
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    color: #1E1536;
+}
+
+.orders-table thead th {
+    background-color: #E4D9F7;
+    color: #1E1536;
+    font-weight: 700;
+    text-align: left;
+    padding: 10px 12px;
+    white-space: nowrap;
+}
+
+.orders-table thead th:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.orders-table thead th:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.orders-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.orders-table tbody tr:hover {
+    background-color: rgba(251, 217, 231, 0.35);
+}
+
+.orders-table tbody tr.selected {
+    background-color: #FFF0F5;
+}
+
+.orders-table tbody td {
+    padding: 13px 12px;
+    border-bottom: 1px solid #E4D9F7;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.orders-table td.col-id {
+    font-weight: 700;
+    color: #1E1536;
+}
+
+.orders-table td.col-items {
+    white-space: normal;
+    line-height: 1.3;
+}
+
+/* Status Pill Pesanan */
+.order-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    padding: 3px 12px;
+    border-radius: 100px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.order-status-pill.preparing {
+    background-color: #FFF1D6;
+    color: #854D0E;
+}
+
+.order-status-pill.completed {
+    background-color: #15803D;
+    color: #FFFFFF;
+}
+
+.order-status-pill.arranging {
+    background-color: #2563EB;
+    color: #FFFFFF;
+}
+
+.order-status-pill.accepted {
+    background-color: #FBD9E7;
+    color: #D91B5B;
+}
+
+.orders-empty-state {
+    padding: 36px 16px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #5F5780;
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.orders-empty-state span {
+    font-size: 32px;
+    color: #D91B5B;
+}
+
+/* ================= KARTU DETAIL PESANAN (KANAN) ================= */
+.order-detail-card {
+    background-color: #F8F5FE;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-order-id {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #D91B5B;
+    line-height: 1.2;
+}
+
+.detail-meta {
+    font-size: 11.5px;
+    color: #5F5780;
+    margin-top: -6px;
+}
+
+.detail-image-box {
+    width: 100%;
+    height: 125px;
+    border-radius: 10px;
+    background-color: #EFE6FB;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 8px;
+}
+
+.detail-img-placeholder {
+    color: #B097E2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.detail-img-placeholder span {
+    font-size: 36px;
+}
+
+.detail-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.detail-items-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #1E1536;
+}
+
+.detail-total-text {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E1536;
+}
+
+.detail-card-msg {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: #5F5780;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: #FFFFFF;
+    border: 1px solid #E4D9F7;
+}
+
+.btn-update-status {
+    width: 100%;
+    height: 38px;
+    margin-top: 4px;
+    border: none;
+    border-radius: 100px;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-update-status:hover {
+    background-color: #B8134C;
+}
+
+/* ================= MODAL UPDATE STATUS ================= */
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(30, 21, 54, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.admin-modal-overlay.open {
+    display: flex;
+}
+
+.admin-modal-box {
+    width: 100%;
+    max-width: 380px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #FBD9E7;
+    padding: 22px 24px;
+    box-shadow: 0 12px 32px rgba(30, 21, 54, 0.2);
+}
+
+.admin-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.admin-modal-header h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: #5F5780;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.admin-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1E1536;
+}
+
+.form-group input,
+.form-group select {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid #E4D9F7;
+    font-family: inherit;
+    font-size: 13px;
+    color: #1E1536;
+    background-color: #F8F5FE;
+}
+
+.form-group input[readonly] {
+    background-color: #F2ECF9;
+    color: #5F5780;
+}
+
+.form-group select:focus {
+    outline: 2px solid #D91B5B;
+    background-color: #FFFFFF;
+}
+
+.admin-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn-modal-cancel {
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid #E4D9F7;
+    background-color: #FFFFFF;
+    color: #5F5780;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-save {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: none;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-modal-save:hover {
+    background-color: #B8134C;
+}
+
+/* ================= RESPONSIVE ADMIN ORDERS ================= */
+.orders-panel,
+.order-detail-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.orders-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1024px) {
+    .orders-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Panel detail pesanan pindah ke atas tabel saat di tablet/HP agar langsung terlihat saat baris diklik */
+    .order-detail-card {
+        order: -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-main .user-dropdown {
+        display: inline-block;
+    }
+
+    .admin-main .dropdown-menu {
+        width: 220px;
+    }
+}
+
+@media (max-width: 600px) {
+    .admin-body {
+        overflow-x: hidden;
+    }
+
+    .admin-main {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .dashboard-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .greeting-box h1 {
+        font-size: 22px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .filter-pills {
+        width: 100%;
+        flex-wrap: wrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-width: none;
+    }
+
+    .filter-pill {
+        flex-shrink: 0;
+    }
+
+    .orders-panel,
+    .order-detail-card {
+        padding: 16px;
+        border-radius: 14px;
+    }
+}

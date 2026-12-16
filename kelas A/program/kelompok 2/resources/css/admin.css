@@ -1,0 +1,164 @@
+/* ================= LAYOUT DASAR ADMIN ================= */
+body.admin-body {
+    padding-top: 0;
+    flex-direction: row;
+    background-color: #FCD9E6;
+    min-height: 100vh;
+    font-size: 14px;
+}
+
+/* ================= SIDEBAR FLORIST ================= */
+.florist-sidebar {
+    width: 210px;
+    min-height: 100vh;
+    background-color: #FFFFFF;
+    padding: 24px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    border-right: 1px solid #FBD9E7;
+}
+
+.sidebar-store-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px;
+}
+
+.store-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 100px;
+    background-color: #CDB8F5;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.store-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.store-name {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #D91B5B;
+    line-height: 1.2;
+    margin-bottom: 2px;
+}
+
+.store-perf {
+    font-size: 11px;
+    font-weight: 500;
+    color: #5F5780;
+}
+
+.store-perf strong {
+    color: #1E1536;
+    font-weight: 700;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1E1536;
+    transition: all 0.2s ease;
+}
+
+.sidebar-icon {
+    font-size: 19px;
+    color: #D91B5B;
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+}
+
+.sidebar-link:hover {
+    background-color: #FFF0F5;
+    color: #D91B5B;
+}
+
+.sidebar-link.active {
+    background-color: #FBD9E7;
+    color: #D91B5B;
+    font-weight: 700;
+}
+
+.sidebar-link.active .sidebar-icon {
+    font-variation-settings: 'FILL' 1, 'wght' 600, 'GRAD' 0, 'opsz' 20;
+}
+
+.sidebar-link:focus-visible {
+    outline: 2px solid #3C5BDA;
+}
+
+/* Area Konten Utama Sebelah Sidebar */
+.admin-main {
+    margin-left: 210px;
+    flex: 1;
+    padding: 36px 56px 56px;
+    width: calc(100% - 210px);
+}
+
+/* Dropdown profil admin: ukuran kecil dipakai di semua halaman admin */
+.admin-main .dropdown-menu {
+    width: auto;
+    min-width: 140px;
+    padding: 6px;
+    border-radius: 12px;
+}
+
+.admin-main .dropdown-item {
+    padding: 8px 12px;
+    font-size: 13px;
+    gap: 8px;
+    border-radius: 8px;
+}
+
+.admin-main .dropdown-icon {
+    font-size: 18px;
+}
+
+@media (max-width: 768px) {
+    .florist-sidebar {
+        width: 68px;
+        padding: 18px 10px;
+        align-items: center;
+    }
+
+    .store-info,
+    .sidebar-link span:not(.sidebar-icon) {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .admin-main {
+        margin-left: 68px;
+        width: calc(100% - 68px);
+        padding: 18px;
+    }
+}

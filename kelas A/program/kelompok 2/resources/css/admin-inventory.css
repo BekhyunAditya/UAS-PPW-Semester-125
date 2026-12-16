@@ -1,0 +1,513 @@
+.dashboard-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.greeting-box h1 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #D91B5B;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.greeting-box p {
+    font-size: 13px;
+    font-weight: 600;
+    color: #B8134C;
+}
+
+.admin-main .dropdown-btn {
+    height: 40px;
+    padding: 6px 12px 6px 6px;
+    font-size: 13px;
+    gap: 8px;
+}
+
+.admin-main .user-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+}
+
+.admin-main .arrow-down {
+    font-size: 18px;
+}
+
+.inventory-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.inventory-summary-card {
+    background-color: #F8F5FE;
+    border: 1px solid #FBD9E7;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.summary-card-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5F5780;
+}
+
+.summary-card-value {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #1E1536;
+    line-height: 1.2;
+}
+
+.inventory-panel {
+    background-color: #F8F5FE;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+    padding: 22px 24px;
+}
+
+.inventory-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.inventory-panel-header h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+.btn-add-stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 100px;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-add-stock span:first-child {
+    font-size: 17px;
+}
+
+.btn-add-stock:hover {
+    background-color: #B8134C;
+}
+
+.inventory-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: #1E1536;
+}
+
+.inventory-table thead th {
+    background-color: #E4D9F7;
+    color: #1E1536;
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 14px;
+    white-space: nowrap;
+}
+
+.inventory-table thead th:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.inventory-table thead th:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+.inventory-table tbody td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #E4D9F7;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.inventory-table tbody tr:hover {
+    background-color: rgba(251, 217, 231, 0.25);
+}
+
+.col-product {
+    font-weight: 700;
+    color: #1E1536;
+}
+
+.stock-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.stock-pill.available {
+    background-color: #15803D;
+    color: #FFFFFF;
+}
+
+.stock-pill.low {
+    background-color: #FFF1D6;
+    color: #854D0E;
+}
+
+.stock-pill.out {
+    background-color: #FBD9E7;
+    color: #D91B5B;
+}
+
+.btn-restock {
+    padding: 5px 16px;
+    border-radius: 100px;
+    border: 1px solid #D91B5B;
+    background-color: #FFFFFF;
+    color: #D91B5B;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-restock:hover {
+    background-color: #D91B5B;
+    color: #FFFFFF;
+}
+
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(30, 21, 54, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 1000;
+}
+
+.admin-modal-overlay.open {
+    display: flex;
+}
+
+.admin-modal-box {
+    width: 100%;
+    max-width: 420px;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    border: 1px solid #FBD9E7;
+    padding: 22px 24px;
+    box-shadow: 0 12px 32px rgba(30, 21, 54, 0.2);
+}
+
+.admin-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.admin-modal-header h2 {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #D91B5B;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: #5F5780;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.admin-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1E1536;
+}
+
+.form-group input,
+.form-group select {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #E4D9F7;
+    font-family: inherit;
+    font-size: 13px;
+    color: #1E1536;
+    background-color: #F8F5FE;
+}
+
+.form-group input[readonly] {
+    background-color: #F2ECF9;
+    color: #5F5780;
+}
+
+.form-group input:focus:not([readonly]),
+.form-group select:focus {
+    outline: 2px solid #D91B5B;
+    background-color: #FFFFFF;
+}
+
+/* Searchable Combobox untuk Nama Produk */
+.product-combobox {
+    position: relative;
+    width: 100%;
+}
+
+.product-combobox input {
+    width: 100%;
+    padding-right: 34px;
+    box-sizing: border-box;
+}
+
+.combobox-toggle-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #1E1536;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+}
+
+.combobox-toggle-btn .material-symbols-outlined {
+    font-size: 19px;
+}
+
+.combobox-dropdown {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-height: 170px;
+    overflow-y: auto;
+    background-color: #FFFFFF;
+    border: 1px solid #767676;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(30, 21, 54, 0.14);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    z-index: 1050;
+    display: none;
+}
+
+.product-combobox.open .combobox-dropdown {
+    display: block;
+}
+
+.combobox-option {
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #1E1536;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.combobox-option:hover,
+.combobox-option.selected {
+    background-color: #1967D2;
+    color: #FFFFFF;
+}
+
+.combobox-empty {
+    padding: 8px 12px;
+    font-size: 12px;
+    color: #5F5780;
+    display: none;
+}
+
+.admin-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.btn-modal-cancel {
+    padding: 8px 16px;
+    border-radius: 100px;
+    border: 1px solid #E4D9F7;
+    background-color: #FFFFFF;
+    color: #5F5780;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-modal-save {
+    padding: 8px 20px;
+    border-radius: 100px;
+    border: none;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-modal-save:hover {
+    background-color: #B8134C;
+}
+
+/* ================= RESPONSIVE ADMIN INVENTORY ================= */
+
+/* Cegah tabel melebar keluar halaman pada layar kecil */
+.inventory-panel {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.inventory-table-wrap {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Tablet & Laptop Kecil (<= 1024px): Ringkasan 2x2 */
+@media (max-width: 1024px) {
+    .inventory-summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+}
+
+/* Layar <= 900px: Munculkan kembali dropdown profil admin yang tersembunyi oleh global.css */
+@media (max-width: 900px) {
+    .admin-main .user-dropdown {
+        display: inline-block;
+    }
+
+    .admin-main .dropdown-menu {
+        width: 220px;
+    }
+}
+
+/* Mobile (<= 600px) */
+@media (max-width: 600px) {
+    .admin-body {
+        overflow-x: hidden;
+    }
+
+    .admin-main {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .dashboard-topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .greeting-box h1 {
+        font-size: 22px;
+    }
+
+    .inventory-summary-grid {
+        gap: 10px;
+    }
+
+    .inventory-summary-card {
+        padding: 14px 16px;
+    }
+
+    .summary-card-value {
+        font-size: 20px;
+    }
+
+    .inventory-panel {
+        padding: 16px;
+        border-radius: 14px;
+    }
+
+    .inventory-panel-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .inventory-panel-header h2 {
+        font-size: 18px;
+    }
+
+    .inventory-table thead th,
+    .inventory-table tbody td {
+        padding: 11px 10px;
+        font-size: 12.5px;
+    }
+}
+
+/* Mobile Kecil (<= 440px): Input modal 1 kolom agar lebih lega */
+@media (max-width: 440px) {
+    .admin-modal-box {
+        padding: 18px 16px;
+    }
+
+    .form-row-2 {
+        grid-template-columns: 1fr;
+    }
+}

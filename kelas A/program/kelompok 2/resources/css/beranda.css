@@ -1,0 +1,659 @@
+main{
+    padding: 20px 80px 0;
+}
+
+/*----------------Bagian HERO----------------------*/
+.hero-section{
+    overflow: hidden;
+}
+
+.hero-container{
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 50px;
+}
+
+.hero-content{
+    width: 65%;
+    padding-left: 5px;
+}
+
+.hero-content h2{
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #B8134C;
+    margin-bottom: 16px;
+}
+
+.highlight{
+    color: #B8134C;
+}
+
+.hero-content h1{
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 40px;
+    font-weight: 800;
+    margin-bottom: 16px;
+}
+
+.hero-content p{
+    color: #5F5780;
+    margin-bottom: 16px;
+}
+
+.hero-btn{
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.katalog-btn, .custom-btn{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 8px 10px;
+    border-radius: 100px;
+    width: 200px;
+    height: 50px;
+
+    text-decoration: none;
+    font-weight: 700;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.katalog-btn{
+    color: #FFFFFF;
+    background-color: #D91B5B;
+}
+
+.katalog-btn:hover{
+    background-color: #B8134C;
+}
+
+.katalog-btn:active{
+    background-color: #9A0F40;
+}
+
+.katalog-btn:focus-visible{
+    outline: 2px solid #3C5BDA;
+}
+
+.custom-btn{
+    color: #1E1436;
+    background-color: #CDB8F5;
+}
+
+.custom-btn:hover{
+    background-color: #B097E2;
+}
+
+.custom-btn:active{
+    background-color: #9878D9;
+}
+
+.custom-btn:focus-visible{
+    outline: 2px solid #3C5BDA;
+}
+
+.hero-image{
+    width: 45%;
+    display: flex;
+    justify-content: flex-end;
+    align-self: flex-end;
+}
+
+.hero-image img{
+    width: 650px;
+    max-width: none;
+    height: auto;
+    display: block;
+    filter: drop-shadow(10px -10px 3px rgba(154, 15, 61, 0.25));
+    margin-right: -80px;
+    margin-bottom: -200px;
+}
+
+/*----------------Bagian Katalog---------------------*/
+.katalog-section{
+    background-color: #F8F5FE;
+    border-radius: 24px 24px 0 0;
+    padding: 80px 48px;
+}
+
+.subheader{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #E4D9F7;
+    margin-bottom: 56px;
+}
+
+.subheading h2{
+    color: #B8134C;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    
+    margin-bottom: 8px;
+}
+
+.subheading h3{
+    color: #1E1436;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.lihat-semua{
+    font-weight: 700;
+    color: #D91B5B;
+    text-decoration: none;
+    padding: 5px;
+}
+
+.lihat-semua:hover{
+    border-bottom: 2px solid #FCD9E6;
+}
+
+.lihat-semua:active{
+    border-bottom: 2px solid #D91B5B;
+}
+
+.lihat-semua:focus-visible{
+    outline: 2px solid #3C5BDA;
+    border-radius: 8px;
+}
+
+.produk-grid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.produk-card{
+    min-width: 0;
+    background-color: #FFFFFF;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.produk-card:hover{
+    transform: translateY(-4px);
+    box-shadow: 5px -5px 20px rgba(154, 15, 61, 0.25);
+}
+
+.produk-card:not(.stok-habis):hover .nama-produk{
+    color: #D91B5B;
+}
+
+.produk-img{
+    position: relative;
+    background-color: #EFE6FB;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 16px;
+    overflow: hidden;
+}
+
+.produk-img img{
+    width: 165%;
+    margin-bottom: -100px;
+    object-fit: contain;
+}
+
+.badge{
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 8px 10px;
+    border-radius: 100px;
+
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.badge.bestseller{
+    background-color: #FBD9E7;
+    color: #D91B5B;
+}
+
+.badge.stok-terbatas{
+    background-color: #FFF1D6;
+    color: #7A4B00;
+}
+
+.badge.stok-habis{
+    background-color: #5E4A54;
+    color: #EBDDE3;
+}
+
+.badge.tersedia{
+    background-color: #DCFCE7;
+    color: #166534;
+}
+
+.produk-detail{
+    flex: 1;
+    padding: 25px 15px;
+}
+
+.nama-produk{
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.harga-produk{
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #B8134C;
+    margin-top: 3px;
+}
+
+.deskripsi-produk{
+    color: #5F5780;
+    margin-top: 8px;
+}
+
+.produk-btn{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 16px 16px;
+}
+
+.qty-control{
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    
+    border: 1px solid #D91B5B;
+    border-radius: 100px;
+    
+    padding: 8px;
+    min-width: 105px;
+    height: 50px;
+    box-sizing: border-box;
+}
+
+.qty-btn{
+    background: none;
+    border: none;
+    
+    color: #1E1436;
+    cursor: pointer;
+    padding: 6px 8px;
+
+    border-radius: 100px;
+}
+
+.qty-btn span{
+    font-size: 18px;
+}
+
+.qty-btn:hover:not(:disabled) {
+    color: #C81D59;
+    background-color: #FBD9E7;
+}
+
+.qty-btn:focus-visible{
+    outline: 2px solid #3C5BDA;
+}
+
+.qty-btn:disabled{
+    color: #E4D9F7;
+    cursor: default;
+}
+
+.qty-nilai{
+    color: #1E1436;
+    text-align: center;
+}
+
+.btn-tambah{
+    flex: 1;
+    max-width: 50px;
+    height: 50px;
+
+    border: none;
+    border-radius: 100px;
+
+    background-color: #D91B5B;
+    color: #FFFFFF;
+
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-tambah:hover{
+    background-color: #B8134C;
+}
+
+.btn-tambah:active{
+    background-color: #9A0F40;
+}
+
+.btn-tambah:focus-visible{
+    outline: 2px solid #3C5BDA;
+}
+
+/*Klo stoknya habis*/
+.produk-card.stok-habis .produk-img{
+    background-color: #EDE6EA;
+}
+
+.produk-card.stok-habis img{
+    opacity: 0.5;
+    filter: grayscale(25%);
+}
+
+.produk-card.stok-habis .nama-produk,
+.produk-card.stok-habis .harga-produk,
+.produk-card.stok-habis .deskripsi-produk{
+    color: #6B5560;
+}
+
+.produk-card.stok-habis .qty-control{
+    border-color: #EBDDE3;
+}
+
+.produk-card.stok-habis .qty-btn,
+.produk-card.stok-habis .qty-nilai{
+    color: #A08C97;
+}
+
+.produk-card.stok-habis .btn-tambah,
+.btn-tambah:disabled{
+    background-color: #EBDDE3;
+    color: #A08C97;
+    cursor: default;
+    pointer-events: none;
+}
+
+/*Cara pesan*/
+.carapesan-section{
+    background-color: #EFE7FC;
+    padding: 48px 64px;
+}
+
+.carapesan-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.carapesan-card{
+    border: 1px solid #FBD9E7;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 16px;
+
+    display: flex;
+    flex-direction: column;
+}
+
+.nomor{
+    width: 44px;
+    height: 44px;
+
+    background-color: #D91B5B;
+    color: #FFFFFF;
+
+    font-weight: 700;
+    border-radius: 100px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 16px;
+}
+
+.carapesan-card h3{
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.carapesan-card p{
+    color: #5F5780;
+}
+
+/*FAQ*/
+.faq-section{
+    padding: 56px 64px 80px;
+    background-color: #F8F5FE;
+    margin-bottom: 48px;
+    border-radius: 0 0 24px 24px;
+}
+.faq-list{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.faq-item{
+    background-color: #FFFFFF;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+    padding: 25px;
+}
+
+.faq-item:hover{
+    border: 1px solid #B8134C;
+}
+
+.faq-question{
+    width: 100%;
+    background: none;
+    border: none;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    text-align: left;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: inherit;
+
+    cursor: pointer;
+}
+
+.open-faq{
+    flex-shrink: 0;
+    color: #1E1436;
+}
+
+.faq-item.open .open-faq{
+    transform: rotate(180deg);
+}
+
+.faq-answer{
+    display: none;
+    margin-top: 10px;
+}
+
+.faq-item.open .faq-answer{
+    display: block;
+}
+
+.faq-answer p{
+    color: #5F5780;
+}
+
+/* ================= RESPONSIVE BERANDA ================= */
+
+/* Tablet (<= 992px) */
+@media (max-width: 992px) {
+    main {
+        padding: 20px 32px 0;
+    }
+
+    .hero-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 24px;
+        padding-top: 16px;
+    }
+
+    .hero-content {
+        width: 100%;
+        padding-left: 0;
+    }
+
+    .hero-btn {
+        justify-content: center;
+    }
+
+    .hero-image {
+        width: 100%;
+        justify-content: center;
+        align-self: center;
+    }
+
+    .hero-image img {
+        width: 100%;
+        max-width: 440px;
+        margin-right: 0;
+        margin-bottom: -90px;
+    }
+
+    .katalog-section {
+        padding: 56px 28px;
+    }
+
+    .produk-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .carapesan-section {
+        padding: 48px 28px;
+    }
+
+    .carapesan-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .faq-section {
+        padding: 48px 28px 64px;
+    }
+}
+
+/* Mobile (<= 600px) */
+@media (max-width: 600px) {
+    main {
+        padding: 12px 16px 0;
+    }
+
+    .hero-content h1 {
+        font-size: 28px;
+        line-height: 1.25;
+    }
+
+    .hero-content p {
+        font-size: 14.5px;
+        line-height: 1.55;
+    }
+
+    .hero-btn {
+        flex-direction: column;
+        width: 100%;
+        gap: 12px;
+    }
+
+    .katalog-btn,
+    .custom-btn {
+        width: 100%;
+        height: 46px;
+    }
+
+    .hero-image img {
+        max-width: 320px;
+        margin-bottom: -65px;
+    }
+
+    .katalog-section {
+        padding: 40px 20px;
+        border-radius: 20px 20px 0 0;
+    }
+
+    .subheader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    .subheading h2 {
+        font-size: 20px;
+    }
+
+    .subheading h3 {
+        font-size: 16px;
+    }
+
+    .produk-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .produk-img img {
+        width: auto;
+        max-width: 340px;
+        margin-bottom: -75px;
+    }
+
+    .carapesan-section {
+        padding: 36px 20px;
+    }
+
+    .carapesan-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .faq-section {
+        padding: 36px 20px 56px;
+        margin-bottom: 32px;
+        border-radius: 0 0 20px 20px;
+    }
+
+    .faq-list {
+        gap: 14px;
+    }
+
+    .faq-item {
+        padding: 18px 16px;
+    }
+
+    .faq-question {
+        font-size: 15.5px;
+        gap: 12px;
+    }
+
+    .faq-answer p {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}

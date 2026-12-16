@@ -1,0 +1,415 @@
+main{
+    padding: 20px 100px;
+}
+
+.auth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #FFFFFF;
+    padding: 10px 50px;
+    border-bottom: 2px solid #D91B5B;
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+}
+
+.back-link {
+    color: #1E1536;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 10px 5px;
+}
+
+.back-link:hover{
+    color: #D91B5B;
+    border-bottom: 2px solid #FCD9E6;
+}
+
+.back-link:active{
+    border-bottom: 2px solid #D91B5B;
+    font-weight: 600;
+    color: #D91B5B;
+}
+
+.back-link:focus-visible{
+    outline: 2px solid #3C5BDA;
+    border-radius: 8px;
+}
+
+.auth-container {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+/* Sisi kiri gambar buket */
+.auth-visual {
+    width: 55%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    align-self: end;
+}
+
+.auth-visual img {
+    width: 150%;
+    max-width: none;
+    height: auto;
+    display: block;
+    filter: drop-shadow(10px -10px 3px rgba(154, 15, 61, 0.25));
+    margin-bottom: -200px;
+    margin-left: -10px;
+}
+
+.auth-card {
+    width: 40%;
+    background-color: #FFFFFF;
+    border-radius: 16px;
+    padding: 48px;
+    border: 1px solid #FBD9E7;
+    margin-bottom: 20px;
+}
+
+.auth-card-header {
+    padding-bottom: 24px;
+}
+
+.auth-heading {
+    color: #D91B5B;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.auth-deskripsi {
+    color: #5F5780;
+}
+
+.auth-link {
+    color: #D91B5B;
+    text-decoration: none;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+hr{
+    border: 1px solid #E4D9F7;;
+    margin-bottom: 24px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form-label {
+    color: #1E1536;
+}
+
+.form-input {
+    width: 100%;
+    height: 48px;
+    padding: 20px 15px;
+    border: 1px solid #5F5780;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #1E1536;
+}
+
+.form-input::placeholder {
+    color: #5F5780;
+}
+
+.form-input:focus{
+    outline: none;
+    border: 1px solid #D91B5B;
+    box-shadow: 0 0 0 3px rgba(217, 27, 91, 0.14);
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper .form-input {
+    padding-right: 50px;
+}
+
+.toggle-password {
+    position: absolute;
+    right: 12px;
+    background: none;
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5F5780;
+    cursor: pointer;
+}
+
+.toggle-password:hover {
+    color: #1E1536;
+}
+
+.toggle-password span {
+    font-size: 20px;
+}
+
+.forgot-password{
+    display: flex;
+    justify-content: flex-end;
+    margin: 32px 0 16px;
+}
+
+.btn-submit {
+    width: 100%;
+    height: 50px;
+
+    border: none;
+    border-radius: 100px;
+    padding: 8px 10px;
+    
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+
+}
+
+.btn-submit:hover{
+    background-color: #B8134C;
+}
+
+.btn-submit:active{
+    background-color: #9A0F40;
+}
+
+.btn-submit:focus-visible{
+    outline: 2px solid #3C5BDA;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    color: #1E1536;
+    cursor: pointer;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #D91B5B;
+    cursor: pointer;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+/* Banner Alert Merah Muda di Atas Form */
+.auth-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    background-color: #FBF0F4;
+    color: #D92D20;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.auth-alert .material-symbols-outlined {
+    font-size: 20px;
+    color: #D92D20;
+    flex-shrink: 0;
+}
+
+/* Wrapper Input & Ikon Error di Dalam Input */
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-error-icon {
+    position: absolute;
+    right: 14px;
+    font-size: 20px;
+    color: #D92D20;
+    pointer-events: none;
+    display: none;
+}
+
+/* Geser ikon error ke kiri ikon mata khusus pada kolom password */
+.password-wrapper .input-error-icon {
+    right: 42px;
+}
+
+/* Pesan Error di Bawah Input */
+.field-error-msg {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #D92D20;
+}
+
+.field-error-msg .material-symbols-outlined {
+    font-size: 18px;
+    color: #D92D20;
+    flex-shrink: 0;
+}
+
+/* Kondisi Aktif Saat Form Group Error */
+.form-group.has-error .form-input {
+    border-color: #D92D20;
+    padding-right: 44px;
+}
+
+.form-group.has-error .password-wrapper .form-input {
+    padding-right: 72px;
+}
+
+.form-group.has-error .form-input:focus {
+    border-color: #D92D20;
+    box-shadow: 0 0 0 3px rgba(217, 45, 32, 0.14);
+}
+
+.form-group.has-error .input-error-icon {
+    display: block;
+}
+
+.form-group.has-error .field-error-msg {
+    display: flex;
+}
+
+.error-login-link {
+    color: #D92D20;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.error-login-link:hover {
+    color: #B42318;
+}
+
+.auth-visual {
+    pointer-events: none;
+}
+
+.auth-card {
+    position: relative;
+    z-index: 2;
+}
+
+.checkbox-group input[type="checkbox"] {
+    appearance: auto;
+    -webkit-appearance: checkbox;
+}
+
+/* ================= RESPONSIVE AUTH (MASUK & DAFTAR) ================= */
+
+/* Laptop Kecil (<= 1150px) */
+@media (max-width: 1150px) {
+    main {
+        padding: 20px 48px;
+    }
+
+    .auth-card {
+        width: 45%;
+        padding: 36px;
+    }
+}
+
+/* Tablet & Mobile (<= 960px): Sembunyikan bunga, tampilkan form di tengah */
+@media (max-width: 960px) {
+    .auth-header {
+        padding: 12px 28px;
+    }
+
+    main {
+        padding: 32px 24px 48px;
+    }
+
+    .auth-container {
+        justify-content: center;
+    }
+
+    .auth-visual {
+        display: none;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 36px 32px;
+    }
+}
+
+/* Mobile (<= 540px) */
+@media (max-width: 540px) {
+    .auth-header {
+        padding: 10px 16px;
+    }
+
+    .back-link {
+        font-size: 13.5px;
+    }
+
+    main {
+        padding: 24px 16px 40px;
+    }
+
+    .auth-card {
+        padding: 28px 20px;
+    }
+
+    .auth-card-header {
+        padding-bottom: 18px;
+    }
+
+    .auth-heading {
+        font-size: 26px;
+    }
+
+    .auth-deskripsi {
+        font-size: 14px;
+    }
+
+    hr {
+        margin-bottom: 20px;
+    }
+
+    .auth-form {
+        gap: 18px;
+    }
+
+    .checkbox-group {
+        gap: 12px;
+        font-size: 14px;
+    }
+}

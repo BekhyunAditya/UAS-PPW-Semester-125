@@ -1,0 +1,440 @@
+
+.card-page {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 80px 100px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+}
+
+.page-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.page-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 44px;
+    font-weight: 800;
+    color: #D91B5B;
+}
+
+.card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 695px) minmax(0, 492px);
+    justify-content: space-between;
+    align-items: start;
+    gap: 40px;
+}
+
+.card-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* ---------- Kartu langkah (1, 2) ---------- */
+.step-card {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 25px;
+    background-color: #FFFFFF;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+}
+
+.step-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #E4D9F7;
+}
+
+.step-number {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 100px;
+    background-color: #D91B5B;
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+.step-title {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+}
+
+/* ---------- Pilihan template ---------- */
+.template-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.template-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    text-align: left;
+    color: #1E1436;
+    cursor: pointer;
+}
+
+.template-option:hover {
+    background-color: #F8F5FE;
+}
+
+.template-option.selected {
+    border-color: #D91B5B;
+    background-color: #FBD9E7;
+}
+
+.template-option:focus-visible {
+    outline: 2px solid #3C5BDA;
+    outline-offset: 2px;
+}
+
+.template-swatch {
+    display: block;
+    width: 100%;
+    aspect-ratio: 150 / 86;
+    border: 1px solid #FBD9E7;
+    border-radius: 8px;
+}
+
+/* ---------- Formulir ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.text-input {
+    width: 100%;
+    padding: 15px 20px;
+    border: 1px solid #5F5780;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    color: #1E1436;
+}
+
+.text-input::placeholder {
+    color: #5F5780;
+    opacity: 1;
+}
+
+.text-input:focus-visible {
+    outline: 2px solid #3C5BDA;
+    outline-offset: 2px;
+}
+
+.message-input {
+    height: 129px;
+    resize: none;
+}
+
+.message-block {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.message-meta {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #5F5780;
+}
+
+.field-error {
+    font-size: 14px;
+    font-weight: 500;
+    color: #D92D1F;
+}
+
+/* ---------- Pratinjau ---------- */
+.preview-card {
+    position: sticky;
+    top: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 25px;
+    border: 1px solid #FBD9E7;
+    border-radius: 16px;
+    background-color: #FFFFFF;
+}
+
+.preview-title {
+    align-self: stretch;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #D91B5B;
+}
+
+.preview-divider {
+    width: 100%;
+    border: none;
+    border-top: 1px solid #E4D9F7;
+}
+
+/* Warna latar dan teks kartu diubah oleh kartu.js sesuai template yang dipilih */
+.card-preview {
+    width: 100%;
+    height: 244px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    overflow: hidden;
+    border: 1px solid #FBD9E7;
+    border-radius: 8px;
+    background-color: #EFE7FC;
+    color: #000000;
+    font-weight: 500;
+}
+
+.card-preview-to,
+.card-preview-message,
+.card-preview-from {
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.card-preview-message {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.card-preview-from {
+    margin-top: auto;
+    text-align: right;
+}
+
+/* Teks contoh (belum diketik) tampil lebih pudar */
+.card-preview .is-placeholder {
+    opacity: 0.55;
+}
+
+.preview-fee {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.preview-fee-label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #5F5780;
+}
+
+.preview-fee-value {
+    font-weight: 500;
+    color: #1E1436;
+}
+
+/* ---------- Tombol ---------- */
+.primary-button {
+    width: 100%;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 2000px;
+    background-color: #D91B5B;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    cursor: pointer;
+}
+
+.primary-button:hover {
+    background-color: #B8134C;
+}
+
+.primary-button:active {
+    background-color: #9A0F40;
+}
+
+.ghost-button {
+    width: 100%;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px;
+    border-radius: 2000px;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #D91B5B;
+}
+
+.ghost-button:hover {
+    background-color: #FBD9E780;
+}
+
+.ghost-button:active {
+    background-color: #EFBED3;
+}
+
+.primary-button:focus-visible,
+.ghost-button:focus-visible {
+    outline: 2px solid #3C5BDA;
+    outline-offset: 2px;
+}
+
+.caption{
+    font-size: 12px;
+    color: #5F5780;
+    margin-top: 20px;
+    margin-bottom: -10px;
+}
+
+
+.is-hidden {
+    display: none;
+}
+
+.mobile-card-bar {
+    display: none;
+}
+
+/* ================= RESPONSIVE KARTU UCAPAN ================= */
+
+/* Laptop Kecil & Tablet (<= 1024px): Kotak Pratinjau pindah ke atas form */
+@media (max-width: 1024px) {
+    .card-page {
+        padding: 48px 40px 64px;
+        gap: 40px;
+    }
+
+    .card-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+    }
+
+    .preview-card {
+        position: static;
+        order: -1;
+    }
+}
+
+/* Tablet Kecil (<= 700px): Template 2x2 */
+@media (max-width: 700px) {
+    .card-page {
+        padding: 36px 24px 56px;
+        gap: 32px;
+    }
+
+    .card-layout {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 32px;
+    }
+    
+    .card-steps,
+    .step-card,
+    .preview-card {
+        width: 100%;
+    }
+    
+    .page-title {
+        font-size: 34px;
+    }
+
+    .card-steps {
+        gap: 28px;
+    }
+
+    .template-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+
+/* Mobile (<= 540px) */
+@media (max-width: 540px) {
+    .card-page {
+        padding: 24px 16px 48px;
+        gap: 24px;
+    }
+
+    .page-title {
+        font-size: 26px;
+        line-height: 1.25;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+    }
+
+    .step-card {
+        padding: 16px;
+        gap: 20px;
+    }
+
+    .step-number {
+        width: 36px;
+        height: 36px;
+        font-size: 14px;
+    }
+
+    .step-title {
+        font-size: 16px;
+    }
+
+    .template-option {
+        font-size: 14px;
+    }
+
+    .message-meta {
+        font-size: 12.5px;
+        gap: 8px;
+    }
+
+    .preview-card {
+        padding: 20px 16px;
+        gap: 18px;
+    }
+
+    .card-preview {
+        height: 210px;
+        padding: 18px;
+        font-size: 14px;
+    }
+}
