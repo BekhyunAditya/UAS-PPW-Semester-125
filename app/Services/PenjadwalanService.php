@@ -349,9 +349,9 @@ class PenjadwalanService
         [
             'id' => $blok->id,
             'task_id' => $blok->task_id,
-            'task_title' => $blok->task->title,
+            'task_title' => $blok->task?->title,
             'start_time' => $blok->start_time?->toDateTimeString(),
-            'end_time' => $blok->end_time->toDateTimeString(),
+            'end_time' => $blok->end_time?->toDateTimeString(),
             'block_status' => $blok->block_status,
         ];
     }
