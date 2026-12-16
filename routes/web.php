@@ -81,6 +81,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/schedule/rebuild', [JadwalController::class, 'rekomendasi'])->name('schedule.rebuild');
 
+    Route::delete('/schedule/{id}', [JadwalController::class, 'destroy'])->whereNumber('id')->name('schedule.destroy');
+
 
     // FOCUS / POMODORO
 

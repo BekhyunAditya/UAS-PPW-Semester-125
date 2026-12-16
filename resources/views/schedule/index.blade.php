@@ -112,6 +112,7 @@
         wadah.innerHTML = daftar.map(function (blok) {
             const badge = warnaStatusBlok(blok.block_status);
             const bisaFokus = blok.block_status === 'Terjadwal' || blok.block_status === 'Berjalan';
+            const bisaHapus = blok.block_status === 'Terlewat';
 
             return `
                 <div class="schedule-item">
@@ -125,6 +126,9 @@
                         <span class="badge ${badge}">${amanHtml(blok.block_status)}</span>
                         ${bisaFokus
                             ? `<a href="${urlPomodoro}?block_id=${blok.id}" class="btn btn-primary btn-sm">Mulai Fokus &rarr;</a>`
+                            : ''}
+                        ${bisaHapus
+                            ? `<button type="button" class="btn btn-danger btn-sm" onclick="hapusBlokTerlewat(${blok.id})">Hapus</button>`
                             : ''}
                     </div>
                 </div>
@@ -152,6 +156,31 @@
             tampilkanJadwal(hasil.data || []);
         } catch (err) {
             tampilkanNotifikasi('Terjadi kesalahan saat menyusun ulang jadwal.', 'error');
+        }
+    }
+
+    async function hapusBlokTerlewat(id) {
+        if (!confirm('Hapus blok jadwal yang terlewat ini?')) return;
+
+        try {
+            const res = await fetch(`/schedule/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+            });
+            const hasil = await res.json();
+
+            if (!res.ok) {
+                tampilkanNotifikasi(hasil.message || 'Gagal menghapus blok jadwal.', 'error');
+                return;
+            }
+
+            tampilkanNotifikasi(hasil.message || 'Blok jadwal terlewat berhasil dihapus.', 'success');
+            muatJadwal();
+        } catch (err) {
+            tampilkanNotifikasi('Terjadi kesalahan saat menghapus blok jadwal.', 'error');
         }
     }
 

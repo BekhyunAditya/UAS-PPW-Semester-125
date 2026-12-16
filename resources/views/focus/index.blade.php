@@ -129,7 +129,8 @@
 
             select.innerHTML = '<option value="">-- Mode Timer Bebas (Tanpa blok jadwal) --</option>' +
                 daftarBlok.map(function (b) {
-                    return `<option value="${b.id}">${amanHtml(b.task_title || 'Tugas')} (${formatRentangWaktu(b.start_time, b.end_time)})</option>`;
+                    const statusLabel = b.block_status === 'Berjalan' ? 'Sedang Berjalan · ' : '';
+                    return `<option value="${b.id}">${statusLabel}${amanHtml(b.task_title || 'Tugas')} (${formatRentangWaktu(b.start_time, b.end_time)})</option>`;
                 }).join('');
 
             const blockIdDariUrl = new URLSearchParams(window.location.search).get('block_id');
@@ -492,6 +493,7 @@
             hapusSesiAktifUI();
             resetTimer();
             muatRiwayatSesi();
+            muatBlokJadwal();
         }
     }
 

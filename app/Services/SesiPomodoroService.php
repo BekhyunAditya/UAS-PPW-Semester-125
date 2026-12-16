@@ -312,10 +312,10 @@ class SesiPomodoroService
                 throw ValidationException::withMessages([ 'method' => 'Pilih salah satu metode yang direkomendasikan untuk tugas ini.', ]);
             }
 
-            $blok = $this->penjadwalanService->ambilBlokUntukTugas( $userId, $taskId, $blockId, true );
+            $blok = $this->penjadwalanService->ambilBlokUntukTugas( $userId, $taskId, $blockId, false );
 
             if ($blok === null || $blok->start_time === null || $blok->end_time === null) {
-                throw ValidationException::withMessages([ 'schedule_block_id' => 'Sesi fokus hanya dapat dimulai pada blok jadwal yang sedang berlangsung.', ]);
+                throw ValidationException::withMessages([ 'schedule_block_id' => 'Blok jadwal tidak ditemukan atau sudah selesai/terlewat. Silakan susun ulang jadwal terlebih dahulu.', ]);
             }
 
             $sekarang = new DateTimeImmutable();
@@ -323,18 +323,13 @@ class SesiPomodoroService
             $waktuSelesaiBlok = DateTimeImmutable::createFromInterface($blok->end_time);
             $durasiFokus = self::METODE_POMODORO[$method]['focus_minutes'];
 
-            if ($sekarang < $waktuMulaiBlok || $sekarang >= $waktuSelesaiBlok) {
-                throw ValidationException::withMessages([ 'schedule_block_id' => 'Waktu saat ini berada di luar waktu blok jadwal.', ]);
-            }
-
             if (strtolower((string) $tugas->work_type) === 'flexible' && $durasiFokus > 25) {
                 throw ValidationException::withMessages([ 'method' => 'Tugas Flexible menggunakan blok fokus maksimal 25 menit. Pilih Micro atau Klasik.', ]);
             }
 
-            $menitTersedia = (int) floor( ($waktuSelesaiBlok->getTimestamp() - $sekarang->getTimestamp()) / 60 );
-
-            if ($menitTersedia < $durasiFokus) {
-                throw ValidationException::withMessages([ 'method' => 'Sisa waktu pada blok jadwal tidak cukup untuk metode Pomodoro yang dipilih.', ]);
+            if ($blok->block_status !== 'Berjalan') {
+                $blok->block_status = 'Berjalan';
+                $blok->save();
             }
 
             if (strtolower((string) $tugas->work_type) === 'sprint') {
@@ -385,14 +380,6 @@ class SesiPomodoroService
             $batasAkhirSesi = $waktuMulai->modify('+' . $metode['focus_minutes'] . ' minutes');
             $blok = $sesi->scheduleBlock;
 
-            if ($blok !== null && $blok->end_time !== null) {
-                $akhirBlok = DateTimeImmutable::createFromInterface($blok->end_time);
-
-                if ($akhirBlok < $batasAkhirSesi) {
-                    $batasAkhirSesi = $akhirBlok;
-                }
-            }
-
             if ($waktuSelesai > $batasAkhirSesi) {
                 $waktuSelesai = $batasAkhirSesi;
             }
@@ -416,17 +403,21 @@ class SesiPomodoroService
                 $sisaEstimasi = (int) $tugasSetelahFokus?->remaining_minutes;
 
                 if ($sisaEstimasi <= 0) {
-                    $blok->end_time = $waktuSelesai;
+                    if ($blok->start_time !== null && $waktuSelesai >= DateTimeImmutable::createFromInterface($blok->start_time)) {
+                        $blok->end_time = $waktuSelesai;
+                    }
                     $blok->block_status = 'Selesai';
                     $blok->save();
                 } elseif ($jenisPekerjaan === 'flexible') {
-                    $akhirIstirahat = $waktuSelesai->modify( '+' . $metode['short_break_minutes'] . ' minutes' );
+                    if ($blok->start_time !== null && $waktuSelesai >= DateTimeImmutable::createFromInterface($blok->start_time)) {
+                        $akhirIstirahat = $waktuSelesai->modify( '+' . $metode['short_break_minutes'] . ' minutes' );
 
-                    if ($akhirIstirahat > DateTimeImmutable::createFromInterface($blok->end_time)) {
-                        $akhirIstirahat = DateTimeImmutable::createFromInterface($blok->end_time);
+                        if ($akhirIstirahat > DateTimeImmutable::createFromInterface($blok->end_time)) {
+                            $akhirIstirahat = DateTimeImmutable::createFromInterface($blok->end_time);
+                        }
+
+                        $blok->end_time = $akhirIstirahat;
                     }
-
-                    $blok->end_time = $akhirIstirahat;
                     $blok->block_status = 'Selesai';
                     $blok->save();
                 } elseif ($blok->end_time <= now()) {
@@ -455,12 +446,27 @@ class SesiPomodoroService
             $sesi->session_status = self::STATUS_BATAL;
             $sesi->save();
 
+            $perluSusunUlang = false;
+
             if ($sesi->scheduleBlock !== null) {
-                $sesi->scheduleBlock->block_status = 'Terlewat';
-                $sesi->scheduleBlock->save();
+                $sekarang = now();
+                $blok = $sesi->scheduleBlock;
+
+                if ($blok->end_time !== null && $blok->end_time <= $sekarang) {
+                    $blok->block_status = 'Terlewat';
+                    $perluSusunUlang = true;
+                } else {
+                    $blok->block_status = ($blok->start_time !== null && $blok->start_time <= $sekarang)
+                        ? 'Berjalan'
+                        : 'Terjadwal';
+                }
+
+                $blok->save();
             }
 
-            $this->penjadwalanService->susunUlang($userId);
+            if ($perluSusunUlang) {
+                $this->penjadwalanService->susunUlang($userId);
+            }
 
             return $sesi->refresh();
         });

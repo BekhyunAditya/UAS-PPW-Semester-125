@@ -128,7 +128,7 @@ class KetersediaanService
         return $pengecualian ? (bool) $pengecualian->delete() : false;
     }
 
-    public function ambilSlotHarian( int $userId, string $tanggal, ?array $blokTerpakai = null ): array {
+    public function ambilSlotHarian( int $userId, string $tanggal, ?array $blokTerpakai = null, bool $abaikanPengecualian = false ): array {
         try {
             $tanggalObjek = new DateTimeImmutable($tanggal);
         } catch (\Throwable) {
@@ -153,13 +153,30 @@ class KetersediaanService
 
         if ($pengecualian !== null) {
             if (!$pengecualian->is_available) {
-                return [];
-            }
+                if (!$abaikanPengecualian) {
+                    return [];
+                }
 
-            $sumberSlot[] = [
-                'start_time' => $pengecualian->start_time,
-                'end_time' => $pengecualian->end_time,
-            ];
+                $hari = (int) $tanggalObjek->format('N');
+                $sumberSlot = AvailabilityWeekly::query()->where('user_id', $userId)->where('day_of_week', $hari)->orderBy('start_time')->get()->map(fn (AvailabilityWeekly $pola)
+                                : array => 
+                            [
+                                'start_time' => $pola->start_time,
+                                'end_time' => $pola->end_time,
+                            ])->all();
+
+                if ($sumberSlot === []) {
+                    $sumberSlot[] = [
+                        'start_time' => '19:00:00',
+                        'end_time' => '22:00:00',
+                    ];
+                }
+            } else {
+                $sumberSlot[] = [
+                    'start_time' => $pengecualian->start_time,
+                    'end_time' => $pengecualian->end_time,
+                ];
+            }
         } else {
             $hari = (int) $tanggalObjek->format('N');
 

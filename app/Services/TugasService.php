@@ -153,6 +153,13 @@ class TugasService
         $tugas->priority = $penilaian['priority'];
         $tugas->save();
 
+        ScheduleBlock::query()
+            ->where('user_id', $userId)
+            ->where('task_id', $tugas->id)
+            ->where('block_status', 'Berjalan')
+            ->whereDoesntHave('focusSessions', fn ($q) => $q->where('session_status', 'SedangBerlangsung'))
+            ->update(['block_status' => 'Terjadwal']);
+
         $this->penjadwalanService->susunUlang($userId);
 
         return $tugas->refresh();
@@ -172,6 +179,13 @@ class TugasService
             $tugas->status = self::STATUS_SELESAI;
             $tugas->remaining_minutes = 0;
             $tugas->save();
+
+            ScheduleBlock::query()
+                ->where('user_id', $userId)
+                ->where('task_id', $tugas->id)
+                ->whereIn('block_status', ['Terjadwal', 'Berjalan'])
+                ->whereDoesntHave('focusSessions', fn ($q) => $q->where('session_status', 'SedangBerlangsung'))
+                ->update(['block_status' => 'Selesai']);
 
             $this->penjadwalanService->susunUlang($userId);
 
@@ -293,12 +307,14 @@ class TugasService
     }
 
     private function pastikanTugasTidakSedangBerjalan( int $userId, int|string $taskId ): void {
-        $adaSesiBerjalan = FocusSession::query()->where('user_id', $userId)->where('task_id', $taskId)->where('session_status', 'SedangBerlangsung')->exists();
+        $adaSesiBerjalan = FocusSession::query()
+            ->where('user_id', $userId)
+            ->where('task_id', $taskId)
+            ->where('session_status', 'SedangBerlangsung')
+            ->exists();
 
-        $adaBlokBerjalan = ScheduleBlock::query()->where('user_id', $userId)->where('task_id', $taskId)->whereIn('block_status', ['Terjadwal', 'Berjalan'])->where('start_time', '<=', now())->where('end_time', '>', now())->exists();
-
-        if ($adaSesiBerjalan || $adaBlokBerjalan) {
-            throw ValidationException::withMessages([ 'task' => 'Tugas tidak dapat dihapus atau ditandai selesai ketika sesi fokus atau blok jadwalnya masih berjalan.', ]);
+        if ($adaSesiBerjalan) {
+            throw ValidationException::withMessages([ 'task' => 'Tugas tidak dapat diubah, dihapus, atau ditandai selesai saat sesi fokus Pomodoro sedang berlangsung. Selesaikan atau batalkan sesi terlebih dahulu.', ]);
         }
     }
 

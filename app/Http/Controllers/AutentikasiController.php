@@ -21,7 +21,24 @@ class AutentikasiController
         $loginBerhasil = $this->autentikasiService->login($request, $data);
 
         if (!$loginBerhasil) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email atau password tidak sesuai.',
+                ], 422);
+            }
+
             return back()->withInput($request->only('email', 'remember'))->with('error', 'Email atau password tidak sesuai.');
+        }
+
+        if ($request->expectsJson()) {
+            session()->flash('success', 'Login berhasil.');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Login berhasil.',
+                'redirect' => redirect()->intended(route('dashboard'))->getTargetUrl(),
+            ]);
         }
 
         return redirect()->intended(route('dashboard'))->with('success', 'Login berhasil.');

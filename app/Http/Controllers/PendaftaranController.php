@@ -26,7 +26,25 @@ class PendaftaranController
         $penggunaBaru = $this->pendaftaranService->daftar($data);
 
         if ($penggunaBaru === false) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email sudah terdaftar.',
+                    'errors' => ['email' => ['Email sudah terdaftar.']],
+                ], 422);
+            }
+
             return back()->withInput()->with('error', 'Email sudah terdaftar.');
+        }
+
+        if ($request->expectsJson()) {
+            session()->flash('success', 'Pendaftaran berhasil. Silakan login.');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pendaftaran berhasil. Silakan login.',
+                'redirect' => route('login'),
+            ]);
         }
 
         return redirect()->route('login')->with('success', 'Pendaftaran berhasil. Silakan login.');

@@ -48,11 +48,33 @@ class PenjadwalanService
                 }
             }
 
-            $statusTerkunci = [ self::STATUS_BERJALAN, self::STATUS_SELESAI, ];
+            $blokTerkunci = ScheduleBlock::query()
+                ->where('user_id', $userId)
+                ->where(function ($query): void {
+                    $query->where('block_status', self::STATUS_SELESAI)
+                        ->orWhere(function ($q): void {
+                            $q->where('block_status', self::STATUS_BERJALAN)
+                                ->whereHas('focusSessions', fn ($fs) => $fs->where('session_status', 'SedangBerlangsung'));
+                        });
+                })
+                ->get()
+                ->all();
 
-            $blokTerkunci = ScheduleBlock::query()->where('user_id', $userId)->whereIn('block_status', $statusTerkunci)->get()->all();
+            $idBlokTerkunci = array_map(fn (ScheduleBlock $blok) => $blok->id, $blokTerkunci);
 
-            ScheduleBlock::query()->where('user_id', $userId)->whereNotIn('block_status', $statusTerkunci)->delete();
+            ScheduleBlock::query()
+                ->where('user_id', $userId)
+                ->when($idBlokTerkunci !== [], fn ($q) => $q->whereNotIn('id', $idBlokTerkunci))
+                ->whereDoesntHave('focusSessions')
+                ->delete();
+
+            ScheduleBlock::query()
+                ->where('user_id', $userId)
+                ->when($idBlokTerkunci !== [], fn ($q) => $q->whereNotIn('id', $idBlokTerkunci))
+                ->whereIn('block_status', [self::STATUS_TERJADWAL, self::STATUS_BERJALAN])
+                ->where('end_time', '<=', now())
+                ->whereHas('focusSessions')
+                ->update(['block_status' => self::STATUS_TERLEWAT]);
 
             Task::query()->where('user_id', $userId)->whereNotIn('status', [self::STATUS_SELESAI,self::STATUS_TERLEWAT,])->where('remaining_minutes', '<=', 0)->update(['status' => 'Belum Terjadwal',]);
 
@@ -144,6 +166,29 @@ class PenjadwalanService
                     $alokasi = $this->jadwalkanSprint( $userId,$tugas,$slotTerpilih,$deadline,$sisaUntukDijadwalkan,$blokBaru);
                 } else {
                     $alokasi = $this->jadwalkanFlexible( $userId,$tugas,$slotTerpilih,$deadline,$sisaUntukDijadwalkan,$blokBaru );
+                }
+
+                if ($tugas->priority === 'Tinggi' && ($alokasi < $sisaUntukDijadwalkan)) {
+                    $sisaBelumTerjadwal = $sisaUntukDijadwalkan - $alokasi;
+                    $slotPrioritasTinggi = [];
+
+                    for ( $tanggal = $tanggalMulai; $tanggal <= $tanggalAkhir; $tanggal = $tanggal->modify('+1 day') ) {
+                        $slotPrioritasTinggi = array_merge(
+                            $slotPrioritasTinggi,
+                            $this->ketersediaanService->ambilSlotHarian(
+                                $userId,
+                                $tanggal->format('Y-m-d'),
+                                array_merge($blokTerkunci, $blokBaru),
+                                true
+                            )
+                        );
+                    }
+
+                    if (strtolower((string) $tugas->work_type) === 'sprint') {
+                        $alokasi += $this->jadwalkanSprint( $userId, $tugas, $slotPrioritasTinggi, $deadline, $sisaBelumTerjadwal, $blokBaru );
+                    } else {
+                        $alokasi += $this->jadwalkanFlexible( $userId, $tugas, $slotPrioritasTinggi, $deadline, $sisaBelumTerjadwal, $blokBaru );
+                    }
                 }
 
                 $totalAlokasi = $alokasiBerjalan + $alokasi;
@@ -258,6 +303,21 @@ class PenjadwalanService
         $blok->save();
 
         return $blok->refresh();
+    }
+
+    public function hapusBlokTerlewat(int $userId, int|string $blockId): bool
+    {
+        $blok = ScheduleBlock::query()
+            ->where('user_id', $userId)
+            ->whereKey($blockId)
+            ->where('block_status', self::STATUS_TERLEWAT)
+            ->first();
+
+        if ($blok === null) {
+            return false;
+        }
+
+        return (bool) $blok->delete();
     }
 
     private function jadwalkanSprint( int $userId, Task $tugas, array $slot, DateTimeImmutable $deadline, int $durasi, array &$blokBaru ): int {

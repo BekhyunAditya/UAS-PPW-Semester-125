@@ -32,7 +32,7 @@
                     Masuk ke akunmu untuk mengatur jadwal belajar dan sesi fokus.
                 </p>
 
-                <div class="notification-area">
+                <div class="notification-area" id="authNotification">
                     @if (session('success'))
                         <div class="alert alert-success" role="alert">
                             <span>{{ session('success') }}</span>
@@ -48,7 +48,7 @@
                     @endif
                 </div>
 
-                <form action="{{ route('login.store') }}" method="POST" novalidate>
+                <form id="loginForm" action="{{ route('login.store') }}" method="POST" novalidate>
                     @csrf
 
                     <div class="form-group anim-masuk delay-3">
@@ -134,6 +134,95 @@
                 alertBox.classList.add('fade-out');
                 setTimeout(function () { alertBox.remove(); }, 300);
             }, 5000);
+        });
+
+        function tampilkanAlertAuth(pesan, tipe = 'error') {
+            const area = document.getElementById('authNotification');
+            area.innerHTML = '';
+
+            const box = document.createElement('div');
+            box.className = 'alert ' + (tipe === 'success' ? 'alert-success' : 'alert-error');
+            box.setAttribute('role', 'alert');
+
+            const teks = document.createElement('span');
+            teks.textContent = pesan;
+
+            const tutup = document.createElement('button');
+            tutup.type = 'button';
+            tutup.className = 'alert-close';
+            tutup.innerHTML = '&times;';
+            tutup.onclick = function () { box.remove(); };
+
+            box.appendChild(teks);
+            box.appendChild(tutup);
+            area.appendChild(box);
+        }
+
+        function bersihkanErrorField(form) {
+            form.querySelectorAll('.glass-input.is-invalid').forEach(function (el) {
+                el.classList.remove('is-invalid');
+            });
+            form.querySelectorAll('.error-text').forEach(function (el) {
+                el.remove();
+            });
+        }
+
+        function tampilkanErrorField(form, errors) {
+            Object.keys(errors || {}).forEach(function (nama) {
+                const input = form.querySelector(`[name="${nama}"]`);
+                if (!input) return;
+                const wrap = input.closest('.glass-input');
+                if (wrap) wrap.classList.add('is-invalid');
+                const group = input.closest('.form-group');
+                if (group) {
+                    const span = document.createElement('span');
+                    span.className = 'error-text';
+                    span.textContent = errors[nama][0];
+                    group.appendChild(span);
+                }
+            });
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const form = this;
+            const tombol = form.querySelector('button[type="submit"]');
+            const teksAsli = tombol.textContent;
+
+            bersihkanErrorField(form);
+            document.getElementById('authNotification').innerHTML = '';
+            tombol.disabled = true;
+            tombol.textContent = 'Memproses...';
+
+            try {
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: new FormData(form),
+                });
+
+                const hasil = await res.json();
+
+                if (!res.ok) {
+                    if (hasil.errors) {
+                        tampilkanErrorField(form, hasil.errors);
+                    }
+                    if (!hasil.errors || Object.keys(hasil.errors).length === 0) {
+                        tampilkanAlertAuth(hasil.message || 'Email atau password tidak sesuai.', 'error');
+                    }
+                    return;
+                }
+
+                window.location.href = hasil.redirect || '{{ route("dashboard") }}';
+            } catch (err) {
+                tampilkanAlertAuth('Terjadi kesalahan koneksi. Silakan coba lagi.', 'error');
+            } finally {
+                tombol.disabled = false;
+                tombol.textContent = teksAsli;
+            }
         });
     </script>
 </body>

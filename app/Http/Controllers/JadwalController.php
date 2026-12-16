@@ -48,4 +48,23 @@ class JadwalController extends Controller
             'data' => $hasil['data'],
         ]);
     }
+
+    public function destroy(Request $request, int|string $id): JsonResponse
+    {
+        $userId = $this->idPenggunaSaatIni($request);
+
+        if ($userId === null) {
+            return $this->responsTidakTerautentikasi();
+        }
+
+        if (!$this->penjadwalanService->hapusBlokTerlewat($userId, $id)) {
+            return $this->responsTidakDitemukan('Blok jadwal terlewat tidak ditemukan.');
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Blok jadwal terlewat berhasil dihapus.',
+            'data' => null,
+        ]);
+    }
 }
