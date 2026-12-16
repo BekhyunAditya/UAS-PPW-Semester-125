@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Component: Navbar (Tactile Index-Tab Header + Mobile Drawer)
+   ========================================================================== */
+
+.ds .navbar {
+  position: relative;
+  z-index: var(--ds-z-sticky);
+  background-color: var(--ds-color-paper-surface);
+  border-bottom: var(--ds-border-thick) solid var(--ds-color-border-ink);
+  box-shadow:
+    inset 0 1px 0 var(--ds-color-highlight-specular),
+    0 3px 0 var(--ds-color-border-subtle);
+}
+
+.ds .navbar__inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  min-height: 60px;
+}
+
+.ds .navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  text-decoration: none;
+  font-weight: 800;
+  font-size: var(--ds-text-lg);
+  padding-block: var(--ds-space-2);
+}
+
+/* Lambang map Klass (SVG dari Figma). Rasio asli 849:663, jadi cukup atur
+   tinggi; lebar mengikuti. Jangan beri bingkai atau bayangan lagi karena
+   keduanya sudah tergambar di dalam aset. */
+.ds .navbar__logo {
+  display: block;
+  width: auto;
+  height: 34px;
+  flex: none;
+}
+
+.ds .navbar__nav {
+  display: none;
+  align-items: stretch;
+  gap: var(--ds-space-1);
+}
+
+@media (min-width: 768px) {
+  .ds .navbar__nav {
+    display: flex;
+  }
+}
+
+.ds .navbar__tab {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--ds-space-4);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ds-color-ink-secondary);
+  border-left: var(--ds-border-thin) solid transparent;
+  border-right: var(--ds-border-thin) solid transparent;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .navbar__tab:hover {
+  background-color: var(--ds-color-paper-well);
+  color: var(--ds-color-ink);
+}
+
+.ds .navbar__tab.is-active {
+  background-color: var(--ds-color-primary);
+  color: var(--ds-color-ink);
+  border-left-color: var(--ds-color-border-ink);
+  border-right-color: var(--ds-color-border-ink);
+  box-shadow: inset 0 2px 0 var(--ds-color-highlight-specular);
+}
+
+/* Cincin fokus keyboard dipasang ulang: bayangan inset di atas menimpa
+   `.ds :focus-visible`, jadi tab aktif harus mendapat cincinnya sendiri. */
+.ds .navbar__tab:focus-visible {
+  box-shadow: var(--ds-shadow-focus);
+}
+
+.ds .navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  padding-block: var(--ds-space-2);
+}
+
+/* Identitas pengguna: foto profil bulat, mengarah ke /profile. */
+.ds .navbar__profil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-pill);
+  box-shadow: 0 2px 0 var(--ds-color-border-ink);
+  text-decoration: none;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .navbar__profil:hover {
+  background-color: var(--ds-color-warning-soft);
+  transform: translateY(-2px);
+}
+
+.ds .navbar__profil.is-active {
+  background-color: var(--ds-color-primary);
+}
+
+.ds .navbar__profil--memuat {
+  pointer-events: none;
+  cursor: default;
+}
+
+.ds .navbar__profil-avatar-rangka {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--ds-radius-pill);
+  background-color: var(--ds-color-folder-bg);
+  border: var(--ds-border-thin) solid var(--ds-color-border-subtle);
+}
+
+/* Tombol aksi di navbar (Masuk, Meja, Beranda) memakai radius yang sama
+   dengan chip profil di sebelahnya, supaya keduanya terbaca satu kelompok. */
+.ds .navbar__aksi {
+  border-radius: var(--ds-radius-pill);
+}
+
+.ds .navbar__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--ds-color-folder-bg);
+  border: var(--ds-border-thick) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+  box-shadow: var(--ds-shadow-btn);
+}
+
+.ds .navbar__toggle:active {
+  transform: translateY(2px);
+  box-shadow: var(--ds-shadow-btn-active);
+}
+
+@media (min-width: 768px) {
+  .ds .navbar__toggle {
+    display: none;
+  }
+}
+
+/* Mobile Drawer */
+.ds .navbar__drawer {
+  border-top: var(--ds-border-base) solid var(--ds-color-border-ink);
+  background-color: var(--ds-color-paper-bg);
+  padding: var(--ds-space-4);
+  box-shadow: var(--ds-shadow-paper);
+}
+
+.ds .navbar__drawer-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+
+.ds .navbar__drawer-link {
+  display: block;
+  padding: var(--ds-space-3) var(--ds-space-4);
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+}
+
+.ds .navbar__drawer-link.is-active {
+  background-color: var(--ds-color-primary);
+}
+
+/* Menu cepat `+ Gabung` di sudut kanan navbar area aplikasi. */
+.ds .navbar__cepat {
+  position: relative;
+}
+
+.ds .navbar__cepat-pemicu {
+  border-radius: var(--ds-radius-pill);
+  white-space: nowrap;
+}
+
+@keyframes navbar-menu-muncul {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ds .navbar__cepat-menu {
+  position: absolute;
+  top: calc(100% + var(--ds-space-2));
+  right: 0;
+  z-index: var(--ds-z-dropdown);
+  width: min(300px, calc(100vw - var(--ds-space-8)));
+  padding: var(--ds-space-2);
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thick) solid var(--ds-color-border-ink);
+  transform-origin: top right;
+  animation: navbar-menu-muncul 200ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-folder);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+}
+
+.ds .navbar__cepat-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-3);
+  width: 100%;
+  padding: var(--ds-space-2) var(--ds-space-3);
+  text-align: left;
+  text-decoration: none;
+  color: var(--ds-color-ink);
+  background-color: transparent;
+  border: var(--ds-border-thin) solid transparent;
+  border-radius: var(--ds-radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    border-color var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .navbar__cepat-item:hover,
+.ds .navbar__cepat-item:focus-visible {
+  background-color: var(--ds-color-warning-soft);
+  border-color: var(--ds-color-border-ink);
+}
+
+.ds .navbar__cepat-ikon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  margin-top: 1px;
+  background-color: var(--ds-color-folder-bg);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-color-ink);
+}
+
+.ds .navbar__cepat-teks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ds .navbar__cepat-judul {
+  font-size: var(--ds-text-sm);
+  font-weight: 700;
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-color-ink);
+}
+
+.ds .navbar__cepat-ket {
+  font-size: var(--ds-text-xs);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .navbar__cepat-garis {
+  height: 0;
+  margin: var(--ds-space-1) var(--ds-space-2);
+  border: 0;
+  border-top: var(--ds-border-thin) dashed var(--ds-color-rule-dashed);
+}

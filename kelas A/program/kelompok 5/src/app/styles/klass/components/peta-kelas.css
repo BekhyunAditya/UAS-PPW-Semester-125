@@ -1,0 +1,514 @@
+/* ==========================================================================
+   Component: Peta Kelas ("Jelajahi semua kelas")
+   Bidang meja kerja selebar layar dengan tab map di tepi atas. Tiga map kelas
+   berbeda warna duduk sebaris dalam keadaan terbuka sehingga tiga berkas di
+   dalamnya (Materi, Tugas, Jadwal) langsung terlihat dan dapat diklik.
+   ========================================================================== */
+
+.ds .peta-kelas {
+  position: relative;
+  margin-top: var(--ds-peta-tab-height);
+  padding-block: clamp(var(--ds-space-12), 6vw, var(--ds-space-20));
+  background-color: var(--ds-color-desk);
+  background-image:
+    var(--ds-paper-grain),
+    linear-gradient(to right, var(--ds-color-desk-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ds-color-desk-line) 1px, transparent 1px);
+  background-size:
+    180px 180px,
+    32px 32px,
+    32px 32px;
+  border-block: var(--ds-border-base) solid var(--ds-color-border-ink);
+  scroll-margin-top: var(--ds-space-6);
+}
+
+/* Tab map yang menempel di tepi atas bidang. */
+.ds .peta-kelas__tab {
+  position: absolute;
+  top: 0;
+  left: var(--ds-space-4);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: var(--ds-peta-tab-height);
+  padding-inline: var(--ds-space-5);
+  transform: translateY(-100%);
+  background-color: var(--ds-color-desk);
+  border: var(--ds-border-base) solid var(--ds-color-border-ink);
+  border-bottom: 0;
+  border-radius: var(--ds-radius-md) var(--ds-radius-md) 0 0;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-text-xs);
+  font-weight: 700;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .ds .peta-kelas__tab {
+    left: var(--ds-peta-gutter);
+  }
+}
+
+.ds .peta-kelas .bab {
+  margin-bottom: var(--ds-space-6);
+}
+
+.ds .peta-kelas .bab__penanda {
+  border-bottom-color: color-mix(in srgb, var(--ds-color-ink) 42%, transparent);
+}
+
+.ds .peta-kelas .bab__nomor {
+  background-color: var(--ds-color-paper-surface);
+}
+
+.ds .peta-kelas__baris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-3) var(--ds-space-6);
+  margin-bottom: var(--ds-space-5);
+}
+
+.ds .peta-kelas__petunjuk {
+  margin: 0;
+  font-family: var(--ds-font-hand);
+  font-size: var(--ds-text-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ds-color-ink);
+  transform: rotate(-1.5deg);
+}
+
+.ds .peta-kelas__petunjuk span {
+  display: inline-block;
+  margin-right: var(--ds-space-1);
+  color: var(--ds-color-ink-muted);
+}
+
+.ds .peta-kelas__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--ds-space-8);
+  margin-top: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .ds .peta-kelas__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ds-space-6);
+  }
+}
+
+@media (min-width: 960px) {
+  .ds .peta-kelas__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--ds-space-6);
+  }
+}
+
+/* ==========================================================================
+   Satu map kelas (selalu terbuka)
+   Struktur tiga lapis mengikuti folder fisik:
+     1. punggung bertab (belakang)
+     2. tiga lembar berkas yang mengipas rapi (tengah)
+     3. tutup depan berlabel + tombol buka kelas (depan)
+   ========================================================================== */
+
+.ds .folder-kelas {
+  --folder-tab-lebar: 46%;
+  --folder-tab-tinggi: 13%;
+  --folder-rim: 8%;
+
+  position: relative;
+  min-width: 0;
+}
+
+.ds .folder-kelas__map {
+  /* Skala teks & jarak kertas mengikuti lebar masing-masing kartu. */
+  container-type: inline-size;
+
+  position: relative;
+  aspect-ratio: 1 / 0.8;
+  isolation: isolate;
+  perspective: 900px;
+  --folder-depan: var(--ds-color-folder-plain);
+  --folder-punggung: var(--ds-color-folder-bg);
+  --folder-garis: var(--ds-color-folder-plain-edge);
+  --folder-radius: 14px;
+  --folder-radius-lg: 18px;
+  transition: transform var(--ds-duration-slow) var(--ds-ease-standard);
+}
+
+/* --- Varian warna map --- */
+.ds .folder-kelas__map--lilac {
+  --folder-depan: var(--ds-color-folder-lilac);
+  --folder-punggung: color-mix(
+    in srgb,
+    var(--ds-color-folder-lilac) 88%,
+    var(--ds-color-folder-lilac-edge)
+  );
+  --folder-garis: var(--ds-color-folder-lilac-edge);
+}
+
+.ds .folder-kelas__map--green {
+  /* Hijau Klass dicampur kertas agar tepi kertas dan label tetap kontras. */
+  --folder-depan: color-mix(
+    in srgb,
+    var(--ds-color-folder-green) 46%,
+    var(--ds-color-paper-surface)
+  );
+  --folder-punggung: color-mix(
+    in srgb,
+    var(--ds-color-folder-green) 58%,
+    var(--ds-color-paper-surface)
+  );
+  --folder-garis: color-mix(in srgb, var(--ds-color-folder-green) 42%, var(--ds-color-border-ink));
+}
+
+/* --- 1. Punggung map --- */
+.ds .folder-kelas__punggung {
+  position: absolute;
+  inset: var(--folder-tab-tinggi) 0 0;
+  z-index: 1;
+  background-color: var(--folder-punggung);
+  border: var(--ds-border-thin) solid var(--folder-garis);
+  border-radius: 0 var(--folder-radius) var(--folder-radius-lg) var(--folder-radius-lg);
+  box-shadow:
+    inset 0 1px 0 var(--ds-color-highlight-specular),
+    var(--ds-shadow-folder-card);
+  transition: transform var(--ds-duration-slow) var(--ds-ease-standard);
+}
+
+/* Tab punggung: tonjolan di tepi atas kiri, menyatu lurus dengan badan. */
+.ds .folder-kelas__punggung::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - var(--ds-border-thin));
+  left: calc(-1 * var(--ds-border-thin));
+  width: var(--folder-tab-lebar);
+  height: calc(var(--folder-tab-tinggi) + 2px);
+  background-color: inherit;
+  border: var(--ds-border-thin) solid var(--folder-garis);
+  border-bottom: 0;
+  border-radius: var(--folder-radius-lg) var(--folder-radius-lg) 0 0;
+  box-shadow: inset 0 1px 0 var(--ds-color-highlight-specular);
+}
+
+/* --- 2. Berkas yang selalu mengipas keluar di balik tutup depan --- */
+.ds .folder-kelas__panel {
+  position: absolute;
+  top: calc(var(--folder-tab-tinggi) + 3.2cqw);
+  right: var(--folder-rim);
+  left: var(--folder-rim);
+  z-index: 5;
+  display: grid;
+  pointer-events: none;
+}
+
+.ds .berkas-kelas {
+  grid-area: 1 / 1;
+
+  display: grid;
+  align-content: start;
+  grid-auto-rows: min-content;
+  gap: 0;
+  min-height: 39cqw;
+  padding: 3.4cqw 4cqw 4.8cqw;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border-subtle);
+  border-radius: 9px;
+  box-shadow:
+    inset 0 1px 0 var(--ds-color-highlight-specular),
+    0 10px 22px -14px rgba(28, 25, 23, 0.5);
+  text-decoration: none;
+  color: var(--ds-color-ink);
+  pointer-events: auto;
+  transform: var(--berkas-buka);
+  transition:
+    transform var(--ds-duration-base) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-base) var(--ds-ease-standard);
+}
+
+/* Tumpukan tiga lembar kertas: depan (Materi), tengah (Tugas), belakang (Jadwal). */
+.ds .berkas-kelas:nth-child(1) {
+  --berkas-buka: translate(-0.6cqw, 10.6cqw) rotate(-2deg);
+
+  z-index: 3;
+}
+
+.ds .berkas-kelas:nth-child(2) {
+  --berkas-buka: translate(1.2cqw, 5.2cqw) rotate(1.6deg);
+
+  z-index: 2;
+}
+
+.ds .berkas-kelas:nth-child(3) {
+  --berkas-buka: translate(-1cqw, 0) rotate(-2.4deg);
+
+  z-index: 1;
+}
+
+.ds .berkas-kelas:hover,
+.ds .berkas-kelas:focus-visible {
+  z-index: 4;
+  transform: var(--berkas-buka) translateY(-6px) scale(1.015);
+  box-shadow:
+    inset 0 1px 0 var(--ds-color-highlight-specular),
+    0 16px 26px -14px rgba(28, 25, 23, 0.58);
+}
+
+.ds .berkas-kelas__kepala {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2cqw;
+  white-space: nowrap;
+}
+
+.ds .berkas-kelas__judul {
+  overflow: hidden;
+  font-size: clamp(10px, 3.2cqw, 13px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds .berkas-kelas__meta {
+  flex-shrink: 0;
+  font-family: var(--ds-font-mono);
+  font-size: clamp(7.5px, 2.2cqw, 9.5px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--ds-color-ink-muted);
+}
+
+@container (max-width: 250px) {
+  .ds .berkas-kelas__kepala {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25em;
+    white-space: normal;
+  }
+
+  .ds .berkas-kelas__judul {
+    white-space: normal;
+  }
+}
+
+.ds .berkas-kelas__badan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin-top: 2.2cqw;
+  padding-top: 1.8cqw;
+  border-top: var(--ds-border-thin) solid var(--ds-color-folder-edge);
+}
+
+.ds .berkas-kelas__jenis {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 6px;
+  flex-shrink: 0;
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: var(--ds-radius-xs);
+  background-color: var(--berkas-aksen, var(--ds-color-folder-bg));
+  font-family: var(--ds-font-mono);
+  font-size: clamp(7.5px, 2.1cqw, 9.5px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ds .berkas-kelas__garis {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  max-width: 44%;
+}
+
+.ds .berkas-kelas__garis span {
+  display: block;
+  height: 4px;
+  border-radius: var(--ds-radius-pill);
+  background-color: color-mix(in srgb, var(--ds-color-ink) 11%, transparent);
+}
+
+.ds .berkas-kelas__garis span:nth-child(1) {
+  width: 100%;
+}
+
+.ds .berkas-kelas__garis span:nth-child(2) {
+  width: 62%;
+}
+
+.ds .berkas-kelas__panah {
+  position: absolute;
+  right: 3cqw;
+  bottom: 3cqw;
+  color: var(--ds-color-ink-muted);
+  transition:
+    transform var(--ds-duration-base) var(--ds-ease-standard),
+    color var(--ds-duration-base) var(--ds-ease-standard);
+}
+
+.ds .berkas-kelas:hover .berkas-kelas__panah,
+.ds .berkas-kelas:focus-visible .berkas-kelas__panah {
+  transform: translate(2px, -2px);
+  color: var(--ds-color-ink);
+}
+
+.ds .berkas-kelas--materi {
+  --berkas-aksen: var(--ds-color-folder-lilac);
+}
+
+.ds .berkas-kelas--tugas {
+  --berkas-aksen: var(--ds-color-primary);
+}
+
+.ds .berkas-kelas--jadwal {
+  --berkas-aksen: var(--ds-color-secondary-soft);
+}
+
+/* --- 3. Tutup depan berlabel + tombol buka kelas --- */
+.ds .folder-kelas__depan {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--ds-space-3);
+  height: 42%;
+  padding: 4.8cqw 5.5cqw 4.4cqw;
+  background-color: var(--folder-depan);
+  background-image: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--ds-color-paper-surface) 42%, transparent) 0%,
+    transparent 46%
+  );
+  border: var(--ds-border-thin) solid var(--folder-garis);
+  border-radius: 0 var(--folder-radius-lg) var(--folder-radius-lg) var(--folder-radius-lg);
+  box-shadow:
+    inset 0 1px 0 var(--ds-color-highlight-specular),
+    0 -1px 0 var(--folder-garis),
+    0 16px 28px -16px rgba(28, 25, 23, 0.48);
+  pointer-events: none;
+  transition:
+    transform var(--ds-duration-slow) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-slow) var(--ds-ease-standard);
+}
+
+/* Bibir tutup depan di kiri atas. */
+.ds .folder-kelas__depan::before {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - var(--ds-border-thin));
+  left: calc(-1 * var(--ds-border-thin));
+  width: 26%;
+  height: 14px;
+  background-color: inherit;
+  border: var(--ds-border-thin) solid var(--folder-garis);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: inset 0 1px 0 var(--ds-color-highlight-specular);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ds .folder-kelas:hover .folder-kelas__map {
+    transform: translateY(-3px);
+  }
+}
+
+.ds .folder-kelas__label {
+  min-width: 0;
+}
+
+.ds .folder-kelas__judul {
+  margin: 0;
+  font-size: clamp(14px, 4.4cqw, 18px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--ds-color-ink);
+}
+
+.ds .folder-kelas__meta {
+  margin: 0.35em 0 0;
+  font-family: var(--ds-font-mono);
+  font-size: clamp(9px, 2.5cqw, 10.5px);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: var(--ds-tracking-wide);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ds-color-ink) 58%, transparent);
+}
+
+/* Tombol buka kelas di pojok kanan bawah. */
+.ds .folder-kelas__kendali {
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 9.5cqw, 42px);
+  height: clamp(32px, 9.5cqw, 42px);
+  flex-shrink: 0;
+  pointer-events: auto;
+  text-decoration: none;
+  background-color: var(--ds-color-paper-surface);
+  border: var(--ds-border-thin) solid var(--ds-color-border-ink);
+  border-radius: 10px;
+  box-shadow:
+    0 2px 0 var(--ds-color-border-ink),
+    0 4px 8px -3px rgba(28, 25, 23, 0.3);
+  color: var(--ds-color-ink);
+  transition:
+    background-color var(--ds-duration-fast) var(--ds-ease-standard),
+    transform var(--ds-duration-fast) var(--ds-ease-standard),
+    box-shadow var(--ds-duration-fast) var(--ds-ease-standard);
+}
+
+.ds .folder-kelas__kendali:hover,
+.ds .folder-kelas__kendali:focus-visible {
+  background-color: var(--ds-color-primary);
+  transform: translateY(-2px);
+  box-shadow:
+    0 4px 0 var(--ds-color-border-ink),
+    0 6px 12px -4px rgba(28, 25, 23, 0.35);
+}
+
+.ds .folder-kelas__kendali:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ds-color-border-ink);
+}
+
+/* --- Kaki pita --- */
+.ds .peta-kelas__kaki {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-space-4);
+  margin-top: var(--ds-space-12);
+  padding-top: var(--ds-space-6);
+  border-top: var(--ds-border-base) dashed color-mix(in srgb, var(--ds-color-ink) 38%, transparent);
+}
+
+.ds .peta-kelas__kaki p {
+  margin: 0;
+  font-family: var(--ds-font-hand);
+  font-size: clamp(var(--ds-text-2xl), 3vw, var(--ds-text-3xl));
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
