@@ -1,0 +1,17 @@
+PASS Migration test reads only the isolated upgrade schema
+PASS Upgrade has exactly three mapped role identities
+PASS Upgrade preserves all existing user IDs
+PASS Upgrade does not invent NIM for existing students
+PASS Both old admin accounts map without changing user identity
+PASS Upgrade retains all eleven submissions
+PASS Upgrade retains all nineteen historical events
+PASS Upgrade retains session IDs
+PASS Upgrade preserves active stock reservation
+PASS Upgrade preserves physical and reserved stock exactly
+PASS Upgrade retains every stock movement
+PASS Upgrade renames payment status and preserves historical amount
+PASS Upgrade preserves historical payment time and actor
+PASS Legacy modules map transparently to legacy category without invented owners
+PASS Upgrade installs all nineteen V2 tables
+PASS Every upgraded module has a valid normalized category
+Migration V2 preservation complete.

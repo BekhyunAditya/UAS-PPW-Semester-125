@@ -18,6 +18,40 @@
     --shadow: 0 18px 36px -25px #18352d66;
 }
 
+/* V2 extends the original emerald and cream identity. */
+.auth-help { margin-top: 1rem; font-size: .95rem; }
+.rail-menu { overflow-y: auto; max-height: calc(100svh - 6rem); scrollbar-width: thin; }
+.rail-caption { margin-top: .75rem; }
+.nav-actions { flex-wrap: nowrap; }
+.faq-list details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.faq-list summary { cursor: pointer; font-weight: 650; min-height: 44px; padding-block: .5rem; }
+.faq-list details p { padding-block: .75rem; max-width: 72ch; }
+.help-layout, .category-layout { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
+.ticket-message { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+.ticket-message p { margin-top: .5rem; white-space: pre-wrap; }
+[data-password-requirements] { padding-left: 1.25rem; margin: .5rem 0; font-size: .9rem; }
+[data-password-rule][data-valid='true'] { color: var(--teal-strong); font-weight: 650; }
+.content-measure { max-width: 75ch; }
+.data-table { min-width: 44rem; }
+section[aria-label='Mata kuliah'] { margin-top: 2rem; }
+.catalog-grid + .page-heading { margin-top: 2rem; }
+.breadcrumbs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; font-size: .9rem; }
+.filter-row { flex-wrap: wrap; }
+.field { min-width: 0; }
+input, select, textarea { max-width: 100%; }
+.field input[type='checkbox'] { width:1.1rem; min-height:1.1rem; height:1.1rem; vertical-align:middle; margin-right:.4rem; }
+.status { white-space: normal; }
+@media(max-width:1100px) {
+ .site-nav { grid-template-columns: 1fr auto; }
+ .site-nav nav { grid-row: 2; grid-column: 1/-1; justify-content: start; flex-wrap: wrap; padding-bottom: .75rem; }
+}
+@media(max-width:670px) {
+ .help-layout,.category-layout { grid-template-columns: 1fr; }
+ .rail-menu { max-height: none; }
+ .nav-actions { grid-column: 2; grid-row: 1; gap: .5rem; }
+ .nav-actions .button { padding: .5rem .65rem; }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; color: var(--ink); font: 16px/1.55 var(--body); }
@@ -62,7 +96,6 @@ p { overflow-wrap: anywhere; }
 .text-link:hover { text-decoration: underline; }
 .text-link .icon { transition: transform .18s; }
 .text-link:hover .icon { transform: translateX(2px); }
-.help-link { font-size: .88rem; margin-top: .6rem; }
 .back-link { min-height: 38px; font-size: .88rem; margin-bottom: .5rem; }
 .back-link:hover .icon { transform: translateX(-2px); }
 
@@ -143,7 +176,7 @@ p { overflow-wrap: anywhere; }
 .rail-menu { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .55rem; }
 .rail-caption { padding-left: .65rem; color: #bbd5ca; font-size: .78rem; font-weight: 650; }
 .rail-links { display: grid; gap: .26rem; }
-.rail-links a { min-height: 43px; display: flex; gap: .66rem; align-items: center; padding: .55rem .65rem; border-radius: 7px; color: #edf6ef; font-size: .88rem; font-weight: 640; line-height: 1.35; text-decoration: none; }
+.rail-links a { min-height: 43px; display: flex; gap: .66rem; align-items: center; padding: .55rem .65rem; border-radius: 7px; color: #edf6ef; font-size: .88rem; font-weight: 640; text-decoration: none; }
 .rail-links a:hover, .rail-links [aria-current='page'] { color: #fff; background: #28574b; }
 .rail-links [aria-current='page'] { box-shadow: inset 2px 0 0 #d4e79f; }
 .rail-links a .icon { color: #cae3d5; }
@@ -201,29 +234,7 @@ p { overflow-wrap: anywhere; }
 .catalog-text h2 { font-size: 1.075rem; }
 .catalog-text p, .catalog-text .text-link { font-size: .875rem; }
 .catalog-text p { color: var(--muted); margin-top: .3rem; }
-.catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; margin-top: auto; }
-
-.help-layout { display: grid; grid-template-columns: minmax(10rem, 15rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
-.help-index, .help-articles { padding: 1.25rem; }
-.help-index ul { margin: .7rem 0 0; padding: 0; list-style: none; }
-.help-index li + li { border-top: 1px solid var(--line); }
-.help-index a { display: flex; align-items: center; min-height: 42px; padding: .4rem 0; color: var(--teal); font-size: .88rem; text-decoration: none; }
-.help-index a:hover { text-decoration: underline; }
-.help-articles section { scroll-margin-top: 1rem; }
-.help-articles section + section { padding-top: 1.15rem; margin-top: 1.15rem; border-top: 1px solid var(--line); }
-.help-articles p, .help-articles ol { margin-top: .6rem; max-width: 70ch; color: var(--muted); }
-.help-articles ol { padding-left: 1.35rem; margin-bottom: 0; }
-.help-articles li + li { margin-top: .4rem; }
-.help-articles .text-link { margin-top: .65rem; font-size: .88rem; }
-
-.pdf-panel { max-width: 49rem; }
-.pdf-file { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; padding: .65rem; border: 1px solid var(--line); border-radius: 8px; }
-.pdf-file > div { flex: 1 1 12rem; min-width: 0; }
-.pdf-file > div strong { display: block; overflow-wrap: anywhere; }
-.pdf-file p { color: var(--muted); font-size: .83rem; }
-.pdf-file .text-link { font-size: .88rem; }
-.field input[type='file']::file-selector-button { margin-right: .7rem; padding: .3rem .55rem; color: var(--teal-strong); background: var(--mint); border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
-.field input[type='file']::file-selector-button:hover { background: #d5eadd; }
+.catalog-text > .text-link { align-self: start; margin-top: auto; }
 
 .status { display: inline-flex; align-items: center; gap: .37em; width: max-content; max-width: 100%; padding: .28em .62em; border: 1px solid transparent; border-radius: 99px; font-size: .76rem; font-weight: 700; line-height: 1.25; }
 .status::before { content: ''; width: .42em; height: .42em; background: currentColor; border-radius: 50%; flex: none; }
@@ -378,7 +389,6 @@ form.form-panel { padding: 1.3rem; }
     .metric-row { gap: .5rem; }
     .metric { padding: .65rem; }
     .hub-options { grid-template-columns: minmax(0, 1fr); }
-    .help-layout { grid-template-columns: minmax(0, 1fr); }
     th, td { padding-inline: .65rem; }
     th:first-child, td:first-child { padding-left: .75rem; }
     th:last-child, td:last-child { padding-right: .75rem; }

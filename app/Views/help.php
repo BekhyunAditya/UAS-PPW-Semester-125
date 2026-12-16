@@ -1,61 +1,25 @@
-<?php
-$role = $actor['peran'] ?? '';
-$topics = [
-    'masuk' => 'Masuk dan menu akun',
-    'pengajuan' => 'Pengajuan dan status layanan',
-    'penjadwalan' => 'Penjadwalan sesi',
-    'catat-sesi' => 'Pencatatan dan verifikasi sesi',
-    'modul' => 'Modul PDF dan stok cetak',
-    'honor' => 'Honor dan bukti bayar',
-];
-?>
-<section class="<?= $actor ? 'work-section' : 'public-section wrap' ?>" aria-labelledby="help-title">
-    <div class="page-heading"><div><h1 id="help-title">Bantuan Pengguna</h1><p>Temukan langkah penggunaan dan arti status di Academic Care.</p></div></div>
-    <div class="help-layout">
-        <nav class="panel help-index" aria-label="Topik bantuan">
-            <h2>Topik bantuan</h2>
-            <ul><?php foreach ($topics as $anchor => $topic): ?><li><a href="#<?= e($anchor) ?>"><?= e($topic) ?></a></li><?php endforeach; ?></ul>
-        </nav>
-        <div class="panel help-articles">
-            <section id="masuk" aria-labelledby="help-login-title">
-                <h2 id="help-login-title"><?= e($topics['masuk']) ?></h2>
-                <p>Masukkan email dan kata sandi akun yang diberikan pengelola. Setelah masuk, menu ruang kerja mengikuti peran akun. Pada ponsel, gunakan tombol <strong>Menu</strong> untuk membuka daftar halaman.</p>
-                <p>Jika gagal masuk, periksa email, huruf besar dan kecil pada kata sandi, lalu coba lagi. Jika akun belum tersedia atau masih tidak dapat digunakan, hubungi pengelola Academic Care.</p>
-                <?php if (!$actor): ?><a class="text-link" href="<?= e(url('/masuk')) ?>">Buka halaman masuk<?= ui_icon('arrow') ?></a><?php endif; ?>
+<section class="work-section<?= $actor ? '' : ' public-section wrap' ?>" aria-labelledby="help-title">
+    <div class="page-heading"><div><h1 id="help-title">Pusat bantuan</h1><p>Panduan menggunakan Academic Care dan tempat menyampaikan kendala Anda.</p></div><a class="button button--primary" href="<?= e(url($actor ? '/bantuan' : '/masuk')) ?>"><?= $actor ? 'Buka bantuan' : 'Masuk untuk mengirim tiket' ?></a></div>
+    <div class="detail-grid">
+        <div class="detail-main">
+            <section class="panel padded-panel" aria-labelledby="help-search-title"><h2 id="help-search-title">Temukan jawaban</h2>
+                <form class="filter-row" action="<?= e(url('/pusat-bantuan')) ?>" method="get" role="search" aria-label="Cari topik bantuan"><div class="field"><label for="help-search">Cari di FAQ</label><input type="search" name="q" id="help-search" maxlength="120" value="<?= e($search ?? '') ?>" placeholder="Mis. registrasi atau jadwal"></div><button class="button button--secondary" type="submit">Cari</button></form>
+                <?php if ($faqs === []): ?><p class="empty-state">Belum ada jawaban yang sesuai. Coba kata kunci lain atau baca panduan di bawah.</p><?php else: ?><div class="faq-list"><?php foreach ($faqs as $item): ?><details class="faq-item"><summary><?= e($item['pertanyaan']) ?></summary><div class="faq-answer"><p class="muted"><?= e($item['kategori_nama']) ?></p><p class="preserve-lines"><?= e($item['jawaban']) ?></p></div></details><?php endforeach; ?></div><?php endif; ?>
+                <a class="text-link" href="<?= e(url('/faq')) ?>">Lihat semua FAQ</a>
             </section>
-            <section id="pengajuan" aria-labelledby="help-application-title">
-                <h2 id="help-application-title"><?= e($topics['pengajuan']) ?></h2>
-                <ol>
-                    <li><strong>Ajukan layanan.</strong> Mahasiswa memilih konsultasi, tutoring, atau paket modul, lalu mengisi topik. Untuk paket, pilih juga judul dan jumlah modul cetak.</li>
-                    <li><strong>Pantau tindak lanjut.</strong> Pengajuan berstatus <em>Diajukan</em> menunggu tinjauan operasional. <em>Terjadwal</em> berarti jadwal dan mentor sudah ditetapkan. <em>Tereservasi</em> berarti modul cetak sudah dialokasikan.</li>
-                    <li><strong>Periksa detail dan riwayat.</strong> Buka pengajuan untuk melihat jadwal, penyerahan, atau alasan jika pengajuan ditolak atau dibatalkan. Gunakan <em>Batalkan pengajuan</em> jika tombol tersedia. Sesi yang sudah memasuki waktu mulai tidak bisa dibatalkan oleh mahasiswa.</li>
-                </ol>
-                <?php if (in_array($role, ['MAHASISWA', 'ADMIN_OPERASIONAL'], true)): ?><a class="text-link" href="<?= e(url('/pengajuan')) ?>">Lihat daftar pengajuan<?= ui_icon('arrow') ?></a><?php endif; ?>
-            </section>
-            <section id="penjadwalan" aria-labelledby="help-scheduling-title">
-                <h2 id="help-scheduling-title"><?= e($topics['penjadwalan']) ?></h2>
-                <p>Admin Operasional membuka pengajuan konsultasi atau tutoring berstatus <em>Diajukan</em>. Pilih mentor aktif, waktu mulai di masa depan dalam WIB, dan durasi rencana 1–240 menit. Jika jadwal bentrok, pilih waktu atau mentor lain.</p>
-                <p>Setelah disimpan, mahasiswa dan mentor dapat melihat jadwal di ruang kerja masing-masing.</p>
-            </section>
-            <section id="catat-sesi" aria-labelledby="help-record-title">
-                <h2 id="help-record-title"><?= e($topics['catat-sesi']) ?></h2>
-                <p>Mentor membuka sesi yang ditugaskan. Setelah waktu mulai, isi durasi aktual 1–240 menit dan tulis ringkasan hasil sesi. Sesi berstatus <em>Terlaksana</em> menunggu verifikasi Admin Operasional.</p>
-                <p>Admin Operasional memeriksa catatan dan durasi aktual, memilih faktor kesulitan, lalu menutup sesi. Penutupan membuat satu catatan honor dari durasi dan tarif yang berlaku.</p>
-                <?php if (in_array($role, ['MAHASISWA', 'MENTOR', 'ADMIN_OPERASIONAL'], true)): ?><a class="text-link" href="<?= e(url('/sesi')) ?>">Buka halaman sesi<?= ui_icon('arrow') ?></a><?php endif; ?>
-            </section>
-            <section id="modul" aria-labelledby="help-module-title">
-                <h2 id="help-module-title"><?= e($topics['modul']) ?></h2>
-                <p>Mahasiswa dan mentor yang sudah masuk dapat memilih <strong>Unduh PDF</strong> pada modul yang memiliki berkas di Katalog Modul. Jumlah tersedia di katalog menunjukkan stok cetak.</p>
-                <p>Admin Operasional membuka <strong>Kelola Modul dan Stok</strong>, memilih modul, lalu mengunggah satu PDF maksimal 5 MiB. Pemilihan berkas pengganti mengganti PDF yang disimpan setelah dikonfirmasi.</p>
-                <p>Catat penerimaan lewat <strong>Stok masuk</strong>. Saat mereservasi paket, cek jumlah tersedia. Konfirmasi penyerahan setelah semua unit diterima mahasiswa. Perubahan saldo tercatat pada riwayat mutasi.</p>
-                <?php if ($role === 'ADMIN_OPERASIONAL'): ?><a class="text-link" href="<?= e(url('/modul')) ?>">Buka pengelolaan modul<?= ui_icon('arrow') ?></a><?php elseif ($role !== 'ADMIN_KEUANGAN'): ?><a class="text-link" href="<?= e(url('/katalog-modul')) ?>">Buka katalog modul<?= ui_icon('arrow') ?></a><?php endif; ?>
-            </section>
-            <section id="honor" aria-labelledby="help-honor-title">
-                <h2 id="help-honor-title"><?= e($topics['honor']) ?></h2>
-                <p>Admin Keuangan membuka <strong>Honor dan Bukti Bayar</strong>, memilih catatan, lalu memeriksa mentor, nominal, dan statusnya. Pilih <strong>Tandai dicairkan</strong> untuk mencatat pencairan simulasi.</p>
-                <p>Di bagian <strong>Bukti bayar honor (PDF)</strong>, unggah satu PDF maksimal 5 MiB. Bukti dapat diunggah ketika honor masih menunggu pencairan atau sudah dicairkan. Status pencairan dicatat melalui tindakan <strong>Tandai dicairkan</strong>. Bukti tersedia untuk Admin Keuangan.</p>
-                <?php if ($role === 'ADMIN_KEUANGAN'): ?><a class="text-link" href="<?= e(url('/honor')) ?>">Buka daftar honor<?= ui_icon('arrow') ?></a><?php endif; ?>
+            <section class="panel padded-panel faq-list" aria-labelledby="help-guides-title"><h2 id="help-guides-title">Panduan singkat</h2>
+                <details id="guide-account"><summary>Registrasi dan masuk</summary><p>Buka halaman <a class="text-link" href="<?= e(url('/daftar')) ?>">Daftar</a>, isi nama lengkap, email, NIM, password, dan konfirmasi password. Setelah pendaftaran berhasil, masuk menggunakan email dan password Anda. Gunakan halaman Profil untuk memperbarui informasi yang diizinkan dan mengubah password.</p></details>
+                <details id="guide-request"><summary>Mengajukan konsultasi dan tutoring</summary><p>Setelah masuk sebagai mahasiswa, buka Mentoring Hub atau Pengajuan Saya, pilih jenis layanan, lalu tuliskan topik dan catatan. Admin Master meninjau pengajuan dan menentukan dosen/tutor serta jadwal pendampingan. Seluruh layanan mahasiswa gratis.</p><a class="text-link" href="<?= e(url('/mentoring-hub')) ?>">Buka Mentoring Hub</a></details>
+                <details id="guide-catalog"><summary>Menggunakan katalog dan modul cetak</summary><p>Buka Katalog Modul, pilih semester lalu mata kuliah, atau cari judul modul. Periksa detail dan ketersediaannya. Untuk meminta modul cetak, buat pengajuan paket modul dari akun mahasiswa. Stok diperiksa ketika admin melakukan reservasi; permintaan baru belum menjamin ketersediaan.</p><a class="text-link" href="<?= e(url('/katalog-modul')) ?>">Buka katalog modul</a></details>
+                <details id="guide-status"><summary>Memahami status pengajuan</summary><dl class="key-values"><div><dt>Diajukan</dt><dd>Menunggu peninjauan admin.</dd></div><div><dt>Terjadwal</dt><dd>Dosen/tutor dan jadwal telah ditetapkan.</dd></div><div><dt>Tereservasi</dt><dd>Modul cetak telah dialokasikan.</dd></div><div><dt>Selesai</dt><dd>Sesi telah diverifikasi atau modul telah diserahkan.</dd></div><div><dt>Ditolak / dibatalkan</dt><dd>Pengajuan tidak dilanjutkan. Lihat alasan pada riwayat pengajuan.</dd></div></dl></details>
+                <details id="guide-cancel"><summary>Membatalkan pengajuan atau sesi</summary><p>Buka detail Pengajuan Saya dan pilih Batalkan pengajuan jika tindakan masih tersedia. Isi alasannya. Mahasiswa dapat membatalkan sesi yang masih terjadwal sebelum waktu mulai; sesi yang sudah dicatat terlaksana tidak dapat dibatalkan. Untuk masalah jadwal lainnya, buat tiket kategori Jadwal pendampingan.</p></details>
+                <details id="guide-free"><summary>Biaya layanan mahasiswa</summary><p>Konsultasi, tutoring, dan pengajuan modul melalui Academic Care gratis untuk mahasiswa. Tidak ada checkout atau tagihan layanan mahasiswa.</p></details>
+                <details id="guide-ticket"><summary>Mengirim dan mengikuti tiket bantuan</summary><p>Masuk sebagai mahasiswa, buka Bantuan, lalu isi judul, kategori, dan deskripsi masalah. Tiket hanya dapat dibaca pemilik dan petugas yang berwenang. Tambahkan balasan selama status masih Terbuka, Diproses, atau Menunggu pengguna. Balasan baru tidak tersedia setelah Selesai atau Ditutup; Admin Master dapat membuka kembali tiket jika diperlukan.</p></details>
             </section>
         </div>
+        <aside class="detail-main">
+            <section class="panel padded-panel" aria-labelledby="login-help-title"><h2 id="login-help-title">Tidak bisa masuk?</h2><p>Untuk lupa password atau akun yang tidak dapat diakses, hubungi Admin Master pengelola Academic Care melalui kanal resmi institusi yang sudah Anda gunakan atau secara langsung.</p><p>Admin melakukan verifikasi identitas pemilik akun sebelum membuat tautan reset sekali pakai yang memiliki batas waktu. Tautan diserahkan langsung kepada pemilik yang telah diverifikasi.</p><p>Aplikasi ini belum mengirim email reset otomatis. Jangan menyampaikan password, kode keamanan, atau tautan reset melalui tiket. Informasi kontak resmi dapat diperoleh dari pengelola institusi.</p><a class="text-link" href="<?= e(url('/masuk')) ?>">Kembali ke halaman masuk</a></section>
+            <nav class="panel padded-panel" aria-labelledby="help-category-title"><h2 id="help-category-title">Topik FAQ</h2><ul class="help-topics"><?php foreach ($categories as $item): ?><li><a class="text-link" href="<?= e(url('/faq?kategori_id='.(int)$item['id'])) ?>"><?= e($item['nama']) ?></a></li><?php endforeach; ?></ul></nav>
+        </aside>
     </div>
 </section>

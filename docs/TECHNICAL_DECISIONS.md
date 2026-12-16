@@ -1,20 +1,19 @@
-# Keputusan teknis
+# Keputusan teknis V2
 
-| Aspek | Keputusan dan alasan |
-| --- | --- |
-| Bentuk paket | Academic Care berjalan sebagai satu monolit PHP native. ZIP komponen memakai path relatif yang sama agar kelompok dapat menggabungkan berkas dan mengujinya pada satu instalasi. |
-| Jumlah tabel | Satu kalimat dalam instruksi menyebut sembilan tabel. Daftar tabel dan ERD blueprint memuat sepuluh entitas, termasuk `riwayat_layanan`. Skema mengikuti kesepuluh entitas tersebut. |
-| Batas publik | Apache mengarah ke `public/`. Web dan API dirutekan oleh front controller yang sama dengan definisi terpisah. Konfigurasi contoh dapat ditimpa lewat environment atau konfigurasi lokal di luar folder publik. |
-| Autentikasi API | Integrasi Postman memakai formulir login dan cookie sesi yang sama dengan browser. Token diambil ulang setelah login karena PHP mengganti ID sesi dan CSRF. Endpoint REST hanya empat sesuai blueprint. |
-| Tipe JSON dan form | JSON mengirim integer atau angka sesuai jenis field, dan kolom paket hanya dikirim untuk `PAKET_MODUL`. Form HTML mengirim angka sebagai string, sehingga service tetap memvalidasi dan mengonversi input form sesuai batas domain. |
-| Penutupan paket | Pada situs, admin memberi konfirmasi eksplisit lewat checkbox dan dialog. Pada API, permintaan terautentikasi dengan aksi `SERAHKAN` merupakan konfirmasi penyerahan oleh Admin Operasional sesuai kontrak yang hanya memerlukan aksi. Seluruh jumlah diproses sekaligus. |
-| T9 dan visibilitas | T9 mengubah status sesi dan menambahkan riwayat sementara status pengajuan tetap `TERJADWAL`. Pemilik dapat membaca topik, riwayat, alasan dan nama aktor. Catatan pelaksanaan internal tersedia bagi mentor terkait dan Admin Operasional. |
-| Waktu dan interval | Tanggal PHP, PDO dan SQL dinormalisasi dalam UTC. Input form WIB diubah ke ISO 8601. API menerima ISO 8601 dengan offset dan mengembalikan jadwal dengan offset `+07:00`. Penyimpanan `DATETIME` memakai presisi detik. Interval bentrok memakai batas akhir terbuka sehingga dua sesi boleh bersambung tepat. |
-| Jadwal serentak | Setelah mengunci pengajuan dan akun mentor, baca sesi yang relevan dengan locking read. Pemeriksaan menggunakan agenda terkini meskipun transaksi sebelumnya sudah membaca data master. |
-| Transaksi | Gunakan satu koneksi PDO dan ikuti urutan kunci blueprint. Rollback terjadi saat exception. Deadlock atau lock timeout dicoba ulang satu kali dan seluruh syarat diperiksa kembali. Bila masih gagal, controller menyajikan konflik yang dapat dicoba lagi. |
-| Tarif honor | T10 membaca tarif saat sesi ditutup, mengambil durasi aktual dari sesi yang terkunci dan memakai faktor integer 100 atau 125. Pembulatan sekali dengan `intdiv(tarif × menit × faktor_persen + 3000, 6000)` menghindari hasil pecahan floating-point. Snapshot tarif, faktor dan nominal tetap saat tarif master berubah. |
-| Penerimaan dan reservasi | `ref_masuk` dari form mengikuti representasi UUID 36 karakter dan mempunyai unique constraint. Reservasi memiliki satu mutasi pembuka dan maksimal satu mutasi penutup melalui cek status `AKTIF` setelah kunci. |
-| Perawatan master modul | Modul baru bersaldo nol. Modul bersejarah bisa dinonaktifkan setelah pengajuan aktif habis. Penghapusan fisik memerlukan saldo nol dan tiada referensi dari pengajuan atau mutasi penerimaan. |
-| Jejak dan data demo | T1–T10 tercatat sebagai peristiwa riwayat, diurutkan berdasarkan waktu lalu ID. T11 memakai waktu dan akun petugas dalam tabel honor. Fixture dihitung relatif ke waktu impor dan memakai dua mahasiswa serta dua mentor agar batas kepemilikan dapat diuji. |
+1. Refactor source v1 asli, bukan rebuild. Arsip dasar115file identik byte dengan source asal saat audit. Karena source bukan Git repository, salinan kerja dan arsip dasar menjadi snapshot; patch menggunakan manifestSHA256 untuk verifikasi kompatibilitas.
+2. Monolit PHP Native MVC dan kontrak JSON v1 dipertahankan. MySQL/MariaDB tetap penyimpanan utama; tidak memakai framework/SPA/Sites hosting, sesuai target XAMPP lokal.
+3. Role aktif hanya MAHASISWA/DOSEN/ADMIN_MASTER. mentor_id/dicairkan_* tetap sebagai nama atribut historis; tidak berarti ada role tambahan. Mapping legacy dijalankan hanya setelah backup dan persetujuan eksplisit admin.
+4. Tidak menambah harga/checkout mahasiswa. Tarif hanya internal untuk snapshot honor; student tidak memperoleh data itu. Status honor diubah tanpa membuang metadata pembayaran historis.
+5. NIM5–32digit string, bukan aturan resmi UNJ. Tidak mengklaim verifikasi mahasiswa/email otomatis. NIM legacy yang belum ada tetap NULL agar tidak mengarang identitas.
+6. Dosen mengelola modul sendiri; pembuat modul legacyNULL menjadi admin-only. Semua kategori akademik tetap dapat dikelola dosen sesuai brief, penghapusan dibatasi relasi. Semester modul didapat dari mata kuliah.
+7. Token reset sekali pakai30menit, hash-only penyimpanan, handoff manual sesudah verifikasi. Tidak membuat fitur email pura-pura.
+8. Sesi diperiksa keaktifan/versinya setiap request. Login/registrasi/reset dibatasi melalui database. Pengelolaan admin terakhir memakai stable role lock agar dua demosi tidak dapat menghapus semua admin.
+9. Waktu data tersimpan UTC, tampilan/filter tanggal WIB. Fix batas tanggal honor telah dibuktikan tes gagal-lalu-lulus.
+10. Plain text FAQ/balasan dan escaping menghindari dependensi sanitizer. FAQ maksimum15000karakter untuk tetap aman di TEXT utf8mb4. Upload modul digital tidak ditambahkan karena opsional, reservasi cetak tetap lengkap.
+11. Identitas emerald/cream, CSS/JS dan komponen v1 dipertahankan. Perbaikan fokus navigasi, formulir, status, tabel dan mobile. Validasi visual memakai browser nyata, bukan screenshot buatan.
+12. Lingkungan QA terpisah: MariaDB10.4.32, Apache2.4/PHP8.2 Windows, Chrome via Playwright. MySQL8 dan browser lain belum dijalankan. Tidak mengklaim bebas bug atau produksi teruji.
 
-Lingkungan eksekusi terverifikasi memakai Windows dengan XAMPP, Apache 2.4.58, PHP 8.2.12 64-bit dan MariaDB 10.4.32. Versi minimum dan langkah instalasi tercantum di [README](../README.md). Hasil pengujian dan status skenario tercantum di [TEST_REPORT.md](TEST_REPORT.md).
+## Workflow yang benar-benar digunakan
+Using Superpowers, Brainstorming (audit kebutuhan, tanpa membuka ulang keputusan eksplisit), Writing Plans (shared contract/plan), Dispatching Parallel Agents, Subagent Driven Development, Executing Plans pada bagian integrasi; Using Git Worktrees diperiksa tetapi source bukan Git sehingga memakai salinan terisolasi; Design Taste Frontend dan Impeccable untuk mempertahankan sistem UI; Test Driven Development pada fitur/bug yang memiliki bukti red/green; Systematic Debugging; Webapp Testing; Requesting/Receiving Code Review; Verification Before Completion. Theme Factory tidak diperlukan. Tidak semua perubahan markup diklaim melalui TDD.
+
+Referensi PHP: https://www.php.net/manual/en/pdo.transactions.php (DDL MySQL dapat auto-commit), https://www.php.net/manual/en/function.password-hash.php dan https://www.php.net/manual/en/function.password-verify.php. Kontrak terbaru didokumentasikan berdasarkan source yang benar-benar dijalankan.

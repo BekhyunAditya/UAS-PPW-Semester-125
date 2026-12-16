@@ -1,0 +1,9 @@
+PASS Dosen membuat semester melalui UI
+PASS Dosen membuat mata kuliah melalui UI
+PASS Modul dosen tersimpan dengan relasi mata kuliah
+PASS Penerimaan stok modul sendiri melalui UI
+PASS Edit modul sendiri melalui UI
+PASS Admin mencatat pembayaran honor dengan konfirmasi
+PASS Pembayaran ulang ditolak tanpa mengubah catatan
+PASS Modul baru tidak dapat dikelola dosen lain
+TOTAL CRUD BROWSER 8

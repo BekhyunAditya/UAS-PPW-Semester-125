@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Middleware;
 
 use App\Core\HttpError;
+use App\Services\RateLimiter;
 use PDO;
 
 final class Auth
@@ -20,18 +21,22 @@ final class Auth
         if (!isset($_SESSION['actor_id'])) {
             return null;
         }
-        $actor = $this->find('u.id', $_SESSION['actor_id']);
-        if (!$actor) {
-            unset($_SESSION['actor_id']);
+        $actor = $this->find('u.id', (int) $_SESSION['actor_id']);
+        if (!$actor || !isset($_SESSION['auth_version']) || (int) $_SESSION['auth_version'] !== (int) $actor['auth_version']) {
+            Session::invalidate();
             return null;
         }
         unset($actor['password_hash']);
+        foreach (['id', 'aktif', 'auth_version'] as $key) { $actor[$key] = (int) $actor[$key]; }
         return $actor;
     }
 
     public function login(mixed $email, mixed $password): void
     {
         $email = is_string($email) ? strtolower(trim($email)) : '';
+        $limits = new RateLimiter($this->db);
+        $limits->hit(RateLimiter::requestKey('login-ip'), 40, 900);
+        $limits->hit(RateLimiter::requestKey('login-identity', mb_substr($email, 0, 160)), 10, 900);
         $password = is_string($password) && strlen($password) <= 72 && !str_contains($password, "\0") ? $password : '';
         if (strlen($email) > 160 || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') {
             throw new HttpError(422, 'INPUT_TIDAK_VALID', 'Periksa email dan kata sandi.', [
@@ -45,7 +50,7 @@ final class Auth
                 'password' => 'Email atau kata sandi salah.',
             ]);
         }
-        Session::login((int) $actor['id']);
+        Session::login((int) $actor['id'], (int) $actor['auth_version']);
     }
 
     public static function requireRole(?array $actor, array $roles = []): array
@@ -63,7 +68,7 @@ final class Auth
     {
         // Nama kolom hanya diberikan oleh current() atau login().
         $statement = $this->db->prepare(
-            "SELECT u.id, u.nama, u.email, u.password_hash, p.kode AS peran
+            "SELECT u.id, u.nama, u.email, u.nim, u.aktif, u.auth_version, u.password_hash, p.kode AS peran
              FROM pengguna u JOIN peran p ON p.id = u.peran_id WHERE $column = ? AND u.aktif = 1"
         );
         $statement->execute([$value]);

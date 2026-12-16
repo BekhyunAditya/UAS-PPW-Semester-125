@@ -1,33 +1,20 @@
 # Panduan backend
 
-`public/index.php` adalah titik masuk. Periksa `routes/web.php` untuk navigasi dan POST formulir, lalu `routes/api.php` untuk REST. Controllers menerjemahkan request menjadi pemanggilan service. `DomainService::transaction()` membuka transaksi dan melakukan rollback saat gagal. Kegagalan deadlock atau lock timeout diulang sekali dari awal. Model mengerjakan query melalui `prepare()` dan `execute()`.
+PHP 8.1+ 64-bit, PDO MySQL, mbstring dan session. Router mempertahankan empat endpoint REST. Service dipakai web dan API agar transisi T1–T11 tidak diduplikasi.
 
-## Membaca transisi
+| Aturan | Service | Peran V2 |
+|---|---|---|
+| T1 kirim | PengajuanService::create | MAHASISWA |
+| T2 tolak, T3 jadwalkan, T4 reservasi, T5 serahkan | PengajuanService::transition | ADMIN_MASTER |
+| T6–T8 batal sesuai status | PengajuanService::transition | Pemilik atau ADMIN_MASTER |
+| T9 catat durasi dan catatan | SesiService::transition | DOSEN yang ditugaskan |
+| T10 verifikasi/tutup | SesiService::transition | ADMIN_MASTER |
+| T11 catat pembayaran honor | HonorService::pay | ADMIN_MASTER |
 
-| ID | Pemicu dan aktor | Perubahan utama |
-| --- | --- | --- |
-| T1 | `BUAT` oleh Mahasiswa | Pengajuan baru `DIAJUKAN`. Paket menyimpan modul dan jumlah tanpa mengubah saldo. |
-| T2 | `TOLAK` oleh Admin Operasional | `DIAJUKAN → DITOLAK` dengan alasan. |
-| T3 | `JADWALKAN` oleh Admin Operasional | `DIAJUKAN → TERJADWAL` dan satu sesi baru `TERJADWAL`. |
-| T4 | `RESERVASI` oleh Admin Operasional | `DIAJUKAN → TERESERVASI` dengan reservasi `AKTIF` dan mutasi `RESERVASI`. |
-| T5 | `SERAHKAN` oleh Admin Operasional | `TERESERVASI → SELESAI` dengan reservasi `DISERAHKAN` dan mutasi `SERAH`. |
-| T6 | `BATALKAN` oleh pemilik atau Admin Operasional | `DIAJUKAN → DIBATALKAN` dengan alasan. |
-| T7 | `BATALKAN` oleh pemilik atau Admin Operasional | Pengajuan dan sesi menjadi `DIBATALKAN` jika sesi masih `TERJADWAL`. Pemilik hanya dapat membatalkan sebelum jam mulai. |
-| T8 | `BATALKAN` oleh pemilik atau Admin Operasional | `TERESERVASI → DIBATALKAN` dengan reservasi `DILEPAS` dan mutasi `LEPAS`. |
-| T9 | `CATAT_TERLAKSANA` oleh mentor yang ditugaskan | Sesi `TERJADWAL → TERLAKSANA` setelah waktu mulai. Pengajuan tetap `TERJADWAL`. |
-| T10 | `TUTUP_SESI` oleh Admin Operasional | Sesi dan pengajuan menjadi `SELESAI` dan satu honor `BELUM_DICAIRKAN` terbentuk. |
-| T11 | Pencairan oleh Admin Keuangan | Honor `BELUM_DICAIRKAN → DICAIRKAN` dengan waktu dan ID petugas. |
+AccountService menangani registrasi, profil, password, akun, pemulihan dan audit. RateLimiter memakai tabel tersendiri, hash key IP/identitas, login 40/IP dan10/IP+email/15menit, registrasi10/IP/jam, reset15/IP/15menit. Nilai ini batas demo yang perlu disetel berdasarkan lingkungan deployment. Tidak mempercayai header proxy dari pengguna.
 
-T1–T10 menulis `riwayat_layanan` di transaksi yang sama. T11 menyimpan bukti pencairan pada baris honor. Status akhir serta urutan aksi diperiksa kembali setelah baris yang relevan dikunci.
+FaqService hanya menampilkan publikasi PUBLIK; kepemilikan ditegakkan pada update. SupportService mengunci tiket sebelum balasan/status/assignment; dosen harus ditugaskan dan kategori harus akademik. CatalogService menjaga relasi dan kategori aktif, ModulService membatasi dosen ke pembuat sendiri. Pemakaian modul tidak aktif lewat POST ditolak; reservasi historis tetap dapat diselesaikan.
 
-## Telusuri kode sesuai kasus
+HonorService hanya admin/dosen terkait. Student DTO tidak mengandung tarif/honor. Status honor BELUM_DIBAYAR/SUDAH_DIBAYAR, metadata pembayaran server dan petugas disimpan, pembayaran ulang ditolak. Tariff snapshot, faktor, durasi dan pembulatan rupiah v1 dipertahankan.
 
-- **Pengajuan dan agenda.** Baca `PengajuanService::create()`, `PengajuanService::transition()` dan `SesiModel::overlaps()`. Jadwal baru mengunci pengajuan dan akun mentor aktif. Dua interval bentrok bila masing-masing mulai sebelum interval yang lain berakhir. Sesi yang berbatasan tepat boleh dijadwalkan.
-- **Pencatatan dan honor.** Baca `SesiService::transition()`, `HonorService::calculate()` dan `HonorModel::create()`. Pengajuan dikunci sebelum sesi. Tarif dan faktor disimpan sebagai snapshot pada T10. Durasi aktual tetap pada sesi terkait. Contoh Rp75.000 × 47 ÷ 60 × 1,25 menghasilkan Rp73.437,50 dan dibulatkan sekali menjadi Rp73.438. `HonorService::pay()` mengunci baris honor sebelum mengubah status.
-- **Modul dan stok.** Baca `ModulService`, `PengajuanService::reserve()`, `PengajuanService::finishReservation()` dan `ModulModel`. Modul baru mulai dari saldo nol. `MASUK` menambah fisik dengan referensi unik. `RESERVASI` menambah terreservasi. `LEPAS` mengurangi terreservasi. `SERAH` mengurangi fisik dan terreservasi. Ketersediaan selalu dihitung dari fisik dikurangi terreservasi.
-- **Hak akses.** `Auth` memeriksa akun aktif. `Session` memperbarui ID dan token ketika login. Controller menjaga rute dan service memeriksa kewenangan serta kepemilikan pada data yang diakses.
-- **Validasi web.** `WebController` menangani jadwal dari input lokal WIB dan checkbox serah. `DomainInput` membatasi jenis, teks, jumlah, menit, jadwal dan faktor. Setelah kesalahan isian atau konflik, flash dan nilai yang aman diteruskan ke halaman asal. Kata sandi dikeluarkan dari nilai formulir tersimpan.
-
-## Menelusuri kegagalan
-
-Baca `HttpError` untuk menemukan status, kode dan kolom yang dikembalikan. Bedakan `INPUT_TIDAK_VALID` (422) dari `KONFLIK_STATUS`, `JADWAL_BENTROK`, dan `STOK_KURANG` (409). Tes unit kalkulasi dan validasi ada di `tests/unit/domain.php`. `tests/integration/domain.php` menjalankan transisi yang sama langsung terhadap MariaDB/MySQL melalui PDO. Perintah dan konfigurasi uji tersedia dalam [panduan integrasi](INTEGRATION_GUIDE.md).
+Data sensitif tidak dimasukkan ke session old/flash/audit. Admin reset memakai token acak 32byte, hash SHA256 di database, berlaku30menit, satu kali. Identitas pemilik diverifikasi manual, tautan diserahkan langsung; aplikasi tidak mengirim email. Semua sesi lama diakhiri saat reset diterbitkan dan digunakan.

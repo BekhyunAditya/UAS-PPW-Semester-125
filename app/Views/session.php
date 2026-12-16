@@ -1,7 +1,7 @@
 <?php
 $sessionId = (int) $session['id'];
-$isOps = $actor['peran'] === 'ADMIN_OPERASIONAL';
-$mayRecord = $actor['peran'] === 'MENTOR' && ($session['can_catat'] ?? false);
+$isOps = $actor['peran'] === 'ADMIN_MASTER';
+$mayRecord = $actor['peran'] === 'DOSEN' && ($session['can_catat'] ?? false);
 $mayClose = $isOps && $session['status'] === 'TERLAKSANA';
 $sessionPath = '/sesi/' . $sessionId . '/status';
 ?>
@@ -14,7 +14,7 @@ $sessionPath = '/sesi/' . $sessionId . '/status';
             <dl class="key-values">
                 <div><dt>Jadwal mulai</dt><dd><?= e(wib($session['jadwal_mulai'])) ?></dd></div>
                 <div><dt>Durasi rencana</dt><dd><?= (int) $session['durasi_rencana_menit'] ?> menit</dd></div>
-                <div><dt>Mentor</dt><dd><?= e($session['mentor_nama'] ?? '—') ?></dd></div>
+                <div><dt>Dosen</dt><dd><?= e($session['mentor_nama'] ?? '—') ?></dd></div>
                 <div><dt>Mahasiswa</dt><dd><?= e($session['mahasiswa_nama'] ?? '—') ?></dd></div>
                 <?php if ($session['durasi_aktual_menit'] ?? null): ?><div><dt>Durasi aktual</dt><dd><?= (int) $session['durasi_aktual_menit'] ?> menit</dd></div><?php endif; ?>
                 <?php if ($session['ditutup_pada'] ?? null): ?><div><dt>Waktu tutup</dt><dd><?= e(wib($session['ditutup_pada'])) ?></dd></div><?php endif; ?>
@@ -34,16 +34,15 @@ $sessionPath = '/sesi/' . $sessionId . '/status';
                     </form>
                 <?php else: ?>
                     <h2 id="record-title">Penutupan sesi</h2><p>Periksa durasi dan catatan pelaksanaan sebelum menutup sesi. Honor dihitung saat sesi ditutup.</p>
-                    <form class="form-stack" action="<?= e(url($sessionPath)) ?>" method="post" data-confirm="Tutup sesi dan buat satu catatan honor mentor?">
+                    <form class="form-stack" action="<?= e(url($sessionPath)) ?>" method="post" data-confirm="Tutup sesi dan buat satu catatan honor dosen?">
                         <?= csrf_field() ?><input type="hidden" name="aksi" value="TUTUP_SESI">
                         <div class="field"><label for="faktor_kesulitan">Faktor kesulitan</label><select id="faktor_kesulitan" name="faktor_kesulitan" required<?= field_state($errors, 'faktor_kesulitan') ?>><option value="">Pilih faktor</option><option value="1.00"<?= ($old['faktor_kesulitan'] ?? '') === '1.00' ? ' selected' : '' ?>>Reguler (1,00)</option><option value="1.25"<?= ($old['faktor_kesulitan'] ?? '') === '1.25' ? ' selected' : '' ?>>Lanjutan (1,25)</option></select><?= field_error($errors, 'faktor_kesulitan') ?></div>
                         <button class="button button--primary" type="submit">Tutup sesi<?= ui_icon('check') ?></button>
                     </form>
                 <?php endif; ?>
-                <a class="text-link help-link" href="<?= e(url('/bantuan#catat-sesi')) ?>"><?= ui_icon('help') ?><?= $mayRecord ? 'Panduan pencatatan sesi' : 'Panduan verifikasi sesi' ?></a>
             </section>
-        <?php elseif ($actor['peran'] === 'MENTOR' && $session['status'] === 'TERJADWAL'): ?>
-            <aside class="panel padded-panel"><h2>Pencatatan sesi</h2><p>Form pencatatan tersedia setelah waktu mulai yang tertera pada jadwal.</p><a class="text-link help-link" href="<?= e(url('/bantuan#catat-sesi')) ?>"><?= ui_icon('help') ?>Panduan pencatatan sesi</a></aside>
+        <?php elseif ($actor['peran'] === 'DOSEN' && $session['status'] === 'TERJADWAL'): ?>
+            <aside class="panel padded-panel"><h2>Pencatatan sesi</h2><p>Form pencatatan tersedia setelah waktu mulai yang tertera pada jadwal.</p></aside>
         <?php endif; ?>
     </div>
 </section>

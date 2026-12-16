@@ -53,7 +53,7 @@ final class SesiModel extends Model
     public function mentors(): array
     {
         return $this->rows("SELECT u.id, u.nama FROM pengguna u JOIN peran p ON p.id = u.peran_id
-            WHERE p.kode = 'MENTOR' AND u.aktif = 1 ORDER BY u.nama, u.id");
+            WHERE p.kode = 'DOSEN' AND u.aktif = 1 ORDER BY u.nama, u.id");
     }
 
     public function lockMentor(int $id): ?array

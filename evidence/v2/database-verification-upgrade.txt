@@ -1,0 +1,73 @@
+versi_database	fk_aktif	zona_sesi
+10.4.32-MariaDB	1	+00:00
+pemeriksaan	jumlah
+FK yang berbeda dari RESTRICT/NO ACTION	0
+Jumlah foreign key berbeda dari 27	0
+Pengguna tanpa peran	0
+Pengajuan dengan referensi tidak lengkap	0
+Sesi dengan referensi tidak lengkap	0
+Honor dengan referensi tidak lengkap	0
+Reservasi dengan referensi tidak lengkap	0
+Mutasi dengan referensi tidak lengkap	0
+Riwayat dengan referensi tidak lengkap	0
+Duplikasi honor	0
+Honor pada sesi tidak selesai atau sesi selesai tanpa honor	0
+Pembayaran tidak sesuai metadata historis	0
+Honor tidak sesuai snapshot	0
+Stok negatif atau reservasi di atas fisik	0
+Saldo modul berbeda dari buku mutasi	0
+Saldo terreservasi berbeda dari paket aktif	0
+Duplikasi mutasi reservasi atau referensi masuk	0
+Reservasi tidak cocok dengan jumlah dan mutasi penutupan	0
+Status reservasi berbeda dari pengajuan	0
+Jenis atau relasi modul yang salah pada pengajuan dan sesi	0
+Status sesi tidak sesuai pengajuan	0
+Riwayat tanpa satu aksi BUAT	0
+Status terakhir berbeda dari riwayat	0
+Jumlah tabel berbeda dari 19	0
+Struktur tiga peran tidak cocok	0
+NIM nonmahasiswa atau format NIM tidak valid	0
+Versi autentikasi tidak valid	0
+Hierarki akademik tidak lengkap	0
+FAQ dengan referensi tidak lengkap	0
+Tiket nonakademik memiliki penugasan dosen	0
+Balasan tiket dengan referensi tidak lengkap	0
+Token reset atau kunci pembatas bukan hash SHA256	0
+pengajuan	pemilik	layanan	status_pengajuan	sesi	mentor	jadwal_utc	status_sesi	nominal_rupiah	status_honor
+101	Rani Demo	KONSULTASI	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+102	Rani Demo	PAKET_MODUL	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+103	Rani Demo	PAKET_MODUL	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+104	Rani Demo	KONSULTASI	TERJADWAL	501	Nara Demo	2026-11-29 14:54:51	TERJADWAL	NULL	NULL
+105	Dimas Demo	TUTORING	TERJADWAL	502	Bima Demo	2026-11-30 16:04:51	TERJADWAL	NULL	NULL
+106	Rani Demo	KONSULTASI	TERJADWAL	503	Nara Demo	2026-11-29 11:04:51	TERLAKSANA	NULL	NULL
+107	Dimas Demo	KONSULTASI	SELESAI	504	Bima Demo	2026-11-27 16:04:51	SELESAI	73438	SUDAH_DIBAYAR
+108	Rani Demo	PAKET_MODUL	TERESERVASI	NULL	NULL	NULL	NULL	NULL	NULL
+109	Rani Demo	PAKET_MODUL	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+110	Dimas Demo	PAKET_MODUL	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+111	Dimas Demo	TUTORING	DIAJUKAN	NULL	NULL	NULL	NULL	NULL	NULL
+id	kode	stok_fisik	stok_terreservasi	stok_tersedia	pengajuan_reservasi	status_reservasi	mutasi	jumlah
+8	AL-02	3	2	1	108	AKTIF	RESERVASI	2
+7	BD-01	10	0	10	NULL	NULL	NULL	NULL
+10	DM-04	0	0	0	NULL	NULL	NULL	NULL
+11	ST-05	0	0	0	NULL	NULL	NULL	NULL
+9	WB-03	7	0	7	NULL	NULL	NULL	NULL
+pengajuan_id	aksi	aktor	status_pengajuan_awal	status_pengajuan_akhir	status_sesi_awal	status_sesi_akhir	alasan	terjadi_utc
+101	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51
+102	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51
+103	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51
+104	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-25 16:04:51
+104	JADWALKAN	Dira Operasional	DIAJUKAN	TERJADWAL	NULL	TERJADWAL	NULL	2026-11-28 14:54:51
+105	BUAT	Dimas Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-25 16:04:51
+105	JADWALKAN	Dira Operasional	DIAJUKAN	TERJADWAL	NULL	TERJADWAL	NULL	2026-11-29 15:44:51
+106	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-25 16:04:51
+106	JADWALKAN	Dira Operasional	DIAJUKAN	TERJADWAL	NULL	TERJADWAL	NULL	2026-11-28 11:04:51
+106	CATAT_TERLAKSANA	Nara Demo	TERJADWAL	TERJADWAL	TERJADWAL	TERLAKSANA	NULL	2026-11-29 12:04:51
+107	BUAT	Dimas Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-25 16:04:51
+107	JADWALKAN	Dira Operasional	DIAJUKAN	TERJADWAL	NULL	TERJADWAL	NULL	2026-11-26 16:04:51
+107	CATAT_TERLAKSANA	Bima Demo	TERJADWAL	TERJADWAL	TERJADWAL	TERLAKSANA	NULL	2026-11-27 16:59:51
+107	TUTUP_SESI	Dira Operasional	TERJADWAL	SELESAI	TERLAKSANA	SELESAI	NULL	2026-11-27 17:09:51
+108	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-25 16:04:51
+108	RESERVASI	Dira Operasional	DIAJUKAN	TERESERVASI	NULL	NULL	NULL	2026-11-29 15:34:51
+109	BUAT	Rani Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51
+110	BUAT	Dimas Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51
+111	BUAT	Dimas Demo	NULL	DIAJUKAN	NULL	NULL	NULL	2026-11-29 15:44:51

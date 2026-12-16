@@ -51,7 +51,7 @@ final class PengajuanService extends DomainService
             }
             if ($moduleId !== null) {
                 $module = $this->modules->lock($moduleId);
-                if ($module === null || (int) $module['aktif'] !== 1) {
+                if ($module === null || (int) $module['aktif'] !== 1 || (int)($module['kategori_aktif'] ?? 1) !== 1) {
                     DomainInput::invalid('modul_id', 'Pilih modul yang masih aktif.');
                 }
             }
@@ -64,9 +64,9 @@ final class PengajuanService extends DomainService
 
     public function listing(array $actor, ?string $status = null, ?string $search = null): array
     {
-        self::role($actor, self::STUDENT, self::MENTOR, self::OPERATIONS);
+        self::role($actor, self::STUDENT, self::LECTURER, self::ADMIN);
         $student = $actor['peran'] === self::STUDENT ? (int) $actor['id'] : null;
-        $mentor = $actor['peran'] === self::MENTOR ? (int) $actor['id'] : null;
+        $mentor = $actor['peran'] === self::LECTURER ? (int) $actor['id'] : null;
         $rows = $this->submissions->listing($student, $mentor, $status, $search);
         return array_map(static function (array $row): array {
             unset($row['catatan_sesi']);
@@ -79,12 +79,12 @@ final class PengajuanService extends DomainService
 
     public function detail(array $actor, int $id): array
     {
-        self::role($actor, self::STUDENT, self::MENTOR, self::OPERATIONS);
+        self::role($actor, self::STUDENT, self::LECTURER, self::ADMIN);
         return $this->transaction(function () use ($actor, $id): array {
             $row = $this->submissions->detail($id) ?? self::missing('Pengajuan');
             $owner = match ($actor['peran']) {
                 self::STUDENT => (int) $row['mahasiswa_id'],
-                self::MENTOR => $row['mentor_id'] === null ? null : (int) $row['mentor_id'],
+                self::LECTURER => $row['mentor_id'] === null ? null : (int) $row['mentor_id'],
                 default => (int) $actor['id'],
             };
             if ((int) $actor['id'] !== $owner) {
@@ -96,10 +96,10 @@ final class PengajuanService extends DomainService
 
     public function transition(array $actor, int $id, array $input): array
     {
-        self::role($actor, self::OPERATIONS, self::STUDENT);
+        self::role($actor, self::ADMIN, self::STUDENT);
         $action = DomainInput::choice($input, 'aksi', 'Aksi pengajuan', ['JADWALKAN', 'TOLAK', 'RESERVASI', 'SERAHKAN', 'BATALKAN']);
         if ($action !== 'BATALKAN') {
-            self::role($actor, self::OPERATIONS);
+            self::role($actor, self::ADMIN);
         }
 
         return $this->transaction(function () use ($actor, $id, $input, $action): array {
@@ -126,7 +126,7 @@ final class PengajuanService extends DomainService
         if (!in_array($type['kode'] ?? null, ['KONSULTASI', 'TUTORING'], true)) {
             self::conflict('Hanya konsultasi dan tutoring yang dapat dijadwalkan.');
         }
-        $mentorId = DomainInput::integer($input, 'mentor_id', 'Mentor', 1, 4294967295);
+        $mentorId = DomainInput::integer($input, 'mentor_id', 'Dosen', 1, 4294967295);
         $start = DomainInput::isoDate($input, 'jadwal_mulai');
         $duration = DomainInput::integer($input, 'durasi_rencana_menit', 'Durasi rencana', 1, 240);
         $end = $start->modify("+$duration minutes");
@@ -135,15 +135,15 @@ final class PengajuanService extends DomainService
         }
 
         $mentor = $this->sessions->lockMentor($mentorId);
-        if ($mentor === null || (int) $mentor['aktif'] !== 1 || $mentor['peran'] !== self::MENTOR) {
-            DomainInput::invalid('mentor_id', 'Pilih akun mentor yang aktif.');
+        if ($mentor === null || (int) $mentor['aktif'] !== 1 || $mentor['peran'] !== self::LECTURER) {
+            DomainInput::invalid('mentor_id', 'Pilih akun dosen yang aktif.');
         }
         $startSql = $start->format('Y-m-d H:i:s');
         if ($startSql <= self::nowSql()) {
             DomainInput::invalid('jadwal_mulai', 'Jadwal harus berada di waktu mendatang.');
         }
         if ($this->sessions->overlaps($mentorId, $startSql, $end->format('Y-m-d H:i:s'))) {
-            throw new HttpError(409, 'JADWAL_BENTROK', 'Mentor sudah memiliki sesi pada waktu tersebut.');
+            throw new HttpError(409, 'JADWAL_BENTROK', 'Dosen sudah memiliki sesi pada waktu tersebut.');
         }
 
         $session = $this->sessions->schedule($id, $mentorId, $startSql, $duration);
@@ -242,19 +242,19 @@ final class PengajuanService extends DomainService
     {
         $session = null;
         $module = null;
-        $canManage = in_array($role, [self::STUDENT, self::OPERATIONS], true);
+        $canManage = in_array($role, [self::STUDENT, self::ADMIN], true);
         $canCancel = $canManage && in_array($row['status'], ['DIAJUKAN', 'TERESERVASI'], true);
         if ($row['sesi_id'] !== null) {
             $started = $row['jadwal_mulai'] <= self::nowSql();
             $scheduled = $row['status'] === 'TERJADWAL' && $row['status_sesi'] === 'TERJADWAL';
-            $canCancel = $canManage && $scheduled && (!$started || $role === self::OPERATIONS);
+            $canCancel = $canManage && $scheduled && (!$started || $role === self::ADMIN);
             $session = [
                 'id' => (int) $row['sesi_id'], 'status' => $row['status_sesi'], 'mentor_id' => (int) $row['mentor_id'],
                 'mentor_nama' => $row['mentor_nama'], 'jadwal_mulai' => self::jakartaTime($row['jadwal_mulai']),
                 'durasi_rencana_menit' => (int) $row['durasi_rencana_menit'],
                 'durasi_aktual_menit' => $row['durasi_aktual_menit'] === null ? null : (int) $row['durasi_aktual_menit'],
                 'dicatat_pada' => $row['dicatat_pada'], 'ditutup_pada' => $row['ditutup_pada'],
-                'can_cancel' => $canCancel, 'can_catat' => $role === self::MENTOR && $scheduled && $started,
+                'can_cancel' => $canCancel, 'can_catat' => $role === self::LECTURER && $scheduled && $started,
             ];
             if ($role !== self::STUDENT) {
                 $session['catatan_sesi'] = $row['catatan_sesi'];

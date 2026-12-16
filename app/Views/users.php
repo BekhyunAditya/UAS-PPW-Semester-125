@@ -1,0 +1,26 @@
+<section class="work-section" aria-labelledby="users-title">
+    <div class="page-heading"><div><h1 id="users-title">Manajemen pengguna</h1><p>Kelola akun mahasiswa, dosen, dan Admin Master. Maksimal 500 hasil terbaru.</p></div><a class="button button--primary" href="#create-user"><?= ui_icon('add') ?>Buat akun</a></div>
+    <form class="panel padded-panel filter-row" action="<?= e(url('/pengguna')) ?>" method="get">
+        <div class="field"><label for="q">Cari nama, email, atau NIM</label><input id="q" name="q" maxlength="120" value="<?= e($filters['q']) ?>"></div>
+        <div class="field"><label for="filter-peran">Peran</label><select id="filter-peran" name="peran"><option value="">Semua peran</option><?php foreach (['MAHASISWA','DOSEN','ADMIN_MASTER'] as $role): ?><option value="<?= e($role) ?>"<?= $filters['peran'] === $role ? ' selected' : '' ?>><?= e(label_role($role)) ?></option><?php endforeach; ?></select></div>
+        <div class="field"><label for="filter-aktif">Status akun</label><select id="filter-aktif" name="aktif"><option value="">Semua status</option><option value="1"<?= $filters['aktif'] === '1' ? ' selected' : '' ?>>Aktif</option><option value="0"<?= $filters['aktif'] === '0' ? ' selected' : '' ?>>Nonaktif</option></select></div><button class="button" type="submit">Terapkan filter</button>
+    </form>
+    <div class="panel list-panel">
+        <?php if (!$users): ?><div class="empty-state"><?= ui_icon('people') ?><h2>Pengguna tidak ditemukan</h2><p>Sesuaikan pencarian atau filter Anda.</p></div><?php else: ?>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Daftar pengguna"><table class="data-table"><thead><tr><th scope="col">Nama dan email</th><th scope="col">NIM</th><th scope="col">Peran</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody><?php foreach ($users as $row): ?><tr><td><strong><?= e($row['nama']) ?></strong><small><?= e($row['email']) ?></small></td><td><?= e($row['nim'] ?? '—') ?></td><td><?= e(label_role($row['peran'])) ?></td><td><?= status_badge($row['aktif'] ? 'AKTIF' : 'NONAKTIF') ?></td><td><a class="text-link" href="<?= e(url('/pengguna/' . $row['id'])) ?>" aria-label="Kelola akun <?= e($row['nama']) ?>">Kelola<?= ui_icon('arrow') ?></a></td></tr><?php endforeach; ?></tbody></table></div>
+        <?php endif; ?>
+    </div>
+    <section class="panel padded-panel form-panel" id="create-user" aria-labelledby="create-title">
+        <h2 id="create-title">Buat akun resmi</h2><p>Serahkan kata sandi awal secara langsung kepada pemilik yang telah diverifikasi. Akun mahasiswa juga dapat dibuat melalui registrasi publik.</p>
+        <form class="form-stack" action="<?= e(url('/pengguna')) ?>" method="post" data-password-confirm="password_confirmation">
+            <?= csrf_field() ?>
+            <div class="field"><label for="nama">Nama lengkap</label><input id="nama" name="nama" maxlength="100" required value="<?= e($old['nama'] ?? '') ?>"<?= field_state($errors, 'nama') ?>><?= field_error($errors, 'nama') ?></div>
+            <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" maxlength="160" required value="<?= e($old['email'] ?? '') ?>"<?= field_state($errors, 'email') ?>><?= field_error($errors, 'email') ?></div>
+            <div class="field"><label for="peran">Peran</label><select id="peran" name="peran" required<?= field_state($errors, 'peran') ?>><?php foreach (['DOSEN','MAHASISWA','ADMIN_MASTER'] as $role): ?><option value="<?= e($role) ?>"<?= ($old['peran'] ?? 'DOSEN') === $role ? ' selected' : '' ?>><?= e(label_role($role)) ?></option><?php endforeach; ?></select><?= field_error($errors, 'peran') ?></div>
+            <div class="field"><label for="nim">NIM (khusus mahasiswa)</label><input id="nim" name="nim" inputmode="numeric" pattern="[0-9]{5,32}" maxlength="32" value="<?= e($old['nim'] ?? '') ?>"<?= field_state($errors, 'nim', '', 'nim-help') ?>><small id="nim-help">Wajib 5–32 digit untuk mahasiswa. Dosen dan admin tidak menggunakan NIM.</small><?= field_error($errors, 'nim') ?></div>
+            <div class="field"><label for="password">Kata sandi awal</label><input type="password" id="password" name="password" minlength="8" maxlength="72" autocomplete="new-password" required<?= field_state($errors, 'password', '', 'password-help') ?>><button class="button button--text" type="button" data-toggle-password="password" aria-controls="password" aria-pressed="false">Tampilkan kata sandi awal</button><small id="password-help">Minimal 8 karakter, maksimal 72 byte.</small><?= field_error($errors, 'password') ?></div>
+            <div class="field"><label for="password_confirmation">Konfirmasi kata sandi awal</label><input type="password" id="password_confirmation" name="password_confirmation" minlength="8" maxlength="72" autocomplete="new-password" required<?= field_state($errors, 'password_confirmation') ?>><button class="button button--text" type="button" data-toggle-password="password_confirmation" aria-controls="password_confirmation" aria-pressed="false">Tampilkan konfirmasi</button><?= field_error($errors, 'password_confirmation') ?></div>
+            <button class="button button--primary" type="submit">Buat akun<?= ui_icon('check') ?></button>
+        </form>
+    </section>
+</section>

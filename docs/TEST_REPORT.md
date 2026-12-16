@@ -1,54 +1,42 @@
-# Laporan pengujian Academic Care
+# Laporan pengujian Academic Care V2
 
-Pengujian berjalan pada Windows dengan Apache 2.4.58, PHP 8.2.12 x64, MariaDB 10.4.32, Node.js 22, dan Chrome melalui Playwright. Database, berkas sesi, dan konfigurasi Apache pengujian menggunakan direktori tersendiri dan server loopback.
+Seluruh hasil berikut berasal dari eksekusi nyata pada salinan proyek dan database lokal terpisah. V1 tidak ditimpa. PHP8.2.12 x64, MariaDB10.4.32, Apache2.4.58 Windows, Chrome/Playwright. Pemeriksaan berikut adalah assertion per suite, bukan jumlah kasus unik; tidak dijumlahkan karena sebagian cakupannya beririsan.
 
-## Hasil
+| Suite | Hasil | Assertion/check lulus |
+|---|---|---:|
+| Core unit | PASS | 11 |
+| Domain unit | PASS | 16 |
+| Role guard | PASS | 4 |
+| Account unit | PASS | 17 |
+| Accounts integration | PASS | 56 |
+| FAQ/support integration | PASS | 71 |
+| Catalog integration | PASS | 33 |
+| Domain T1–T11 regression | PASS | 45 |
+| Honor ownership + WIB | PASS | 11 |
+| Login secret retention regression | PASS | 5 |
+| HTTP/API regression | PASS | 55 |
+| Database constraints | PASS | 26 |
+| Migration preservation | PASS | 16 |
+| Migration guard | PASS | 3 |
+| Concurrent last-admin | PASS | 8 |
+| Browser role/feature/responsive | PASS | 65 |
+| Browser catalog/stock/honor CRUD | PASS | 8 |
+| Browser help | PASS | 16 |
+| Final registration captures | PASS | 2 |
+| Postman/Newman | PASS | 276 assertion, 76 request, 0 gagal |
+| PHP lint | PASS | 94 berkas pada pemeriksaan penuh |
+| verification.sql fresh dan upgrade | PASS | 32 pemeriksaan integritas, masing-masing nol pelanggaran |
 
-| Cakupan | Hasil | Bukti |
-|---|---:|---|
-| Unit Core | 11 lulus | `evidence/database/core-unit.txt` |
-| Unit domain | 16 lulus | `evidence/database/domain-unit.txt` |
-| Kontrak skema dan fixture MariaDB | 16 lulus | `evidence/database/database-contract.txt` |
-| Transisi dan transaksi langsung melalui service | 45 lulus | `evidence/database/domain-integration.txt` |
-| Sintaks PHP | 57 berkas | `evidence/database/php-lint.txt` |
-| Pembuatan dan verifikasi hash akun demo | Lulus | `evidence/database/demo-hash.txt` |
-| HTTP melalui Apache | 55 lulus | `evidence/api/hasil-http.txt`, `respons-http.json` |
-| Koleksi Postman pada Newman 6.2.1 | 72 request, 270 assertion lulus | `evidence/api/validasi-postman.txt`, `hasil-newman.png` |
-| End-to-end dan responsivitas Chrome | 21 lulus | `evidence/screenshots/hasil-browser.txt`, `console-browser.json`, PNG |
-| Apache Alias | Lulus untuk route, redirect, aset dan pembatasan file sumber | `evidence/database/apache-alias-smoke.txt` |
-| Verifikasi SQL | 23 pemeriksaan tanpa pelanggaran | `evidence/database/verification.tsv`, `verification-after-http.tsv`, `verification-after-browser.tsv` |
-| Reset dan seed ulang | Lulus, 11 → 0 → 11 pengajuan | `evidence/database/reset.txt` |
+Red/green untuk role, accounts, FAQ/support, katalog, Unicode TEXT, WIB tanggal honor, dan session old tersimpan di evidence/v2. File red merupakan bukti kegagalan sebelum perbaikan, bukan kegagalan terbuka. Baseline core/domain juga dieksekusi pada database tersendiri sebelum refactor.
 
-## Skenario yang dijalankan
+HTTP diuji dengan server Apache multithread; race stok menghasilkan satu sukses/satu STOK_KURANG, race jadwal satu sukses/satu JADWAL_BENTROK, penutupan serentak menghasilkan satu honor. Dua proses admin yang menonaktifkan diri bersamaan menyisakan satu admin aktif. Tiket diuji dengan balasan yang menunggu reassignment/closure; kewenangan diperiksa ulang setelah lock.
 
-- **Autentikasi dan akses.** Enam akun demo, seluruh empat peran, login salah, regenerasi sesi, logout, ownership mahasiswa dan mentor, pembatasan Admin Keuangan, serta CSRF.
-- **Pengajuan dan sesi.** Tiga jenis layanan, alasan penolakan atau pembatalan, jadwal masa depan, jadwal bersambungan, bentrok, batas waktu T7 dan T9, pencatatan pelaksanaan, riwayat urut, serta pembatasan catatan internal.
-- **Honor dan persediaan.** Rp73.438 untuk tarif Rp75.000, 47 menit, faktor 1,25, snapshot historis, pencairan satu kali, CRUD modul, stok masuk, reservasi, pelepasan, penyerahan, dan pencegahan mutasi ganda.
-- **REST dan rendering.** Empat endpoint, format respons dan kode 201/200/400/401/403/404/409/422, input kosong atau salah tipe, JSON rusak, header Location, dan tanda petik serta karakter HTML yang diperlakukan sebagai teks. Pemanggilan PDO memakai parameter dan halaman melakukan encoding output.
-- **Browser.** Empat workspace, empat lebar beranda 390/768/1366/1920 px, menu dan workspace di 390 px, tautan internal yang terlihat, formulir modul kondisional, dialog konfirmasi, serta error JavaScript dan kegagalan memuat aset.
+Migration preservation memakai schema V1 yang benar-benar diimpor, backup SQL nyata, serta honor historis telah dibayar; ID/riwayat/reservasi/stok/nominal/waktu/petugas dipertahankan. Guard tanpa persetujuan dibuktikan tidak mengubah definisi atau isi tabel. Reset sukses hanya pada database demo baru terpisah.
 
-## Uji serentak memakai dua sesi HTTP
+Browser: registrasi/login pengguna baru, NIM nol awal, password visibility, role/IDOR, tiket+penugasan+balasan, FAQ draft/publish/search/escaping, semua workspace, katalog/stock CRUD, honor dan pembayaran ulang. Layout390/768/1366/1920 tidak melampaui viewport pada route yang diuji. Screenshot nyata evidence/v2/screenshots dan help-screenshots. JS error dan asset hilang nol pada suite akhir. Respons304 diperlakukan sebagai cache valid.
 
-| Operasi | Hasil yang direkam |
-|---|---|
-| Dua reservasi masing-masing 6 unit dari 10 unit | 200 dan 409 `STOK_KURANG`. Pemeriksaan SQL langsung menunjukkan 10 fisik, 6 terreservasi, 4 tersedia, dan satu mutasi RESERVASI |
-| Dua permintaan jadwal yang tumpang tindih untuk mentor yang sama | 200 dan 409 `JADWAL_BENTROK`. Jadwal ketiga yang tepat menyambung diterima |
-| Dua penutupan sesi yang sama | 200 dan 409 `KONFLIK_STATUS`. Satu honor Rp73.438 dan satu kejadian TUTUP_SESI |
+## Menjalankan ulang
+Gunakan database QA lokal baru dari skema+demo. Konfigurasikan ACADEMIC_CARE_DSN/DB_USER/DB_PASSWORD; tests/integration/domain.php juga memakai AC_TEST_DB dan AC_DB_HOST/PORT/USER/PASSWORD. Jangan arahkan suite mutasi ke data nyata. Jalankan unit, accounts-v2.php, catalog-v2.php, help-v2.php, honor-v2.php dan login-old-v2.php melalui PHP. Set AC_BASE_URL,AC_TEST_MUTATE=1,AC_PHP sebelum node tests/integration/http.mjs. Fixture HTTP harus baru karena mengubah IDdemo. Playwright memakai AC_PLAYWRIGHT dan AC_BROWSER opsional; node tests/e2e/v2.mjs, v2-crud.mjs. Baca guard khusus di admin-concurrency-v2.php dan migration-v2.php; keduanya memerlukan schema terpisah yang tepat. Impor Postman environment, jalankan koleksi pada database baru dan cookie jar aktif. Konfigurasi QA lokal serta token/cookie report mentah tidak dibagikan.
 
-Suite HTTP membuka dua sesi Admin Operasional yang independen dan mengirim permintaan bersamaan pada Apache. Endpoint melepaskan kunci sesi PHP sebelum transaksi. Rekonsiliasi SQL setelah rangkaian HTTP tersedia di `verification-after-http.tsv`.
-
-## Cara mengulang
-
-1. Ikuti [instalasi](../README.md), gunakan database demo tersendiri, dan reset sebelum tiap suite yang mengubah data.
-2. Jalankan `php tests/unit/core.php`, `php tests/unit/domain.php`, dan `php tests/integration/database.php`. Untuk DB selain port bawaan, tetapkan `AC_DB_HOST`, `AC_DB_PORT`, `AC_DB_USER`, dan `AC_DB_PASSWORD`.
-3. Untuk `php tests/integration/domain.php`, buat salinan skema dan seed untuk skema uji berbeda dengan mengganti nama `academic_care_demo` dalam kedua salinan SQL. Tetapkan `AC_TEST_DB` ke nama skema uji. Gunakan variabel `AC_DB_*` yang sama jika diperlukan.
-4. Tetapkan `AC_TEST_MUTATE=1`, `AC_BASE_URL` menuju Apache demo loopback, dan `AC_PHP` bila PHP belum ada di PATH. Tes race memerlukan konfigurasi koneksi PHP pada CLI yang menunjuk ke database yang sama dengan Apache. Jalankan `node tests/integration/http.mjs` dari root proyek.
-5. Reset lagi sebelum `node tests/e2e/browser.mjs`. Tes browser menerima `AC_BROWSER` dan `AC_PLAYWRIGHT` untuk Chrome atau Playwright yang dipasang di luar folder proyek.
-6. Jalankan `database/verification.sql` di phpMyAdmin atau gunakan `mysql -u root -e "SOURCE database/verification.sql;"`.
-
-## NOT RUN
-
-- **Antarmuka Postman Desktop** — koleksi dan environment dijalankan dengan Newman. Untuk memeriksa antarmuka Desktop, impor kedua JSON dan jalankan Collection Runner sesuai [panduan API](API_DOCUMENTATION.md).
-- **MySQL Server 8.0** — uji database memakai MariaDB yang disertakan XAMPP. Untuk memeriksa MySQL, impor skema/demo ke server MySQL 8.0.16+ dan jalankan verifikasi serta suite integrasi di atas.
-- **Matriks browser lintas mesin dan HTTPS** — pengujian visual dan cookie berjalan pada Chrome dan HTTP loopback. Uji Secure cookie dengan mengulang login pada VirtualHost lokal ber-TLS dan memeriksa atribut Secure.
-- **Pengujian dengan payload eksploit** — tes defensif yang dijalankan memeriksa token, hak akses, query berparameter, serta penyimpanan dan encoding karakter sebagai teks.
+## NOT RUN dan batas
+MySQL8.0, Firefox/Safari, pengujian screen-reader penuh, bebanproduksi, email nyata dan gateway pembayaran NOT RUN. Email/gateway/uploaddigital memang tidak diimplementasikan. NIM dan email belum diverifikasi ke sistemkampus. Hasil review tidak menjamin aplikasi bebasbug atau layak produksi tanpa konfigurasi keamanan deployment.

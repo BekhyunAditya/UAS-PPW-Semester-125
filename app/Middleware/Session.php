@@ -35,10 +35,17 @@ final class Session
         }
     }
 
-    public static function login(int $id): void
+    public static function login(int $id, int $authVersion = 1): void
     {
         session_regenerate_id(true);
-        $_SESSION = ['actor_id' => $id];
+        $_SESSION = ['actor_id' => $id, 'auth_version' => $authVersion];
+        self::token();
+    }
+
+    public static function invalidate(): void
+    {
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) { session_regenerate_id(true); }
         self::token();
     }
 

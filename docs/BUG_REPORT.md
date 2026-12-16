@@ -1,10 +1,12 @@
-# Laporan perbaikan
+# Catatan perbaikan V2
 
-| ID | Reproduksi dan temuan | Perbaikan | Verifikasi |
-|---|---|---|---|
-| AC-01 | Jalankan `tests/unit/core.php` dan uji metode keliru. Runner telah menulis keluaran sebelum router menetapkan header Allow, sehingga PHP mengeluarkan peringatan. | Runner unit menampung keluarannya sampai tes header selesai. Lihat `tests/unit/core.php`. | Unit Core lulus 11 pemeriksaan, tanpa peringatan. |
-| AC-02 | Akses `/beranda` pada Apache uji. Apache membaca aturan `.htaccess` di luar folder public dan menolak direktif Options, sehingga mengembalikan 500. | Aturan rewrite aplikasi berada di `public/.htaccess`. Panduan instalasi memublikasikan direktori public melalui DocumentRoot atau Alias. | Apache uji mengembalikan 200 pada Beranda, route web, dan route API. |
-| AC-03 | Buka pengajuan dari kartu judul modul. Tautan memakai `modul_id`, sementara controller semula membaca `modul`. Pilihan judul awal menjadi kosong. | `WebController.php` membaca `modul_id` dan menerima `modul` sebagai alias. | Pemilihan judul dari katalog diperiksa melalui route form dan tes browser. |
-| AC-04 | Jalankan penutupan sesi dari dialog konfirmasi pada browser. Runner semula memeriksa URL yang sama sebelum formulir mengirim POST dan membaca status lama. | `tests/e2e/browser.mjs` menunggu navigasi yang dipicu saat pengiriman form sebelum memeriksa hasil. | Uji T9 → T10 dan seluruh 21 pemeriksaan browser lulus. |
-| AC-05 | Buka `/beranda` pada lebar 1920 px. Batas lebar judul dan ukuran huruf memecah kata “Pendampingan” menjadi dua baris. | `public/css/academic-care.css` menyesuaikan ukuran maksimum judul dan memakai lebar kolom yang tersedia. | Setiap kata judul utuh pada 390, 768, 1366, dan 1920 px. Lihat `evidence/screenshots/16-desktop-beranda.png`. |
-| AC-06 | Buat tutoring via API dengan kolom modul bernilai JSON null. Validasi bersama mengizinkan nilai kosong agar sesuai dengan form. | Controller API menolak kolom paket pada jenis sesi. Form web tetap memakai service yang sama. | Suite HTTP mengembalikan 422 untuk kolom modul bernilai null pada tutoring. |
+| Temuan | Dampak | Perbaikan dan bukti |
+|---|---|---|
+| Filter tanggal honor memakai UTC sementara tampilanWIB | Sesi dini hari hilang dari rentang tanggal yang dipilih | BatasWIB dikonversi UTC, end eksklusif; honor-date-red.txt / honor-green.txt |
+| WebController menyimpan semua field scalar selain password ke session old | Field rahasia tambahan bisa tertahan setelah login gagal | Allowlist field aman; login-old-red.txt / login-old-green.txt |
+| FAQ panjang multibyte dapat melewati kapasitas TEXT | Simpan FAQ tertentu gagal DB | Maks15000karakter server/form; help-unicode-red.txt / help-green.txt |
+| Draft FAQ, tiket lintas pengguna, honor/modul dosen lain | Kebocoran atau perubahan data jika tanpa ownership | Guard service dan pengujian IDOR aktual |
+| Dua admin menonaktifkan diri bersamaan | Dapat menyisakan nol admin tanpa lock | Stable-role+active-admin locks; admin-concurrency-green.txt |
+| Favicon hilang | Console404 di browser | Asset lokal dan linkfavicon, uji browser ulang |
+
+Temuan pemeriksaan pengujian (bukan bug aplikasi): pemeriksaan NIM harus membaca input.value; respons asset304 adalah cache valid. Test browser telah dikoreksi. Tidak ada temuan penting terbuka pada review akhir; hasil tersebut tidak menjamin ketiadaan bug. Batas deployment ada di README/TEST_REPORT.

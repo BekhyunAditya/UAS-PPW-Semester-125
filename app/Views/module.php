@@ -6,12 +6,18 @@ $mayDelete = $module['can_delete'] ?? ((int) $module['stok_fisik'] === 0 && empt
 ?>
 <section class="work-section" aria-labelledby="module-title">
     <a class="text-link back-link" href="<?= e(url('/modul')) ?>"><?= ui_icon('back') ?>Modul dan stok</a>
-    <div class="page-heading"><div><h1 id="module-title"><?= e($module['judul']) ?></h1><p>Kode modul <?= e($module['kode']) ?></p></div><?= status_badge($module['aktif'] ? 'AKTIF' : 'NONAKTIF') ?></div>
+    <div class="page-heading"><div><h1 id="module-title"><?= e($module['judul']) ?></h1><p><?= e($module['kode'].' · '.$module['semester_nama'].' / '.$module['mata_kuliah_nama']) ?></p></div><?= status_badge($module['aktif'] ? 'AKTIF' : 'NONAKTIF') ?></div>
     <dl class="balances" aria-label="Saldo persediaan"><div><dt>Stok fisik</dt><dd><?= (int) $module['stok_fisik'] ?> <small>unit</small></dd></div><div><dt>Stok terreservasi</dt><dd><?= (int) $module['stok_terreservasi'] ?> <small>unit</small></dd></div><div><dt>Stok tersedia</dt><dd><?= (int) $module['stok_tersedia'] ?> <small>unit</small></dd></div></dl>
     <div class="detail-grid detail-grid--equal">
         <section class="panel padded-panel" aria-labelledby="edit-module-title">
             <h2 id="edit-module-title">Data modul</h2>
-            <form class="form-stack" action="<?= e(url($modulePath . '/ubah')) ?>" method="post">
+            <?php if ($hasPdf): ?>
+                <div class="actions">
+                    <a class="text-link" href="<?= e(url($modulePath . '/pdf?lihat=1')) ?>">Lihat PDF modul</a>
+                    <a class="text-link" href="<?= e(url($modulePath . '/pdf')) ?>">Unduh PDF modul</a>
+                </div>
+            <?php endif; ?>
+            <form class="form-stack" action="<?= e(url($modulePath . '/ubah')) ?>" method="post" enctype="multipart/form-data">
                 <?= csrf_field() ?>
                 <?php $fieldPrefix = 'ubah'; $editModule = $module; require __DIR__ . '/components/module-fields.php'; ?>
                 <button class="button button--primary" type="submit">Simpan perubahan</button>
@@ -20,7 +26,6 @@ $mayDelete = $module['can_delete'] ?? ((int) $module['stok_fisik'] === 0 && empt
         </section>
         <section class="panel padded-panel" aria-labelledby="stock-title">
             <h2 id="stock-title">Stok masuk</h2><p>Catat jumlah unit fisik yang diterima.</p>
-            <a class="text-link help-link" href="<?= e(url('/bantuan#modul')) ?>"><?= ui_icon('help') ?>Panduan PDF dan stok modul</a>
             <form class="form-stack" action="<?= e(url($modulePath . '/stok')) ?>" method="post">
                 <?= csrf_field() ?><input type="hidden" name="ref_masuk" value="<?= e($stockRef) ?>"><?= field_error($errors, 'ref_masuk') ?>
                 <div class="field"><label for="jumlah">Jumlah unit</label><input type="number" id="jumlah" name="jumlah" min="1" max="4294967295" required value="<?= e((string) ($old['jumlah'] ?? '')) ?>"<?= field_state($errors, 'jumlah') ?>><?= field_error($errors, 'jumlah') ?></div>
@@ -28,17 +33,6 @@ $mayDelete = $module['can_delete'] ?? ((int) $module['stok_fisik'] === 0 && empt
             </form>
         </section>
     </div>
-    <?php if (($actor['peran'] ?? '') === 'ADMIN_OPERASIONAL'): ?>
-        <?php
-        $pdfAttachment = $modulePdf ?? null;
-        $pdfFieldId = 'module-pdf';
-        $pdfHeading = 'PDF modul';
-        $pdfDownload = 'Unduh PDF modul';
-        $pdfEmpty = 'PDF untuk modul ini belum tersedia di katalog.';
-        $pdfPath = $modulePath . '/pdf';
-        require __DIR__ . '/components/pdf-upload.php';
-        ?>
-    <?php endif; ?>
     <section class="panel list-panel" aria-labelledby="movements-title">
         <div class="panel-heading"><h2 id="movements-title">Riwayat mutasi stok</h2></div>
         <?php if (empty($movements)): ?><div class="empty-state"><?= ui_icon('box') ?><h3>Belum ada mutasi stok</h3><p>Perubahan persediaan akan tercatat di sini.</p></div><?php else: ?>

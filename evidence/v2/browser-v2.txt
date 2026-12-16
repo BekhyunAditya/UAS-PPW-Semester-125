@@ -1,0 +1,66 @@
+PASS Halaman publik /beranda
+PASS Halaman publik /masuk
+PASS Halaman publik /daftar
+PASS Halaman publik /mentoring-hub
+PASS Halaman publik /katalog-modul
+PASS Halaman publik /katalog-modul/7
+PASS Halaman publik /faq
+PASS Halaman publik /pusat-bantuan
+PASS Registrasi dan tombol visibilitas password
+PASS Akun baru dapat login dan NIM mempertahankan nol awal
+PASS Mahasiswa ditolak dari manajemen dan honor
+PASS Mahasiswa membuat tiket tersimpan
+PASS Tiket ditolak untuk mahasiswa lain dan dosen belum ditugaskan
+PASS Admin menugaskan dan dosen membalas tiket akademik
+PASS Dosen dibatasi dari akun, audit, honor dan modul orang lain
+PASS FAQ draft tidak terlihat publik
+PASS Publikasi FAQ dinamis, pencarian dan escaping HTML
+PASS mahasiswa akses /dashboard
+PASS mahasiswa akses /profil
+PASS mahasiswa akses /bantuan
+PASS mahasiswa akses /katalog-modul
+PASS mahasiswa dashboard 390 tanpa overflow
+PASS mahasiswa dashboard 768 tanpa overflow
+PASS mahasiswa dashboard 1366 tanpa overflow
+PASS mahasiswa dashboard 1920 tanpa overflow
+PASS dosen akses /dashboard
+PASS dosen akses /modul
+PASS dosen akses /kategori-akademik
+PASS dosen akses /kelola-faq
+PASS dosen akses /honor
+PASS dosen dashboard 390 tanpa overflow
+PASS dosen dashboard 768 tanpa overflow
+PASS dosen dashboard 1366 tanpa overflow
+PASS dosen dashboard 1920 tanpa overflow
+PASS admin akses /dashboard
+PASS admin akses /pengguna
+PASS admin akses /pengajuan
+PASS admin akses /sesi
+PASS admin akses /modul
+PASS admin akses /kategori-akademik
+PASS admin akses /kelola-faq
+PASS admin akses /bantuan
+PASS admin akses /honor
+PASS admin akses /audit-log
+PASS admin dashboard 390 tanpa overflow
+PASS admin dashboard 768 tanpa overflow
+PASS admin dashboard 1366 tanpa overflow
+PASS admin dashboard 1920 tanpa overflow
+PASS /daftar 390 tanpa overflow
+PASS /faq 390 tanpa overflow
+PASS /katalog-modul 390 tanpa overflow
+PASS /pusat-bantuan 390 tanpa overflow
+PASS /daftar 768 tanpa overflow
+PASS /faq 768 tanpa overflow
+PASS /katalog-modul 768 tanpa overflow
+PASS /pusat-bantuan 768 tanpa overflow
+PASS /daftar 1366 tanpa overflow
+PASS /faq 1366 tanpa overflow
+PASS /katalog-modul 1366 tanpa overflow
+PASS /pusat-bantuan 1366 tanpa overflow
+PASS /daftar 1920 tanpa overflow
+PASS /faq 1920 tanpa overflow
+PASS /katalog-modul 1920 tanpa overflow
+PASS /pusat-bantuan 1920 tanpa overflow
+PASS Tidak ada JavaScript error atau asset hilang
+TOTAL BROWSER V2 65

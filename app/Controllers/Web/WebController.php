@@ -3,14 +3,15 @@ declare(strict_types=1);
 
 namespace App\Controllers\Web;
 
+use App\Core\AttachmentFile;
 use App\Core\HttpError;
 use App\Core\Input;
 use App\Core\Response;
 use App\Middleware\Auth;
 use App\Middleware\Session;
+use App\Models\AttachmentModel;
 use App\Services\HonorService;
 use App\Services\ModulService;
-use App\Services\PdfAttachmentService;
 use App\Services\PengajuanService;
 use App\Services\SesiService;
 use DateTimeImmutable;
@@ -20,23 +21,22 @@ use PDO;
 final class WebController
 {
     private const STUDENT = 'MAHASISWA';
-    private const MENTOR = 'MENTOR';
-    private const OPS = 'ADMIN_OPERASIONAL';
-    private const FINANCE = 'ADMIN_KEUANGAN';
-    private const SERVICES = [self::STUDENT, self::MENTOR, self::OPS];
+    private const LECTURER = 'DOSEN';
+    private const ADMIN = 'ADMIN_MASTER';
+    private const SERVICES = [self::STUDENT, self::LECTURER, self::ADMIN];
     private readonly PengajuanService $applications;
     private readonly SesiService $sessions;
     private readonly ModulService $modules;
     private readonly HonorService $honors;
-    private readonly PdfAttachmentService $pdf;
+    private readonly AttachmentModel $attachments;
 
-    public function __construct(PDO $db, private readonly Auth $auth, private readonly ?array $actor)
+    public function __construct(private readonly PDO $db, private readonly Auth $auth, private readonly ?array $actor)
     {
         $this->applications = new PengajuanService($db);
         $this->sessions = new SesiService($db);
         $this->modules = new ModulService($db);
         $this->honors = new HonorService($db);
-        $this->pdf = new PdfAttachmentService($db);
+        $this->attachments = new AttachmentModel($db);
     }
 
     public function home(): void
@@ -51,16 +51,7 @@ final class WebController
 
     public function catalog(): void
     {
-        $canDownload = in_array($this->actor['peran'] ?? null, self::SERVICES, true);
-        $this->show('catalog', 'Katalog Modul', [
-            'modules' => $this->modules->listing(),
-            'modulePdfIds' => $canDownload ? $this->pdf->moduleIds() : [],
-        ]);
-    }
-
-    public function help(): void
-    {
-        $this->show('help', 'Bantuan Pengguna');
+        $this->show('catalog', 'Katalog Modul', ['modules' => $this->modules->listing()]);
     }
 
     public function loginForm(): void
@@ -91,16 +82,16 @@ final class WebController
         $actor = $this->access();
         $role = $actor['peran'];
         $this->show('dashboard', 'Dasbor', [
-            'applications' => in_array($role, [self::STUDENT, self::OPS], true) ? $this->applications->listing($actor) : [],
+            'applications' => in_array($role, [self::STUDENT, self::ADMIN], true) ? $this->applications->listing($actor) : [],
             'sessions' => in_array($role, self::SERVICES, true) ? $this->sessions->listing($actor) : [],
-            'modules' => $role === self::OPS ? $this->modules->listing(false) : [],
-            'honors' => $role === self::FINANCE ? $this->honors->listing($actor) : [],
+            'modules' => in_array($role,[self::ADMIN,self::LECTURER],true) ? $this->modules->listing(false,$actor) : [],
+            'honors' => in_array($role,[self::ADMIN,self::LECTURER],true) ? $this->honors->listing($actor) : [],
         ]);
     }
 
     public function applications(): void
     {
-        $actor = $this->access([self::STUDENT, self::OPS]);
+        $actor = $this->access([self::STUDENT, self::ADMIN]);
         $status = Input::query('status', 16);
         $search = Input::query('q');
         $applications = $this->applications->listing($actor, $status ?: null, $search ?: null);
@@ -129,19 +120,19 @@ final class WebController
     {
         $actor = $this->access(self::SERVICES);
         $application = $this->applications->detail($actor, Input::id($rawId));
-        $mentors = $actor['peran'] === self::OPS ? $this->sessions->mentors() : [];
+        $mentors = $actor['peran'] === self::ADMIN ? $this->sessions->mentors() : [];
         $this->show('application', 'Detail Pengajuan', compact('application', 'mentors'));
     }
 
     public function transitionApplication(string $rawId): void
     {
-        $actor = $this->access([self::STUDENT, self::OPS]);
+        $actor = $this->access([self::STUDENT, self::ADMIN]);
         $id = Input::id($rawId);
         $path = '/pengajuan/' . $id;
         $this->submit($path, function (array $data) use ($actor, $id): array {
             $action = $data['aksi'] ?? '';
             if ($actor['peran'] === self::STUDENT && $action !== 'BATALKAN') {
-                throw new HttpError(403, 'AKSES_DITOLAK', 'Aksi ini hanya untuk Admin Operasional.');
+                throw new HttpError(403, 'AKSES_DITOLAK', 'Aksi ini hanya untuk Admin Master.');
             }
             if ($action === 'JADWALKAN') {
                 $data['jadwal_mulai'] = $this->parseLocalSchedule($data['jadwal_mulai'] ?? '');
@@ -158,7 +149,7 @@ final class WebController
     public function sessions(): void
     {
         $actor = $this->access(self::SERVICES);
-        $this->show('sessions', $actor['peran'] === self::OPS ? 'Sesi' : 'Sesi Saya', ['sessions' => $this->sessions->listing($actor)]);
+        $this->show('sessions', $actor['peran'] === self::ADMIN ? 'Sesi' : 'Sesi Saya', ['sessions' => $this->sessions->listing($actor)]);
     }
 
     public function session(string $rawId): void
@@ -169,7 +160,7 @@ final class WebController
 
     public function transitionSession(string $rawId): void
     {
-        $actor = $this->access([self::MENTOR, self::OPS]);
+        $actor = $this->access([self::LECTURER, self::ADMIN]);
         $id = Input::id($rawId);
         $path = '/sesi/' . $id;
         $this->submit($path, fn(array $data): array => $this->sessions->transition($actor, $id, $data),
@@ -178,65 +169,57 @@ final class WebController
 
     public function modules(): void
     {
-        $this->access([self::OPS]);
-        $this->show('modules', 'Modul dan Stok', ['modules' => $this->modules->listing(false)]);
+        $actor=$this->access([self::ADMIN,self::LECTURER]);
+        $this->show('modules', 'Modul dan Stok', ['modules' => $this->modules->listing(false,$actor), 'courses'=>(new \App\Services\CatalogService($this->db))->courses(false)]);
     }
 
     public function module(string $rawId): void
     {
-        $this->access([self::OPS]);
-        $id = Input::id($rawId);
-        $module = $this->modules->detail($id);
-        $modulePdf = $this->pdf->moduleInfo($id);
+        $actor=$this->access([self::ADMIN,self::LECTURER]);
+        $module = $this->modules->detail(Input::id($rawId),$actor);
+        $courses=(new \App\Services\CatalogService($this->db))->courses(false);
         $bytes = random_bytes(16);
         $bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);
         $bytes[8] = chr((ord($bytes[8]) & 0x3f) | 0x80);
         $stockRef = vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($bytes), 4));
-        $this->show('module', 'Detail Modul', compact('module', 'stockRef', 'modulePdf'));
-    }
-
-    public function uploadModulePdf(string $rawId): void
-    {
-        $actor = $this->access([self::OPS]);
-        $id = Input::id($rawId);
-        $path = '/modul/' . $id;
-        $this->submit($path, fn() => $this->pdf->saveModule($id, (int) $actor['id'], $_FILES['pdf'] ?? []),
-            $path, 'PDF modul sudah disimpan.');
+        $hasPdf = $this->attachments->find(AttachmentModel::MODULE, $module['id']) !== null;
+        $this->show('module', 'Detail Modul', compact('module', 'stockRef', 'courses', 'hasPdf'));
     }
 
     public function downloadModulePdf(string $rawId): void
     {
-        $actor = $this->access(self::SERVICES);
-        $attachment = $this->pdf->moduleDownload(Input::id($rawId), $actor['peran'] !== self::OPS);
-        Response::pdfAttachment($attachment, 'modul.pdf');
+        $actor = $this->access([self::ADMIN, self::LECTURER]);
+        $id = Input::id($rawId);
+        $this->modules->detail($id, $actor);
+        AttachmentFile::download($this->attachments->find(AttachmentModel::MODULE, $id), 'modul-' . $id, Input::query('lihat', 1) === '1');
     }
 
     public function createModule(): void
     {
-        $actor = $this->access([self::OPS]);
-        $this->submit('/modul', fn(array $data): array => $this->modules->create($actor, $data),
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
+        $this->submit('/modul', fn(array $data): array => $this->modules->create($actor, $data, AttachmentFile::fromRequest('pdf_modul')),
             static fn(array $result): string => '/modul/' . $result['id'], 'Modul berhasil ditambahkan.');
     }
 
     public function updateModule(string $rawId): void
     {
-        $actor = $this->access([self::OPS]);
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
         $id = Input::id($rawId);
         $path = '/modul/' . $id;
-        $this->submit($path, fn(array $data): array => $this->modules->update($actor, $id, $data),
+        $this->submit($path, fn(array $data): array => $this->modules->update($actor, $id, $data, AttachmentFile::fromRequest('pdf_modul')),
             $path, 'Data modul diperbarui.');
     }
 
     public function deleteModule(string $rawId): void
     {
-        $actor = $this->access([self::OPS]);
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
         $id = Input::id($rawId);
         $this->submit('/modul/' . $id, fn() => $this->modules->delete($actor, $id), '/modul', 'Modul berhasil dihapus.');
     }
 
     public function receiveStock(string $rawId): void
     {
-        $actor = $this->access([self::OPS]);
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
         $id = Input::id($rawId);
         $path = '/modul/' . $id;
         $this->submit($path, fn(array $data): array => $this->modules->receive($actor, $id, $data),
@@ -245,42 +228,50 @@ final class WebController
 
     public function honors(): void
     {
-        $actor = $this->access([self::FINANCE]);
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
         $status = Input::query('status', 20);
-        $honors = $this->honors->listing($actor, $status ?: null);
-        $this->show('honors', 'Honor Mentor', compact('honors', 'status'));
+        $filters=['dosen_id'=>Input::query('dosen_id',10),'dari'=>Input::query('dari',10),'sampai'=>Input::query('sampai',10)];
+        $honors = $this->honors->listing($actor, $status ?: null,$filters);
+        $honorProofIds = $this->attachments->existingIds(AttachmentModel::HONOR, array_column($honors, 'id'));
+        $teachers=$actor['peran']===self::ADMIN ? $this->sessions->mentors() : [];
+        $this->show('honors', 'Rekap Honor', compact('honors', 'status','filters','teachers','honorProofIds'));
     }
 
     public function honor(string $rawId): void
     {
-        $actor = $this->access([self::FINANCE]);
+        $actor = $this->access([self::ADMIN,self::LECTURER]);
         $id = Input::id($rawId);
         $honor = $this->honors->detail($actor, $id);
-        $receiptPdf = $this->pdf->receiptInfo($id);
-        $this->show('honor', 'Detail Honor', compact('honor', 'receiptPdf'));
+        $hasProof = $this->attachments->find(AttachmentModel::HONOR, $id) !== null;
+        $this->show('honor', 'Detail Honor', compact('honor', 'hasProof'));
     }
 
-    public function uploadReceiptPdf(string $rawId): void
+    public function downloadHonorProof(string $rawId): void
     {
-        $actor = $this->access([self::FINANCE]);
+        $actor = $this->access([self::ADMIN, self::LECTURER]);
         $id = Input::id($rawId);
-        $path = '/honor/' . $id;
-        $this->submit($path, fn() => $this->pdf->saveReceipt($id, (int) $actor['id'], $_FILES['pdf'] ?? []),
-            $path, 'PDF bukti pembayaran sudah disimpan.');
-    }
-
-    public function downloadReceiptPdf(string $rawId): void
-    {
-        $this->access([self::FINANCE]);
-        Response::pdfAttachment($this->pdf->receiptDownload(Input::id($rawId)), 'bukti-pembayaran.pdf');
+        $this->honors->detail($actor, $id);
+        AttachmentFile::download($this->attachments->find(AttachmentModel::HONOR, $id), 'bukti-honor-' . $id, Input::query('lihat', 1) === '1');
     }
 
     public function payHonor(string $rawId): void
     {
-        $actor = $this->access([self::FINANCE]);
+        $actor = $this->access([self::ADMIN]);
         $id = Input::id($rawId);
         $path = '/honor/' . $id;
-        $this->submit($path, fn(): array => $this->honors->pay($actor, $id), $path, 'Pencairan simulasi dicatat.');
+        $this->submit($path,
+            fn(array $data): array => $this->honors->pay($actor, $id, $data, AttachmentFile::fromRequest('bukti_transaksi', true)),
+            $path, 'Pembayaran honor dicatat.');
+    }
+
+    public function uploadHonorProof(string $rawId): void
+    {
+        $actor = $this->access([self::ADMIN]);
+        $id = Input::id($rawId);
+        $path = '/honor/' . $id;
+        $this->submit($path,
+            fn() => $this->honors->uploadProof($actor, $id, AttachmentFile::fromRequest('bukti_transaksi', true, true)),
+            $path, 'Bukti transaksi disimpan.');
     }
 
     private function access(array $roles = []): array
@@ -304,8 +295,8 @@ final class WebController
             if (!in_array($error->status, [409, 422], true)) {
                 throw $error;
             }
-            unset($data['password']);
-            $_SESSION['old'] = array_filter($data, 'is_scalar');
+            $oldKeys=['email','nama','nim','jenis_layanan','topik','catatan','modul_id','jumlah_modul','aksi','alasan','mentor_id','jadwal_mulai','durasi_rencana_menit','konfirmasi_serah','durasi_aktual_menit','catatan_sesi','faktor_kesulitan','kode','judul','aktif','mata_kuliah_id','deskripsi','jumlah','ref_masuk','catatan_pembayaran'];
+            $_SESSION['old'] = array_filter(array_intersect_key($data,array_flip($oldKeys)), 'is_scalar');
             $_SESSION['errors'] = $error->fields;
             $_SESSION['flash'] = ['type' => 'error', 'message' => $error->getMessage()];
             Response::redirect($returnTo);

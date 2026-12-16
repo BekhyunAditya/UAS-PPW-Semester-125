@@ -4,7 +4,7 @@ $selectedModule = (string) ($old['modul_id'] ?? ($defaultModule ?? ''));
 ?>
 <section class="work-section" aria-labelledby="new-request-title">
     <a class="text-link back-link" href="<?= e(url('/pengajuan')) ?>"><?= ui_icon('back') ?>Pengajuan saya</a>
-    <div class="page-heading"><div><h1 id="new-request-title">Pengajuan layanan</h1><p>Pilih jenis layanan dan jelaskan topik yang ingin Anda pelajari.</p><a class="text-link help-link" href="<?= e(url('/bantuan#pengajuan')) ?>"><?= ui_icon('help') ?>Panduan mengajukan layanan</a></div></div>
+    <div class="page-heading"><div><h1 id="new-request-title">Pengajuan layanan</h1><p>Pilih jenis layanan dan jelaskan topik yang ingin Anda pelajari.</p></div></div>
     <form class="panel form-stack form-panel" action="<?= e(url('/pengajuan')) ?>" method="post" data-application-form>
         <?= csrf_field() ?>
         <div class="field"><label for="jenis_layanan">Jenis layanan</label><select id="jenis_layanan" name="jenis_layanan" required<?= field_state($errors, 'jenis_layanan') ?>><?php foreach (['KONSULTASI', 'TUTORING', 'PAKET_MODUL'] as $service): ?><option value="<?= e($service) ?>"<?= $selectedType === $service ? ' selected' : '' ?>><?= e(label_service($service)) ?></option><?php endforeach; ?></select><?= field_error($errors, 'jenis_layanan') ?></div>

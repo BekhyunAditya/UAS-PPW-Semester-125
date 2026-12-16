@@ -26,19 +26,19 @@ final class SesiService extends DomainService
 
     public function listing(array $actor): array
     {
-        self::role($actor, self::STUDENT, self::MENTOR, self::OPERATIONS);
+        self::role($actor, self::STUDENT, self::LECTURER, self::ADMIN);
         $student = $actor['peran'] === self::STUDENT ? (int) $actor['id'] : null;
-        $mentor = $actor['peran'] === self::MENTOR ? (int) $actor['id'] : null;
+        $mentor = $actor['peran'] === self::LECTURER ? (int) $actor['id'] : null;
         return array_map(fn(array $row): array => self::present($row, $actor['peran']), $this->sessions->listing($student, $mentor));
     }
 
     public function detail(array $actor, int $id): array
     {
-        self::role($actor, self::STUDENT, self::MENTOR, self::OPERATIONS);
+        self::role($actor, self::STUDENT, self::LECTURER, self::ADMIN);
         $row = $this->sessions->detail($id) ?? self::missing('Sesi');
         $owner = match ($actor['peran']) {
             self::STUDENT => (int) $row['mahasiswa_id'],
-            self::MENTOR => (int) $row['mentor_id'],
+            self::LECTURER => (int) $row['mentor_id'],
             default => (int) $actor['id'],
         };
         if ((int) $actor['id'] !== $owner) {
@@ -54,9 +54,9 @@ final class SesiService extends DomainService
 
     public function transition(array $actor, int $id, array $input): array
     {
-        self::role($actor, self::MENTOR, self::OPERATIONS);
+        self::role($actor, self::LECTURER, self::ADMIN);
         $action = DomainInput::choice($input, 'aksi', 'Aksi sesi', ['CATAT_TERLAKSANA', 'TUTUP_SESI']);
-        self::role($actor, $action === 'CATAT_TERLAKSANA' ? self::MENTOR : self::OPERATIONS);
+        self::role($actor, $action === 'CATAT_TERLAKSANA' ? self::LECTURER : self::ADMIN);
 
         return $this->transaction(function () use ($actor, $id, $input, $action): array {
             $submissionId = $this->sessions->submissionId($id) ?? self::missing('Sesi');
@@ -120,7 +120,7 @@ final class SesiService extends DomainService
             'id' => $id,
             'status' => 'SELESAI',
             'status_pengajuan' => 'SELESAI',
-            'honor' => ['id' => $honor, 'nominal_rupiah' => $nominal, 'status' => 'BELUM_DICAIRKAN'],
+            'honor' => ['id' => $honor, 'nominal_rupiah' => $nominal, 'status' => 'BELUM_DIBAYAR'],
         ];
     }
 
@@ -128,9 +128,9 @@ final class SesiService extends DomainService
     {
         $start = $row['jadwal_mulai'];
         $scheduled = $row['status_pengajuan'] === 'TERJADWAL' && $row['status'] === 'TERJADWAL';
-        $row['can_catat'] = $role === self::MENTOR && $scheduled && $start <= self::nowSql();
-        $row['can_close'] = $role === self::OPERATIONS && $row['status'] === 'TERLAKSANA';
-        $row['can_cancel'] = $scheduled && ($role === self::OPERATIONS || ($role === self::STUDENT && $start > self::nowSql()));
+        $row['can_catat'] = $role === self::LECTURER && $scheduled && $start <= self::nowSql();
+        $row['can_close'] = $role === self::ADMIN && $row['status'] === 'TERLAKSANA';
+        $row['can_cancel'] = $scheduled && ($role === self::ADMIN || ($role === self::STUDENT && $start > self::nowSql()));
         $row['jadwal_mulai'] = self::jakartaTime($start);
         foreach (['id', 'pengajuan_id', 'mahasiswa_id', 'mentor_id', 'durasi_rencana_menit'] as $key) {
             $row[$key] = (int) $row[$key];

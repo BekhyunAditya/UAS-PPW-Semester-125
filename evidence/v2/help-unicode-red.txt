@@ -1,0 +1,48 @@
+PASS FAQ and ticket features are available
+PASS V2 demo has ownership fixtures
+PASS Anonymous visitors cannot read ticket workspace
+PASS Student cannot open FAQ management route
+PASS Help mutation 1 rejects missing CSRF
+PASS Help mutation 2 rejects missing CSRF
+PASS Help mutation 3 rejects missing CSRF
+PASS Help mutation 4 rejects missing CSRF
+PASS Help mutation 5 rejects missing CSRF
+PASS Help mutation 6 rejects missing CSRF
+PASS Help mutation 7 rejects missing CSRF
+PASS Only admin can manage FAQ categories
+PASS Admin category rename retains its identity
+PASS Students cannot create FAQ
+PASS FAQ ownership comes from actor, ignoring forged creator
+PASS Draft FAQ is hidden from anonymous search
+PASS Teacher cannot edit another teacher FAQ
+PASS Teacher cannot read another teacher management detail
+PASS Teacher can publish own FAQ and updater is recorded
+PASS FAQ category filter excludes other category
+PASS FAQ search matches stored question
+PASS FAQ search also matches stored answer
+PASS Teacher FAQ management list is owner scoped
+PASS Admin archives FAQ by removing public visibility
+PASS Teacher cannot archive another author FAQ
+PASS Admin edit retains original creator and records actual updater
+PASS FAQ validates status allowlist
+
+Fatal error: Uncaught PDOException: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\xF0\x9F\xA7\xAA\xF0\x9F...' for column `academic_care_v2_test`.`faq`.`jawaban` at row 1 in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php:62
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php(62): PDOStatement->execute(Array)
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\DomainService.php(30): App\Services\FaqService->App\Services\{closure}()
+#2 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php(59): App\Services\DomainService->transaction(Object(Closure))
+#3 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\help-v2.php(119): App\Services\FaqService->create(Array, Array)
+#4 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php(25): {closure}()
+#5 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\help-v2.php(119): expectError(422, 'INPUT_TIDAK_VAL...', Object(Closure), 'Oversized multi...')
+#6 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php on line 62
+PHP Fatal error:  Uncaught PDOException: SQLSTATE[22007]: Invalid datetime format: 1366 Incorrect string value: '\xF0\x9F\xA7\xAA\xF0\x9F...' for column `academic_care_v2_test`.`faq`.`jawaban` at row 1 in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php:62
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php(62): PDOStatement->execute(Array)
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\DomainService.php(30): App\Services\FaqService->App\Services\{closure}()
+#2 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php(59): App\Services\DomainService->transaction(Object(Closure))
+#3 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\help-v2.php(119): App\Services\FaqService->create(Array, Array)
+#4 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php(25): {closure}()
+#5 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\help-v2.php(119): expectError(422, 'INPUT_TIDAK_VAL...', Object(Closure), 'Oversized multi...')
+#6 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\FaqService.php on line 62

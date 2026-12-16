@@ -1,16 +1,3 @@
--- PERINGATAN: semua data simulasi pada academic_care_demo akan dihapus.
--- Jalankan hanya pada server pengujian. Impor demo.sql kembali sesudahnya.
--- Nama database ditulis lengkap untuk menghindari penghapusan pada database lain.
-
-START TRANSACTION;
-DELETE FROM academic_care_demo.riwayat_layanan;
-DELETE FROM academic_care_demo.mutasi_stok;
-DELETE FROM academic_care_demo.reservasi_stok;
-DELETE FROM academic_care_demo.honor;
-DELETE FROM academic_care_demo.sesi;
-DELETE FROM academic_care_demo.pengajuan;
-DELETE FROM academic_care_demo.modul;
-DELETE FROM academic_care_demo.jenis_layanan;
-DELETE FROM academic_care_demo.pengguna;
-DELETE FROM academic_care_demo.peran;
-COMMIT;
+-- Direct SQL resets are blocked in V2. Use the guarded CLI:
+-- php database/reset_demo.php --database=academic_care_v2_demo --confirm=ERASE_DEMO_academic_care_v2_demo
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='Use the guarded database/reset_demo.php CLI; direct SQL reset is disabled.';

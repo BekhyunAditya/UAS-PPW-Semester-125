@@ -1,0 +1,16 @@
+No syntax errors detected in app/Middleware/Auth.php
+No syntax errors detected in app/Middleware/Session.php
+No syntax errors detected in app/Services/AccountService.php
+No syntax errors detected in app/Services/RateLimiter.php
+No syntax errors detected in app/Services/AuditService.php
+No syntax errors detected in app/Controllers/Web/AccountController.php
+No syntax errors detected in routes/accounts.php
+No syntax errors detected in app/Views/register.php
+No syntax errors detected in app/Views/profile.php
+No syntax errors detected in app/Views/users.php
+No syntax errors detected in app/Views/user.php
+No syntax errors detected in app/Views/reset-password.php
+No syntax errors detected in app/Views/audit.php
+No syntax errors detected in tests/unit/accounts-v2.php
+No syntax errors detected in tests/integration/accounts-v2.php
+No syntax errors detected in tests/integration/admin-concurrency-v2.php

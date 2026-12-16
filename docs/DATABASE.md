@@ -1,108 +1,146 @@
-# Database Academic Care
+# Database Academic Care V2
 
-Skema inti mengikuti Bab III blueprint Kelompok 1 UNJ. Basis data `academic_care_demo` kini memiliki sepuluh tabel inti dan dua tabel lampiran. Seluruh tabel memakai InnoDB, `utf8mb4`, dan foreign key `ON UPDATE RESTRICT`. Dua relasi dari lampiran ke induknya memakai `ON DELETE CASCADE`. Relasi lainnya membatasi penghapusan dengan `ON DELETE RESTRICT`. Timestamp `DATETIME` disimpan dalam UTC dan antarmuka mengubahnya ke WIB.
+Skema V2 mempertahankan sepuluh tabel domain V1 dan menambahkan sembilan tabel untuk akun, kategori akademik, FAQ, dan bantuan. Hasilnya **19 tabel InnoDB dan 27 foreign key**, semuanya `ON DELETE RESTRICT` dan `ON UPDATE RESTRICT`. Charset `utf8mb4`, kolasi `utf8mb4_unicode_ci`. Waktu domain dan audit disimpan UTC dalam `DATETIME`; antarmuka menampilkan WIB.
 
-`modul_pdf` menyimpan satu lampiran per judul modul dan `honor_bukti_pdf` menyimpan satu lampiran per honor. Kedua tabel memuat kunci penyimpanan, nama berkas, ukuran, waktu, dan ID pengunggah. Berkas tersimpan di `storage/pdf/` di luar document root. Pada instalasi lama, jalankan `database/upgrade_pdf.sql` untuk membuat kedua tabel. ERD di bawah menggambarkan skema inti dari blueprint.
+Basis data fresh demo bernama `academic_care_v2_demo`. Upgrade mempertahankan nama database instalasi lama. Kolom historis `mentor_id`, `dicairkan_pada`, dan `dicairkan_oleh_id` dipertahankan agar identitas sesi dan bukti pembayaran tidak rusak; label aplikasi memakai dosen/tutor dan pembayaran.
 
-Lingkungan verifikasi memakai MariaDB 10.4.32 bawaan XAMPP pada Windows. MySQL memerlukan versi 8.0.16 atau lebih baru agar `CHECK` diterapkan. Eksekusi pada MySQL dicatat sebagai NOT RUN. [Dokumentasi CHECK MySQL](https://dev.mysql.com/doc/refman/8.0/en/create-table-check-constraints.html)
+## Instalasi baru
 
-## Instalasi dan verifikasi
-
-Jalankan dari root proyek dengan Command Prompt XAMPP. Hapus opsi `-p` jika akun database lokal belum memiliki password.
+Jalankan pada Command Prompt setelah MariaDB aktif. Opsi `-p` meminta kata sandi akun database; jangan memasukkan kredensial ke source atau paket.
 
 ```bat
 C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 < database\skema.sql
 C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 < database\demo.sql
-C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 < database\verification.sql
+C:\xampp\mysql\bin\mysql.exe -u root -p --database=academic_care_v2_demo --default-character-set=utf8mb4 < database\verification.sql
 ```
 
-Import melalui phpMyAdmin mendukung urutan yang sama. `skema.sql` membuat tabel dan `demo.sql` mengisi skema kosong. `verification.sql` hanya membaca data. Hasil integritas menampilkan 23 baris dan masing-masing harus mempunyai jumlah 0. Tiga hasil JOIN memperlihatkan sesi dan honor, saldo dan reservasi, serta riwayat dan pelakunya.
+Urutan yang sama didukung phpMyAdmin. Skema dan seed ditujukan untuk instalasi kosong. `CREATE TABLE IF NOT EXISTS` bukan pengganti migrasi; jangan mengimpor seed pada database yang sudah berisi pengguna. Sesuaikan `config/database.php` lokal atau variabel `ACADEMIC_CARE_DSN`, `ACADEMIC_CARE_DB_USER`, dan `ACADEMIC_CARE_DB_PASSWORD`. Konfigurasi lokal tidak masuk paket.
 
-`reset_demo.sql` menghapus seluruh data dalam skema `academic_care_demo` secara transaksional dengan urutan anak ke induk. Setiap tabel ditulis dengan nama skema lengkap. Hentikan traffic demo selama reset dan impor ulang `demo.sql` agar jadwal dibuat relatif terhadap waktu saat ini. ID fixture tetap sama. Nilai auto-increment untuk baris baru dapat terus bertambah.
+[Petunjuk upgrade](DATABASE_MIGRATION_GUIDE.md) menjelaskan migrasi satu arah beserta backup dan peninjauan pemetaan kewenangan.
+
+## Pemeriksaan dan reset
+
+`verification.sql` bekerja pada database yang dipilih client, tanpa `USE` yang dapat memindahkan target secara diam-diam. Hasil pertama menampilkan versi server. Hasil integritas berisi **32 pemeriksaan**, masing-masing harus `jumlah = 0`; tiga hasil JOIN berikutnya memudahkan pemeriksaan layanan/honor, saldo/reservasi, dan riwayat. Pemeriksaan menggunakan metadata pembayaran historis, bukan peran pengguna sekarang, karena perubahan peran tidak mengubah peristiwa yang sudah terjadi.
+
+Reset hanya tersedia melalui CLI yang memeriksa nama schema, tiga peran V2, dan konfirmasi persis berikut. Hentikan penulisan aplikasi demo sebelum reset. Koneksi harus menuju `academic_care_v2_demo`; nama database lain ditolak walaupun konfirmasi diberikan.
 
 ```bat
-C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 < database\reset_demo.sql
-C:\xampp\mysql\bin\mysql.exe -u root -p --default-character-set=utf8mb4 < database\demo.sql
-C:\xampp\php\php.exe tests\integration\database.php
+C:\xampp\php\php.exe database\reset_demo.php --database=academic_care_v2_demo --confirm=ERASE_DEMO_academic_care_v2_demo
 ```
 
-Tes PHP memakai `AC_DB_HOST`, `AC_DB_PORT`, `AC_DB_USER`, dan `AC_DB_PASSWORD` dari lingkungan. Jalankan pada fixture yang baru diimpor. Tes memverifikasi hash demo, keadaan awal, penolakan `CHECK`, penegakan foreign key dan unique constraint. Perubahan uji constraint berada dalam transaksi yang di-rollback.
+CLI menghapus anak sebelum induk, mengisi ulang seed, dan melakukan semuanya dalam satu transaksi DML. Foreign key tetap aktif. `reset_demo.sql` sengaja menolak eksekusi dan menunjukkan CLI yang benar. Reset hanya untuk fixture, bukan untuk upgrade instalasi yang memiliki data pengguna. Nilai auto-increment tidak harus kembali ke angka awal; ID fixture tetap eksplisit.
 
-## ERD dan kardinalitas
+## ERD
 
 ```mermaid
 erDiagram
     PERAN ||--o{ PENGGUNA : peran
-    PENGGUNA ||--o{ PENGAJUAN : "pemilik mahasiswa"
+    PENGGUNA ||--o{ PENGAJUAN : pemilik
     JENIS_LAYANAN ||--o{ PENGAJUAN : jenis
-    MODUL o|--o{ PENGAJUAN : "judul paket"
-    PENGAJUAN ||--o| SESI : "sesi individual"
-    PENGGUNA ||--o{ SESI : mentor
-    SESI ||--o| HONOR : penutupan
-    PENGGUNA o|--o{ HONOR : "petugas pencairan"
+    SEMESTER ||--o{ MATA_KULIAH : kategori
+    MATA_KULIAH ||--o{ MODUL : materi
+    PENGGUNA o|--o{ MODUL : pembuat
+    MODUL o|--o{ PENGAJUAN : paket
+    PENGAJUAN ||--o| SESI : sesi
+    PENGGUNA ||--o{ SESI : dosen
+    SESI ||--o| HONOR : honor
+    PENGGUNA o|--o{ HONOR : pencatat_pembayaran
     PENGAJUAN ||--o| RESERVASI_STOK : reservasi
-    RESERVASI_STOK o|--o{ MUTASI_STOK : "buku reservasi"
-    MODUL o|--o{ MUTASI_STOK : "penerimaan stok"
+    RESERVASI_STOK o|--o{ MUTASI_STOK : mutasi_reservasi
+    MODUL o|--o{ MUTASI_STOK : stok_masuk
     PENGGUNA ||--o{ MUTASI_STOK : petugas
     PENGAJUAN ||--o{ RIWAYAT_LAYANAN : riwayat
     PENGGUNA ||--o{ RIWAYAT_LAYANAN : aktor
+    PENGGUNA o|--o{ AUDIT_LOG : aktor
+    PENGGUNA ||--o{ PASSWORD_RESET : pemilik
+    PENGGUNA ||--o{ PASSWORD_RESET : admin_penerbit
+    FAQ_KATEGORI ||--o{ FAQ : kategori
+    PENGGUNA ||--o{ FAQ : pembuat
+    PENGGUNA ||--o{ FAQ : pembaru
+    PENGGUNA ||--o{ TIKET_BANTUAN : pemilik
+    PENGGUNA o|--o{ TIKET_BANTUAN : dosen_ditugaskan
+    TIKET_BANTUAN ||--o{ BALASAN_TIKET : percakapan
+    PENGGUNA ||--o{ BALASAN_TIKET : penulis
+    RATE_LIMIT {
+        char kunci PK
+        int percobaan
+        datetime mulai_pada
+    }
 ```
 
-Jenis layanan membedakan relasi opsional. Pengajuan pendampingan dapat memiliki maksimal satu sesi dan pengajuan paket maksimal satu reservasi. Satu sesi yang sudah ditutup memiliki tepat satu honor. Mutasi `MASUK` merujuk langsung ke modul. Mutasi `RESERVASI`, `LEPAS`, dan `SERAH` merujuk ke reservasi untuk memperoleh judul dan jumlah paket dari pengajuan. Satu reservasi mempunyai satu mutasi awal dan maksimal satu mutasi penutup.
+`rate_limit` tidak mempunyai relasi pengguna: kuncinya hash konteks permintaan, bukan identitas atau rahasia request mentah. Audit memakai referensi aktor nullable untuk peristiwa sistem, dan identitas objek logis agar audit penghapusan tetap tersedia setelah objek dihapus.
 
 ## Kamus data
 
-Kolom wajib kecuali bertanda NULL. `AI` adalah auto-increment, `PK` adalah primary key, `FK` adalah foreign key, `UQ` adalah unique constraint, dan `UNSIGNED` membatasi nilai bilangan agar nonnegatif.
+Semua kolom wajib kecuali ditandai `NULL`. `PK` = primary key, `AI` = auto-increment, `FK` = foreign key, `UQ` = unique. Integer ID dan saldo bertipe `UNSIGNED`; `audit_log.id` memakai `BIGINT`, ID lainnya `INT` kecuali ID peran dan layanan `TINYINT`.
 
-| Tabel | Kolom dan tipe | Kunci dan aturan |
-| --- | --- | --- |
-| `peran` | `id TINYINT UNSIGNED`, `kode VARCHAR(24)`, `nama VARCHAR(40)` | PK `id`. UQ `kode`. Empat kode peran tetap. |
-| `pengguna` | `id INT UNSIGNED`, `peran_id TINYINT UNSIGNED`, `nama VARCHAR(100)`, `email VARCHAR(160)`, `password_hash VARCHAR(255)`, `aktif TINYINT UNSIGNED` | PK AI `id`. FK `peran_id → peran.id`. UQ email huruf kecil. `aktif` bernilai 0 atau 1 dengan default 1. |
-| `jenis_layanan` | `id TINYINT UNSIGNED`, `kode VARCHAR(20)`, `nama VARCHAR(50)`, `tarif_per_jam DECIMAL(10,0) NULL` | PK `id`. UQ `kode`. Tarif positif untuk KONSULTASI dan TUTORING. PAKET_MODUL memiliki tarif NULL. |
-| `modul` | `id INT UNSIGNED`, `kode VARCHAR(24)`, `judul VARCHAR(120)`, `stok_fisik INT UNSIGNED`, `stok_terreservasi INT UNSIGNED`, `aktif TINYINT UNSIGNED` | PK AI `id`, UQ `kode`. Stok bernilai 0 secara default. Stok terreservasi paling banyak stok fisik. `aktif` bernilai 0 atau 1 dengan default 1. |
-| `pengajuan` | `id INT UNSIGNED`, `mahasiswa_id INT UNSIGNED`, `jenis_layanan_id TINYINT UNSIGNED`, `modul_id INT UNSIGNED NULL`, `jumlah_modul SMALLINT UNSIGNED NULL`, `topik VARCHAR(120)`, `catatan TEXT NULL`, `status ENUM`, `dibuat_pada DATETIME`, `diperbarui_pada DATETIME` | PK AI `id`. FK pemilik, jenis layanan, dan modul. Pasangan modul dan jumlah diisi untuk paket dengan jumlah positif. Aplikasi membatasi catatan hingga 1.000 karakter. |
-| `sesi` | `id INT UNSIGNED`, `pengajuan_id INT UNSIGNED`, `mentor_id INT UNSIGNED`, `jadwal_mulai DATETIME`, `durasi_rencana_menit SMALLINT UNSIGNED`, `status ENUM`, `durasi_aktual_menit SMALLINT UNSIGNED NULL`, `catatan_sesi TEXT NULL`, `dicatat_pada DATETIME NULL`, `ditutup_pada DATETIME NULL` | PK AI `id`. FK pada pengajuan dan mentor. UQ `pengajuan_id`. Durasi 1–240 menit. TERLAKSANA dan SELESAI memerlukan catatan 1–1.000 karakter, durasi aktual, dan waktu pencatatan. Hanya SELESAI memiliki waktu tutup. |
-| `honor` | `id INT UNSIGNED`, `sesi_id INT UNSIGNED`, `tarif_snapshot DECIMAL(10,0)`, `faktor_snapshot DECIMAL(4,2)`, `nominal_rupiah DECIMAL(12,0)`, `status ENUM`, `dibuat_pada DATETIME`, `dicairkan_pada DATETIME NULL`, `dicairkan_oleh_id INT UNSIGNED NULL` | PK AI `id`, FK pada sesi dan petugas, UQ `sesi_id`. Tarif positif, nominal nonnegatif, faktor 1.00 atau 1.25. Waktu dan petugas pencairan wajib hanya saat DICAIRKAN. |
-| `reservasi_stok` | `pengajuan_id INT UNSIGNED`, `status ENUM`, `dibuat_pada DATETIME`, `ditutup_pada DATETIME NULL` | PK sekaligus FK ke pengajuan. Waktu tutup wajib untuk DILEPAS atau DISERAHKAN. |
-| `mutasi_stok` | `id INT UNSIGNED`, `reservasi_id INT UNSIGNED NULL`, `modul_masuk_id INT UNSIGNED NULL`, `jenis ENUM`, `jumlah INT UNSIGNED`, `ref_masuk CHAR(36) NULL`, `petugas_id INT UNSIGNED`, `terjadi_pada DATETIME` | PK AI `id`. FK pada reservasi, modul, dan pelaku. UQ `(reservasi_id, jenis)` dan `ref_masuk`. Jumlah positif. MASUK mengisi modul dan referensi. Mutasi paket mengisi reservasi. |
-| `riwayat_layanan` | `id INT UNSIGNED`, `pengajuan_id INT UNSIGNED`, `aktor_id INT UNSIGNED`, `aksi ENUM`, `status_pengajuan_awal ENUM NULL`, `status_pengajuan_akhir ENUM`, `status_sesi_awal ENUM NULL`, `status_sesi_akhir ENUM NULL`, `alasan VARCHAR(250) NULL`, `terjadi_pada DATETIME` | PK AI `id`, FK pengajuan dan pelaku. Status awal pengajuan NULL hanya untuk BUAT. Alasan wajib untuk TOLAK dan BATALKAN. Urutan `terjadi_pada, id`. |
+| Tabel | Kolom | Kunci dan aturan |
+|---|---|---|
+| `peran` | `id TINYINT`, `kode VARCHAR(24)`, `nama VARCHAR(40)` | PK id; UQ kode; hanya ID 1 MAHASISWA, 2 DOSEN, 3 ADMIN_MASTER pada seed/migrasi. |
+| `pengguna` | `id`, `peran_id TINYINT`, `nama VARCHAR(100)`, `email VARCHAR(160)`, `password_hash VARCHAR(255)`, `nim VARCHAR(32) NULL`, `auth_version INT DEFAULT 1`, `aktif TINYINT DEFAULT 1` | PK AI; FK peran; UQ email lowercase dan NIM; NIM bila ada 5–32 digit; versi autentikasi positif. NIM nonmahasiswa harus NULL melalui service. Tidak ada konfirmasi password. |
+| `jenis_layanan` | `id TINYINT`, `kode VARCHAR(20)`, `nama VARCHAR(50)`, `tarif_per_jam DECIMAL(10,0) NULL` | PK; UQ kode; tarif positif hanya KONSULTASI/TUTORING untuk honor internal; PAKET_MODUL NULL. Tidak ada tagihan mahasiswa. |
+| `semester` | `id`, `nomor TINYINT`, `nama VARCHAR(60)`, `aktif TINYINT DEFAULT 1` | PK AI; UQ nomor; nomor 1–14; aktif 0/1. |
+| `mata_kuliah` | `id`, `semester_id`, `kode VARCHAR(24)`, `nama VARCHAR(120)`, `aktif TINYINT DEFAULT 1` | PK AI; FK semester; UQ kode; indeks semester/aktif. |
+| `modul` | `id`, `kode VARCHAR(24)`, `judul VARCHAR(120)`, `mata_kuliah_id`, `deskripsi TEXT NULL`, `pembuat_id NULL`, `dibuat_pada DATETIME DEFAULT CURRENT_TIMESTAMP`, `stok_fisik INT DEFAULT 0`, `stok_terreservasi INT DEFAULT 0`, `aktif TINYINT DEFAULT 1` | PK AI; UQ kode; FK mata kuliah dan pembuat; saldo terreservasi ≤ fisik; indeks kategori/aktif dan pemilik. Semester diperoleh lewat JOIN, tidak diduplikasi. |
+| `pengajuan` | `id`, `mahasiswa_id`, `jenis_layanan_id TINYINT`, `modul_id NULL`, `jumlah_modul SMALLINT NULL`, `topik VARCHAR(120)`, `catatan TEXT NULL`, `status ENUM`, `dibuat_pada DATETIME`, `diperbarui_pada DATETIME` | PK AI; FK pemilik/jenis/modul; modul dan jumlah selalu berpasangan; jumlah positif. Satu judul modul per pengajuan. |
+| `sesi` | `id`, `pengajuan_id`, `mentor_id`, `jadwal_mulai DATETIME`, `durasi_rencana_menit SMALLINT`, `status ENUM`, `durasi_aktual_menit SMALLINT NULL`, `catatan_sesi TEXT NULL`, `dicatat_pada DATETIME NULL`, `ditutup_pada DATETIME NULL` | PK AI; FK pengajuan/dosen; UQ pengajuan; durasi 1–240; TERLAKSANA/SELESAI wajib catatan dan waktu; hanya SELESAI memiliki waktu tutup. |
+| `honor` | `id`, `sesi_id`, `tarif_snapshot DECIMAL(10,0)`, `faktor_snapshot DECIMAL(4,2)`, `nominal_rupiah DECIMAL(12,0)`, `status ENUM`, `dibuat_pada DATETIME`, `dicairkan_pada DATETIME NULL`, `dicairkan_oleh_id NULL`, `catatan_pembayaran VARCHAR(500) NULL` | PK AI; UQ sesi; FK sesi/petugas; faktor 1.00/1.25; tarif positif; nominal nonnegatif. SUDAH_DIBAYAR wajib waktu dan aktor; BELUM_DIBAYAR keduanya NULL. |
+| `reservasi_stok` | `pengajuan_id`, `status ENUM`, `dibuat_pada DATETIME`, `ditutup_pada DATETIME NULL` | PK/FK pengajuan; AKTIF tanpa waktu tutup; DILEPAS/DISERAHKAN wajib waktu tutup. |
+| `mutasi_stok` | `id`, `reservasi_id NULL`, `modul_masuk_id NULL`, `jenis ENUM`, `jumlah INT`, `ref_masuk CHAR(36) NULL`, `petugas_id`, `terjadi_pada DATETIME` | PK AI; FK reservasi/modul/petugas; UQ reservasi+jenis dan ref_masuk; jumlah positif. MASUK mengisi modul+referensi, jenis lain reservasi. |
+| `riwayat_layanan` | `id`, `pengajuan_id`, `aktor_id`, `aksi ENUM`, `status_pengajuan_awal ENUM NULL`, `status_pengajuan_akhir ENUM`, `status_sesi_awal ENUM NULL`, `status_sesi_akhir ENUM NULL`, `alasan VARCHAR(250) NULL`, `terjadi_pada DATETIME` | PK AI; FK pengajuan/aktor; status awal NULL hanya BUAT; alasan wajib TOLAK/BATALKAN; indeks pengajuan+waktu+id. |
+| `audit_log` | `id BIGINT`, `aktor_id NULL`, `aksi VARCHAR(80)`, `objek VARCHAR(80)`, `objek_id INT NULL`, `detail TEXT NULL`, `dibuat_pada DATETIME` | PK AI; FK aktor; indeks waktu+id; tidak mencatat password/token mentah. |
+| `rate_limit` | `kunci CHAR(64)`, `percobaan INT`, `mulai_pada DATETIME` | PK hash SHA256 konteks; indeks waktu untuk pemeliharaan; penyimpanan bersama antarsesi. |
+| `password_reset` | `id`, `pengguna_id`, `token_hash CHAR(64)`, `kedaluwarsa_pada DATETIME`, `digunakan_pada DATETIME NULL`, `dibuat_oleh_id`, `dibuat_pada DATETIME` | PK AI; UQ hash token; FK pemilik dan admin; token satu kali dan kedaluwarsa diperiksa service. |
+| `faq_kategori` | `id`, `nama VARCHAR(80)` | PK AI; UQ nama. |
+| `faq` | `id`, `kategori_id`, `pembuat_id`, `diperbarui_oleh_id`, `pertanyaan VARCHAR(255)`, `jawaban TEXT`, `status ENUM DEFAULT DRAFT`, `urutan INT DEFAULT 0`, `dibuat_pada DATETIME`, `diperbarui_pada DATETIME` | PK AI; FK kategori/pembuat/pembaru; indeks status+kategori+urutan; publik hanya PUBLIK; teks di-escape. |
+| `tiket_bantuan` | `id`, `pengguna_id`, `dosen_id NULL`, `judul VARCHAR(160)`, `kategori VARCHAR(60)`, `deskripsi TEXT`, `status ENUM DEFAULT TERBUKA`, `dibuat_pada DATETIME`, `diperbarui_pada DATETIME` | PK AI; FK pemilik/dosen; indeks pemilik+status, dosen+status, status+kategori. Penugasan dosen hanya tiket akademik oleh admin. |
+| `balasan_tiket` | `id`, `tiket_id`, `penulis_id`, `isi TEXT`, `dibuat_pada DATETIME` | PK AI; FK tiket/penulis; indeks tiket+waktu+id. Percakapan tertutup tidak menerima balasan. |
 
 | Domain | Nilai |
-| --- | --- |
-| Peran | MAHASISWA · MENTOR · ADMIN_OPERASIONAL · ADMIN_KEUANGAN |
-| Jenis layanan | KONSULTASI · TUTORING · PAKET_MODUL |
-| Status pengajuan | DIAJUKAN · TERJADWAL · TERESERVASI · SELESAI · DITOLAK · DIBATALKAN |
-| Status sesi | TERJADWAL · TERLAKSANA · SELESAI · DIBATALKAN |
-| Status honor | BELUM_DICAIRKAN · DICAIRKAN |
-| Status reservasi | AKTIF · DILEPAS · DISERAHKAN |
-| Jenis mutasi | MASUK · RESERVASI · LEPAS · SERAH |
+|---|---|
+| Peran aktif | MAHASISWA · DOSEN · ADMIN_MASTER |
+| Layanan | KONSULTASI · TUTORING · PAKET_MODUL |
+| Pengajuan | DIAJUKAN · TERJADWAL · TERESERVASI · SELESAI · DITOLAK · DIBATALKAN |
+| Sesi | TERJADWAL · TERLAKSANA · SELESAI · DIBATALKAN |
+| Honor | BELUM_DIBAYAR · SUDAH_DIBAYAR |
+| Reservasi | AKTIF · DILEPAS · DISERAHKAN |
+| Mutasi | MASUK · RESERVASI · LEPAS · SERAH |
+| FAQ | DRAFT · PUBLIK |
+| Tiket | TERBUKA · DIPROSES · MENUNGGU_PENGGUNA · SELESAI · DITUTUP |
 | Aksi riwayat | BUAT · TOLAK · JADWALKAN · RESERVASI · SERAHKAN · BATALKAN · CATAT_TERLAKSANA · TUTUP_SESI |
 
-## Normalisasi dan transaksi
+## Normalisasi dan kontrol akses katalog
 
-Satu pengajuan menyimpan atribut atomik. Satu peristiwa mempunyai satu baris `riwayat_layanan` sehingga rekap pengajuan dapat mempunyai banyak peristiwa dalam 1NF. Atribut yang bergantung pada pengajuan dipisahkan dari atribut peristiwa untuk 2NF. Untuk 3NF, nama dan email bergantung pada pengguna, label dan tarif aktif bergantung pada jenis layanan, serta jadwal dan nominal historis mempunyai entitas tersendiri. Saldo modul sengaja disimpan untuk dikunci dan diverifikasi terhadap buku mutasi. Snapshot tarif dan faktor merekam keputusan penutupan. Perubahan tarif berikutnya berlaku bagi sesi yang baru ditutup.
+Semester → mata kuliah → modul memenuhi hierarki 3NF: setiap modul menyimpan FK mata kuliah, sedangkan semester hanya pada mata kuliah. Tidak ada folder fisik, unggahan digital, harga, atau checkout yang menjadi sumber pengelompokan. Deskripsi materi berupa teks.
 
-| Operasi | Urutan kunci `FOR UPDATE` | Perubahan dalam transaksi |
-| --- | --- | --- |
-| Jadwalkan | Pengajuan, akun mentor, lalu baca agenda terkini | Sesi, status pengajuan, dan riwayat. |
-| Catat dan tutup sesi | Pengajuan, sesi | Catatan dan riwayat T9. T10 mengubah kedua status serta menulis honor dan riwayat. |
-| Reservasi | Pengajuan, modul | Saldo terreservasi, reservasi, mutasi, status pengajuan, dan riwayat. |
-| Serahkan atau lepaskan | Pengajuan, modul, reservasi | Saldo, status reservasi, mutasi, status pengajuan, dan riwayat. |
-| Stok masuk | Modul | Stok fisik bertambah dan mutasi MASUK menyimpan referensi unik. |
-| Cairkan honor | Honor | Status, waktu server, dan petugas pencairan. |
+Dosen membuat modul dengan `pembuat_id` dari sesi terautentikasi; nilai pembuat dari request diabaikan. Daftar, detail pengelolaan, perubahan, penghapusan dan penerimaan stok memeriksa kepemilikan pada service. Admin Master mengelola semua modul. Modul warisan dengan pembuat NULL hanya dikelola admin sampai klasifikasi dilakukan; migrasi tidak mengarang kepemilikan.
 
-Pemeriksaan lintas tabel, termasuk peran aktor, jenis layanan, waktu sesi, izin pemilik, dan satu mutasi penutup, dilaksanakan oleh service. Constraint tetap menjadi lapisan perlindungan untuk aturan yang dapat dievaluasi dalam satu baris atau satu kunci SQL. Satu koneksi PDO menjalankan setiap transaksi sehingga kegagalan mengembalikan perubahan atomik.
+Publik hanya membaca modul dengan modul, mata kuliah, dan semester aktif. DTO publik tidak menyertakan identitas pembuat, stok fisik/terreservasi, petugas, atau mutasi. Stok tersedia tetap ditampilkan. Kategori yang masih memiliki anak tidak dapat dihapus. Penonaktifan kategori dengan pengajuan DIAJUKAN/TERESERVASI ditolak agar layanan berjalan tetap konsisten.
 
-## Fixture utama
+## Transaksi dan kunci
 
-| ID | Keadaan awal |
-| --- | --- |
-| Pengajuan #101 dan #111 | Konsultasi dan tutoring baru, dapat dipakai menguji bentrok penjadwalan. |
-| Pengajuan #102 dan #103 | Dua dan sebelas unit modul #7. |
-| Pengajuan #104 / sesi #501 | Mentor #31, sudah melewati jam mulai, siap melaporkan 47 menit. |
-| Pengajuan #105 / sesi #502 | Mentor #32, mulai H+1, cocok untuk uji aksi sebelum jam mulai. |
-| Pengajuan #106 / sesi #503 | Mentor #31, durasi aktual 47 menit sudah dicatat, siap ditutup. |
-| Pengajuan #107 / sesi #504 / honor #901 | Sesi selesai dengan honor Rp73.438 yang siap dicairkan secara simulasi. |
-| Pengajuan #108 | Dua unit modul #8 terreservasi dan dapat dilepas atau diserahkan. |
-| Pengajuan #109 dan #110 | Masing-masing enam unit modul #7 untuk pengujian konkurensi. |
-| Modul #7 dan #8 | Fisik/terreservasi/tersedia awal masing-masing 10/0/10 dan 3/2/1. |
+| Operasi | Kunci dan perubahan atomik |
+|---|---|
+| Jadwalkan | Pengajuan lalu dosen; interval berpotongan ditolak, interval tepat bersambungan diterima. |
+| Catat/tutup sesi | Pengajuan lalu sesi; T9 mencatat pelaksanaan, T10 menutup dan membuat satu honor beserta riwayat. |
+| Reservasi/serahkan/lepas | Pengajuan, modul beserta kategori terkait, lalu reservasi; saldo, buku mutasi, status dan riwayat satu transaksi. |
+| Master/stok modul | Modul dan kategori saat relevan; pemeriksaan pemilik dilakukan setelah lock; ref masuk unik mencegah pencatatan ganda; audit ikut transaksi. |
+| Pembayaran honor | Baris honor; waktu, aktor dan catatan administratif ikut perubahan status, pembayaran ulang ditolak. |
+| Kategori | Baris kategori/semester induk; FK dan pemeriksaan relasi menjaga penghapusan serta penonaktifan. |
+
+Deadlock/lock timeout transaksi domain dicoba ulang satu kali dari awal; syarat diperiksa kembali setelah lock. Constraint SQL melindungi aturan per baris dan keunikan; hak akses, waktu, transisi, dan batas kepemilikan diperiksa oleh service.
+
+## Fixture dan verifikasi yang dijalankan
+
+Fresh demo mempertahankan pengguna 21/22, dosen 31/32 dan admin 41/51, pengajuan 101–111, sesi 501–504, honor 901, modul 7–11 dan reservasi 108 dari V1. Dua akun admin lama sama-sama menjadi Admin Master. Password demo tetap `DemoCare!2026`; email lama dipertahankan agar pengujian dan demo mudah dibandingkan. NIM demo `001313625005` dan `001313625007` hanya identitas simulasi.
+
+Kategori fresh berisi semester 1–3 dan enam mata kuliah contoh, **bukan kurikulum resmi UNJ**. Modul #7 memiliki saldo 10/0/10; #8 3/2/1. Sesi #501 siap dicatat, #502 H+1, #503 sudah terlaksana, #504 selesai dengan honor #901 Rp73.438. Seed menyediakan enam FAQ publik, satu draft, dan dua tiket contoh.
+
+Pengujian nyata pada MariaDB 10.4.32: 26 pemeriksaan kontrak skema/fixture lulus, 33 pemeriksaan service katalog lulus, 16 pemeriksaan preservasi upgrade lulus, tiga pemeriksaan guard migrasi lulus, dan 32 pemeriksaan integritas menghasilkan nol pelanggaran pada fresh serta upgrade. Reset CLI berhasil pada schema demo baru terpisah, lalu seluruh 26 pemeriksaan kontrak lulus kembali. Guard SQL membandingkan signature seluruh definisi tabel dan baris sebelum/sesudah penolakan, tanpa menampilkan data rahasia. Bukti berada di `evidence/v2/`. MySQL Server 8.0 tetap **NOT RUN**; jalankan skema, migrasi, verifikasi dan suite yang sama pada MySQL 8.0.16+ sebelum penggunaan di server tersebut.
+
+Tes kontrak membutuhkan fixture fresh dan `AC_TEST_MUTATE=1`; semua percobaan constraint di-rollback. Jangan menjalankannya dengan asumsi fixture awal pada database yang telah dipakai tes HTTP yang mengubah data.
+
+```bat
+C:\xampp\php\php.exe tests\integration\database.php
+C:\xampp\php\php.exe tests\integration\catalog-v2.php
+```

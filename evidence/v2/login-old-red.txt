@@ -1,0 +1,12 @@
+PASS Login errors never persist password
+
+Fatal error: Uncaught RuntimeException: Login errors never persist password_confirmation in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\login-old-v2.php(12): check(false, 'Login errors ne...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17
+PHP Fatal error:  Uncaught RuntimeException: Login errors never persist password_confirmation in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\login-old-v2.php(12): check(false, 'Login errors ne...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17

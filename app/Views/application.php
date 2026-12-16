@@ -1,6 +1,6 @@
 <?php
 $applicationId = (int) $application['id'];
-$isOps = $actor['peran'] === 'ADMIN_OPERASIONAL';
+$isOps = $actor['peran'] === 'ADMIN_MASTER';
 $isStudent = $actor['peran'] === 'MAHASISWA';
 $linkedSession = $application['sesi'] ?? null;
 $linkedModule = $application['modul'] ?? null;
@@ -15,7 +15,7 @@ $previousCancel = $lastAction === 'BATALKAN';
 $previousSchedule = $lastAction === 'JADWALKAN';
 ?>
 <section class="work-section" aria-labelledby="application-title">
-    <a class="text-link back-link" href="<?= e(url($actor['peran'] === 'MENTOR' ? '/sesi' : '/pengajuan')) ?>"><?= ui_icon('back') ?><?= $isStudent ? 'Pengajuan saya' : ($isOps ? 'Daftar pengajuan' : 'Sesi saya') ?></a>
+    <a class="text-link back-link" href="<?= e(url($actor['peran'] === 'DOSEN' ? '/sesi' : '/pengajuan')) ?>"><?= ui_icon('back') ?><?= $isStudent ? 'Pengajuan saya' : ($isOps ? 'Daftar pengajuan' : 'Sesi saya') ?></a>
     <div class="page-heading"><div><h1 id="application-title"><?= e($application['topik']) ?></h1><p>Pengajuan #<?= $applicationId ?> · <?= e(label_service($application['jenis_layanan'])) ?></p></div><?= status_badge($application['status']) ?></div>
     <div class="detail-grid">
         <div class="detail-main">
@@ -24,7 +24,7 @@ $previousSchedule = $lastAction === 'JADWALKAN';
                 <dl class="key-values">
                     <div><dt>Mahasiswa</dt><dd><?= e($application['mahasiswa_nama'] ?? $actor['nama']) ?></dd></div>
                     <div><dt>Waktu pengajuan</dt><dd><?= e(wib($application['dibuat_pada'] ?? null)) ?></dd></div>
-                    <?php if ($linkedSession): ?><div><dt>Mentor</dt><dd><?= e($linkedSession['mentor_nama'] ?? '—') ?></dd></div><div><dt>Jadwal</dt><dd><?= e(wib($linkedSession['jadwal_mulai'])) ?></dd></div><div><dt>Status sesi</dt><dd><?= status_badge($linkedSession['status']) ?></dd></div><?php endif; ?>
+                    <?php if ($linkedSession): ?><div><dt>Dosen</dt><dd><?= e($linkedSession['mentor_nama'] ?? '—') ?></dd></div><div><dt>Jadwal</dt><dd><?= e(wib($linkedSession['jadwal_mulai'])) ?></dd></div><div><dt>Status sesi</dt><dd><?= status_badge($linkedSession['status']) ?></dd></div><?php endif; ?>
                     <?php if ($linkedModule): ?><div><dt>Modul cetak</dt><dd><?= e($linkedModule['judul']) ?></dd></div><div><dt>Jumlah diminta</dt><dd><?= (int) $linkedModule['jumlah_modul'] ?> unit</dd></div><div><dt>Status reservasi</dt><dd><?= status_badge($linkedModule['status_reservasi'] ?? null) ?></dd></div><?php endif; ?>
                 </dl>
                 <?php if (!empty($application['catatan'])): ?><h3>Catatan mahasiswa</h3><p class="preserve-lines"><?= e($application['catatan']) ?></p><?php endif; ?>
@@ -37,8 +37,7 @@ $previousSchedule = $lastAction === 'JADWALKAN';
                         <form class="form-stack action-form" action="<?= e(url($updatePath)) ?>" method="post">
                             <?= csrf_field() ?><input type="hidden" name="aksi" value="JADWALKAN">
                             <h3>Jadwalkan sesi</h3>
-                            <a class="text-link help-link" href="<?= e(url('/bantuan#penjadwalan')) ?>"><?= ui_icon('help') ?>Panduan penjadwalan</a>
-                            <div class="field"><label for="mentor_id">Mentor aktif</label><select id="mentor_id" name="mentor_id" required<?= field_state($errors, 'mentor_id') ?>><option value="">Pilih mentor</option><?php foreach ($mentors as $mentor): ?><option value="<?= (int) $mentor['id'] ?>"<?= (string) ($old['mentor_id'] ?? '') === (string) $mentor['id'] ? ' selected' : '' ?>><?= e($mentor['nama']) ?></option><?php endforeach; ?></select><?= field_error($errors, 'mentor_id') ?></div>
+                            <div class="field"><label for="mentor_id">Dosen aktif</label><select id="mentor_id" name="mentor_id" required<?= field_state($errors, 'mentor_id') ?>><option value="">Pilih dosen</option><?php foreach ($mentors as $mentor): ?><option value="<?= (int) $mentor['id'] ?>"<?= (string) ($old['mentor_id'] ?? '') === (string) $mentor['id'] ? ' selected' : '' ?>><?= e($mentor['nama']) ?></option><?php endforeach; ?></select><?= field_error($errors, 'mentor_id') ?></div>
                             <div class="fields-row">
                                 <div class="field"><label for="jadwal_mulai">Jadwal mulai (WIB)</label><input type="datetime-local" id="jadwal_mulai" name="jadwal_mulai" value="<?= e($old['jadwal_mulai'] ?? '') ?>" required<?= field_state($errors, 'jadwal_mulai') ?>><?= field_error($errors, 'jadwal_mulai') ?></div>
                                 <div class="field"><label for="durasi_rencana_menit">Durasi (menit)</label><input type="number" id="durasi_rencana_menit" name="durasi_rencana_menit" min="1" max="240" value="<?= e((string) ($old['durasi_rencana_menit'] ?? '60')) ?>" required<?= field_state($errors, 'durasi_rencana_menit') ?>><?= field_error($errors, 'durasi_rencana_menit') ?></div>
@@ -73,6 +72,6 @@ $previousSchedule = $lastAction === 'JADWALKAN';
                 </section>
             <?php endif; ?>
         </div>
-        <section class="panel padded-panel history-panel" aria-labelledby="history-title"><h2 id="history-title">Riwayat layanan</h2><?php $history = $application['riwayat'] ?? []; require __DIR__ . '/components/timeline.php'; ?><a class="text-link help-link" href="<?= e(url('/bantuan#pengajuan')) ?>"><?= ui_icon('help') ?>Arti status pengajuan</a></section>
+        <section class="panel padded-panel history-panel" aria-labelledby="history-title"><h2 id="history-title">Riwayat layanan</h2><?php $history = $application['riwayat'] ?? []; require __DIR__ . '/components/timeline.php'; ?></section>
     </div>
 </section>

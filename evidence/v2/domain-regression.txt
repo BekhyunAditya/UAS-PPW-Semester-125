@@ -1,0 +1,45 @@
+PASS Database demo contains the fixtures for all three active roles
+PASS Submission service available
+PASS Consultation demo tariff is Rp75.000
+PASS T1 creates a submitted consultation
+PASS Another student cannot view the submission
+PASS Unassigned dosen cannot view the submission
+PASS T3 assigns and schedules one session
+PASS A mentor cannot read an unassigned submission
+PASS A second overlapping session is rejected
+PASS Adjacent schedules do not overlap
+PASS T7 cancels a future session for its student
+PASS T7 also cancels the session
+PASS T9 rejects a recording before the session starts
+PASS T7 rejects student cancellation after the scheduled time
+PASS T9 rejects another mentor
+PASS T9 records actual details without closing the submission
+PASS Students cannot read internal session notes
+PASS Assigned mentor may read internal notes
+PASS T7 cannot cancel a recorded session
+PASS T10 closes both records and creates Rp73.438 honor
+PASS T10 rejects repeated closure
+PASS T1/T3/T9/T10 history is chronological and complete
+PASS Historical honor survives a master tariff change
+PASS Dosen cannot mark a payment
+PASS T11 records the finance actor
+PASS T11 rejects a second payment
+PASS A repeated payment preserves the original timestamp
+PASS T2 requires a reason
+PASS T2 rejects submitted applications
+PASS Owner history includes the reason and actor for a decision
+PASS T6 cancels an unprocessed submission
+PASS A created master module starts with zero on hand
+PASS The master title can be updated
+PASS An unused and empty module can be deleted
+PASS Repeated stock receipt does not add stock twice
+PASS T4 rejects insufficient stock atomically
+PASS Failed T4 leaves status and balances unchanged
+PASS T4 creates an active reservation
+PASS A module with an active submission cannot be disabled
+PASS T8 releases the unserved reservation
+PASS T8 restores sellable stock without consuming physical units
+PASS T5 hands over the full reservation
+PASS T5 rejects repeated handover
+PASS T5 reduces physical and reserved balances together
+PASS Each stock mutation is written once

@@ -1,0 +1,1283 @@
+# MASTER INSTRUCTION: ACADEMIC CARE V2 — FEATURE EXPANSION, SYSTEM REFACTORING, AND QUALITY IMPROVEMENT
+
+## 1. KONTEKS DAN INSTRUKSI UTAMA
+
+Bertindaklah sebagai tim software engineering profesional yang terdiri atas:
+
+- Senior Full-Stack Developer
+- Software Architect
+- UI/UX Designer
+- Front-End Developer
+- PHP Back-End Developer
+- Database Engineer
+- Application Security Engineer
+- REST API Developer
+- Quality Assurance Engineer
+- Technical Documentation Specialist
+
+Sebelumnya, Anda telah membangun website Academic Care, sebuah platform layanan pendampingan akademik mahasiswa untuk proyek UAS Kelompok 1 Program Studi Ilmu Komputer, Universitas Negeri Jakarta.
+
+Aplikasi sebelumnya telah dikembangkan berdasarkan blueprint Academic Care dengan teknologi PHP Native MVC, HTML, CSS, Vanilla JavaScript, MySQL/MariaDB, PDO, Apache, dan REST API JSON.
+
+Setelah dilakukan evaluasi terhadap hasil implementasi sebelumnya, terdapat sejumlah perubahan kebutuhan, penambahan fitur, penyederhanaan peran pengguna, serta perbaikan proses bisnis.
+
+Tugas Anda sekarang adalah melakukan revisi, refactoring, pengembangan, integrasi, dan pengujian terhadap aplikasi Academic Care yang sudah tersedia.
+
+**Jangan membuat ulang seluruh aplikasi dari nol apabila source code sebelumnya masih dapat digunakan.**
+
+Gunakan proyek sebelumnya sebagai fondasi. Pertahankan fitur, desain, struktur, dan komponen yang masih relevan. Ubah bagian yang terdampak oleh ketentuan baru secara sistematis.
+
+Hasil akhir harus berupa aplikasi Academic Care versi terbaru yang benar-benar berfungsi, bukan sekadar mockup, proposal revisi, atau potongan kode.
+
+---
+
+## 2. SUMBER REFERENSI DAN PRIORITAS
+
+Pelajari:
+
+1. Seluruh source code Academic Care yang telah dibuat sebelumnya.
+2. Blueprint PDF Academic Care Kelompok 1.
+3. Struktur database dan data demo sebelumnya.
+4. Dokumentasi arsitektur, REST API, dan pengujian sebelumnya.
+5. Seluruh instruksi revisi dalam prompt ini.
+6. Skills pengembangan yang tersedia di GPT Work.
+
+Untuk perubahan yang secara eksplisit disebutkan dalam prompt ini, gunakan ketentuan terbaru sebagai prioritas di atas blueprint lama.
+
+Untuk bagian yang tidak mengalami perubahan, tetap ikuti blueprint dan implementasi sebelumnya.
+
+Jangan menghapus fitur lama yang masih relevan hanya untuk menyederhanakan pengerjaan.
+
+Dokumentasikan seluruh perubahan dan keputusan teknis dalam `CHANGELOG.md` dan `TECHNICAL_DECISIONS.md`.
+
+Apabila source code sebelumnya tidak tersedia dalam workspace, cari terlebih dahulu pada artefak atau file proyek yang dapat diakses. Jangan mengklaim telah merevisi kode lama apabila sebenarnya membuat implementasi baru.
+
+---
+
+## 3. PEMANFAATAN SKILLS DAN SUBAGENTS
+
+Gunakan skills yang tersedia berdasarkan kebutuhan pekerjaan berikut.
+
+### Analisis dan perencanaan
+
+- Using Superpowers
+- Brainstorming
+- Writing Plans
+- Executing Plans
+
+Lakukan audit terhadap source code lama, identifikasi file terdampak, susun dependency map, dan buat implementation plan sebelum melakukan perubahan besar.
+
+### Pengembangan paralel
+
+- Dispatching Parallel Agents
+- Subagent Driven Development
+- Using Git Worktrees, apabila tersedia
+
+Bagi pekerjaan menjadi:
+
+1. Authentication, Registration, and Security Agent.
+2. Role Management and Account Administration Agent.
+3. Front-End and UI/UX Agent.
+4. FAQ and User Support Agent.
+5. Module Catalog and Database Migration Agent.
+6. Tutoring and Honor Management Agent.
+7. Integration, QA, and Documentation Agent.
+
+Tetapkan shared contract terlebih dahulu berupa nama tabel, atribut, role, route, service, status, dan struktur response.
+
+Gunakan pekerjaan paralel hanya untuk bagian yang independen. Pastikan seluruh agent menggunakan satu arsitektur dan satu skema database yang konsisten.
+
+### Desain dan pengalaman pengguna
+
+- Design Taste Frontend
+- Impeccable
+- Theme Factory apabila diperlukan
+
+Pertahankan identitas visual Academic Care yang sudah ada, tetapi tingkatkan kualitas halaman baru dan perbaiki bagian antarmuka lama yang terdampak revisi.
+
+### Pengujian dan verifikasi
+
+- Test Driven Development
+- Systematic Debugging
+- Webapp Testing
+- Review Agent
+- Requesting Code Review
+- Receiving Code Review
+- Verification Before Completion
+
+Gunakan terminal, browser, Computer Use, database CLI, dan tools pengembangan lain yang tersedia.
+
+Jangan mengklaim penggunaan skill atau keberhasilan pengujian yang tidak benar-benar dilakukan.
+
+---
+
+## 4. AUDIT APLIKASI SEBELUM REVISI
+
+Sebelum mengubah source code, lakukan pemeriksaan terhadap:
+
+- Struktur direktori MVC.
+- Seluruh Controllers, Models, Views, Services, dan Middleware.
+- Sistem autentikasi dan otorisasi.
+- Struktur role pengguna lama.
+- Skema database dan foreign key.
+- Sistem pengajuan dan penjadwalan.
+- Sistem honor mentor.
+- Sistem katalog dan stok modul.
+- Endpoint REST API.
+- Front-end dan responsive layout.
+- Data demo dan konfigurasi.
+- Dokumentasi dan hasil pengujian sebelumnya.
+
+Identifikasi bagian yang dapat dipertahankan, bagian yang harus dimodifikasi, dan bagian yang harus ditambahkan.
+
+Apabila memungkinkan, buat backup atau snapshot source code serta database sebelum melakukan migrasi.
+
+Hindari perubahan destruktif yang tidak diperlukan.
+
+---
+
+## 5. REVISI UTAMA: SISTEM REGISTRASI MAHASISWA
+
+Tambahkan sistem registrasi akun yang dapat digunakan oleh mahasiswa umum.
+
+Sebelumnya, pengguna mengakses Academic Care melalui akun demo. Pada versi terbaru, mahasiswa harus dapat membuat akun sendiri melalui halaman registrasi publik.
+
+### A. Halaman registrasi
+
+Buat halaman:
+
+`/daftar`
+
+atau route registrasi yang konsisten dengan struktur aplikasi sebelumnya.
+
+Form registrasi wajib memiliki:
+
+- Nama lengkap.
+- Email.
+- NIM atau Nomor Induk Mahasiswa.
+- Password.
+- Konfirmasi password.
+
+Tambahkan:
+
+- Tombol tampilkan/sembunyikan password.
+- Indikator persyaratan password.
+- Validasi setiap field.
+- Pesan kesalahan yang jelas.
+- Tautan menuju halaman login.
+- Konfirmasi keberhasilan registrasi.
+
+### B. Validasi registrasi
+
+Terapkan validasi pada front-end dan back-end:
+
+- Nama lengkap wajib diisi.
+- Email wajib memiliki format valid.
+- Email harus unik.
+- NIM harus unik.
+- NIM hanya menerima format yang sesuai dengan ketentuan mahasiswa.
+- Password minimal delapan karakter.
+- Password dan konfirmasi password harus sama.
+- Input tidak boleh mengandung payload berbahaya.
+
+Apabila format resmi NIM UNJ belum ditentukan dalam sumber proyek, gunakan validasi yang wajar dan dokumentasikan asumsi tersebut. Jangan membuat aturan yang berpotensi menolak mahasiswa yang valid tanpa dasar.
+
+Simpan NIM sebagai string agar identitas tidak kehilangan angka nol di awal.
+
+### C. Keamanan registrasi
+
+- Gunakan `password_hash()` untuk menyimpan password.
+- Gunakan `password_verify()` ketika login.
+- Gunakan CSRF protection.
+- Gunakan PDO prepared statements.
+- Terapkan pembatasan percobaan registrasi dan login yang wajar.
+- Cegah SQL injection dan XSS.
+- Jangan menyimpan konfirmasi password dalam database.
+- Jangan menyimpan password dalam bentuk plaintext.
+- Jangan menerima role administratif dari request registrasi.
+
+Setiap akun yang dibuat melalui halaman registrasi publik harus secara otomatis mendapatkan role `MAHASISWA`.
+
+Pengguna tidak boleh memilih role DOSEN atau ADMIN_MASTER ketika melakukan registrasi.
+
+### D. Pengalaman pengguna
+
+Setelah registrasi berhasil, arahkan pengguna menuju halaman login atau workspace mahasiswa melalui mekanisme yang aman.
+
+Tambahkan halaman profil mahasiswa untuk:
+
+- Melihat nama.
+- Melihat email.
+- Melihat NIM.
+- Mengubah informasi profil yang diizinkan.
+- Mengubah password dengan verifikasi password lama.
+- Mengakses pusat bantuan.
+
+Jangan mengizinkan mahasiswa mengubah role atau identitas akademik sensitif secara sembarangan.
+
+---
+
+## 6. RESTRUKTURISASI ROLE PENGGUNA MENJADI TIGA KATEGORI
+
+Hapus pembagian empat role sebelumnya sebagai struktur aktif aplikasi.
+
+Sederhanakan menjadi tiga role utama:
+
+1. `MAHASISWA`
+2. `DOSEN`
+3. `ADMIN_MASTER`
+
+Tidak boleh ada role keempat untuk BEM, mentor, admin operasional, atau admin keuangan.
+
+Apabila BEM bertindak sebagai pengelola Academic Care, gunakan akun dengan role ADMIN_MASTER yang dibuat melalui mekanisme administrasi resmi.
+
+### A. MAHASISWA — Pengguna Umum
+
+Mahasiswa merupakan pengguna utama yang dapat melakukan registrasi secara mandiri.
+
+Hak akses:
+
+- Registrasi dan login.
+- Mengakses dashboard mahasiswa.
+- Melihat dan mengubah profil yang diizinkan.
+- Mengakses Mentoring Hub.
+- Mengajukan konsultasi dan tutoring secara gratis.
+- Mengajukan permintaan modul.
+- Melihat katalog modul berdasarkan semester dan mata kuliah.
+- Melihat detail dan riwayat pengajuan miliknya.
+- Melihat jadwal pendampingan.
+- Membatalkan pengajuan apabila memenuhi aturan.
+- Membaca FAQ.
+- Mengajukan tiket bantuan melalui User Support.
+- Melihat tanggapan atas tiket miliknya.
+
+Mahasiswa tidak boleh:
+
+- Mengakses database akun pengguna lain.
+- Mengelola katalog modul.
+- Menambahkan atau mengubah FAQ.
+- Menentukan honor tutor.
+- Mengakses informasi keuangan internal.
+- Mengubah status pengajuan secara tidak sah.
+
+### B. DOSEN — Semi Admin
+
+Dosen merupakan role dengan kewenangan terbatas yang berfokus pada pengelolaan akademik.
+
+Akun dosen hanya dapat dibuat dan dikelola oleh Admin Master.
+
+Hak akses:
+
+- Mengakses dashboard dosen.
+- Melihat sesi pendampingan yang ditugaskan kepadanya.
+- Mencatat pelaksanaan konsultasi atau tutoring.
+- Menambahkan modul.
+- Mengubah informasi dan materi modul sesuai kewenangannya.
+- Mengelola kategori mata kuliah dan semester.
+- Mengelola stok modul sesuai batas akses yang ditentukan.
+- Menambahkan pertanyaan dan jawaban FAQ.
+- Mengubah FAQ yang dibuatnya.
+- Menanggapi tiket bantuan akademik yang relevan.
+- Melihat rekap sesi dan status honor miliknya apabila berlaku.
+
+Dosen tidak boleh:
+
+- Mengakses halaman manajemen seluruh akun.
+- Melihat password hash pengguna.
+- Mengubah role pengguna.
+- Membuat akun Admin Master.
+- Membuat akun dosen lain.
+- Menghapus akun mahasiswa.
+- Mengakses seluruh data pribadi mahasiswa tanpa kebutuhan akademik.
+- Melihat seluruh rekap honor tutor lain.
+- Menandai pembayaran honor sebagai selesai.
+- Mengakses fungsi administratif sensitif.
+
+Batasi akses dosen berdasarkan data dan tugas yang relevan, bukan hanya berdasarkan tampilan menu.
+
+### C. ADMIN_MASTER — Administrator Utama
+
+Admin Master memiliki seluruh kewenangan administratif aplikasi.
+
+Hak akses:
+
+- Mengakses dashboard administrasi.
+- Melihat dan mengelola seluruh pengajuan layanan.
+- Menyetujui atau menolak pengajuan.
+- Menugaskan dosen atau tutor dan menjadwalkan sesi.
+- Memverifikasi dan menutup sesi.
+- Mengelola seluruh modul dan kategori.
+- Mengelola stok, reservasi, dan penyerahan modul.
+- Mengelola seluruh FAQ.
+- Mengelola seluruh tiket bantuan.
+- Melihat dan mengelola rekap honor.
+- Mencatat pembayaran honor tutor.
+- Melihat dan mengelola akun mahasiswa, dosen, dan admin.
+- Membuat akun dosen.
+- Membuat akun Admin Master tambahan.
+- Mengaktifkan atau menonaktifkan akun.
+- Melakukan reset password melalui mekanisme yang aman.
+- Melihat audit log dan riwayat tindakan administratif.
+
+Akses terhadap database akun berarti mengelola data pengguna melalui antarmuka aplikasi yang aman, bukan menyediakan akses SQL bebas atau menampilkan kredensial rahasia.
+
+Password hash tidak boleh ditampilkan kepada siapa pun, termasuk Admin Master.
+
+Cegah penghapusan atau penonaktifan Admin Master terakhir yang masih aktif.
+
+### D. Migrasi role lama
+
+Lakukan migrasi dari role sebelumnya dengan prinsip:
+
+- MAHASISWA tetap menjadi MAHASISWA.
+- MENTOR dipetakan menjadi DOSEN untuk kebutuhan data simulasi baru.
+- ADMIN_OPERASIONAL dan ADMIN_KEUANGAN dipetakan menjadi ADMIN_MASTER.
+
+Pemetaan MENTOR menjadi DOSEN merupakan penyesuaian data demo dan struktur aplikasi, bukan klaim bahwa mentor lama secara nyata merupakan dosen.
+
+Tinjau akun administrator lama sebelum memberikan seluruh kewenangan Admin Master apabila database berisi pengguna nyata.
+
+Pastikan relasi sesi, pengajuan, honor, dan riwayat tetap konsisten.
+
+Perbarui seluruh:
+
+- Middleware.
+- Controllers.
+- Services.
+- Models.
+- Database seed.
+- Navigation.
+- Route protection.
+- REST API authorization.
+- Dokumentasi.
+- Test cases.
+
+Hapus referensi role lama dari bagian aktif aplikasi yang sudah tidak digunakan, tetapi pertahankan riwayat migrasi dan data historis yang diperlukan.
+
+---
+
+## 7. FITUR USER SUPPORT DAN HELP CENTER
+
+Tambahkan sistem User Support agar pengguna dapat memperoleh bantuan ketika mengalami kesulitan menggunakan Academic Care.
+
+Buat halaman Help Center atau Pusat Bantuan yang dapat diakses melalui navigasi utama dan footer website.
+
+Pusat Bantuan mencakup:
+
+- Frequently Asked Questions.
+- Panduan menggunakan Academic Care.
+- Panduan registrasi dan login.
+- Panduan mengajukan konsultasi dan tutoring.
+- Panduan menggunakan katalog modul.
+- Penjelasan status pengajuan.
+- Panduan pembatalan sesi.
+- Informasi bahwa layanan mahasiswa bersifat gratis.
+- Formulir pengajuan bantuan.
+
+### A. Sistem tiket bantuan
+
+Mahasiswa yang telah login dapat membuat tiket bantuan dengan isian:
+
+- Judul permasalahan.
+- Kategori permasalahan.
+- Deskripsi masalah.
+
+Kategori bantuan:
+
+- Akun dan login.
+- Registrasi.
+- Konsultasi dan tutoring.
+- Jadwal pendampingan.
+- Modul pembelajaran.
+- Kendala teknis website.
+- Pertanyaan umum.
+- Lainnya.
+
+Gunakan status tiket yang sederhana:
+
+- `TERBUKA`
+- `DIPROSES`
+- `MENUNGGU_PENGGUNA`
+- `SELESAI`
+- `DITUTUP`
+
+Mahasiswa harus dapat:
+
+- Membuat tiket.
+- Melihat daftar tiket miliknya.
+- Melihat status tiket.
+- Membaca tanggapan.
+- Memberikan balasan tambahan selama tiket masih aktif.
+
+### B. Workspace pengelolaan bantuan
+
+Admin Master dapat:
+
+- Melihat seluruh tiket.
+- Memfilter berdasarkan status dan kategori.
+- Membaca detail permasalahan.
+- Memberikan jawaban.
+- Mengubah status tiket.
+- Menugaskan tiket akademik kepada dosen.
+- Menutup tiket.
+- Melihat riwayat percakapan.
+
+Dosen hanya dapat menanggapi tiket akademik yang ditugaskan atau berada dalam kewenangannya.
+
+Tiket terkait akun, keamanan, dan masalah administratif hanya dapat ditangani Admin Master.
+
+### C. Bantuan untuk pengguna yang belum bisa login
+
+Sediakan informasi bantuan publik untuk pengguna yang tidak dapat masuk atau lupa password.
+
+Apabila layanan email belum tersedia, gunakan formulir bantuan pra-login yang aman atau mekanisme kontak dan reset password melalui Admin Master.
+
+Jangan membuat fitur pengiriman email yang hanya berpura-pura mengirim pesan.
+
+Apabila mengimplementasikan formulir bantuan publik, terapkan pembatasan spam dan jangan memberikan akses kepada pengunjung untuk membaca tiket pengguna lain.
+
+### D. Desain User Support
+
+Gunakan antarmuka yang mudah dipahami:
+
+- Pencarian topik bantuan.
+- Kartu kategori bantuan.
+- Daftar FAQ populer.
+- Tombol Hubungi Support.
+- Form bantuan.
+- Riwayat tiket.
+- Indikator status tiket.
+- Tampilan percakapan yang jelas.
+
+Jangan menambahkan chatbot AI atau live chat kompleks apabila tidak diperlukan. Sistem tiket yang benar-benar berfungsi lebih diprioritaskan.
+
+---
+
+## 8. HALAMAN FAQ DINAMIS DAN SISTEM PENGELOLAAN FAQ
+
+Tambahkan halaman FAQ publik.
+
+Route yang disarankan:
+
+`/faq`
+
+Halaman FAQ harus dapat diakses oleh pengunjung yang belum login maupun pengguna yang sudah memiliki akun.
+
+### A. Tampilan FAQ publik
+
+Gunakan komponen accordion yang memungkinkan pengguna membuka dan menutup jawaban.
+
+Sediakan:
+
+- Search bar.
+- Filter kategori.
+- Daftar pertanyaan.
+- Jawaban.
+- Informasi kategori.
+- Tautan menuju User Support apabila jawaban tidak ditemukan.
+
+Kategori FAQ dapat mencakup:
+
+1. Informasi Umum.
+2. Registrasi dan Akun.
+3. Konsultasi dan Tutoring.
+4. Jadwal Pendampingan.
+5. Modul Pembelajaran.
+6. Biaya Layanan.
+7. Kendala Teknis.
+
+FAQ harus mengambil data secara dinamis dari database.
+
+### B. Manajemen FAQ
+
+Sediakan halaman pengelolaan FAQ untuk DOSEN dan ADMIN_MASTER.
+
+Form pengelolaan FAQ memiliki:
+
+- Pertanyaan.
+- Jawaban.
+- Kategori.
+- Urutan tampilan apabila diperlukan.
+- Status draft atau dipublikasikan.
+
+Dosen dapat:
+
+- Membuat FAQ.
+- Menambahkan jawaban.
+- Mengubah FAQ miliknya.
+- Mengelola publikasi FAQ miliknya sesuai aturan aplikasi.
+
+Admin Master dapat:
+
+- Membuat FAQ.
+- Mengubah seluruh FAQ.
+- Menghapus atau mengarsipkan FAQ.
+- Mengatur kategori.
+- Mengatur urutan tampilan.
+- Menentukan status publikasi.
+- Melihat siapa yang membuat atau memperbarui FAQ.
+
+Mahasiswa tidak memiliki akses terhadap pengelolaan FAQ.
+
+FAQ berstatus draft tidak boleh tampil kepada pengunjung umum.
+
+Gunakan escaping terhadap seluruh konten FAQ yang ditampilkan. Apabila mendukung rich text, lakukan sanitasi dengan allowlist yang sesuai.
+
+Tambahkan data FAQ awal yang relevan, tetapi jangan hardcode seluruh pertanyaan dan jawaban di dalam Views.
+
+---
+
+## 9. PENGHAPUSAN SISTEM MONETISASI PENGGUNA
+
+Ubah Academic Care menjadi platform layanan pendampingan belajar yang sepenuhnya gratis bagi mahasiswa.
+
+### A. Hapus mekanisme pembayaran pengguna
+
+Hilangkan apabila terdapat dalam implementasi sebelumnya:
+
+- Harga layanan yang harus dibayar mahasiswa.
+- Biaya konsultasi.
+- Biaya tutoring.
+- Biaya pengajuan.
+- Checkout.
+- Payment gateway.
+- Pembayaran modul oleh mahasiswa.
+- Tagihan pengguna.
+- Invoice pembayaran mahasiswa.
+- Keranjang pembelian.
+- Status pembayaran yang menjadi syarat pengajuan layanan.
+
+Mahasiswa tidak boleh diminta melakukan pembayaran agar dapat mengakses layanan.
+
+Permintaan modul tetap dapat menggunakan mekanisme reservasi dan stok tanpa transaksi pembayaran mahasiswa.
+
+### B. Perbarui front-end
+
+Hapus label harga atau komponen pembayaran yang tidak relevan.
+
+Apabila diperlukan, tampilkan informasi seperti:
+
+- Gratis untuk mahasiswa.
+- Layanan pendampingan akademik.
+- Tidak dipungut biaya.
+
+Jangan menampilkan tarif honor internal kepada mahasiswa.
+
+Hindari tampilan katalog modul yang menyerupai toko online berbayar. Gunakan pendekatan katalog sumber belajar dan peminjaman atau permintaan modul sesuai ketentuan proyek.
+
+### C. Pertahankan honor tutor internal
+
+Penghapusan monetisasi mahasiswa tidak berarti menghapus honor tutor.
+
+Honor merupakan biaya operasional internal yang dibayarkan langsung oleh Admin Master atau pengelola Academic Care kepada tutor.
+
+Tidak ada hubungan pembayaran langsung antara mahasiswa dan tutor melalui aplikasi.
+
+Pertahankan kalkulasi honor sesi dari implementasi sebelumnya apabila masih relevan.
+
+Sistem tetap dapat menyimpan:
+
+- Identitas tutor atau dosen.
+- Sesi terkait.
+- Durasi aktual.
+- Tarif internal per jam.
+- Faktor kesulitan.
+- Nominal honor.
+- Tanggal sesi.
+- Status pembayaran.
+- Tanggal pembayaran.
+- Petugas yang mencatat pembayaran.
+- Catatan administratif opsional.
+
+Gunakan dua status pembayaran:
+
+- `BELUM_DIBAYAR`
+- `SUDAH_DIBAYAR`
+
+Lakukan migrasi dari status honor sebelumnya apabila menggunakan BELUM_DICAIRKAN dan DICAIRKAN.
+
+### D. Dashboard rekap honor
+
+Sediakan halaman rekap honor khusus Admin Master yang menampilkan:
+
+- Daftar tutor atau dosen.
+- Jumlah sesi selesai.
+- Total honor.
+- Total honor belum dibayar.
+- Total honor sudah dibayar.
+- Detail setiap sesi.
+- Filter berdasarkan tanggal, tutor, dan status pembayaran.
+- Tombol Tandai Sudah Dibayar.
+
+Dosen dapat melihat rekap honornya sendiri, tetapi tidak dapat mengubah status pembayaran atau melihat data honor pengguna lain.
+
+Ketika Admin Master menandai honor sebagai SUDAH_DIBAYAR:
+
+- Simpan tanggal dan waktu server.
+- Simpan identitas admin yang melakukan pencatatan.
+- Simpan catatan administratif apabila tersedia.
+- Cegah aksi pembayaran ganda.
+
+Fitur tersebut hanya merupakan pencatatan pembayaran administratif.
+
+Jangan mengintegrasikan transfer bank, payment gateway, atau mekanisme pengiriman uang secara nyata.
+
+Pertahankan prinsip satu sesi yang telah diverifikasi hanya menghasilkan satu catatan honor.
+
+---
+
+## 10. RESTRUKTURISASI KATALOG MODUL BERDASARKAN SEMESTER DAN MATA KULIAH
+
+Kembangkan katalog modul yang sebelumnya bersifat umum menjadi katalog akademik yang terorganisasi.
+
+Gunakan hierarki:
+
+**Semester → Mata Kuliah → Modul Pembelajaran**
+
+Contoh struktur:
+
+- Semester 1
+  - Dasar Pemrograman
+  - Kalkulus
+  - Pengantar Ilmu Komputer
+
+- Semester 2
+  - Struktur Data
+  - Matematika Diskrit
+
+- Semester 3
+  - Basis Data
+  - Perancangan dan Pemrograman Web
+  - Dasar Pemrograman Berorientasi Objek
+  - Interaksi Manusia dan Komputer
+
+Daftar tersebut hanya merupakan contoh data demo, bukan klaim sebagai kurikulum resmi UNJ.
+
+Gunakan data mata kuliah aktual apabila tersedia dalam sumber proyek.
+
+### A. Halaman katalog
+
+Buat halaman katalog dengan:
+
+- Pilihan semester.
+- Folder atau kartu mata kuliah.
+- Jumlah modul pada setiap mata kuliah.
+- Pencarian modul.
+- Filter semester.
+- Filter mata kuliah.
+- Informasi ketersediaan modul.
+
+Ketika pengguna membuka semester, tampilkan seluruh mata kuliah terkait.
+
+Ketika pengguna membuka mata kuliah, tampilkan daftar modul yang tersedia pada kategori tersebut.
+
+Gunakan breadcrumb untuk navigasi, misalnya:
+
+Katalog Modul / Semester 3 / Basis Data / Normalisasi Database
+
+### B. Detail modul
+
+Setiap modul dapat memiliki:
+
+- Kode modul.
+- Judul modul.
+- Mata kuliah.
+- Semester.
+- Deskripsi.
+- Informasi topik atau materi.
+- Ketersediaan.
+- Status aktif.
+- Informasi stok apabila merupakan modul cetak.
+- Identitas pembuat atau pengelola.
+- Tanggal penambahan.
+
+Pertahankan sistem modul cetak dan stok dari versi sebelumnya.
+
+Apabila menambahkan dukungan modul digital, jadikan fitur tersebut opsional. Jangan menghapus mekanisme reservasi modul cetak yang sudah menjadi kebutuhan proyek.
+
+Jika mendukung upload file PDF, terapkan validasi MIME type, ukuran file, nama file, penyimpanan aman, dan kontrol akses.
+
+### C. Pengelolaan kategori oleh dosen dan admin
+
+Dosen dan Admin Master harus dapat:
+
+- Menambahkan kategori semester yang valid.
+- Menambahkan mata kuliah.
+- Mengubah nama mata kuliah.
+- Mengelompokkan modul berdasarkan mata kuliah.
+- Menambahkan modul baru.
+- Mengubah informasi modul.
+- Mengelola status aktif modul.
+
+Admin Master memiliki kewenangan pengelolaan menyeluruh.
+
+Cegah penghapusan kategori yang masih memiliki modul atau relasi aktif tanpa mekanisme pemindahan atau pengarsipan yang aman.
+
+### D. Database katalog
+
+Tambahkan struktur relasional yang sesuai dengan normalisasi 3NF.
+
+Gunakan tabel atau struktur setara untuk:
+
+- `semester`
+- `mata_kuliah`
+- `modul`
+
+Relasi:
+
+- Satu semester dapat memiliki banyak mata kuliah.
+- Satu mata kuliah dapat memiliki banyak modul.
+- Setiap modul terhubung ke mata kuliah yang sesuai.
+
+Semester modul diperoleh melalui relasi mata kuliah agar tidak terjadi duplikasi data yang tidak diperlukan.
+
+Gunakan primary key, foreign key, unique constraint, dan indeks sesuai kebutuhan.
+
+Jangan menggunakan folder fisik sebagai satu-satunya mekanisme pengelompokan katalog. Struktur kategori harus tersimpan dalam database.
+
+---
+
+## 11. REVISI DATABASE DAN MIGRASI DATA
+
+Sesuaikan database lama dengan kebutuhan baru.
+
+### Perubahan utama
+
+1. Tambahkan atribut NIM pada pengguna mahasiswa.
+2. Sederhanakan role menjadi MAHASISWA, DOSEN, dan ADMIN_MASTER.
+3. Tambahkan struktur semester.
+4. Tambahkan struktur mata kuliah.
+5. Hubungkan modul dengan mata kuliah.
+6. Tambahkan tabel FAQ dan kategori FAQ.
+7. Tambahkan tabel tiket bantuan dan balasan tiket.
+8. Sesuaikan status pembayaran honor.
+9. Tambahkan audit log untuk tindakan administratif penting apabila diperlukan.
+10. Perbarui relasi dan constraint yang terdampak.
+
+Untuk akun DOSEN dan ADMIN_MASTER, NIM tidak diwajibkan.
+
+Pastikan unique constraint NIM diterapkan secara benar dan nilai NULL untuk akun nonmahasiswa tidak menyebabkan konflik.
+
+Jangan menyimpan password konfirmasi.
+
+### File database wajib
+
+Sediakan:
+
+- `database/skema.sql` versi terbaru.
+- `database/demo.sql` versi terbaru.
+- `database/migrations/002_academic_care_v2.sql` atau nama migration yang sesuai.
+- `database/verification.sql`.
+- Mekanisme reset data demo yang aman.
+
+Pastikan tersedia dua metode instalasi:
+
+**Fresh Installation**
+
+Pengguna baru dapat mengimpor skema terbaru dan data demo tanpa perlu menginstal versi lama.
+
+**Existing Installation Upgrade**
+
+Pengguna aplikasi sebelumnya dapat menjalankan migrasi untuk memperbarui skema tanpa kehilangan data yang masih relevan.
+
+Jangan menghapus seluruh database lama sebagai solusi utama migrasi.
+
+Lakukan backup sebelum migrasi. Jangan mengasumsikan seluruh perubahan DDL MySQL/MariaDB dapat dibatalkan melalui rollback transaksi.
+
+Dokumentasikan perubahan ERD, kamus data, foreign key, dan normalisasi.
+
+Perbarui query JOIN, Models, Services, dan Controllers yang menggunakan struktur lama.
+
+---
+
+## 12. REVISI FRONT-END DAN NAVIGASI
+
+Pertahankan desain Academic Care yang sudah ada apabila kualitasnya baik.
+
+Tambahkan halaman baru dan perbarui navigasi berdasarkan tiga role terbaru.
+
+### Navigasi publik
+
+- Beranda.
+- Mentoring Hub.
+- Katalog Modul.
+- FAQ.
+- Pusat Bantuan.
+- Masuk.
+- Daftar.
+
+### Navigasi Mahasiswa
+
+- Dashboard.
+- Mentoring Hub.
+- Pengajuan Saya.
+- Sesi Saya.
+- Katalog Modul.
+- FAQ.
+- Pusat Bantuan.
+- Profil.
+- Keluar.
+
+### Navigasi Dosen
+
+- Dashboard.
+- Sesi Pendampingan.
+- Manajemen Modul.
+- Semester dan Mata Kuliah.
+- Manajemen FAQ.
+- Bantuan Akademik.
+- Rekap Honor Pribadi.
+- Profil.
+- Keluar.
+
+### Navigasi Admin Master
+
+- Dashboard.
+- Manajemen Pengguna.
+- Manajemen Pengajuan.
+- Manajemen Sesi.
+- Manajemen Modul dan Stok.
+- Semester dan Mata Kuliah.
+- Manajemen FAQ.
+- User Support.
+- Rekap Honor.
+- Audit Log.
+- Profil.
+- Keluar.
+
+Gunakan struktur navigasi yang tidak terlalu padat. Kelompokkan fitur administratif melalui sidebar, dropdown, atau submenu apabila diperlukan.
+
+### Ketentuan visual
+
+Gunakan Design Taste Frontend dan Impeccable untuk memastikan:
+
+- Desain profesional dan modern.
+- Identitas visual konsisten.
+- Navigasi intuitif.
+- Hierarki informasi jelas.
+- Form mudah dipahami.
+- Tabel tetap dapat digunakan pada layar kecil.
+- Status badge informatif.
+- Empty state dan error state tersedia.
+- Halaman registrasi dan login konsisten.
+- Tampilan FAQ interaktif.
+- Katalog semester dan mata kuliah mudah ditelusuri.
+- Responsive layout pada smartphone, tablet, dan laptop.
+- Aksesibilitas keyboard dan label formulir yang sesuai.
+
+Jangan mengganti seluruh design system hanya karena menambahkan fitur baru, kecuali terdapat masalah visual yang nyata.
+
+---
+
+## 13. PENYESUAIAN BACK-END DAN REST API
+
+Pertahankan arsitektur PHP Native MVC dan shared business logic.
+
+Perbarui komponen berikut sesuai kebutuhan:
+
+- Authentication Controller.
+- Registration Controller.
+- User Management Controller.
+- Role Middleware.
+- Profile Controller.
+- FAQ Controller.
+- Support Ticket Controller.
+- Semester Controller.
+- Mata Kuliah Controller.
+- Module Controller.
+- Session Controller.
+- Honor Controller.
+- Models dan Services terkait.
+- Routes.
+- Validators.
+
+Pertahankan empat endpoint REST API utama dari blueprint sebelumnya:
+
+- POST `/api/pengajuan`
+- GET `/api/pengajuan/{id}`
+- PATCH `/api/pengajuan/{id}/status`
+- PATCH `/api/sesi/{id}/status`
+
+Sesuaikan otorisasi dan kontrak data dengan role terbaru.
+
+Admin Master menggantikan kewenangan Admin Operasional dan Admin Keuangan.
+
+Dosen menggantikan fungsi mentor yang relevan dalam pencatatan sesi.
+
+Jika diperlukan, tambahkan endpoint untuk fitur baru. Namun jangan mengubah seluruh website menjadi SPA atau menambah endpoint yang tidak diperlukan.
+
+Fitur baru juga dapat diimplementasikan menggunakan web routes MVC yang konsisten.
+
+Pertahankan:
+
+- PHP Session.
+- CSRF protection.
+- PDO prepared statements.
+- Server-side validation.
+- RBAC.
+- Ownership validation.
+- Format respons JSON yang konsisten.
+- Database transactions.
+- Row locking.
+- Error handling.
+
+Pastikan perubahan role tidak menimbulkan privilege escalation.
+
+Mahasiswa tidak boleh memperoleh hak admin dengan mengubah request, parameter URL, hidden field, atau data JSON.
+
+---
+
+## 14. PERTAHANKAN FITUR LAMA YANG MASIH RELEVAN
+
+Jangan menghilangkan fitur utama Academic Care yang telah berfungsi sebelumnya.
+
+Pertahankan dan sesuaikan:
+
+- Mentoring Hub.
+- Pengajuan konsultasi dan tutoring.
+- Penjadwalan sesi.
+- Pencatatan pelaksanaan.
+- Verifikasi dan penutupan sesi.
+- Riwayat perubahan status.
+- Pembatalan pengajuan.
+- Reservasi modul.
+- Penyerahan modul.
+- Manajemen stok.
+- Mutasi stok.
+- Kalkulasi honor internal.
+- Database transactions.
+- Empat endpoint REST API utama.
+- Pengujian Postman.
+- Arsitektur monolitik MVC.
+- Responsive design.
+
+Aturan bisnis T1–T11 tetap menjadi fondasi, tetapi aktor dan istilah yang terdampak harus disesuaikan dengan kebutuhan baru.
+
+Dokumentasikan perubahan matriks role dan transisi status.
+
+Pastikan penghapusan monetisasi pengguna tidak menghapus mekanisme honor internal maupun integritas stok.
+
+---
+
+## 15. TESTING DAN REGRESSION TESTING
+
+Gunakan Test Driven Development, Systematic Debugging, Webapp Testing, dan Verification Before Completion.
+
+Lakukan pengujian terhadap fitur baru sekaligus memastikan fitur lama tidak rusak.
+
+### A. Registrasi
+
+Uji:
+
+- Registrasi mahasiswa berhasil.
+- Email duplikat ditolak.
+- NIM duplikat ditolak.
+- Email tidak valid ditolak.
+- Password tidak memenuhi syarat ditolak.
+- Konfirmasi password berbeda ditolak.
+- Field wajib kosong ditolak.
+- Request registrasi yang mencoba menetapkan role admin ditolak atau diabaikan secara aman.
+- Login menggunakan akun mahasiswa yang baru dibuat berhasil.
+- Password tersimpan dalam bentuk hash.
+
+### B. Role dan keamanan
+
+Uji:
+
+- Mahasiswa tidak dapat mengakses manajemen akun.
+- Dosen dapat mengelola modul.
+- Dosen tidak dapat mengakses database akun.
+- Dosen tidak dapat mengubah role pengguna.
+- Dosen tidak dapat melihat honor pengguna lain.
+- Admin Master dapat mengelola seluruh fitur.
+- Mahasiswa tidak dapat memanipulasi status layanan.
+- Akses lintas pengguna ditolak.
+- CSRF protection berfungsi.
+- Session management berfungsi.
+- Password hash tidak terekspos melalui UI atau API.
+
+### C. FAQ
+
+Uji:
+
+- Pengunjung dapat membaca FAQ yang dipublikasikan.
+- Pencarian FAQ berfungsi.
+- Filter kategori berfungsi.
+- Dosen dapat menambahkan dan mengubah FAQ miliknya.
+- Admin Master dapat mengelola seluruh FAQ.
+- Mahasiswa tidak dapat mengubah FAQ.
+- FAQ draft tidak tampil pada halaman publik.
+
+### D. User Support
+
+Uji:
+
+- Mahasiswa dapat membuat tiket.
+- Mahasiswa dapat melihat tiket miliknya.
+- Mahasiswa tidak dapat melihat tiket orang lain.
+- Admin Master dapat menanggapi tiket.
+- Dosen hanya dapat mengakses tiket akademik yang diizinkan.
+- Balasan dan perubahan status tersimpan.
+- Tiket dapat diselesaikan dan ditutup.
+
+### E. Katalog
+
+Uji:
+
+- Semester dapat ditambahkan.
+- Mata kuliah dapat ditambahkan.
+- Modul dapat dikelompokkan berdasarkan mata kuliah.
+- Filter semester dan mata kuliah berfungsi.
+- Detail modul menampilkan informasi yang benar.
+- Penghapusan kategori tidak merusak relasi.
+- Reservasi dan stok modul lama tetap konsisten.
+
+### F. Honor
+
+Uji:
+
+- Mahasiswa dapat mengajukan layanan tanpa pembayaran.
+- Tidak terdapat checkout atau tagihan mahasiswa.
+- Penutupan sesi menghasilkan honor internal.
+- Honor berstatus BELUM_DIBAYAR.
+- Admin Master dapat menandai SUDAH_DIBAYAR.
+- Pembayaran ulang ditolak.
+- Dosen hanya melihat honor miliknya.
+- Riwayat pembayaran tersimpan.
+
+### G. Regression testing
+
+Jalankan kembali seluruh test lama yang masih relevan, khususnya:
+
+- Penjadwalan sesi.
+- Konflik jadwal.
+- Transisi status.
+- Pembatalan.
+- Reservasi stok.
+- Penyerahan modul.
+- Pelepasan reservasi.
+- Perhitungan honor.
+- Duplikasi honor.
+- Race condition dan concurrency.
+- Empat endpoint REST API.
+
+### H. Visual testing
+
+Uji tampilan pada ukuran:
+
+- Smartphone: 390 px.
+- Tablet: 768 px.
+- Laptop: 1366 px.
+- Desktop: 1920 px.
+
+Periksa console browser, broken links, missing assets, responsive layout, dan seluruh interaksi.
+
+Lakukan perbaikan dan pengujian ulang apabila ditemukan masalah.
+
+Jangan mengarang screenshot, hasil test, atau bukti debugging.
+
+---
+
+## 16. DOKUMENTASI PERUBAHAN
+
+Buat atau perbarui:
+
+- `README.md`
+- `CHANGELOG.md`
+- `TECHNICAL_DECISIONS.md`
+- `ARCHITECTURE.md`
+- `DATABASE.md`
+- `DATABASE_MIGRATION_GUIDE.md`
+- `API_DOCUMENTATION.md`
+- `FRONTEND_GUIDE.md`
+- `BACKEND_GUIDE.md`
+- `ROLE_PERMISSION_MATRIX.md`
+- `USER_GUIDE.md`
+- `ADMIN_GUIDE.md`
+- `TEST_REPORT.md`
+- `BUG_REPORT.md`
+- `DEMO_GUIDE.md`
+
+Dokumentasikan:
+
+- Kondisi sebelum revisi.
+- Kondisi setelah revisi.
+- Fitur yang ditambahkan.
+- Fitur yang dihapus.
+- File yang berubah.
+- Perubahan database.
+- Perubahan hak akses.
+- Perubahan endpoint.
+- Langkah migrasi.
+- Akun demo.
+- Langkah instalasi.
+- Hasil pengujian.
+- Keterbatasan yang masih ada.
+
+Perbarui ERD dan kamus data agar sesuai dengan implementasi terbaru, bukan sekadar menggunakan diagram dari versi lama.
+
+---
+
+## 17. FINAL DELIVERABLES
+
+Hasilkan seluruh source code terbaru dalam paket berikut:
+
+```text
+Academic_Care_V2_Deliverables/
+│
+├── 01_Academic_Care_V2_Full_Project.zip
+├── 02_Academic_Care_V2_Frontend.zip
+├── 03_Academic_Care_V2_Backend.zip
+├── 04_Academic_Care_V2_Database.zip
+├── 05_Academic_Care_V2_REST_API_Postman.zip
+├── 06_Academic_Care_V2_Documentation.zip
+├── 07_Academic_Care_V2_Testing_Evidence.zip
+├── 08_Academic_Care_V2_Upgrade_Patch.zip
+└── README_DELIVERABLES.md
+```
+
+### Full Project
+
+Berisi aplikasi terbaru yang terintegrasi dan siap diinstal melalui XAMPP.
+
+### Front-End
+
+Berisi seluruh Views, HTML, CSS, JavaScript, assets, dan panduan front-end terbaru.
+
+### Back-End
+
+Berisi Controllers, Models, Services, Middleware, Core, Helpers, Routes, dan komponen back-end terbaru.
+
+### Database
+
+Berisi skema terbaru, data demo, migration script, ERD, kamus data, dan query verifikasi.
+
+### REST API dan Postman
+
+Berisi API Controllers, route API, dokumentasi endpoint, Postman Collection, dan Postman Environment terbaru.
+
+### Documentation
+
+Berisi panduan instalasi, panduan pengguna, arsitektur, dokumentasi perubahan, serta panduan demonstrasi.
+
+### Testing Evidence
+
+Berisi hasil pengujian dan screenshot nyata dari aplikasi terbaru.
+
+### Upgrade Patch
+
+Berisi file yang ditambahkan, file yang diubah, migration script, daftar file lama yang harus dihapus apabila diperlukan, serta petunjuk upgrade dari versi sebelumnya.
+
+Paket upgrade harus mencantumkan versi dasar yang kompatibel.
+
+Pertahankan relative path yang konsisten agar source code mudah dibagikan kepada masing-masing anggota kelompok.
+
+---
+
+## 18. URUTAN PENGERJAAN
+
+Lakukan pekerjaan dalam urutan berikut:
+
+**Phase 1 — Existing Project Audit**
+
+Pelajari seluruh implementasi lama, buat backup, dan identifikasi komponen terdampak.
+
+**Phase 2 — Requirement and Architecture Revision**
+
+Susun role permission matrix terbaru, perubahan proses bisnis, struktur database, dan shared contract.
+
+**Phase 3 — Database Migration**
+
+Implementasikan perubahan role, NIM, semester, mata kuliah, FAQ, User Support, dan status honor.
+
+**Phase 4 — Feature Development**
+
+Implementasikan registrasi, tiga role, manajemen akun, FAQ, User Support, katalog, dan rekap honor.
+
+**Phase 5 — Integration**
+
+Hubungkan seluruh fitur baru dengan source code lama tanpa menduplikasi business logic.
+
+**Phase 6 — UI/UX Refinement**
+
+Perbarui navigasi, dashboard, formulir, katalog, FAQ, dan pusat bantuan.
+
+**Phase 7 — Testing and Debugging**
+
+Jalankan unit test, integration test, security test, API test, browser test, dan regression test.
+
+**Phase 8 — Review and Verification**
+
+Lakukan code review dan periksa kembali seluruh acceptance criteria.
+
+**Phase 9 — Documentation and Packaging**
+
+Perbarui dokumentasi dan hasilkan seluruh paket deliverables.
+
+---
+
+## 19. DEFINITION OF DONE
+
+Revisi hanya dapat dianggap selesai apabila:
+
+- Mahasiswa dapat melakukan registrasi mandiri.
+- Form registrasi memiliki nama, email, NIM, password, dan konfirmasi password.
+- Sistem hanya memiliki tiga role aktif: MAHASISWA, DOSEN, dan ADMIN_MASTER.
+- Dosen memiliki kewenangan semi-admin tanpa akses manajemen akun.
+- Admin Master memiliki kewenangan administratif penuh yang aman.
+- FAQ publik mengambil data dari database.
+- Dosen dan Admin Master dapat mengelola FAQ sesuai hak akses.
+- User Support dan sistem tiket berfungsi.
+- Mahasiswa dapat menggunakan layanan secara gratis.
+- Tidak ada mekanisme pembayaran mahasiswa yang tersisa.
+- Rekap honor sudah dibayar dan belum dibayar berfungsi.
+- Katalog dikelompokkan berdasarkan semester dan mata kuliah.
+- Dosen dan Admin Master dapat menambahkan kategori serta modul.
+- Fitur lama yang masih relevan tetap berfungsi.
+- Database dan migration script tersedia.
+- Keamanan dan integritas data tetap terjaga.
+- Tampilan responsif.
+- Source code front-end dan back-end tersedia secara terpisah.
+- Aplikasi terintegrasi tersedia dalam satu paket.
+- Dokumentasi dan bukti pengujian telah diperbarui.
+
+Apabila pengujian tertentu tidak dapat dilakukan karena keterbatasan lingkungan kerja, tandai sebagai NOT RUN dan berikan alasan serta prosedur pengujian lokal.
+
+Jangan menyatakan aplikasi selesai atau bebas bug tanpa bukti verifikasi.
+
+---
+
+## 20. INSTRUKSI EKSEKUSI TERAKHIR
+
+Lakukan revisi secara langsung terhadap proyek Academic Care sebelumnya.
+
+Gunakan kemampuan GPT Work, skills, subagents, terminal, browser, dan Computer Use yang relevan.
+
+Jangan berhenti pada tahap analisis, implementation plan, atau rekomendasi.
+
+Prioritaskan:
+
+1. Keberhasilan implementasi kebutuhan baru.
+2. Keamanan autentikasi dan hak akses.
+3. Integritas database.
+4. Kompatibilitas dengan fitur lama.
+5. Kualitas UI/UX.
+6. Kemudahan instalasi.
+7. Kemudahan pemahaman dan demonstrasi kode.
+8. Kelengkapan dokumentasi dan pengujian.
+
+Pada akhir pekerjaan, tampilkan:
+
+- Ringkasan perubahan sebelum dan sesudah.
+- Daftar fitur baru yang berhasil diimplementasikan.
+- Matriks hak akses terbaru.
+- Perubahan struktur database.
+- Skills yang benar-benar digunakan.
+- Hasil pengujian.
+- Screenshot aplikasi terbaru.
+- Keterbatasan yang masih ada.
+- Akun demo untuk setiap role.
+- Panduan instalasi dan upgrade.
+- Tautan seluruh file deliverables.
+
+**Mulai dengan mengaudit source code Academic Care sebelumnya, kemudian lakukan seluruh revisi hingga menghasilkan Academic Care V2 yang lengkap, terintegrasi, aman, responsif, dan siap didemonstrasikan.**

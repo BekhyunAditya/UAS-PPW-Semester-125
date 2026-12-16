@@ -1,0 +1,11 @@
+
+Fatal error: Uncaught RuntimeException: Admin Master reaches validated domain operation in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\unit\roles-v2.php(9): check(false, 'Admin Master re...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17
+PHP Fatal error:  Uncaught RuntimeException: Admin Master reaches validated domain operation in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\unit\roles-v2.php(9): check(false, 'Admin Master re...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17

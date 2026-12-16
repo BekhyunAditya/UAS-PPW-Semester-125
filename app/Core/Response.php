@@ -27,23 +27,6 @@ final class Response
         self::json(['error' => $body], $error->status);
     }
 
-    public static function pdfAttachment(array $attachment, string $fallbackName): void
-    {
-        $stream = $attachment['stream'];
-        try {
-            session_write_close();
-            header('Content-Type: application/pdf');
-            header('Content-Length: ' . (int) $attachment['ukuran_byte']);
-            header('Content-Disposition: attachment; filename="' . $fallbackName .
-                '"; filename*=UTF-8\'\'' . rawurlencode($attachment['nama_file']));
-            if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') {
-                fpassthru($stream);
-            }
-        } finally {
-            fclose($stream);
-        }
-    }
-
     public static function view(string $view, string $title, array $data = [], ?array $actor = null): void
     {
         $views = dirname(__DIR__) . '/Views';

@@ -6,8 +6,8 @@ function label_status(?string $status): string
         'DIAJUKAN' => 'Diajukan', 'DITOLAK' => 'Ditolak', 'TERJADWAL' => 'Terjadwal',
         'TERESERVASI' => 'Tereservasi', 'TERLAKSANA' => 'Terlaksana', 'SELESAI' => 'Selesai',
         'DIBATALKAN' => 'Dibatalkan', 'AKTIF' => 'Aktif', 'DILEPAS' => 'Dilepas',
-        'DISERAHKAN' => 'Diserahkan', 'BELUM_DICAIRKAN' => 'Belum dicairkan',
-        'DICAIRKAN' => 'Dicairkan', 'NONAKTIF' => 'Nonaktif',
+        'DISERAHKAN' => 'Diserahkan', 'BELUM_DIBAYAR' => 'Belum dibayar',
+        'SUDAH_DIBAYAR' => 'Sudah dibayar', 'NONAKTIF' => 'Nonaktif',
         default => $status === null ? 'Belum tersedia' : ucfirst(strtolower(str_replace('_', ' ', $status))),
     };
 }
@@ -23,8 +23,8 @@ function label_service(string $service): string
 function label_role(string $role): string
 {
     return match ($role) {
-        'MAHASISWA' => 'Mahasiswa', 'MENTOR' => 'Mentor / Tutor',
-        'ADMIN_OPERASIONAL' => 'Admin Operasional', 'ADMIN_KEUANGAN' => 'Admin Keuangan',
+        'MAHASISWA' => 'Mahasiswa', 'DOSEN' => 'Dosen',
+        'ADMIN_MASTER' => 'Admin Master',
         default => $role,
     };
 }
@@ -32,9 +32,9 @@ function label_role(string $role): string
 function status_badge(?string $status): string
 {
     $tone = match ($status) {
-        'DIAJUKAN', 'BELUM_DICAIRKAN' => 'warning',
-        'TERJADWAL', 'TERESERVASI', 'TERLAKSANA', 'AKTIF' => 'info',
-        'SELESAI', 'DISERAHKAN', 'DICAIRKAN' => 'success',
+        'DIAJUKAN', 'BELUM_DIBAYAR', 'TERBUKA', 'MENUNGGU_PENGGUNA', 'DRAFT' => 'warning',
+        'TERJADWAL', 'TERESERVASI', 'TERLAKSANA', 'AKTIF', 'DIPROSES' => 'info',
+        'SELESAI', 'DISERAHKAN', 'SUDAH_DIBAYAR', 'DITUTUP', 'PUBLIK' => 'success',
         'DITOLAK', 'DIBATALKAN' => 'danger', default => 'neutral',
     };
     return '<span class="status status--' . $tone . '">' . e(label_status($status)) . '</span>';
@@ -71,8 +71,6 @@ function ui_icon(string $name, string $class = ''): string
         'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
         'check' => '<path d="m5 12 4.5 4.5L19 7"/>',
         'add' => '<path d="M12 5v14M5 12h14"/>',
-        'help' => '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.5a2.7 2.7 0 1 1 4.4 2.1c-.9.7-1.7 1.1-1.7 2.4m0 2.7h.01"/>',
-        'download' => '<path d="M12 3v12m-4-4 4 4 4-4m4 5v4H4v-4"/>',
     ];
     return '<svg class="icon ' . e($class) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? $paths['list']) . '</svg>';
 }

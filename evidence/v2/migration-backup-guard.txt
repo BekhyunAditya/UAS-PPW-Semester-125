@@ -1,0 +1,2 @@
+Migration stopped: Review existing administrators and mentor mapping, then supply --approve-role-mapping.
+DDL may have auto-committed. If any DDL ran, restore the verified backup before retrying.

@@ -1,0 +1,4 @@
+PASS Admin Master reaches validated domain operation
+PASS Legacy role rejected: MENTOR
+PASS Legacy role rejected: ADMIN_OPERASIONAL
+PASS Legacy role rejected: ADMIN_KEUANGAN

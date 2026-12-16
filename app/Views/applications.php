@@ -1,6 +1,6 @@
 <?php $ownList = $actor['peran'] === 'MAHASISWA'; ?>
 <section class="work-section" aria-labelledby="application-list-title">
-    <div class="page-heading"><div><h1 id="application-list-title"><?= $ownList ? 'Pengajuan saya' : 'Daftar pengajuan' ?></h1><p><?= $ownList ? 'Pantau status layanan, jadwal mentor, dan reservasi modul Anda.' : 'Tinjau permintaan dan pilih tindakan sesuai status pengajuan.' ?></p></div><?php if ($ownList): ?><a class="button button--primary" href="<?= e(url('/pengajuan/buat')) ?>"><?= ui_icon('add') ?> Ajukan layanan</a><?php endif; ?></div>
+    <div class="page-heading"><div><h1 id="application-list-title"><?= $ownList ? 'Pengajuan saya' : 'Daftar pengajuan' ?></h1><p><?= $ownList ? 'Pantau status layanan, jadwal dosen, dan reservasi modul Anda.' : 'Tinjau permintaan dan pilih tindakan sesuai status pengajuan.' ?></p></div><?php if ($ownList): ?><a class="button button--primary" href="<?= e(url('/pengajuan/buat')) ?>"><?= ui_icon('add') ?> Ajukan layanan</a><?php endif; ?></div>
     <div class="panel list-panel">
         <form class="filter-row" action="<?= e(url('/pengajuan')) ?>" method="get" role="search" aria-label="Saring pengajuan">
             <div class="field"><label for="search">Cari pengajuan</label><input id="search" type="search" name="q" value="<?= e($search ?? '') ?>" maxlength="120" placeholder="Cari topik atau nomor"></div>

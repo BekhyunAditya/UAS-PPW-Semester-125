@@ -14,9 +14,8 @@ use Throwable;
 abstract class DomainService
 {
     protected const STUDENT = 'MAHASISWA';
-    protected const MENTOR = 'MENTOR';
-    protected const OPERATIONS = 'ADMIN_OPERASIONAL';
-    protected const FINANCE = 'ADMIN_KEUANGAN';
+    protected const LECTURER = 'DOSEN';
+    protected const ADMIN = 'ADMIN_MASTER';
 
     public function __construct(protected readonly PDO $db)
     {

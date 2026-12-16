@@ -1,5 +1,31 @@
 'use strict';
 
+document.querySelectorAll('[data-toggle-password]').forEach(button => {
+    button.addEventListener('click', () => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        if (!input) return;
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-pressed', String(visible));
+        button.textContent = visible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+    });
+});
+document.querySelectorAll('[data-password-requirements]').forEach(list => {
+    const input = document.getElementById(list.dataset.passwordRequirements);
+    const form = input?.form;
+    const confirmation = form?.querySelector('[name="password_confirmation"]');
+    if (!input) return;
+    const update = () => {
+        list.querySelectorAll('[data-password-rule]').forEach(item => {
+            const valid = item.dataset.passwordRule === 'length' ? input.value.length >= 8 : !!input.value && input.value === confirmation?.value;
+            item.dataset.valid = String(valid);
+            item.setAttribute('aria-label', (valid ? 'Terpenuhi: ' : 'Belum terpenuhi: ') + item.textContent);
+        });
+        if (confirmation) confirmation.setCustomValidity(confirmation.value && confirmation.value !== input.value ? 'Konfirmasi kata sandi belum sama.' : '');
+    };
+    input.addEventListener('input', update); confirmation?.addEventListener('input', update); update();
+});
+
 const menuButton = document.querySelector('[data-menu-toggle]');
 const mobileMenu = document.querySelector('[data-menu]');
 if (menuButton && mobileMenu) {

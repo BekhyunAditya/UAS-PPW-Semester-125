@@ -1,15 +1,12 @@
 <?php
 declare(strict_types=1);
 
-$host = getenv('AC_DB_HOST') ?: '127.0.0.1';
-$port = getenv('AC_DB_PORT') ?: '3306';
-$user = getenv('AC_DB_USER') ?: 'root';
-$password = getenv('AC_DB_PASSWORD') ?: '';
-$database = 'academic_care_demo';
-$pdo = new PDO("mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4", $user, $password, [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_EMULATE_PREPARES => false,
-]);
+require dirname(__DIR__,2).'/app/autoload.php';
+$pdo = App\Core\Database::connect();
+$database = $pdo->query('SELECT DATABASE()')->fetchColumn();
+if (getenv('AC_TEST_MUTATE') !== '1' || !is_string($database) || !preg_match('/^academic_care_v2_[a-z_]+$/D',$database)) {
+    throw new RuntimeException('Use AC_TEST_MUTATE=1 and an isolated academic_care_v2_* fixture database.');
+}
 
 function check(bool $condition, string $name): void
 {
@@ -34,10 +31,11 @@ function mustReject(PDO $pdo, string $statement, int $expectedError, string $nam
 }
 
 $tables = $pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND ENGINE = 'InnoDB'")->fetchColumn();
-check((int) $tables === 12, 'twelve Academic Care tables use InnoDB');
+check((int) $tables === 19, 'nineteen Academic Care V2 tables use InnoDB');
 
 $roleCount = $pdo->query('SELECT COUNT(*) FROM peran')->fetchColumn();
-check((int) $roleCount === 4, 'four roles seeded');
+check((int) $roleCount === 3, 'three roles seeded');
+check($pdo->query('SELECT kode FROM peran ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) === ['MAHASISWA','DOSEN','ADMIN_MASTER'], 'only the three active V2 roles exist');
 
 $accounts = $pdo->query('SELECT password_hash FROM pengguna WHERE aktif = 1')->fetchAll(PDO::FETCH_COLUMN);
 check(count($accounts) === 6, 'six active demo accounts seeded');
@@ -62,7 +60,7 @@ $checkError = str_contains((string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION)
 mustReject($pdo, 'UPDATE modul SET stok_terreservasi = 11 WHERE id = 7', $checkError, 'CHECK rejects negative availability');
 mustReject($pdo, 'UPDATE pengajuan SET jumlah_modul = NULL WHERE id = 102', $checkError, 'CHECK rejects unpaired module fields');
 mustReject($pdo, "UPDATE sesi SET status = 'TERLAKSANA' WHERE id = 501", $checkError, 'CHECK requires completed-session details');
-mustReject($pdo, "UPDATE honor SET status = 'DICAIRKAN' WHERE id = 901", $checkError, 'CHECK requires payment officer and timestamp');
+mustReject($pdo, "UPDATE honor SET status = 'SUDAH_DIBAYAR' WHERE id = 901", $checkError, 'CHECK requires payment officer and timestamp');
 mustReject($pdo, 'UPDATE pengajuan SET mahasiswa_id = 99999 WHERE id = 101', 1452, 'foreign key rejects unknown owner');
 mustReject($pdo, 'DELETE FROM modul WHERE id = 7', 1451, 'foreign key restricts deletion of referenced module');
 mustReject(
@@ -88,4 +86,13 @@ mustReject(
     'unique constraint rejects reuse of an inbound-stock reference',
 );
 
-echo "Database contract OK", PHP_EOL;
+check($pdo->query('SELECT nim FROM pengguna WHERE id=21')->fetchColumn()==='001313625005','NIM preserves leading zeros as a string');
+mustReject($pdo,"UPDATE pengguna SET nim='001313625005' WHERE id=22",1062,'unique constraint rejects duplicate NIM');
+mustReject($pdo,"UPDATE pengguna SET nim='AB12345' WHERE id=21",$checkError,'CHECK rejects nondigit academic identity');
+mustReject($pdo,'UPDATE pengguna SET auth_version=0 WHERE id=21',$checkError,'CHECK rejects invalid authentication version');
+mustReject($pdo,'UPDATE semester SET nomor=15 WHERE id=1',$checkError,'CHECK rejects semester outside 1–14');
+mustReject($pdo,'DELETE FROM mata_kuliah WHERE id=1',1451,'foreign key preserves category containing modules');
+mustReject($pdo,'DELETE FROM semester WHERE id=3',1451,'foreign key preserves semester containing courses');
+check((int)$pdo->query('SELECT COUNT(*) FROM modul m JOIN mata_kuliah k ON k.id=m.mata_kuliah_id JOIN semester s ON s.id=k.semester_id')->fetchColumn()===5,'all five legacy fixture modules have a normalized academic hierarchy');
+check((int)$pdo->query("SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema=DATABASE()")->fetchColumn()===27,'twenty-seven foreign keys protect V2 relationships');
+echo "Database V2 contract OK", PHP_EOL;

@@ -1,19 +1,18 @@
 -- Pemeriksaan baca-saja atas skema dan data Academic Care.
 -- Setiap kolom jumlah pada hasil kedua harus bernilai 0.
-USE academic_care_demo;
+-- Select the intended database in the client (for example --database=academic_care_v2_demo).
+-- No USE here: upgrades may retain their original database name.
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 SELECT VERSION() AS versi_database, @@foreign_key_checks AS fk_aktif, @@time_zone AS zona_sesi;
 
-SELECT 'Tindakan FK berbeda dari kebijakan relasi' AS pemeriksaan, COUNT(*) AS jumlah
+SELECT 'FK yang berbeda dari RESTRICT/NO ACTION' AS pemeriksaan, COUNT(*) AS jumlah
 FROM information_schema.REFERENTIAL_CONSTRAINTS
 WHERE CONSTRAINT_SCHEMA = DATABASE()
-    AND (UPDATE_RULE NOT IN ('RESTRICT', 'NO ACTION')
-        OR (CONSTRAINT_NAME IN ('fk_modul_pdf_modul', 'fk_honor_bukti_pdf_honor') AND DELETE_RULE <> 'CASCADE')
-        OR (CONSTRAINT_NAME NOT IN ('fk_modul_pdf_modul', 'fk_honor_bukti_pdf_honor') AND DELETE_RULE NOT IN ('RESTRICT', 'NO ACTION')))
+    AND (UPDATE_RULE NOT IN ('RESTRICT', 'NO ACTION') OR DELETE_RULE NOT IN ('RESTRICT', 'NO ACTION'))
 UNION ALL
-SELECT 'Jumlah FK berbeda dari 18 referensi', ABS(CAST(COUNT(*) AS SIGNED) - 18)
+SELECT 'Jumlah foreign key berbeda dari 27', ABS(CAST(COUNT(*) AS SIGNED) - 27)
 FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE()
 UNION ALL
 SELECT 'Pengguna tanpa peran', COUNT(*)
@@ -58,9 +57,9 @@ SELECT 'Honor pada sesi tidak selesai atau sesi selesai tanpa honor', COUNT(*)
 FROM sesi s LEFT JOIN honor h ON h.sesi_id = s.id
 WHERE (s.status = 'SELESAI' AND h.id IS NULL) OR (s.status <> 'SELESAI' AND h.id IS NOT NULL)
 UNION ALL
-SELECT 'Pencairan dengan peran petugas berbeda', COUNT(*)
-FROM honor h JOIN pengguna u ON u.id = h.dicairkan_oleh_id JOIN peran r ON r.id = u.peran_id
-WHERE r.kode <> 'ADMIN_KEUANGAN'
+SELECT 'Pembayaran tidak sesuai metadata historis', COUNT(*)
+FROM honor h WHERE (status='BELUM_DIBAYAR' AND (dicairkan_pada IS NOT NULL OR dicairkan_oleh_id IS NOT NULL))
+    OR (status='SUDAH_DIBAYAR' AND (dicairkan_pada IS NULL OR dicairkan_oleh_id IS NULL))
 UNION ALL
 SELECT 'Honor tidak sesuai snapshot', COUNT(*)
 FROM honor h JOIN sesi s ON s.id = h.sesi_id
@@ -117,14 +116,13 @@ WHERE (j.kode <> 'PAKET_MODUL' AND r.pengajuan_id IS NOT NULL)
     OR (p.status = 'DIBATALKAN' AND r.pengajuan_id IS NOT NULL AND r.status <> 'DILEPAS')
     OR (p.status IN ('DIAJUKAN', 'DITOLAK', 'TERJADWAL') AND r.pengajuan_id IS NOT NULL)
 UNION ALL
-SELECT 'Peran atau jenis yang salah pada pengajuan dan sesi', COUNT(*)
+SELECT 'Jenis atau relasi modul yang salah pada pengajuan dan sesi', COUNT(*)
 FROM pengajuan p
 JOIN pengguna u ON u.id = p.mahasiswa_id JOIN peran r ON r.id = u.peran_id
 JOIN jenis_layanan j ON j.id = p.jenis_layanan_id
 LEFT JOIN sesi s ON s.pengajuan_id = p.id LEFT JOIN pengguna mentor ON mentor.id = s.mentor_id
 LEFT JOIN peran rm ON rm.id = mentor.peran_id
-WHERE r.kode <> 'MAHASISWA'
-    OR (s.id IS NOT NULL AND (rm.kode <> 'MENTOR' OR j.kode = 'PAKET_MODUL'))
+WHERE (s.id IS NOT NULL AND j.kode = 'PAKET_MODUL')
     OR (j.kode = 'PAKET_MODUL' AND (p.modul_id IS NULL OR p.jumlah_modul IS NULL))
     OR (j.kode <> 'PAKET_MODUL' AND (p.modul_id IS NOT NULL OR p.jumlah_modul IS NOT NULL))
 UNION ALL
@@ -150,7 +148,34 @@ WHERE NOT (p.status <=> (
     SELECT r.status_sesi_akhir FROM riwayat_layanan r
     WHERE r.pengajuan_id = p.id AND r.status_sesi_akhir IS NOT NULL
     ORDER BY r.terjadi_pada DESC, r.id DESC LIMIT 1
-));
+))
+UNION ALL
+SELECT 'Jumlah tabel berbeda dari 19', ABS(CAST(COUNT(*) AS SIGNED)-19)
+FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'
+UNION ALL
+SELECT 'Struktur tiga peran tidak cocok', ABS(CAST(COUNT(*) AS SIGNED)-3)+COALESCE(SUM(kode NOT IN ('MAHASISWA','DOSEN','ADMIN_MASTER')),0) FROM peran
+UNION ALL
+SELECT 'NIM nonmahasiswa atau format NIM tidak valid', COUNT(*) FROM pengguna u JOIN peran r ON r.id=u.peran_id
+WHERE u.nim IS NOT NULL AND (r.kode<>'MAHASISWA' OR CHAR_LENGTH(u.nim) NOT BETWEEN 5 AND 32 OR u.nim REGEXP '[^0-9]')
+UNION ALL
+SELECT 'Versi autentikasi tidak valid', COUNT(*) FROM pengguna WHERE auth_version<1
+UNION ALL
+SELECT 'Hierarki akademik tidak lengkap', COUNT(*) FROM modul m LEFT JOIN mata_kuliah k ON k.id=m.mata_kuliah_id
+LEFT JOIN semester s ON s.id=k.semester_id WHERE k.id IS NULL OR s.id IS NULL
+UNION ALL
+SELECT 'FAQ dengan referensi tidak lengkap', COUNT(*) FROM faq f LEFT JOIN faq_kategori k ON k.id=f.kategori_id
+LEFT JOIN pengguna u ON u.id=f.pembuat_id LEFT JOIN pengguna x ON x.id=f.diperbarui_oleh_id
+WHERE k.id IS NULL OR u.id IS NULL OR x.id IS NULL
+UNION ALL
+SELECT 'Tiket nonakademik memiliki penugasan dosen', COUNT(*) FROM tiket_bantuan
+WHERE dosen_id IS NOT NULL AND kategori NOT IN ('Konsultasi dan tutoring','Jadwal pendampingan','Modul pembelajaran')
+UNION ALL
+SELECT 'Balasan tiket dengan referensi tidak lengkap', COUNT(*) FROM balasan_tiket b LEFT JOIN tiket_bantuan t ON t.id=b.tiket_id
+LEFT JOIN pengguna u ON u.id=b.penulis_id WHERE t.id IS NULL OR u.id IS NULL
+UNION ALL
+SELECT 'Token reset atau kunci pembatas bukan hash SHA256',
+(SELECT COUNT(*) FROM password_reset WHERE token_hash REGEXP '[^0-9a-f]' OR CHAR_LENGTH(token_hash)<>64)
+ +(SELECT COUNT(*) FROM rate_limit WHERE kunci REGEXP '[^0-9a-f]' OR CHAR_LENGTH(kunci)<>64);
 
 -- JOIN 1: pengajuan, pemilik, jenis layanan, mentor, dan honor.
 SELECT p.id AS pengajuan, mahasiswa.nama AS pemilik, j.kode AS layanan, p.status AS status_pengajuan,

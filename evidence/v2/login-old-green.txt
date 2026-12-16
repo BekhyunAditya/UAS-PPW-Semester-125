@@ -1,0 +1,5 @@
+PASS Login errors never persist password
+PASS Login errors never persist password_confirmation
+PASS Login errors never persist old_password
+PASS Login errors never persist token
+PASS Login errors never persist password_hash

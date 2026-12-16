@@ -1,0 +1,537 @@
+newman
+
+Academic Care V2 | REST API dan sesi web
+
+Folder 01 · Tamu
+Sub-folder Detail tanpa login
+  GET http://127.0.0.1:18090/api/pengajuan/104 [401 Unauthorized, 646B, 54ms]
+  Pass  HTTP 401
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Buat pengajuan tanpa login
+  POST http://127.0.0.1:18090/api/pengajuan [401 Unauthorized, 646B, 17ms]
+  Pass  HTTP 401
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Folder 02 · Mahasiswa membuat pengajuan
+Sub-folder GET token formulir Rani
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 80ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Rani
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 103ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Rani
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.87kB, 35ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Buat konsultasi
+  POST http://127.0.0.1:18090/api/pengajuan [201 Created, 584B, 35ms]
+  Pass  HTTP 201
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  jenis_layanan sesuai
+  Pass  status sesuai
+  Pass  Location menunjuk ID yang tercipta
+
+Sub-folder Buat tutoring
+  POST http://127.0.0.1:18090/api/pengajuan [201 Created, 582B, 30ms]
+  Pass  HTTP 201
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  jenis_layanan sesuai
+  Pass  status sesuai
+  Pass  Location menunjuk ID yang tercipta
+
+Sub-folder Buat paket modul
+  POST http://127.0.0.1:18090/api/pengajuan [201 Created, 585B, 39ms]
+  Pass  HTTP 201
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  jenis_layanan sesuai
+  Pass  status sesuai
+  Pass  Location menunjuk ID yang tercipta
+
+Sub-folder Baca pengajuan yang baru dibuat
+  GET http://127.0.0.1:18090/api/pengajuan/112 [200 OK, 1.07kB, 22ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  ID sesuai variabel tersimpan
+  Pass  sesi sesuai
+  Pass  Riwayat dimulai dari BUAT
+
+Sub-folder Baca detail paket modul
+  GET http://127.0.0.1:18090/api/pengajuan/114 [200 OK, 1.13kB, 17ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  ID sesuai variabel tersimpan
+  Pass  modul.jumlah_modul sesuai
+  Pass  modul.status_reservasi sesuai
+
+Sub-folder Topik wajib diisi
+  POST http://127.0.0.1:18090/api/pengajuan [422 Unknown Status Code, 603B, 24ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk topik
+
+Sub-folder Jumlah modul nol ditolak
+  POST http://127.0.0.1:18090/api/pengajuan [422 Unknown Status Code, 652B, 22ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk jumlah_modul
+
+Sub-folder Jumlah modul harus angka JSON
+  POST http://127.0.0.1:18090/api/pengajuan [422 Unknown Status Code, 620B, 37ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk jumlah_modul
+
+Sub-folder Body JSON rusak ditolak
+  POST http://127.0.0.1:18090/api/pengajuan [400 Bad Request, 585B, 13ms]
+  Pass  HTTP 400
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Operasi tulis tanpa CSRF ditolak
+  POST http://127.0.0.1:18090/api/pengajuan [403 Forbidden, 602B, 31ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Mahasiswa tidak dapat mereservasi
+  PATCH http://127.0.0.1:18090/api/pengajuan/114/status [403 Forbidden, 549B, 20ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Mahasiswa terlambat membatalkan sesi
+  PATCH http://127.0.0.1:18090/api/pengajuan/104/status [409 Conflict, 590B, 46ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Rani
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 29ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 03 · Batas kepemilikan mahasiswa
+Sub-folder GET token formulir Dimas
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 43ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Dimas
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 115ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Dimas
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.87kB, 84ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Dimas tidak dapat membaca pengajuan Rani
+  GET http://127.0.0.1:18090/api/pengajuan/112 [403 Forbidden, 559B, 42ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Dimas
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 26ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 04 · Operasional menjadwalkan dan menangani modul
+Sub-folder GET token formulir Admin Master
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 20ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Admin Master
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 85ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Admin Master
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.86kB, 33ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder ID positif yang tidak ada
+  GET http://127.0.0.1:18090/api/pengajuan/4294967295 [404 Not Found, 568B, 41ms]
+  Pass  HTTP 404
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder ID nol ditolak
+  GET http://127.0.0.1:18090/api/pengajuan/0 [422 Unknown Status Code, 642B, 41ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk id
+
+Sub-folder Penolakan tanpa alasan
+  PATCH http://127.0.0.1:18090/api/pengajuan/113/status [422 Unknown Status Code, 605B, 27ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk alasan
+
+Sub-folder Sebelas unit melebihi stok yang tersedia
+  PATCH http://127.0.0.1:18090/api/pengajuan/103/status [409 Conflict, 559B, 24ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Tutup sesi sebelum pelaksanaan ditolak
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [409 Conflict, 582B, 21ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Jadwalkan konsultasi
+  PATCH http://127.0.0.1:18090/api/pengajuan/112/status [200 OK, 535B, 31ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+
+Sub-folder Bentrok jadwal mentor ditolak
+  PATCH http://127.0.0.1:18090/api/pengajuan/113/status [409 Conflict, 582B, 42ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Tolak pengajuan tutoring dengan alasan
+  PATCH http://127.0.0.1:18090/api/pengajuan/113/status [200 OK, 519B, 45ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+
+Sub-folder Reservasi dua unit modul
+  PATCH http://127.0.0.1:18090/api/pengajuan/114/status [200 OK, 550B, 26ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  status_reservasi sesuai
+
+Sub-folder Konfirmasi penyerahan dua unit
+  PATCH http://127.0.0.1:18090/api/pengajuan/114/status [200 OK, 551B, 20ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  status_reservasi sesuai
+
+Sub-folder Penyerahan ganda ditolak
+  PATCH http://127.0.0.1:18090/api/pengajuan/114/status [409 Conflict, 576B, 42ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Admin Master
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 23ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 05 · Batas penugasan mentor
+Sub-folder GET token formulir Bima
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 22ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Bima
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 94ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Bima
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.86kB, 50ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Bima tidak dapat membaca pengajuan Nara
+  GET http://127.0.0.1:18090/api/pengajuan/112 [403 Forbidden, 559B, 19ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Bima tidak dapat mencatat sesi Nara
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [403 Forbidden, 554B, 25ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Pencatatan sesi Bima terlalu awal
+  PATCH http://127.0.0.1:18090/api/sesi/502/status [409 Conflict, 584B, 20ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Bima
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 24ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 06 · Mentor mencatat sesi
+Sub-folder GET token formulir Nara
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 27ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Nara
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 129ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Nara
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.86kB, 37ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Nara membaca pengajuan yang ditugaskan
+  GET http://127.0.0.1:18090/api/pengajuan/112 [200 OK, 1.57kB, 66ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  ID sesi sesuai penjadwalan
+  Pass  Jadwal ditampilkan sebagai WIB
+
+Sub-folder Mentor tidak dapat membuat pengajuan
+  POST http://127.0.0.1:18090/api/pengajuan [403 Forbidden, 582B, 16ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder Durasi aktual nol ditolak
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [422 Unknown Status Code, 658B, 24ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk durasi_aktual_menit
+
+Sub-folder Catat sesi lampau selama 47 menit
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [200 OK, 553B, 41ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  status_pengajuan sesuai
+  Pass  Belum ada honor
+
+Sub-folder Mentor tidak dapat menutup sesi
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [403 Forbidden, 549B, 18ms]
+  Pass  HTTP 403
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Nara
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 36ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 07 · Operasional menutup sesi
+Sub-folder GET token formulir Admin Master
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 36ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Admin Master
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 125ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Admin Master
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.86kB, 48ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Faktor 1.50 ditolak
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [422 Unknown Status Code, 624B, 60ms]
+  Pass  HTTP 422
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+  Pass  Pesan untuk faktor_kesulitan
+
+Sub-folder Tutup sesi dan hitung honor Rp73.438
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [200 OK, 615B, 50ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  status_pengajuan sesuai
+  Pass  honor.nominal_rupiah sesuai
+  Pass  honor.status sesuai
+
+Sub-folder Penutupan sesi ulang ditolak
+  PATCH http://127.0.0.1:18090/api/sesi/501/status [409 Conflict, 554B, 18ms]
+  Pass  HTTP 409
+  Pass  Respons JSON
+  Pass  Kode error sesuai
+  Pass  Respons gagal menyertakan pesan
+
+Sub-folder POST keluar Admin Master
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 25ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 08 · Mahasiswa melacak dan membatalkan
+Sub-folder GET token formulir Rani
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 22ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Rani
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 124ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Rani
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.87kB, 51ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Pemilik membaca linimasa tanpa catatan internal
+  GET http://127.0.0.1:18090/api/pengajuan/104 [200 OK, 2.11kB, 31ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  sesi.durasi_aktual_menit sesuai
+  Pass  Catatan internal tidak dikirim
+  Pass  Riwayat T1, T3, T9 dan T10 urut
+
+Sub-folder Pemilik membatalkan paket terreservasi
+  PATCH http://127.0.0.1:18090/api/pengajuan/108/status [200 OK, 551B, 33ms]
+  Pass  HTTP 200
+  Pass  Respons JSON
+  Pass  Objek data tersedia
+  Pass  status sesuai
+  Pass  status_reservasi sesuai
+
+Sub-folder POST keluar Rani
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 22ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 09 · Akses Admin Master hasil migrasi
+Sub-folder GET token formulir Admin Master
+  GET http://127.0.0.1:18090/masuk [200 OK, 6.16kB, 52ms]
+  Pass  HTTP 200
+  Pass  Token formulir ditemukan
+
+Sub-folder POST login Admin Master
+  POST http://127.0.0.1:18090/masuk [303 See Other, 589B, 114ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke dasbor
+  Pass  Cookie sesi diperbarui
+
+Sub-folder GET token sesi Admin Master
+  GET http://127.0.0.1:18090/beranda [200 OK, 10.86kB, 62ms]
+  Pass  HTTP 200
+  Pass  Token sesi ditemukan
+  Pass  Login mengganti token
+
+Sub-folder Admin Master hasil migrasi membaca detail pengajuan
+  GET http://127.0.0.1:18090/api/pengajuan/104 [200 OK, 2.18kB, 22ms]
+  Pass  HTTP 200
+  Pass  Detail tersedia
+
+Sub-folder POST keluar Admin Master
+  POST http://127.0.0.1:18090/keluar [303 See Other, 616B, 26ms]
+  Pass  HTTP 303
+  Pass  Dialihkan ke halaman masuk
+
+Folder 10 - Halaman publik V2
+Sub-folder FAQ publik dinamis
+  GET http://127.0.0.1:18090/faq [200 OK, 7.4kB, 36ms]
+  Pass  HTTP 200
+  Pass  HTML
+
+Sub-folder Pusat bantuan publik
+  GET http://127.0.0.1:18090/pusat-bantuan [200 OK, 11.04kB, 33ms]
+  Pass  HTTP 200
+  Pass  HTML
+
+Sub-folder Hierarki katalog semester
+  GET http://127.0.0.1:18090/katalog-modul?semester_id=3 [200 OK, 7.58kB, 72ms]
+  Pass  HTTP 200
+  Pass  HTML
+
+Sub-folder Detail modul cetak
+  GET http://127.0.0.1:18090/katalog-modul/7 [200 OK, 5.27kB, 75ms]
+  Pass  HTTP 200
+  Pass  HTML
+
+-------------------------------------------------------------------
+|                         |          executed |            failed |
+--------------------------+-------------------+--------------------
+|              iterations |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|                requests |                76 |                 0 |
+--------------------------+-------------------+--------------------
+|            test-scripts |                76 |                 0 |
+--------------------------+-------------------+--------------------
+|      prerequest-scripts |                 1 |                 0 |
+--------------------------+-------------------+--------------------
+|              assertions |               276 |                 0 |
+-------------------------------------------------------------------
+| total run duration: 10.3s                                       |
+-------------------------------------------------------------------
+| total data received: 165.98kB (approx)                          |
+-------------------------------------------------------------------
+| average response time: 43ms [min: 13ms, max: 129ms, s.d.: 28ms] |
+-------------------------------------------------------------------

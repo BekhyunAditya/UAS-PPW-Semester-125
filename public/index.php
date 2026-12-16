@@ -45,6 +45,9 @@ try {
         (require dirname(__DIR__) . '/routes/api.php')($router, new ApiController($db, $actor));
     } else {
         (require dirname(__DIR__) . '/routes/web.php')($router, new WebController($db, $auth, $actor));
+        (require dirname(__DIR__) . '/routes/accounts.php')($router, new \App\Controllers\Web\AccountController($db,$actor));
+        (require dirname(__DIR__) . '/routes/help.php')($router, new \App\Controllers\Web\HelpController($db,$actor));
+        (require dirname(__DIR__) . '/routes/catalog.php')($router, new \App\Controllers\Web\CatalogController($db,$actor));
     }
     $router->dispatch($method, $path);
 } catch (Throwable $exception) {

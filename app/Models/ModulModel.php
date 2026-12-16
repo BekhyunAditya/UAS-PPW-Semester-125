@@ -6,12 +6,27 @@ namespace App\Models;
 
 final class ModulModel extends Model
 {
-    private const MODULES = 'SELECT m.*, m.stok_fisik - m.stok_terreservasi AS stok_tersedia FROM modul m';
+    private const MODULES = 'SELECT m.*, m.stok_fisik - m.stok_terreservasi AS stok_tersedia,
+        k.nama AS mata_kuliah_nama, k.kode AS mata_kuliah_kode, k.semester_id,
+        s.nomor AS semester_nomor, s.nama AS semester_nama,
+        (k.aktif = 1 AND s.aktif = 1) AS kategori_aktif
+        FROM modul m JOIN mata_kuliah k ON k.id=m.mata_kuliah_id JOIN semester s ON s.id=k.semester_id';
 
-    public function listing(bool $onlyActive): array
+    public function listing(bool $onlyActive, ?int $owner = null, array $filters = []): array
     {
-        $condition = $onlyActive ? ' WHERE m.aktif = 1' : '';
-        return $this->rows(self::MODULES . $condition . ' ORDER BY m.judul, m.id');
+        $conditions = $onlyActive ? ['m.aktif = 1', 'k.aktif = 1', 's.aktif = 1'] : [];
+        $params = [];
+        if ($owner !== null) { $conditions[] = 'm.pembuat_id = ?'; $params[] = $owner; }
+        foreach (['semester_id'=>'k.semester_id', 'mata_kuliah_id'=>'m.mata_kuliah_id'] as $key=>$column) {
+            if (isset($filters[$key])) { $conditions[] = "$column = ?"; $params[] = $filters[$key]; }
+        }
+        if (!empty($filters['q'])) {
+            $conditions[] = "(m.judul LIKE ? ESCAPE '!' OR m.kode LIKE ? ESCAPE '!' OR m.deskripsi LIKE ? ESCAPE '!')";
+            $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $filters['q']) . '%';
+            array_push($params, $pattern, $pattern, $pattern);
+        }
+        return $this->rows(self::MODULES . ($conditions ? ' WHERE '.implode(' AND ',$conditions) : '')
+            . ' ORDER BY s.nomor, k.nama, m.judul, m.id', $params);
     }
 
     public function detail(int $id): ?array
@@ -39,15 +54,17 @@ final class ModulModel extends Model
             ORDER BY mutation.terjadi_pada DESC, mutation.id DESC', [$id, $id]);
     }
 
-    public function create(string $code, string $title, int $active): int
+    public function create(string $code, string $title, int $active, int $course, ?string $description, int $owner): int
     {
-        $this->execute('INSERT INTO modul (kode, judul, aktif) VALUES (?, ?, ?)', [$code, $title, $active]);
+        $this->execute('INSERT INTO modul (kode, judul, aktif, mata_kuliah_id, deskripsi, pembuat_id, dibuat_pada)
+            VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())', [$code, $title, $active, $course, $description, $owner]);
         return $this->insertedId();
     }
 
-    public function update(int $id, string $code, string $title, int $active): void
+    public function update(int $id, string $code, string $title, int $active, int $course, ?string $description): void
     {
-        $this->execute('UPDATE modul SET kode = ?, judul = ?, aktif = ? WHERE id = ?', [$code, $title, $active, $id]);
+        $this->execute('UPDATE modul SET kode = ?, judul = ?, aktif = ?, mata_kuliah_id = ?, deskripsi = ? WHERE id = ?',
+            [$code, $title, $active, $course, $description, $id]);
     }
 
     public function delete(int $id): void

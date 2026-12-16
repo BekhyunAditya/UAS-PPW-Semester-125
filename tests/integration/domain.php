@@ -27,11 +27,11 @@ $byRole = [];
 foreach ($accounts as $account) {
     $byRole[$account['peran']][] = $account;
 }
-check(isset($byRole['MAHASISWA'][1], $byRole['MENTOR'][1], $byRole['ADMIN_OPERASIONAL'][0], $byRole['ADMIN_KEUANGAN'][0]), 'Database demo contains the fixtures for all four roles');
+check(isset($byRole['MAHASISWA'][1], $byRole['DOSEN'][1], $byRole['ADMIN_MASTER'][0], $byRole['ADMIN_MASTER'][1]), 'Database demo contains the fixtures for all three active roles');
 [$student, $otherStudent] = $byRole['MAHASISWA'];
-[$mentor, $otherMentor] = $byRole['MENTOR'];
-$operations = $byRole['ADMIN_OPERASIONAL'][0];
-$finance = $byRole['ADMIN_KEUANGAN'][0];
+[$mentor, $otherMentor] = $byRole['DOSEN'];
+$operations = $byRole['ADMIN_MASTER'][0];
+$finance = $byRole['ADMIN_MASTER'][1];
 $suffix = bin2hex(random_bytes(5));
 $submission = new PengajuanService($db);
 $session = new SesiService($db);
@@ -50,7 +50,7 @@ $plan = ['mentor_id' => $mentor['id'], 'jadwal_mulai' => $scheduledAt->format(DA
 $proposalId = $created['id'];
 check($created['status'] === 'DIAJUKAN', 'T1 creates a submitted consultation');
 expectError(403, 'AKSES_DITOLAK', fn() => $submission->detail($otherStudent, $proposalId), 'Another student cannot view the submission');
-expectError(403, 'AKSES_DITOLAK', fn() => $submission->detail($finance, $proposalId), 'Finance cannot view the submission');
+expectError(403, 'AKSES_DITOLAK', fn() => $submission->detail($otherMentor, $proposalId), 'Unassigned dosen cannot view the submission');
 $scheduled = $sendAction($proposalId, 'JADWALKAN', $plan);
 $sessionId = $scheduled['sesi_id'];
 check($scheduled['status'] === 'TERJADWAL', 'T3 assigns and schedules one session');
@@ -91,9 +91,9 @@ try {
 } finally {
     $tariffUpdate->execute([$fee]);
 }
-expectError(403, 'AKSES_DITOLAK', fn() => $honor->pay($operations, $honorId), 'Operations cannot mark a payment');
+expectError(403, 'AKSES_DITOLAK', fn() => $honor->pay($mentor, $honorId), 'Dosen cannot mark a payment');
 $paid = $honor->pay($finance, $honorId);
-check($paid['status'] === 'DICAIRKAN' && (int)$paid['dicairkan_oleh_id'] === (int)$finance['id'], 'T11 records the finance actor');
+check($paid['status'] === 'SUDAH_DIBAYAR' && (int)$paid['dicairkan_oleh_id'] === (int)$finance['id'], 'T11 records the finance actor');
 expectError(409, 'KONFLIK_STATUS', fn() => $honor->pay($finance, $honorId), 'T11 rejects a second payment');
 check($honor->detail($finance, $honorId)['dicairkan_pada'] === $paid['dicairkan_pada'], 'A repeated payment preserves the original timestamp');
 
@@ -105,11 +105,11 @@ check($rejectionHistory['alasan'] === 'Di luar lingkup.' && $rejectionHistory['a
 $cancelId = $createSession()['id'];
 check($submission->transition($student, $cancelId, ['aksi'=>'BATALKAN','alasan'=>'Pengajuan keliru.'])['status'] === 'DIBATALKAN', 'T6 cancels an unprocessed submission');
 
-$master = $module->create($operations, ['kode'=>'UJI-'.$suffix,'judul'=>'Modul uji','aktif'=>'1']);
+$master = $module->create($operations, ['mata_kuliah_id'=>1,'kode'=>'UJI-'.$suffix,'judul'=>'Modul uji','aktif'=>'1']);
 $moduleId = $master['id'];
 check($master['stok_fisik'] === 0, 'A created master module starts with zero on hand');
-check($module->update($operations, $moduleId, ['kode'=>$master['kode'],'judul'=>'Modul uji revisi','aktif'=>'1'])['judul'] === 'Modul uji revisi', 'The master title can be updated');
-$empty = $module->create($operations, ['kode'=>'DEL-'.$suffix,'judul'=>'Modul uji hapus','aktif'=>'1']);
+check($module->update($operations, $moduleId, ['mata_kuliah_id'=>1,'kode'=>$master['kode'],'judul'=>'Modul uji revisi','aktif'=>'1'])['judul'] === 'Modul uji revisi', 'The master title can be updated');
+$empty = $module->create($operations, ['mata_kuliah_id'=>1,'kode'=>'DEL-'.$suffix,'judul'=>'Modul uji hapus','aktif'=>'1']);
 $module->delete($operations, $empty['id']);
 expectError(404, 'DATA_TIDAK_DITEMUKAN', fn() => $module->detail($empty['id']), 'An unused and empty module can be deleted');
 $ref = substr($suffix,0,8).'-'.substr($suffix,6,4).'-4c00-9c00-'.substr(hash('sha256',$suffix),0,12);
@@ -120,17 +120,18 @@ expectError(409, 'KONFLIK_STATUS', fn() => $module->receive($operations, $module
 $pack = fn(int $amount) => $submission->create($student, ['jenis_layanan'=>'PAKET_MODUL','topik'=>'Latihan modul','modul_id'=>$moduleId,'jumlah_modul'=>$amount])['id'];
 $insufficient = $pack(11);
 expectError(409, 'STOK_KURANG', fn() => $sendAction($insufficient, 'RESERVASI'), 'T4 rejects insufficient stock atomically');
-check($submission->detail($student, $insufficient)['status'] === 'DIAJUKAN' && $module->detail($moduleId)['stok_tersedia'] === 10, 'Failed T4 leaves status and balances unchanged');
+check($submission->detail($student, $insufficient)['status'] === 'DIAJUKAN' && $module->detail($moduleId,$operations)['stok_tersedia'] === 10, 'Failed T4 leaves status and balances unchanged');
 $package = $pack(2);
 check($sendAction($package, 'RESERVASI')['status_reservasi'] === 'AKTIF', 'T4 creates an active reservation');
-expectError(409, 'KONFLIK_STATUS', fn() => $module->update($operations, $moduleId, ['kode'=>$master['kode'],'judul'=>$master['judul'],'aktif'=>'0']), 'A module with an active submission cannot be disabled');
+expectError(409, 'KONFLIK_STATUS', fn() => $module->update($operations, $moduleId, ['mata_kuliah_id'=>1,'kode'=>$master['kode'],'judul'=>$master['judul'],'aktif'=>'0']), 'A module with an active submission cannot be disabled');
 check($submission->transition($student, $package, ['aksi'=>'BATALKAN','alasan'=>'Sudah dipinjam.'])['status_reservasi'] === 'DILEPAS', 'T8 releases the unserved reservation');
-check($module->detail($moduleId)['stok_tersedia'] === 10, 'T8 restores sellable stock without consuming physical units');
+check($module->detail($moduleId,$operations)['stok_tersedia'] === 10, 'T8 restores sellable stock without consuming physical units');
 
 $package = $pack(2);
 $sendAction($package, 'RESERVASI');
 check($sendAction($package, 'SERAHKAN')['status_reservasi'] === 'DISERAHKAN', 'T5 hands over the full reservation');
 expectError(409, 'KONFLIK_STATUS', fn() => $sendAction($package, 'SERAHKAN'), 'T5 rejects repeated handover');
-$balance = $module->detail($moduleId);
+$balance = $module->detail($moduleId,$operations);
 check($balance['stok_fisik'] === 8 && $balance['stok_terreservasi'] === 0, 'T5 reduces physical and reserved balances together');
 check(array_count_values(array_column($balance['mutasi'], 'jenis')) === ['SERAH'=>1,'RESERVASI'=>2,'LEPAS'=>1,'MASUK'=>1], 'Each stock mutation is written once');
+

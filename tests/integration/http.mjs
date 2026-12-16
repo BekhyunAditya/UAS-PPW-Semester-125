@@ -119,7 +119,7 @@ try {
     const anonymous = new Client();
     await expect(detail(anonymous, 101), 401, 'API membutuhkan login', 'PERLU_LOGIN');
     await expect(detail(other, 101), 403, 'Ownership mahasiswa', 'AKSES_DITOLAK');
-    await expect(detail(finance, 101), 403, 'Finance tidak mengakses detail pengajuan', 'AKSES_DITOLAK');
+    await expect(detail(finance, 101), 200, 'Admin Master hasil migrasi dapat mengakses pengajuan');
     await expect(detail(ops, 4294967295), 404, 'ID valid tanpa data', 'DATA_TIDAK_DITEMUKAN');
     await expect(detail(student, 0), 422, 'ID nol', 'INPUT_TIDAK_VALID');
     await expect(create(mentor, { jenis_layanan: 'KONSULTASI', topik: 'Evaluasi' }), 403, 'Mentor tidak mengajukan', 'AKSES_DITOLAK');
@@ -207,9 +207,10 @@ try {
     assert.equal(done.status, 'SELESAI');
     assert.deepEqual(done.riwayat.map(x => x.aksi), ['BUAT', 'JADWALKAN', 'CATAT_TERLAKSANA', 'TUTUP_SESI']);
     pass('Riwayat sesi tersusun lengkap dan konsisten');
-    await expect(ops.request('/honor/901'), 403, 'Operasional tidak membuka honor');
+    await expect(ops.request('/honor/901'), 200, 'Admin Master dapat membuka honor');
 } finally {
     await mkdir(evidence, { recursive: true });
     await writeFile(evidence + '/respons-http.json', JSON.stringify(journal, null, 2));
     console.log('Jumlah pemeriksaan HTTP:', checks);
 }
+

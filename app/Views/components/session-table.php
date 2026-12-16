@@ -1,5 +1,5 @@
 <?php if (empty($sessionRows)): ?>
-    <div class="empty-state"><?= ui_icon('calendar') ?><h3>Belum ada sesi</h3><p>Sesi muncul setelah Admin Operasional mengonfirmasi jadwal.</p></div>
+    <div class="empty-state"><?= ui_icon('calendar') ?><h3>Belum ada sesi</h3><p>Sesi muncul setelah Admin Master mengonfirmasi jadwal.</p></div>
 <?php else: ?>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Daftar sesi">
         <table><thead><tr><th scope="col">Sesi</th><th scope="col">Jadwal (WIB)</th><th scope="col"><?= $sessionPerson === 'mahasiswa_nama' ? 'Mahasiswa' : 'Mentor' ?></th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead><tbody>

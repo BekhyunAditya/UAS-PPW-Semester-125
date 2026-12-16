@@ -1,14 +1,16 @@
 <?php
 require_once dirname(__DIR__) . '/components/presentation.php';
 $role = $actor['peran'] ?? '';
-$workspace = isset($actor) && !in_array($title ?? '', ['Beranda', 'Masuk'], true);
-$navigation = match ($role) {
-    'MAHASISWA' => ['/dashboard' => ['grid', 'Ringkasan Mahasiswa'], '/mentoring-hub' => ['people', 'Konsultasi dan Tutoring'], '/katalog-modul' => ['book', 'Katalog Modul'], '/pengajuan' => ['list', 'Pengajuan Saya'], '/sesi' => ['calendar', 'Jadwal Sesi Saya']],
-    'MENTOR' => ['/dashboard' => ['grid', 'Ringkasan Mentor'], '/sesi' => ['calendar', 'Sesi yang Ditugaskan'], '/katalog-modul' => ['book', 'Katalog Modul']],
-    'ADMIN_OPERASIONAL' => ['/dashboard' => ['grid', 'Ringkasan Operasional'], '/pengajuan' => ['list', 'Daftar Pengajuan'], '/sesi' => ['calendar', 'Jadwal dan Verifikasi Sesi'], '/modul' => ['box', 'Kelola Modul dan Stok']],
-    'ADMIN_KEUANGAN' => ['/dashboard' => ['grid', 'Ringkasan Keuangan'], '/honor' => ['wallet', 'Honor dan Bukti Bayar']],
-    default => [],
+$workspace = isset($actor) && !in_array($title ?? '', ['Beranda', 'Masuk', 'Daftar', 'Reset Password'], true);
+$navigation = [
+ '/dashboard'=>['grid','Dashboard'],
+] + match($role) {
+ 'MAHASISWA'=>['/mentoring-hub'=>['people','Mentoring Hub'],'/pengajuan'=>['list','Pengajuan saya'],'/sesi'=>['calendar','Sesi saya'],'/katalog-modul'=>['book','Katalog modul']],
+ 'DOSEN'=>['/sesi'=>['calendar','Sesi pendampingan'],'/modul'=>['box','Manajemen modul'],'/kategori-akademik'=>['book','Semester dan mata kuliah'],'/kelola-faq'=>['list','Manajemen FAQ'],'/bantuan'=>['people','Bantuan akademik'],'/honor'=>['wallet','Honor pribadi']],
+ 'ADMIN_MASTER'=>['/pengguna'=>['people','Manajemen pengguna'],'/pengajuan'=>['list','Manajemen pengajuan'],'/sesi'=>['calendar','Manajemen sesi'],'/modul'=>['box','Modul dan stok'],'/kategori-akademik'=>['book','Semester dan mata kuliah'],'/kelola-faq'=>['list','Manajemen FAQ'],'/bantuan'=>['people','User Support'],'/honor'=>['wallet','Rekap honor'],'/audit-log'=>['list','Audit log']],
+ default=>[],
 };
+if ($role) $navigation += ['/faq'=>['list','FAQ'],'/pusat-bantuan'=>['people','Pusat bantuan'],'/profil'=>['people','Profil']];
 ?>
 <!doctype html>
 <html lang="id" data-type="software">
@@ -20,6 +22,7 @@ $navigation = match ($role) {
     <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
     <meta name="description" content="Pengajuan pendampingan belajar dan modul cetak untuk mahasiswa Ilmu Komputer UNJ.">
     <meta name="theme-color" content="#123d35">
+    <link rel="icon" type="image/svg+xml" href="<?= e(url('/assets/favicon.svg')) ?>">
     <title><?= e($title ?? 'Academic Care') ?> · Academic Care</title>
     <link rel="stylesheet" href="<?= e(url('/css/academic-care.css')) ?>">
     <script src="<?= e(url('/js/academic-care.js')) ?>" defer></script>
@@ -37,7 +40,6 @@ $navigation = match ($role) {
                 <?php foreach ($navigation as $path => [$icon, $label]): ?>
                     <a href="<?= e(url($path)) ?>"<?= ui_active($path, true) ?>><?= ui_icon($icon) ?><?= e($label) ?></a>
                 <?php endforeach; ?>
-                <a href="<?= e(url('/bantuan')) ?>"<?= ui_active('/bantuan') ?>><?= ui_icon('help') ?>Bantuan</a>
             </nav>
             <div class="rail-bottom">
                 <a href="<?= e(url('/beranda')) ?>">Lihat beranda</a>
@@ -61,16 +63,18 @@ $navigation = match ($role) {
                 <a href="<?= e(url('/beranda')) ?>"<?= ui_active('/beranda') ?>>Beranda</a>
                 <a href="<?= e(url('/mentoring-hub')) ?>"<?= ui_active('/mentoring-hub') ?>>Mentoring Hub</a>
                 <a href="<?= e(url('/katalog-modul')) ?>"<?= ui_active('/katalog-modul') ?>>Katalog modul</a>
-                <a href="<?= e(url('/bantuan')) ?>"<?= ui_active('/bantuan') ?>>Bantuan</a>
+                <a href="<?= e(url('/faq')) ?>"<?= ui_active('/faq') ?>>FAQ</a>
+                <a href="<?= e(url('/pusat-bantuan')) ?>"<?= ui_active('/pusat-bantuan') ?>>Pusat bantuan</a>
             </nav>
-            <a class="button button--primary" href="<?= e(url($actor ? '/dashboard' : '/masuk')) ?>"><?= $actor ? 'Buka ruang kerja' : 'Masuk' ?><?= ui_icon('arrow') ?></a>
+            <div class="actions nav-actions"><?php if (!$actor): ?><a class="text-link" href="<?= e(url('/daftar')) ?>">Daftar</a><?php endif; ?>
+            <a class="button button--primary" href="<?= e(url($actor ? '/dashboard' : '/masuk')) ?>"><?= $actor ? 'Buka ruang kerja' : 'Masuk' ?><?= ui_icon('arrow') ?></a></div>
         </div>
     </header>
     <main id="konten">
         <?php if (!empty($flash) || !empty($errors)): ?><div class="wrap public-notice"><?php require dirname(__DIR__) . '/components/notice.php'; ?></div><?php endif; ?>
         <?= $content ?>
     </main>
-    <footer class="site-footer"><div class="wrap footer-row"><div><span class="brand"><span class="brand-mark"><?= ui_icon('logo') ?></span>Academic Care</span><p>Proyek UAS Kelompok 1 · Ilmu Komputer UNJ</p></div><nav aria-label="Tautan layanan"><a href="<?= e(url('/mentoring-hub')) ?>">Mentoring Hub</a><a href="<?= e(url('/katalog-modul')) ?>">Katalog modul</a></nav></div></footer>
+    <footer class="site-footer"><div class="wrap footer-row"><div><span class="brand"><span class="brand-mark"><?= ui_icon('logo') ?></span>Academic Care</span><p>Proyek UAS Kelompok 1 · Ilmu Komputer UNJ</p></div><nav aria-label="Tautan layanan"><a href="<?= e(url('/mentoring-hub')) ?>">Mentoring Hub</a><a href="<?= e(url('/katalog-modul')) ?>">Katalog modul</a><a href="<?= e(url('/faq')) ?>">FAQ</a><a href="<?= e(url('/pusat-bantuan')) ?>">Pusat bantuan</a></nav></div></footer>
 <?php endif; ?>
 <dialog id="confirm-action" class="confirmation" aria-labelledby="confirmation-title">
     <h2 id="confirmation-title">Konfirmasi tindakan</h2>

@@ -1,0 +1,133 @@
+{
+  "checks": 16,
+  "records": [
+    {
+      "path": "/faq",
+      "width": 390,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/faq-390.png"
+    },
+    {
+      "path": "/faq",
+      "width": 768,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/faq-768.png"
+    },
+    {
+      "path": "/faq",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/faq-1366.png"
+    },
+    {
+      "path": "/faq",
+      "width": 1920,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/faq-1920.png"
+    },
+    {
+      "path": "/pusat-bantuan",
+      "width": 390,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/pusat-bantuan-390.png"
+    },
+    {
+      "path": "/pusat-bantuan",
+      "width": 768,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/pusat-bantuan-768.png"
+    },
+    {
+      "path": "/pusat-bantuan",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/pusat-bantuan-1366.png"
+    },
+    {
+      "path": "/pusat-bantuan",
+      "width": 1920,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": true,
+      "file": "evidence/v2/help-screenshots/pusat-bantuan-1920.png"
+    },
+    {
+      "path": "/bantuan",
+      "width": 390,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/bantuan-390.png",
+      "role": "MAHASISWA"
+    },
+    {
+      "path": "/bantuan",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/bantuan-1366.png",
+      "role": "MAHASISWA"
+    },
+    {
+      "path": "/bantuan/1",
+      "width": 390,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/bantuan-1-390.png",
+      "role": "MAHASISWA"
+    },
+    {
+      "path": "/bantuan/1",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/bantuan-1-1366.png",
+      "role": "MAHASISWA"
+    },
+    {
+      "path": "/kelola-faq",
+      "width": 390,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/kelola-faq-390.png",
+      "role": "ADMIN_MASTER"
+    },
+    {
+      "path": "/kelola-faq",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/kelola-faq-1366.png",
+      "role": "ADMIN_MASTER"
+    },
+    {
+      "path": "/bantuan/1",
+      "width": 1366,
+      "status": 200,
+      "fit": true,
+      "keyboardDisclosure": false,
+      "file": "evidence/v2/help-screenshots/bantuan-1-dosen-1366.png",
+      "role": "DOSEN"
+    }
+  ],
+  "consoleIssues": []
+}

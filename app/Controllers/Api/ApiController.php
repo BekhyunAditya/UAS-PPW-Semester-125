@@ -48,7 +48,7 @@ final class ApiController
 
     public function detail(string $rawId): void
     {
-        $actor = Auth::requireRole($this->actor, ['MAHASISWA', 'MENTOR', 'ADMIN_OPERASIONAL']);
+        $actor = Auth::requireRole($this->actor, ['MAHASISWA', 'DOSEN', 'ADMIN_MASTER']);
         session_write_close();
         $result = $this->applications->detail($actor, Input::id($rawId));
         // Atribut kontrol tombol dan detail presentasi hanya diperlukan oleh PHP Views.
@@ -61,10 +61,10 @@ final class ApiController
 
     public function transitionApplication(string $rawId): void
     {
-        $actor = Auth::requireRole($this->actor, ['MAHASISWA', 'ADMIN_OPERASIONAL']);
+        $actor = Auth::requireRole($this->actor, ['MAHASISWA', 'ADMIN_MASTER']);
         $id = Input::id($rawId);
         $input = $this->input();
-        if (($input['aksi'] ?? '') === 'JADWALKAN' && $actor['peran'] === 'ADMIN_OPERASIONAL') {
+        if (($input['aksi'] ?? '') === 'JADWALKAN' && $actor['peran'] === 'ADMIN_MASTER') {
             $this->requireNumbers($input, ['mentor_id', 'durasi_rencana_menit']);
         }
         $result = $this->applications->transition($actor, $id, $input);
@@ -73,12 +73,12 @@ final class ApiController
 
     public function transitionSession(string $rawId): void
     {
-        $actor = Auth::requireRole($this->actor, ['MENTOR', 'ADMIN_OPERASIONAL']);
+        $actor = Auth::requireRole($this->actor, ['DOSEN', 'ADMIN_MASTER']);
         $id = Input::id($rawId);
         $input = $this->input();
-        if (($input['aksi'] ?? '') === 'CATAT_TERLAKSANA' && $actor['peran'] === 'MENTOR') {
+        if (($input['aksi'] ?? '') === 'CATAT_TERLAKSANA' && $actor['peran'] === 'DOSEN') {
             $this->requireNumbers($input, ['durasi_aktual_menit']);
-        } elseif (($input['aksi'] ?? '') === 'TUTUP_SESI' && $actor['peran'] === 'ADMIN_OPERASIONAL') {
+        } elseif (($input['aksi'] ?? '') === 'TUTUP_SESI' && $actor['peran'] === 'ADMIN_MASTER') {
             $this->requireNumbers($input, [], ['faktor_kesulitan']);
         }
         $result = $this->sessions->transition($actor, $id, $input);

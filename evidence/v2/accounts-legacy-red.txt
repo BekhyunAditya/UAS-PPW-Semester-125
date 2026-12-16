@@ -1,0 +1,23 @@
+PASS V2 account service exists
+PASS Isolated V2 database explicitly enabled
+PASS Active seed admin available
+PASS Public registration forces active mahasiswa and preserves NIM
+PASS Registration response excludes credentials
+PASS Registration hashes password in storage
+PASS Admin creates safe DOSEN account
+PASS Admin creates safe ADMIN_MASTER account
+
+Fatal error: Uncaught App\Core\HttpError: Periksa isian. in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php:263
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php(36): App\Services\AccountService::invalid('nim', 'NIM harus berup...')
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php(146): App\Services\AccountService::validateIdentity(Array, true)
+PHP Fatal error:  Uncaught App\Core\HttpError: Periksa isian. in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php:263
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php(36): App\Services\AccountService::invalid('nim', 'NIM harus berup...')
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php(146): App\Services\AccountService::validateIdentity(Array, true)
+#2 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\accounts-v2.php(40): App\Services\AccountService->update(Array, 58, Array)
+#3 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php on line 263
+#2 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\accounts-v2.php(40): App\Services\AccountService->update(Array, 58, Array)
+#3 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Services\AccountService.php on line 263
