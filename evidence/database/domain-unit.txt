@@ -1,0 +1,16 @@
+PASS Honor service available
+PASS Exact half-rupiah rounds up to Rp73.438
+PASS Sixty regular minutes use the hourly rate
+PASS Largest valid inputs fit 64-bit arithmetic
+PASS Domain input validator available
+PASS Text is trimmed and Unicode length is measured in characters
+PASS Optional text is nullable
+PASS Blank required text is rejected
+PASS Required text rejects whitespace-only Unicode input
+PASS A decimal string is rejected for an integer
+PASS Oversized digit strings are rejected
+PASS The inclusive upper integer bound is accepted
+PASS ISO datetime is normalized to UTC
+PASS Impossible calendar date is rejected
+PASS An ISO offset is required
+PASS Out-of-range ISO offset is rejected

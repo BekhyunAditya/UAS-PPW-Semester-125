@@ -1,0 +1,12 @@
+PASS Collection JSON satisfies the official Postman v2.1 schema
+PASS Postman Collection SDK imported 72 requests
+PASS Environment declares 23 distinct variable keys, including every request variable
+PASS Node.js parsed 73 Postman JavaScript fragments
+PASS Newman 6.2.1 ran 1 iteration, 72 requests and 270 assertions with 0 failures
+Runtime: PHP built-in server from XAMPP at 127.0.0.1:18082, MariaDB 10.4.32 isolated demo schema
+HTTP requests: 40 API and 32 session setup/teardown
+POST /api/pengajuan | 10 | 201, 400, 401, 403, 422
+GET /api/pengajuan/{id} | 10 | 200, 401, 403, 404, 422
+PATCH /api/pengajuan/{id}/status | 11 | 200, 403, 409, 422
+PATCH /api/sesi/{id}/status | 9 | 200, 403, 409, 422
+Postman Desktop: NOT RUN. Equivalent collection/runtime import and execution were verified with the SDK and Newman.

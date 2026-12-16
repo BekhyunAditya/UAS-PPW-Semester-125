@@ -1,0 +1,10 @@
+# Laporan perbaikan
+
+| ID | Reproduksi dan temuan | Perbaikan | Verifikasi |
+|---|---|---|---|
+| AC-01 | Jalankan `tests/unit/core.php` dan uji metode keliru. Runner telah menulis keluaran sebelum router menetapkan header Allow, sehingga PHP mengeluarkan peringatan. | Runner unit menampung keluarannya sampai tes header selesai. Lihat `tests/unit/core.php`. | Unit Core lulus 11 pemeriksaan, tanpa peringatan. |
+| AC-02 | Akses `/beranda` pada Apache uji. Apache membaca aturan `.htaccess` di luar folder public dan menolak direktif Options, sehingga mengembalikan 500. | Aturan rewrite aplikasi berada di `public/.htaccess`. Panduan instalasi memublikasikan direktori public melalui DocumentRoot atau Alias. | Apache uji mengembalikan 200 pada Beranda, route web, dan route API. |
+| AC-03 | Buka pengajuan dari kartu judul modul. Tautan memakai `modul_id`, sementara controller semula membaca `modul`. Pilihan judul awal menjadi kosong. | `WebController.php` membaca `modul_id` dan menerima `modul` sebagai alias. | Pemilihan judul dari katalog diperiksa melalui route form dan tes browser. |
+| AC-04 | Jalankan penutupan sesi dari dialog konfirmasi pada browser. Runner semula memeriksa URL yang sama sebelum formulir mengirim POST dan membaca status lama. | `tests/e2e/browser.mjs` menunggu navigasi yang dipicu saat pengiriman form sebelum memeriksa hasil. | Uji T9 → T10 dan seluruh 21 pemeriksaan browser lulus. |
+| AC-05 | Buka `/beranda` pada lebar 1920 px. Batas lebar judul dan ukuran huruf memecah kata “Pendampingan” menjadi dua baris. | `public/css/academic-care.css` menyesuaikan ukuran maksimum judul dan memakai lebar kolom yang tersedia. | Setiap kata judul utuh pada 390, 768, 1366, dan 1920 px. Lihat `evidence/screenshots/16-desktop-beranda.png`. |
+| AC-06 | Buat tutoring via API dengan kolom modul bernilai JSON null. Validasi bersama mengizinkan nilai kosong agar sesuai dengan form. | Controller API menolak kolom paket pada jenis sesi. Form web tetap memakai service yang sama. | Suite HTTP mengembalikan 422 untuk kolom modul bernilai null pada tutoring. |
