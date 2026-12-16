@@ -343,6 +343,24 @@
     const searchInput = document.getElementById('menu-search');
     const categoryTabs = document.querySelectorAll('.js-category-tab');
 
+    // Pencocokan gambar lokal (.png) di folder public/images/ berdasarkan nama menu
+    const getMenuImageUrl = (menu) => {
+        if (menu.gambar) return menu.gambar;
+
+        const nama = (menu.nama_menu || '').toLowerCase();
+        if (nama.includes('ayam geprek')) return '/images/ayam-geprek.png';
+        if (nama.includes('es jeruk')) return '/images/es-jeruk.png';
+        if (nama.includes('es teh')) return '/images/es-teh.png';
+        if (nama.includes('kentang goreng')) return '/images/kentang-goreng.png';
+        if (nama.includes('kopi susu')) return '/images/kopi-susu.png';
+        if (nama.includes('mie ayam')) return '/images/mie-ayam.png';
+        if (nama.includes('nasi goreng')) return '/images/nasi-goreng.png';
+        if (nama.includes('pisang cokelat') || nama.includes('pisang coklat')) return '/images/pisang-cokelat.png';
+        if (nama.includes('risol mayo')) return '/images/risol-mayo.png';
+
+        return null;
+    };
+
     // Visual placeholder bersih berbasis kategori jika gambar == null
     const categoryVisual = (kategori) => {
         switch (kategori) {
@@ -382,9 +400,10 @@
                 const visual = categoryVisual(menu.kategori);
                 const qtyInCart = getCartQty(menu.id);
                 const available = Boolean(menu.is_tersedia);
+                const fotoUrl = getMenuImageUrl(menu);
 
-                const imageHeader = menu.gambar
-                    ? `<img src="${escapeHtml(menu.gambar)}" alt="${escapeHtml(menu.nama_menu)}" class="w-full h-36 object-cover">`
+                const imageHeader = fotoUrl
+                    ? `<img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(menu.nama_menu)}" class="w-full h-36 object-cover">`
                     : `
                         <div class="w-full h-36 bg-gradient-to-br ${visual.bg} flex flex-col items-center justify-center p-4 relative">
                             <span class="text-xs font-bold uppercase tracking-widest text-slate-500/80">${escapeHtml(visual.tag)}</span>
