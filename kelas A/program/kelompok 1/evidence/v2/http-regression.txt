@@ -1,0 +1,56 @@
+PASS Login dengan password salah
+PASS Login, rotasi sesi, dashboard dan logout rani
+PASS Login, rotasi sesi, dashboard dan logout dimas
+PASS Login, rotasi sesi, dashboard dan logout nara
+PASS Login, rotasi sesi, dashboard dan logout bima
+PASS Login, rotasi sesi, dashboard dan logout operasional
+PASS Login, rotasi sesi, dashboard dan logout keuangan
+PASS API membutuhkan login
+PASS Ownership mahasiswa
+PASS Admin Master hasil migrasi dapat mengakses pengajuan
+PASS ID valid tanpa data
+PASS ID nol
+PASS Mentor tidak mengajukan
+PASS POST tanpa CSRF
+PASS JSON rusak
+PASS Topik wajib
+PASS Jumlah paket wajib positif
+PASS Jumlah paket wajib berupa angka JSON
+PASS Sesi tidak menerima kolom modul, termasuk saat nilainya null
+PASS T1 konsultasi dengan satu kutip dan tanda HTML sebagai teks
+PASS T1 detail dan riwayat BUAT
+PASS Nilai disimpan sebagai teks dan di-escape saat dirender
+PASS T1 tutoring
+PASS T1 paket valid
+PASS Mahasiswa tidak mereservasi
+PASS Reservasi stok kurang
+PASS T4 dua request serentak: satu sukses, satu STOK_KURANG
+PASS Race stok SQL: fisik 10, terreservasi 6, tersedia 4, satu mutasi
+PASS T8 lepas stok oleh pemilik
+PASS T4 reservasi paket valid
+PASS T5 serahkan paket
+PASS Penyerahan ulang ditolak
+PASS Paket diserahkan tidak dibatalkan
+PASS Alasan penolakan wajib
+PASS T2 penolakan dan alasan
+PASS T6 batal sebelum diproses
+PASS T3 dua jadwal serentak: satu sukses, satu JADWAL_BENTROK
+PASS Jadwal tepat bersambungan diterima
+PASS Mentor ditugaskan membaca detail
+PASS Mentor lain tidak membaca detail
+PASS Sesi belum mulai tidak dicatat
+PASS Sesi terjadwal tidak ditutup
+PASS T7 pemilik batal sebelum mulai
+PASS Pemilik tidak batal melewati jam mulai
+PASS Mentor lain tidak mencatat
+PASS Durasi aktual 0 ditolak
+PASS T9 mentor mencatat 47 menit
+PASS Catatan internal sesi disembunyikan dari mahasiswa
+PASS Sesi terlaksana tidak dibatalkan
+PASS Mentor tidak menutup sesi
+PASS Faktor kesulitan 1,50 ditolak
+PASS Faktor numerik wajib berupa angka JSON
+PASS T10 penutupan serentak: satu honor Rp73.438 dan satu konflik
+PASS Riwayat sesi tersusun lengkap dan konsisten
+PASS Admin Master dapat membuka honor
+Jumlah pemeriksaan HTTP: 55

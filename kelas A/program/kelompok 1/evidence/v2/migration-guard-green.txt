@@ -1,0 +1,3 @@
+PASS SQL migration guard uses only isolated upgrade schema
+PASS SQL migration requires backup and role review flags
+PASS Refused migration leaves every existing table definition and row byte-identical

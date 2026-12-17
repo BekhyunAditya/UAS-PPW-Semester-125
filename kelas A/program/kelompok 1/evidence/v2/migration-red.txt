@@ -1,0 +1,12 @@
+PASS Migration test reads only the isolated upgrade schema
+PHP Fatal error:  Uncaught RuntimeException: Upgrade has exactly three mapped role identities in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\migration-v2.php(10): check(false, 'Upgrade has exa...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17
+
+Fatal error: Uncaught RuntimeException: Upgrade has exactly three mapped role identities in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\migration-v2.php(10): check(false, 'Upgrade has exa...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17

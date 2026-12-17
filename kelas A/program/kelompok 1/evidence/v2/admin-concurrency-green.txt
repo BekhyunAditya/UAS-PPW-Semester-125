@@ -1,0 +1,10 @@
+PASS Last-admin race uses its own isolated database
+PASS Race begins with exactly two active admins
+PASS Concurrent worker exits cleanly
+PASS Concurrent worker exits cleanly
+PASS Concurrent self-deactivation allows exactly one and rejects the other
+PASS One active Admin Master survives concurrent requests
+PASS Final active admin cannot be demoted
+PASS Final active admin cannot be deactivated
+Race outcomes: [{"result":"success","actor_id":41},{"result":"rejected","status":409,"code":"KONFLIK_STATUS","actor_id":51}]
+LAST ADMIN CONCURRENCY TESTS COMPLETE

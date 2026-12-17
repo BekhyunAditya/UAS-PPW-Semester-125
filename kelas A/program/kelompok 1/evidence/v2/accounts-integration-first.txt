@@ -1,0 +1,14 @@
+PASS V2 account service exists
+
+Fatal error: Uncaught PDOException: SQLSTATE[HY000] [2002] An attempt was made to access a socket in a way forbidden by its access permissions in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php:21
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php(21): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\accounts-v2.php(14): App\Core\Database::connect()
+#2 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php on line 21
+PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [2002] An attempt was made to access a socket in a way forbidden by its access permissions in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php:21
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php(21): PDO->__construct('mysql:host=127....', 'root', Object(SensitiveParameterValue), Array)
+#1 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\accounts-v2.php(14): App\Core\Database::connect()
+#2 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\app\Core\Database.php on line 21

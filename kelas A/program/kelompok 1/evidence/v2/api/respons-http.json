@@ -1,0 +1,1023 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/101",
+    "status": 401,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "PERLU_LOGIN",
+        "message": "Masuk untuk melanjutkan."
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/101",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Akses pengajuan ditolak."
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/101",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 101,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "KONSULTASI",
+        "jenis_nama": "Konsultasi Akademik",
+        "topik": "Normalisasi basis data",
+        "catatan": "Saya ingin memahami perbedaan 2NF dan 3NF.",
+        "status": "DIAJUKAN",
+        "dibuat_pada": "2026-11-29 15:40:35",
+        "diperbarui_pada": "2026-11-29 15:40:35",
+        "sesi": null,
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 1,
+            "pengajuan_id": 101,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 15:40:35",
+            "aktor_nama": "Rani Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/4294967295",
+    "status": 404,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "DATA_TIDAK_DITEMUKAN",
+        "message": "Pengajuan tidak ditemukan."
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/0",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "id": "ID harus bilangan bulat positif dalam rentang yang didukung."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Peran Anda tidak memiliki akses ke halaman ini."
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "CSRF_TIDAK_VALID",
+        "message": "Token keamanan tidak valid. Muat ulang halaman dan coba kembali."
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 400,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "JSON_RUSAK",
+        "message": "Body permintaan harus berupa objek JSON yang valid."
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "topik": "Topik wajib diisi."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "jumlah_modul": "Jumlah modul harus berupa bilangan bulat antara 1 dan 65535."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "jumlah_modul": "Gunakan bilangan bulat JSON."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "modul_id": "Isian ini hanya berlaku untuk paket modul."
+        }
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/119",
+    "body": {
+      "data": {
+        "id": 119,
+        "jenis_layanan": "KONSULTASI",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/119",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 119,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "KONSULTASI",
+        "jenis_nama": "Konsultasi Akademik",
+        "topik": "Catatan D'Ayu & relasi A < B > C",
+        "catatan": null,
+        "status": "DIAJUKAN",
+        "dibuat_pada": "2026-11-29 16:08:10",
+        "diperbarui_pada": "2026-11-29 16:08:10",
+        "sesi": null,
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 42,
+            "pengajuan_id": 119,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Rani Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/120",
+    "body": {
+      "data": {
+        "id": 120,
+        "jenis_layanan": "TUTORING",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/121",
+    "body": {
+      "data": {
+        "id": 121,
+        "jenis_layanan": "PAKET_MODUL",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/102/status",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Akses ditolak."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/103/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "STOK_KURANG",
+        "message": "Stok modul tidak mencukupi."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/110/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 110,
+        "status": "TERESERVASI",
+        "status_reservasi": "AKTIF"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/109/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "STOK_KURANG",
+        "message": "Stok modul tidak mencukupi."
+      }
+    }
+  },
+  {
+    "check": "Saldo langsung dari MariaDB setelah race reservasi",
+    "balances": {
+      "stok_fisik": 10,
+      "stok_terreservasi": 6,
+      "stok_tersedia": 4,
+      "mutasi_reservasi": 1
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/110/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 110,
+        "status": "DIBATALKAN",
+        "status_reservasi": "DILEPAS"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/110",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 110,
+        "mahasiswa_id": 22,
+        "mahasiswa_nama": "Dimas Demo",
+        "jenis_layanan": "PAKET_MODUL",
+        "jenis_nama": "Paket Modul Cetak",
+        "topik": "Enam modul untuk kelompok B",
+        "catatan": null,
+        "status": "DIBATALKAN",
+        "dibuat_pada": "2026-11-29 15:40:35",
+        "diperbarui_pada": "2026-11-29 16:08:10",
+        "sesi": null,
+        "modul": {
+          "id": 7,
+          "kode": "BD-01",
+          "judul": "Dasar Basis Data",
+          "jumlah_modul": 6,
+          "status_reservasi": "DILEPAS"
+        },
+        "riwayat": [
+          {
+            "id": 10,
+            "pengajuan_id": 110,
+            "aktor_id": 22,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 15:40:35",
+            "aktor_nama": "Dimas Demo"
+          },
+          {
+            "id": 45,
+            "pengajuan_id": 110,
+            "aktor_id": 41,
+            "aksi": "RESERVASI",
+            "status_pengajuan_awal": "DIAJUKAN",
+            "status_pengajuan_akhir": "TERESERVASI",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Dira Admin Demo"
+          },
+          {
+            "id": 46,
+            "pengajuan_id": 110,
+            "aktor_id": 22,
+            "aksi": "BATALKAN",
+            "status_pengajuan_awal": "TERESERVASI",
+            "status_pengajuan_akhir": "DIBATALKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": "Lepas uji serentak",
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Dimas Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/121/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 121,
+        "status": "TERESERVASI",
+        "status_reservasi": "AKTIF"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/121/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 121,
+        "status": "SELESAI",
+        "status_reservasi": "DISERAHKAN"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/121/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Aksi tidak tersedia pada status saat ini."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/121/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Pengajuan sudah ditutup dan tidak dapat dibatalkan."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/120/status",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "alasan": "Alasan wajib diisi."
+        }
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/120/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 120,
+        "status": "DITOLAK"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/120",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 120,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "TUTORING",
+        "jenis_nama": "Tutoring Sebaya",
+        "topik": "Latihan rekursi",
+        "catatan": null,
+        "status": "DITOLAK",
+        "dibuat_pada": "2026-11-29 16:08:10",
+        "diperbarui_pada": "2026-11-29 16:08:10",
+        "sesi": null,
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 43,
+            "pengajuan_id": 120,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Rani Demo"
+          },
+          {
+            "id": 49,
+            "pengajuan_id": 120,
+            "aktor_id": 41,
+            "aksi": "TOLAK",
+            "status_pengajuan_awal": "DIAJUKAN",
+            "status_pengajuan_akhir": "DITOLAK",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": "Topik memerlukan penyesuaian",
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Dira Admin Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/122",
+    "body": {
+      "data": {
+        "id": 122,
+        "jenis_layanan": "TUTORING",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/122/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 122,
+        "status": "DIBATALKAN"
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/123",
+    "body": {
+      "data": {
+        "id": 123,
+        "jenis_layanan": "KONSULTASI",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/pengajuan",
+    "status": 201,
+    "location": "/api/pengajuan/124",
+    "body": {
+      "data": {
+        "id": 124,
+        "jenis_layanan": "KONSULTASI",
+        "status": "DIAJUKAN"
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/123/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 123,
+        "status": "TERJADWAL",
+        "sesi_id": 507
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/119/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "JADWAL_BENTROK",
+        "message": "Mentor sudah memiliki sesi pada waktu tersebut."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/124/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 124,
+        "status": "TERJADWAL",
+        "sesi_id": 508
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/123",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 123,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "KONSULTASI",
+        "jenis_nama": "Konsultasi Akademik",
+        "topik": "Bentrok uji serentak",
+        "catatan": null,
+        "status": "TERJADWAL",
+        "dibuat_pada": "2026-11-29 16:08:10",
+        "diperbarui_pada": "2026-11-29 16:08:10",
+        "sesi": {
+          "id": 507,
+          "status": "TERJADWAL",
+          "mentor_id": 31,
+          "mentor_nama": "Nara Demo",
+          "jadwal_mulai": "2026-12-04T23:08:10+07:00",
+          "durasi_rencana_menit": 60,
+          "durasi_aktual_menit": null,
+          "dicatat_pada": null,
+          "ditutup_pada": null,
+          "catatan_sesi": null
+        },
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 52,
+            "pengajuan_id": 123,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Rani Demo"
+          },
+          {
+            "id": 54,
+            "pengajuan_id": 123,
+            "aktor_id": 41,
+            "aksi": "JADWALKAN",
+            "status_pengajuan_awal": "DIAJUKAN",
+            "status_pengajuan_akhir": "TERJADWAL",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": "TERJADWAL",
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:10",
+            "aktor_nama": "Dira Admin Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/123",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Akses pengajuan ditolak."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/508/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Pelaksanaan dapat dicatat setelah jam mulai tiba."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/508/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Sesi harus tercatat terlaksana sebelum ditutup."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/124/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 124,
+        "status": "DIBATALKAN",
+        "sesi_id": 508
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/104/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Mahasiswa hanya dapat membatalkan sebelum sesi dimulai."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Akses sesi ditolak."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "durasi_aktual_menit": "Durasi aktual harus berupa bilangan bulat antara 1 dan 240."
+        }
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 501,
+        "status": "TERLAKSANA",
+        "status_pengajuan": "TERJADWAL"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/104",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 104,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "KONSULTASI",
+        "jenis_nama": "Konsultasi Akademik",
+        "topik": "Memahami relasi dan kardinalitas",
+        "catatan": null,
+        "status": "TERJADWAL",
+        "dibuat_pada": "2026-11-25 16:00:35",
+        "diperbarui_pada": "2026-11-28 14:50:35",
+        "sesi": {
+          "id": 501,
+          "status": "TERLAKSANA",
+          "mentor_id": 31,
+          "mentor_nama": "Nara Demo",
+          "jadwal_mulai": "2026-11-29T21:50:35+07:00",
+          "durasi_rencana_menit": 60,
+          "durasi_aktual_menit": 47,
+          "dicatat_pada": "2026-11-29 16:08:11",
+          "ditutup_pada": null
+        },
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 4,
+            "pengajuan_id": 104,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-25 16:00:35",
+            "aktor_nama": "Rani Demo"
+          },
+          {
+            "id": 16,
+            "pengajuan_id": 104,
+            "aktor_id": 41,
+            "aksi": "JADWALKAN",
+            "status_pengajuan_awal": "DIAJUKAN",
+            "status_pengajuan_akhir": "TERJADWAL",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": "TERJADWAL",
+            "alasan": null,
+            "terjadi_pada": "2026-11-28 14:50:35",
+            "aktor_nama": "Dira Admin Demo"
+          },
+          {
+            "id": 57,
+            "pengajuan_id": 104,
+            "aktor_id": 31,
+            "aksi": "CATAT_TERLAKSANA",
+            "status_pengajuan_awal": "TERJADWAL",
+            "status_pengajuan_akhir": "TERJADWAL",
+            "status_sesi_awal": "TERJADWAL",
+            "status_sesi_akhir": "TERLAKSANA",
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:11",
+            "aktor_nama": "Nara Demo"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/pengajuan/104/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Hanya sesi yang masih terjadwal dapat dibatalkan."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 403,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "AKSES_DITOLAK",
+        "message": "Akses ditolak."
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "faktor_kesulitan": "Pilih faktor 1,00 atau 1,25."
+        }
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 422,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "INPUT_TIDAK_VALID",
+        "message": "Periksa isian.",
+        "fields": {
+          "faktor_kesulitan": "Gunakan angka JSON."
+        }
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 501,
+        "status": "SELESAI",
+        "status_pengajuan": "SELESAI",
+        "honor": {
+          "id": 903,
+          "nominal_rupiah": 73438,
+          "status": "BELUM_DIBAYAR"
+        }
+      }
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/sesi/501/status",
+    "status": 409,
+    "location": null,
+    "body": {
+      "error": {
+        "code": "KONFLIK_STATUS",
+        "message": "Sesi sudah ditutup."
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/pengajuan/104",
+    "status": 200,
+    "location": null,
+    "body": {
+      "data": {
+        "id": 104,
+        "mahasiswa_id": 21,
+        "mahasiswa_nama": "Rani Demo",
+        "jenis_layanan": "KONSULTASI",
+        "jenis_nama": "Konsultasi Akademik",
+        "topik": "Memahami relasi dan kardinalitas",
+        "catatan": null,
+        "status": "SELESAI",
+        "dibuat_pada": "2026-11-25 16:00:35",
+        "diperbarui_pada": "2026-11-29 16:08:11",
+        "sesi": {
+          "id": 501,
+          "status": "SELESAI",
+          "mentor_id": 31,
+          "mentor_nama": "Nara Demo",
+          "jadwal_mulai": "2026-11-29T21:50:35+07:00",
+          "durasi_rencana_menit": 60,
+          "durasi_aktual_menit": 47,
+          "dicatat_pada": "2026-11-29 16:08:11",
+          "ditutup_pada": "2026-11-29 16:08:11"
+        },
+        "modul": null,
+        "riwayat": [
+          {
+            "id": 4,
+            "pengajuan_id": 104,
+            "aktor_id": 21,
+            "aksi": "BUAT",
+            "status_pengajuan_awal": null,
+            "status_pengajuan_akhir": "DIAJUKAN",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": null,
+            "alasan": null,
+            "terjadi_pada": "2026-11-25 16:00:35",
+            "aktor_nama": "Rani Demo"
+          },
+          {
+            "id": 16,
+            "pengajuan_id": 104,
+            "aktor_id": 41,
+            "aksi": "JADWALKAN",
+            "status_pengajuan_awal": "DIAJUKAN",
+            "status_pengajuan_akhir": "TERJADWAL",
+            "status_sesi_awal": null,
+            "status_sesi_akhir": "TERJADWAL",
+            "alasan": null,
+            "terjadi_pada": "2026-11-28 14:50:35",
+            "aktor_nama": "Dira Admin Demo"
+          },
+          {
+            "id": 57,
+            "pengajuan_id": 104,
+            "aktor_id": 31,
+            "aksi": "CATAT_TERLAKSANA",
+            "status_pengajuan_awal": "TERJADWAL",
+            "status_pengajuan_akhir": "TERJADWAL",
+            "status_sesi_awal": "TERJADWAL",
+            "status_sesi_akhir": "TERLAKSANA",
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:11",
+            "aktor_nama": "Nara Demo"
+          },
+          {
+            "id": 58,
+            "pengajuan_id": 104,
+            "aktor_id": 41,
+            "aksi": "TUTUP_SESI",
+            "status_pengajuan_awal": "TERJADWAL",
+            "status_pengajuan_akhir": "SELESAI",
+            "status_sesi_awal": "TERLAKSANA",
+            "status_sesi_akhir": "SELESAI",
+            "alasan": null,
+            "terjadi_pada": "2026-11-29 16:08:11",
+            "aktor_nama": "Dira Admin Demo"
+          }
+        ]
+      }
+    }
+  }
+]

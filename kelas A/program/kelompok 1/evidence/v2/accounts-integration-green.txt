@@ -1,0 +1,57 @@
+PASS V2 account service exists
+PASS Isolated V2 database explicitly enabled
+PASS Active seed admin available
+PASS Public registration forces active mahasiswa and preserves NIM
+PASS Registration response excludes credentials
+PASS Registration hashes password in storage
+PASS Admin creates safe DOSEN account
+PASS Admin creates safe ADMIN_MASTER account
+PASS Admin can deactivate legacy student without inventing NIM
+PASS Duplicate email rejected
+PASS Duplicate NIM rejected
+PASS MAHASISWA denied account listing
+PASS MAHASISWA denied role changes
+PASS DOSEN denied account listing
+PASS DOSEN denied role changes
+PASS Newly registered account can log in
+PASS Authenticated actor exposes NIM without password hash
+PASS Profile POST rejects incorrect CSRF before mutation
+PASS Profile ignores role and academic identity manipulation
+PASS Password change verifies old password
+PASS Password change revokes the old session
+PASS Admin reset creates high-entropy handoff token
+PASS Issuing reset revokes existing sessions
+PASS Only reset token hash persists
+PASS Expired reset token rejected
+PASS Reset token is single-use
+PASS Role change revokes stale session
+PASS Account deactivation revokes existing session
+PASS Inactive account cannot log in
+PASS Reset requires verified-owner handoff confirmation
+PASS Admin account list excludes password hashes
+PASS Audit never exposes password or reset credentials
+PASS Validation redirects preserve only safe form fields
+PASS Database-backed limiter blocks excess attempts
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Invalid login counts toward the identity limit
+PASS Login limit persists across Auth instances
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Invalid registration counts toward the request limit
+PASS Registration limit persists across AccountService instances
+ACCOUNT INTEGRATION TESTS COMPLETE

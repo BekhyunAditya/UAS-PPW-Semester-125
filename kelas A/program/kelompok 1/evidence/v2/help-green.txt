@@ -1,0 +1,72 @@
+PASS FAQ and ticket features are available
+PASS V2 demo has ownership fixtures
+PASS Anonymous visitors cannot read ticket workspace
+PASS Student cannot open FAQ management route
+PASS Help mutation 1 rejects missing CSRF
+PASS Help mutation 2 rejects missing CSRF
+PASS Help mutation 3 rejects missing CSRF
+PASS Help mutation 4 rejects missing CSRF
+PASS Help mutation 5 rejects missing CSRF
+PASS Help mutation 6 rejects missing CSRF
+PASS Help mutation 7 rejects missing CSRF
+PASS Only admin can manage FAQ categories
+PASS Admin category rename retains its identity
+PASS Students cannot create FAQ
+PASS FAQ ownership comes from actor, ignoring forged creator
+PASS Draft FAQ is hidden from anonymous search
+PASS Teacher cannot edit another teacher FAQ
+PASS Teacher cannot read another teacher management detail
+PASS Teacher can publish own FAQ and updater is recorded
+PASS FAQ category filter excludes other category
+PASS FAQ search matches stored question
+PASS FAQ search also matches stored answer
+PASS Teacher FAQ management list is owner scoped
+PASS Admin archives FAQ by removing public visibility
+PASS Teacher cannot archive another author FAQ
+PASS Admin edit retains original creator and records actual updater
+PASS FAQ validates status allowlist
+PASS Oversized multibyte FAQ answer is validated before database storage
+PASS Teacher cannot impersonate a ticket requester
+PASS Ticket creator, initial state and unassigned owner ignore forged fields
+PASS Student cannot read another student ticket
+PASS Student cannot reply across ownership boundary
+PASS Unassigned teacher cannot read academic ticket
+PASS Teacher cannot self assign a ticket
+PASS Admin cannot assign ticket to student
+PASS Inactive teacher cannot receive academic assignment
+PASS Explicit assigned teacher can read academic ticket
+PASS Other teacher cannot read assigned academic ticket
+PASS Reply records real author instead of posted author
+PASS Student sees persisted staff response
+PASS Student cannot alter support workflow
+PASS Resolved ticket rejects student reply
+PASS Resolved ticket rejects teacher reply
+PASS Teacher cannot reopen resolved ticket
+PASS Closed ticket rejects admin reply until reopened
+PASS Reopening preserves conversation and permits new reply
+PASS Admin can filter support by status and category
+PASS Account tickets cannot be delegated to teacher
+PASS Teacher cannot read account ticket even with tampered assignment
+PASS Teacher cannot reply to account ticket even with tampered assignment
+PASS Teacher cannot change account ticket state even with tampered assignment
+PASS Teacher list also excludes tampered administrative assignment
+PASS Student ticket listing enforces ownership
+PASS Ticket creation validates category allowlist
+PASS Blank reply is rejected
+PASS Status history persists each change and its actor
+PASS Concurrent reassignment starts a second real database connection
+PASS Concurrent reassignment worker reaches the mutation
+PASS Concurrent reassignment waits for the locked ticket row
+PASS Concurrent reassignment finishes after lock release
+PASS Concurrent reassignment rechecks the committed state
+PASS Concurrent ticket closure starts a second real database connection
+PASS Concurrent ticket closure worker reaches the mutation
+PASS Concurrent ticket closure waits for the locked ticket row
+PASS Concurrent ticket closure finishes after lock release
+PASS Concurrent ticket closure rechecks the committed state
+PASS Rejected concurrent writes insert no replies
+PASS FAQ renders stored answer as escaped plain text
+PASS FAQ answer uses keyboard accessible native disclosure
+PASS Ticket title, description and replies render as escaped plain text
+PASS Public reset guidance describes verified admin handoff without fabricated email
+FAQ/support V2 integration complete.

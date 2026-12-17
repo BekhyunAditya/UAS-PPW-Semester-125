@@ -1,0 +1,38 @@
+{
+  "checks_by_suite": {
+    "Core unit": 11,
+    "Domain unit": 16,
+    "Role guard": 4,
+    "Account unit": 17,
+    "Accounts integration": 56,
+    "FAQ/support integration": 71,
+    "Catalog integration": 33,
+    "Domain T1\u2013T11 regression": 45,
+    "Honor ownership + WIB": 11,
+    "Login secret retention regression": 5,
+    "HTTP/API regression": 55,
+    "Database constraints": 26,
+    "Migration preservation": 16,
+    "Migration guard": 3,
+    "Concurrent last-admin": 8,
+    "Browser role/feature/responsive": 65,
+    "Browser catalog/stock/honor CRUD": 8,
+    "Browser help": 16,
+    "Final registration captures": 2
+  },
+  "note": "Suite assertions overlap; do not treat sum as unique acceptance cases.",
+  "postman": {
+    "requests": {
+      "total": 76,
+      "pending": 0,
+      "failed": 0
+    },
+    "assertions": {
+      "total": 276,
+      "pending": 0,
+      "failed": 0
+    },
+    "failures": 0
+  },
+  "browser_errors": []
+}

@@ -1,0 +1,1 @@
+Reset refused. Supply --database=academic_care_v2_demo --confirm=ERASE_DEMO_academic_care_v2_demo.

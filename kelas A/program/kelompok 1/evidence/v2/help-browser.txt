@@ -1,0 +1,16 @@
+PASS /faq 390 response, fit and keyboard disclosure
+PASS /faq 768 response, fit and keyboard disclosure
+PASS /faq 1366 response, fit and keyboard disclosure
+PASS /faq 1920 response, fit and keyboard disclosure
+PASS /pusat-bantuan 390 response, fit and keyboard disclosure
+PASS /pusat-bantuan 768 response, fit and keyboard disclosure
+PASS /pusat-bantuan 1366 response, fit and keyboard disclosure
+PASS /pusat-bantuan 1920 response, fit and keyboard disclosure
+PASS /bantuan 390 response, fit
+PASS /bantuan 1366 response, fit
+PASS /bantuan/1 390 response, fit
+PASS /bantuan/1 1366 response, fit
+PASS /kelola-faq 390 response, fit
+PASS /kelola-faq 1366 response, fit
+PASS /bantuan/1 1366 response, fit
+PASS page and console errors: 0

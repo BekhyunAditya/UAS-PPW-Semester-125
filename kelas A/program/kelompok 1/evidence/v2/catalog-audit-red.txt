@@ -1,0 +1,43 @@
+PASS V2 catalog service is available
+PASS Catalog fixture contains two teachers
+PASS Student cannot manage academic categories
+PASS Student cannot list stock management data
+PASS Teacher can add a valid semester
+PASS Semester number outside 1–14 is rejected
+PASS Course belongs to its chosen semester
+PASS Student cannot add a module
+PASS Module owner comes from authenticated teacher, not posted owner
+PASS New module has zero stock and joined semester
+PASS Public catalog combines semester, course and search filters
+PASS Unrelated course excludes module
+PASS Public module detail includes course and learning material
+PASS Public detail excludes management and actor data
+PASS Teacher management list excludes other owners
+PASS Teacher cannot read another module management detail
+PASS Teacher cannot change another teacher module
+PASS Teacher cannot receive stock for another owner
+PASS Teacher cannot delete another owner module
+PASS Referenced course cannot be deleted
+PASS Referenced semester cannot be deleted
+PASS Teacher can edit own module
+PASS Teacher stock receipt updates balance and immutable movement
+PASS Duplicate stock receipt does not double balance
+PASS Admin can inspect all module stock
+PASS Inactive course hides its modules from public catalog
+PASS Inactive hierarchy cannot be opened through direct public URL
+PASS New modules cannot target inactive course
+PASS Semester drilldown lists related active course
+PASS Course card counts public modules
+PASS Module with stock history cannot be deleted
+PASS Rejected operations preserve stock
+
+Fatal error: Uncaught RuntimeException: Module create, edit and receipt write administrative audit events in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\catalog-v2.php(67): check(false, 'Module create, ...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17
+PHP Fatal error:  Uncaught RuntimeException: Module create, edit and receipt write administrative audit events in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php:17
+Stack trace:
+#0 C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\integration\catalog-v2.php(67): check(false, 'Module create, ...')
+#1 {main}
+  thrown in C:\Users\shaap\Documents\Codex\2026-11-09\referenced-chatgpt-conversation-this-is-an\work\academic-care-v2\tests\bootstrap.php on line 17

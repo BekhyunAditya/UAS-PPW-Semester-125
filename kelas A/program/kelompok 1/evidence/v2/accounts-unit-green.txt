@@ -1,0 +1,18 @@
+PASS V2 account service exists
+PASS Identity keeps NIM leading zero and normalizes email
+PASS Invalid account identity rejected
+PASS Invalid account identity rejected
+PASS Invalid account identity rejected
+PASS Invalid account identity rejected
+PASS Invalid account identity rejected
+PASS Invalid account identity rejected
+PASS Password stored with a verifiable one-way hash
+PASS Invalid new password rejected
+PASS Invalid new password rejected
+PASS Invalid new password rejected
+PASS Invalid new password rejected
+PASS Invalid new password rejected
+PASS Dosen cannot administer accounts
+PASS Incorrect CSRF rejected
+PASS Nonscalar CSRF rejected
+ACCOUNT UNIT TESTS COMPLETE

@@ -1,0 +1,10 @@
+No syntax errors detected in app/Services/FaqService.php
+No syntax errors detected in app/Services/SupportService.php
+No syntax errors detected in app/Controllers/Web/HelpController.php
+No syntax errors detected in routes/help.php
+No syntax errors detected in app/Views/faq.php
+No syntax errors detected in app/Views/faq-manage.php
+No syntax errors detected in app/Views/help.php
+No syntax errors detected in app/Views/tickets.php
+No syntax errors detected in app/Views/ticket.php
+No syntax errors detected in tests/integration/help-v2.php

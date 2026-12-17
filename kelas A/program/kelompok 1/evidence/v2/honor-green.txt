@@ -1,0 +1,12 @@
+PASS Dosen sees own verified honor
+PASS Every returned honor belongs to authenticated dosen
+PASS Other dosen cannot read honor IDOR
+PASS Student cannot read internal finance
+PASS Dosen cannot set payment status
+PASS Admin filters honor by dosen
+PASS Date filter narrows actual sessions
+PASS Old honor status rejected
+PASS Impossible date rejected
+PASS Honor DTO never exposes password hashes
+HONOR V2 READ-ACCESS TESTS COMPLETE
+PASS Honor date filters use WIB for early-morning sessions
